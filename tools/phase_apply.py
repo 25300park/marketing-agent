@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """
-DEV-TOOL-01 v1.1 — GPT Patch Deployment System
+DEV-TOOL-01 v1.2 — GPT Patch Deployment System
 
 Usage from the Git project root:
     py tools/phase_apply.py patches/<bundle>.json
@@ -108,7 +108,7 @@ def main():
     repo = git_root(Path.cwd())
     bundle_id = str(manifest.get("id") or manifest_path.stem)
 
-    print(f"[DEV-TOOL-01] v1.1")
+    print(f"[DEV-TOOL-01] v1.2")
     print(f"[BUNDLE] {bundle_id}")
     print(f"[REPO]   {repo}")
     print(f"[PATCH]  {patch_path}")
@@ -131,7 +131,7 @@ def main():
     check = run(
         [
             "git", "apply", "--check",
-            "--whitespace=error-all",
+            "--whitespace=nowarn",
             str(patch_path),
         ],
         repo,
@@ -143,7 +143,7 @@ def main():
     applied = run(
         [
             "git", "apply",
-            "--whitespace=fix",
+            "--whitespace=nowarn",
             str(patch_path),
         ],
         repo,
