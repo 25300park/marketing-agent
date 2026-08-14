@@ -1,0 +1,13 @@
+{
+  "id": "EXAMPLE",
+  "patch": "example.patch",
+  "require_clean": true,
+  "checks": [
+    [
+      "py",
+      "-m",
+      "py_compile",
+      "example.py"
+    ]
+  ]
+}

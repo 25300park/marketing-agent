@@ -1,0 +1,40 @@
+async function sendMessage() {
+    const inputEl = document.getElementById('user-input');
+    const text = inputEl.value.trim();
+    if (!text) return;
+
+    const streamEl = document.getElementById('chat-stream');
+    streamEl.innerHTML += `
+        <div class="flex gap-3 justify-end">
+            <div class="bg-blue-600 text-white rounded-xl p-3 text-xs leading-relaxed max-w-lg shadow-md">
+                ${text}
+            </div>
+        </div>
+    `;
+    inputEl.value = '';
+    streamEl.scrollTop = streamEl.scrollHeight;
+
+    // 백엔드 Gemini API 호출
+    try {
+        const response = await fetch('/api/chat', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ agent_id: currentAgentId, message: text })
+        });
+        const data = await response.json();
+
+        const agent = agents.find(a => a.id === currentAgentId);
+        streamEl.innerHTML += `
+            <div class="flex gap-3">
+                <div class="w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">${agent.id}</div>
+                <div class="flex-1 bg-gray-900 border border-gray-800 rounded-xl p-3 text-xs leading-relaxed text-gray-200 shadow-md">
+                    <p class="font-semibold text-blue-400 mb-1">${agent.name}</p>
+                    ${data.reply.replace(/\n/g, '<br>')}
+                </div>
+            </div>
+        `;
+        streamEl.scrollTop = streamEl.scrollHeight;
+    } catch (err) {
+        console.error("Chat API Error:", err);
+    }
+}

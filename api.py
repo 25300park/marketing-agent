@@ -1,0 +1,1481 @@
+# -*- coding: utf-8 -*-
+import os
+import sys
+import json
+
+os.environ['PYTHONUTF8'] = '1'
+os.environ['PYTHONIOENCODING'] = 'utf-8'
+
+from flask import Flask, request, Response, render_template
+from gemini_bridge import (
+    GeminiAgentBridge,
+    get_memory_logs,
+    clear_memory_logs,
+    build_observability_snapshot,
+    get_connector_health_metrics
+)
+
+from memory_store import memory_store
+
+
+app = Flask(
+    __name__,
+    template_folder='.',
+    static_folder='.',
+)
+
+from security_hardening import (
+    apply_security_headers,
+)
+
+@app.after_request
+def apply_production_security_headers(response):
+    return apply_security_headers(response)
+bridge = GeminiAgentBridge()
+
+def json_utf8_response(data_dict, status_code=200):
+    """ASCII 변환 과정을 거치지 않는 UTF-8 전용 JSON Response"""
+    json_str = json.dumps(data_dict, ensure_ascii=False)
+    return Response(json_str, status=status_code, mimetype='application/json; charset=utf-8')
+
+
+# =========================================================
+# Phase 1-L-8
+# Connector Read-only API Helpers
+# =========================================================
+
+def parse_connector_limit(
+    value,
+    default=100,
+    maximum=1000
+):
+    try:
+        limit = int(
+            value
+            if value is not None
+            else default
+        )
+    except (TypeError, ValueError):
+        raise ValueError(
+            "INVALID_LIMIT"
+        )
+
+    if limit < 1:
+        raise ValueError(
+            "INVALID_LIMIT"
+        )
+
+    return min(
+        limit,
+        maximum
+    )
+
+
+def parse_boolean_query(
+    value,
+    default=False
+):
+    if value is None:
+        return bool(default)
+
+    normalized = str(
+        value
+    ).strip().lower()
+
+    if normalized in {
+        "1",
+        "true",
+        "yes",
+        "on"
+    }:
+        return True
+
+    if normalized in {
+        "0",
+        "false",
+        "no",
+        "off"
+    }:
+        return False
+
+    raise ValueError(
+        "INVALID_BOOLEAN_QUERY"
+    )
+
+
+def build_dashboard_snapshot():
+    """
+    Dashboard UI가 한 번에 읽는 통합 운영 Snapshot.
+    """
+
+    observability = (
+        build_observability_snapshot()
+    )
+
+    provider = (
+        bridge.get_provider_metrics()
+    )
+
+    try:
+        from connectors.google_sheets_scheduler import (
+            get_google_sheets_scheduler_state,
+        )
+
+        google_sheets = (
+            get_google_sheets_scheduler_state()
+        )
+
+    except Exception as exc:
+        google_sheets = {
+            "enabled": False,
+            "running": False,
+            "thread_alive": False,
+            "last_ok": False,
+            "last_error": str(exc),
+            "execution_count": 0,
+            "last_retry_count": 0,
+            "interval_seconds": None,
+        }
+
+    try:
+        from connectors.source_health import (
+            register_source_health,
+            list_source_health,
+        )
+
+        register_source_health(
+            "SOURCE_GOOGLE_SHEETS"
+        )
+
+        register_source_health(
+            "SOURCE_REST_API"
+        )
+
+        source_health = (
+            list_source_health()
+        )
+
+    except Exception as exc:
+        source_health = [
+            {
+                "source_id":
+                    "SOURCE_HEALTH_ERROR",
+                "status":
+                    "DEGRADED",
+                "enabled":
+                    False,
+                "success_count":
+                    0,
+                "failure_count":
+                    1,
+                "consecutive_failures":
+                    1,
+                "last_error":
+                    str(exc),
+            }
+        ]
+
+    # -------------------------------------------------
+    # Phase 1-O-8
+    # Persistent Connector Failure History
+    # -------------------------------------------------
+
+    try:
+        from memory_store import memory_store
+
+        connector_failure_rows = (
+            memory_store
+            .list_connector_failure_events(
+                limit=1000
+            )
+        )
+
+        unrecovered_rows = [
+            row
+            for row
+            in connector_failure_rows
+            if not row.get(
+                "recovered"
+            )
+        ]
+
+        recovered_rows = [
+            row
+            for row
+            in connector_failure_rows
+            if row.get(
+                "recovered"
+            )
+        ]
+
+        connector_failure_history = {
+            "total":
+                len(
+                    connector_failure_rows
+                ),
+
+            "unrecovered":
+                len(
+                    unrecovered_rows
+                ),
+
+            "recovered":
+                len(
+                    recovered_rows
+                ),
+
+            "latest_failure":
+                (
+                    connector_failure_rows[0]
+                    if connector_failure_rows
+                    else None
+                ),
+        }
+
+    except Exception as exc:
+        connector_failure_history = {
+            "total": 0,
+            "unrecovered": 0,
+            "recovered": 0,
+            "latest_failure": None,
+            "error": str(exc),
+        }
+
+
+    # -------------------------------------------------
+    # Phase 1-P-9
+    # Production Runtime Dashboard
+    # -------------------------------------------------
+
+    try:
+        from connectors.runtime_lifecycle import (
+            get_runtime_lifecycle_state,
+        )
+
+        production_runtime = (
+            get_runtime_lifecycle_state()
+            or {}
+        )
+
+    except Exception as exc:
+        production_runtime = {
+            "status": "ERROR",
+            "error": str(exc),
+        }
+
+
+    try:
+        from connectors.multi_source_scheduler import (
+            get_multi_source_scheduler_state,
+            LEADER_LOCK_NAME,
+        )
+
+        multi_source_scheduler = (
+            get_multi_source_scheduler_state()
+        )
+
+        leader_lock = (
+            memory_store.get_runtime_lock(
+                LEADER_LOCK_NAME
+            )
+        )
+
+        multi_source_scheduler[
+            "cluster_leader_owner"
+        ] = (
+            leader_lock.get(
+                "owner_id"
+            )
+            if leader_lock
+            else ""
+        )
+
+        multi_source_scheduler[
+            "cluster_leader_present"
+        ] = bool(
+            leader_lock
+        )
+
+    except Exception as exc:
+        multi_source_scheduler = {
+            "enabled": False,
+            "thread_alive": False,
+            "is_leader": False,
+            "cluster_leader_present": False,
+            "cluster_leader_owner": "",
+            "error": str(exc),
+        }
+
+
+    try:
+        from connectors.source_runtime_guard import (
+            get_source_runtime_state,
+        )
+
+        source_runtime_guards = {
+            "SOURCE_GOOGLE_SHEETS":
+                get_source_runtime_state(
+                    "SOURCE_GOOGLE_SHEETS"
+                ),
+
+            "SOURCE_REST_API":
+                get_source_runtime_state(
+                    "SOURCE_REST_API"
+                ),
+        }
+
+    except Exception as exc:
+        source_runtime_guards = {
+            "error": str(exc)
+        }
+
+
+    try:
+        orchestrator_rows = (
+            memory_store
+            .list_orchestrator_runs(
+                limit=1000
+            )
+        )
+
+        latest_run = (
+            orchestrator_rows[0]
+            if orchestrator_rows
+            else None
+        )
+
+        orchestrator_history = {
+            "total_runs":
+                len(
+                    orchestrator_rows
+                ),
+
+            "latest_run":
+                latest_run,
+        }
+
+    except Exception as exc:
+        orchestrator_history = {
+            "total_runs": 0,
+            "latest_run": None,
+            "error": str(exc),
+        }
+
+
+    # -------------------------------------------------
+    # Production Alert Readiness
+    # -------------------------------------------------
+
+    production_alert_items = []
+
+    operational_mode = (
+        observability.get(
+            "health",
+            {}
+        ).get(
+            "operational_mode",
+            ""
+        )
+    )
+
+    lifecycle_status = str(
+        production_runtime.get(
+            "status",
+            "UNKNOWN"
+        )
+    )
+
+    if lifecycle_status.startswith(
+        "BLOCKED"
+    ):
+        production_alert_items.append(
+            {
+                "severity": "CRITICAL",
+                "code":
+                    "RUNTIME_LIFECYCLE_BLOCKED",
+            }
+        )
+
+    if (
+        operational_mode
+        == "SAFE_READ_ONLY"
+    ):
+        production_alert_items.append(
+            {
+                "severity": "CRITICAL",
+                "code":
+                    "SYSTEM_SAFE_READ_ONLY",
+            }
+        )
+
+    scheduler_enabled = bool(
+        multi_source_scheduler.get(
+            "enabled"
+        )
+    )
+
+    if (
+        scheduler_enabled
+        and
+        not multi_source_scheduler.get(
+            "cluster_leader_present"
+        )
+    ):
+        production_alert_items.append(
+            {
+                "severity": "CRITICAL",
+                "code":
+                    "SCHEDULER_LEADER_MISSING",
+            }
+        )
+
+    if (
+        connector_failure_history.get(
+            "unrecovered",
+            0
+        )
+        > 0
+    ):
+        production_alert_items.append(
+            {
+                "severity": "CRITICAL",
+                "code":
+                    "UNRECOVERED_CONNECTOR_FAILURE",
+            }
+        )
+
+    if (
+        scheduler_enabled
+        and
+        not multi_source_scheduler.get(
+            "thread_alive"
+        )
+    ):
+        production_alert_items.append(
+            {
+                "severity": "WARNING",
+                "code":
+                    "SCHEDULER_THREAD_STOPPED",
+            }
+        )
+
+    for source_id, guard in (
+        source_runtime_guards.items()
+        if isinstance(
+            source_runtime_guards,
+            dict
+        )
+        else []
+    ):
+        if (
+            isinstance(
+                guard,
+                dict
+            )
+            and
+            guard.get(
+                "circuit_state"
+            )
+            == "OPEN"
+        ):
+            production_alert_items.append(
+                {
+                    "severity": "WARNING",
+                    "code":
+                        "SOURCE_CIRCUIT_OPEN",
+                    "source_id":
+                        source_id,
+                }
+            )
+
+    latest_run = (
+        orchestrator_history.get(
+            "latest_run"
+        )
+        or {}
+    )
+
+    if latest_run.get(
+        "status"
+    ) in {
+        "FAILED",
+        "PARTIAL",
+    }:
+        production_alert_items.append(
+            {
+                "severity": "WARNING",
+                "code":
+                    "LATEST_ORCHESTRATOR_RUN_"
+                    + latest_run.get(
+                        "status"
+                    ),
+            }
+        )
+
+
+    if any(
+        item.get(
+            "severity"
+        )
+        == "CRITICAL"
+        for item
+        in production_alert_items
+    ):
+        production_alert_status = (
+            "CRITICAL"
+        )
+
+    elif any(
+        item.get(
+            "severity"
+        )
+        == "WARNING"
+        for item
+        in production_alert_items
+    ):
+        production_alert_status = (
+            "WARNING"
+        )
+
+    else:
+        production_alert_status = (
+            "NORMAL"
+        )
+
+
+    production_alerts = {
+        "status":
+            production_alert_status,
+
+        "count":
+            len(
+                production_alert_items
+            ),
+
+        "items":
+            production_alert_items,
+    }
+
+
+    # -------------------------------------------------
+    # Phase 1-R-8
+    # Production Connector Monitoring
+    # -------------------------------------------------
+
+    try:
+        from connectors.production_monitoring import (
+            build_production_connector_monitoring,
+        )
+
+        production_connector_monitoring = (
+            build_production_connector_monitoring()
+        )
+
+    except Exception as exc:
+        production_connector_monitoring = {
+            "ok": False,
+            "status": "CRITICAL",
+            "error": str(exc),
+            "production_sources": {},
+            "unrecovered_failures": 0,
+            "latest_run": None,
+            "alerts": [
+                {
+                    "severity": "CRITICAL",
+                    "code":
+                        "PRODUCTION_MONITORING_ERROR",
+                }
+            ],
+        }
+
+
+    return {
+        "ok": True,
+
+        "dashboard": {
+            "generated_at":
+                observability.get(
+                    "last_updated"
+                ),
+
+            "health":
+                observability.get(
+                    "health",
+                    {}
+                ),
+
+            "approval":
+                observability.get(
+                    "approval",
+                    {}
+                ),
+
+            "memory":
+                observability.get(
+                    "memory",
+                    {}
+                ),
+
+            "persistence":
+                observability.get(
+                    "persistence",
+                    {}
+                ),
+
+            "connectors":
+                observability.get(
+                    "connectors",
+                    {}
+                ),
+
+            "google_sheets":
+                google_sheets,
+
+            "source_health":
+                source_health,
+
+            "failure_recovery":
+                observability.get(
+                    "failure_recovery",
+                    {}
+                ),
+
+            "connector_failure_history":
+                connector_failure_history,
+
+            "production_runtime":
+                production_runtime,
+
+            "multi_source_scheduler":
+                multi_source_scheduler,
+
+            "source_runtime_guards":
+                source_runtime_guards,
+
+            "orchestrator_history":
+                orchestrator_history,
+
+            "production_alerts":
+                production_alerts,
+
+            "production_connector_monitoring":
+                production_connector_monitoring,
+
+            "approval_audit":
+                observability.get(
+                    "approval_audit",
+                    {}
+                ),
+
+            "provider":
+                provider,
+
+            "capabilities":
+                observability.get(
+                    "capabilities",
+                    {}
+                )
+        }
+    }
+
+
+
+
+# =====================================================
+# Phase 1-Q-7
+# Health Check / Readiness Endpoints
+# =====================================================
+
+@app.route(
+    "/health/live",
+    methods=["GET"],
+)
+def health_live():
+    return {
+        "ok": True,
+        "status": "ALIVE",
+    }, 200
+
+
+@app.route(
+    "/health/ready",
+    methods=["GET"],
+)
+def health_ready():
+
+    checks = {}
+
+    ready = True
+
+    # ---------------------------------------------
+    # Database
+    # ---------------------------------------------
+    try:
+        from database_safety import (
+            sqlite_integrity_check,
+        )
+
+        from memory_store import (
+            DB_PATH,
+        )
+
+        db_check = (
+            sqlite_integrity_check(
+                DB_PATH
+            )
+        )
+
+        checks[
+            "database"
+        ] = {
+            "ok":
+                bool(
+                    db_check.get(
+                        "ok"
+                    )
+                ),
+        }
+
+        if not db_check.get(
+            "ok"
+        ):
+            ready = False
+
+    except Exception as exc:
+        checks[
+            "database"
+        ] = {
+            "ok": False,
+            "error":
+                str(exc),
+        }
+
+        ready = False
+
+
+    # ---------------------------------------------
+    # Persistent Runtime Consistency
+    # ---------------------------------------------
+    try:
+        from gemini_bridge import (
+            validate_persistent_runtime_consistency,
+            get_operational_mode,
+        )
+
+        runtime_check = (
+            validate_persistent_runtime_consistency()
+        )
+
+        operational_mode = (
+            get_operational_mode()
+        )
+
+        checks[
+            "runtime"
+        ] = {
+            "ok":
+                bool(
+                    runtime_check.get(
+                        "ok"
+                    )
+                ),
+
+            "operational_mode":
+                operational_mode,
+        }
+
+        if not runtime_check.get(
+            "ok"
+        ):
+            ready = False
+
+        if (
+            operational_mode
+            == "SAFE_READ_ONLY"
+        ):
+            ready = False
+
+    except Exception as exc:
+        checks[
+            "runtime"
+        ] = {
+            "ok": False,
+            "error":
+                str(exc),
+        }
+
+        ready = False
+
+
+    # ---------------------------------------------
+    # Production Lifecycle
+    # ---------------------------------------------
+    try:
+        from connectors.runtime_lifecycle import (
+            get_runtime_lifecycle_state,
+        )
+
+        lifecycle = (
+            get_runtime_lifecycle_state()
+            or {}
+        )
+
+        lifecycle_status = str(
+            lifecycle.get(
+                "status",
+                "UNKNOWN",
+            )
+        )
+
+        lifecycle_ok = (
+            lifecycle_status
+            in {
+                "RUNNING",
+                "STOPPED",
+            }
+        )
+
+        checks[
+            "lifecycle"
+        ] = {
+            "ok":
+                lifecycle_ok,
+
+            "status":
+                lifecycle_status,
+        }
+
+        if not lifecycle_ok:
+            ready = False
+
+    except Exception as exc:
+        checks[
+            "lifecycle"
+        ] = {
+            "ok": False,
+            "error":
+                str(exc),
+        }
+
+        ready = False
+
+
+    # ---------------------------------------------
+    # Final response
+    # ---------------------------------------------
+    payload = {
+        "ok":
+            ready,
+
+        "status":
+            (
+                "READY"
+                if ready
+                else "NOT_READY"
+            ),
+
+        "checks":
+            checks,
+    }
+
+    return (
+        payload,
+        200 if ready else 503,
+    )
+
+
+@app.route('/')
+def index():
+    return render_template('workspace.html')
+
+@app.route('/api/chat', methods=['POST'])
+def chat():
+    data = request.json or {}
+    agent_id = str(data.get('agent_id', '01')).zfill(2)
+    message = str(data.get('message', '')).strip()
+
+    if not message:
+        return json_utf8_response({'reply': '지시사항이 입력되지 않았습니다.', 'status': 'error'}, 400)
+
+    try:
+        reply_text = bridge.chat_with_agent(agent_id, message)
+        return json_utf8_response({
+            'reply': reply_text, 
+            'status': 'success',
+            'memory_logs': get_memory_logs()
+        })
+    except Exception as e:
+        print(f"Server API Error: {e}")
+        return json_utf8_response({'reply': f'[서버 내부 오류]: {str(e)}', 'status': 'error'}, 500)
+
+@app.route(
+    '/api/provider/metrics',
+    methods=['GET']
+)
+def provider_metrics():
+    try:
+        return json_utf8_response(
+            {
+                "ok": True,
+                "provider": (
+                    bridge.get_provider_metrics()
+                )
+            }
+        )
+
+    except Exception as e:
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": (
+                    "PROVIDER_METRICS_FAILED"
+                ),
+                "message": str(e)
+            },
+            500
+        )
+
+
+@app.route(
+    '/api/dashboard',
+    methods=['GET']
+)
+def dashboard():
+    try:
+        return json_utf8_response(
+            build_dashboard_snapshot()
+        )
+
+    except Exception as e:
+        print(
+            "[DASHBOARD_API_ERROR] "
+            + str(e)
+        )
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": (
+                    "DASHBOARD_SNAPSHOT_FAILED"
+                ),
+                "message": str(e)
+            },
+            500
+        )
+
+
+@app.route(
+    '/api/observability',
+    methods=['GET']
+)
+def observability():
+    try:
+        snapshot = (
+            build_observability_snapshot()
+        )
+
+        return json_utf8_response(
+            snapshot
+        )
+
+    except Exception as e:
+        print(
+            "[OBSERVABILITY_API_ERROR] "
+            + str(e)
+        )
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": (
+                    "OBSERVABILITY_SNAPSHOT_FAILED"
+                ),
+                "message": str(e)
+            },
+            500
+        )
+
+
+
+# =========================================================
+# Phase 1-L-8
+# Connector Read-only API Foundation
+# =========================================================
+
+@app.route(
+    '/api/connectors/health',
+    methods=['GET']
+)
+def connector_health_api():
+
+    try:
+
+        return json_utf8_response(
+            {
+                "ok": True,
+                "read_only": True,
+                "connector_health":
+                    get_connector_health_metrics()
+            }
+        )
+
+    except Exception as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    "CONNECTOR_HEALTH_READ_FAILED",
+                "message":
+                    str(e)
+            },
+            500
+        )
+
+
+@app.route(
+    '/api/connectors/sources',
+    methods=['GET']
+)
+def connector_sources_api():
+
+    try:
+
+        enabled_only = (
+            parse_boolean_query(
+                request.args.get(
+                    "enabled_only"
+                ),
+                default=False
+            )
+        )
+
+        sources = (
+            memory_store
+            .list_data_sources(
+                enabled_only=
+                    enabled_only
+            )
+        )
+
+        return json_utf8_response(
+            {
+                "ok": True,
+                "read_only": True,
+                "enabled_only":
+                    enabled_only,
+                "count":
+                    len(sources),
+                "sources":
+                    sources
+            }
+        )
+
+    except ValueError as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    str(e)
+            },
+            400
+        )
+
+    except Exception as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    "CONNECTOR_SOURCE_READ_FAILED",
+                "message":
+                    str(e)
+            },
+            500
+        )
+
+
+@app.route(
+    '/api/connectors/ingestions',
+    methods=['GET']
+)
+def connector_ingestions_api():
+
+    try:
+
+        source_id = str(
+            request.args.get(
+                "source_id",
+                ""
+            )
+        ).strip()
+
+        limit = parse_connector_limit(
+            request.args.get(
+                "limit"
+            )
+        )
+
+        rows = (
+            memory_store
+            .list_raw_ingestion_records(
+                source_id=(
+                    source_id
+                    if source_id
+                    else None
+                ),
+                limit=limit
+            )
+        )
+
+        return json_utf8_response(
+            {
+                "ok": True,
+                "read_only": True,
+                "source_id":
+                    source_id,
+                "limit":
+                    limit,
+                "count":
+                    len(rows),
+                "ingestions":
+                    rows
+            }
+        )
+
+    except ValueError as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    str(e)
+            },
+            400
+        )
+
+    except Exception as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    "CONNECTOR_INGESTION_READ_FAILED",
+                "message":
+                    str(e)
+            },
+            500
+        )
+
+
+@app.route(
+    '/api/connectors/batches',
+    methods=['GET']
+)
+def connector_batches_api():
+
+    try:
+
+        source_id = str(
+            request.args.get(
+                "source_id",
+                ""
+            )
+        ).strip()
+
+        limit = parse_connector_limit(
+            request.args.get(
+                "limit"
+            )
+        )
+
+        rows = (
+            memory_store
+            .list_ingestion_batches(
+                source_id=(
+                    source_id
+                    if source_id
+                    else None
+                ),
+                limit=limit
+            )
+        )
+
+        return json_utf8_response(
+            {
+                "ok": True,
+                "read_only": True,
+                "source_id":
+                    source_id,
+                "limit":
+                    limit,
+                "count":
+                    len(rows),
+                "batches":
+                    rows
+            }
+        )
+
+    except ValueError as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    str(e)
+            },
+            400
+        )
+
+    except Exception as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    "CONNECTOR_BATCH_READ_FAILED",
+                "message":
+                    str(e)
+            },
+            500
+        )
+
+
+@app.route(
+    '/api/connectors/provenance',
+    methods=['GET']
+)
+def connector_provenance_api():
+
+    try:
+
+        ingestion_id = str(
+            request.args.get(
+                "ingestion_id",
+                ""
+            )
+        ).strip()
+
+        fact_id = str(
+            request.args.get(
+                "fact_id",
+                ""
+            )
+        ).strip()
+
+        fact_version_raw = (
+            request.args.get(
+                "fact_version"
+            )
+        )
+
+        # 둘 중 하나의 조회 축은 반드시 필요
+        if (
+            not ingestion_id
+            and
+            not fact_id
+        ):
+            return json_utf8_response(
+                {
+                    "ok": False,
+                    "error":
+                        "PROVENANCE_QUERY_REQUIRED",
+                    "required_one_of": [
+                        "ingestion_id",
+                        "fact_id"
+                    ]
+                },
+                400
+            )
+
+        # ambiguous query 차단
+        if (
+            ingestion_id
+            and fact_id
+        ):
+            return json_utf8_response(
+                {
+                    "ok": False,
+                    "error":
+                        "PROVENANCE_QUERY_AMBIGUOUS"
+                },
+                400
+            )
+
+        if ingestion_id:
+
+            rows = (
+                memory_store
+                .list_ingestion_provenance(
+                    ingestion_id
+                )
+            )
+
+            query = {
+                "type":
+                    "ingestion",
+                "ingestion_id":
+                    ingestion_id
+            }
+
+        else:
+
+            fact_version = None
+
+            if (
+                fact_version_raw
+                is not None
+                and
+                str(
+                    fact_version_raw
+                ).strip()
+                != ""
+            ):
+                try:
+                    fact_version = int(
+                        fact_version_raw
+                    )
+                except ValueError:
+                    raise ValueError(
+                        "INVALID_FACT_VERSION"
+                    )
+
+                if fact_version < 1:
+                    raise ValueError(
+                        "INVALID_FACT_VERSION"
+                    )
+
+            rows = (
+                memory_store
+                .list_fact_provenance(
+                    fact_id,
+                    fact_version
+                )
+            )
+
+            query = {
+                "type":
+                    "fact",
+                "fact_id":
+                    fact_id,
+                "fact_version":
+                    fact_version
+            }
+
+        return json_utf8_response(
+            {
+                "ok": True,
+                "read_only": True,
+                "query":
+                    query,
+                "count":
+                    len(rows),
+                "provenance":
+                    rows
+            }
+        )
+
+    except ValueError as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    str(e)
+            },
+            400
+        )
+
+    except Exception as e:
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error":
+                    "CONNECTOR_PROVENANCE_READ_FAILED",
+                "message":
+                    str(e)
+            },
+            500
+        )
+
+
+@app.route('/api/memory/clear', methods=['POST'])
+def reset_memory():
+    msg = clear_memory_logs()
+    return json_utf8_response({'message': msg, 'status': 'success'})
+
+if __name__ == '__main__':
+    import os
+
+    from dotenv import load_dotenv
+
+    load_dotenv(
+        dotenv_path=".env"
+    )
+
+    # -----------------------------------------------------
+    # Phase 1-M-9
+    # Flask debug reloader safety
+    #
+    # debug=True starts a parent reloader process and
+    # a child application process.
+    #
+    # Background scheduler must start only in the child.
+    # -----------------------------------------------------
+
+    is_reloader_child = (
+        os.environ.get(
+            "WERKZEUG_RUN_MAIN"
+        )
+        == "true"
+    )
+
+    if is_reloader_child:
+
+        from connectors.runtime_lifecycle import (
+            startup_runtime,
+        )
+
+        runtime_start = (
+            startup_runtime()
+        )
+
+        print(
+            "[PRODUCTION_RUNTIME_STARTUP]",
+            runtime_start
+        )
+
+    else:
+        print(
+            "[PRODUCTION_RUNTIME_GUARD]"
+            " reloader_parent_skip=True"
+        )
+
+    from app_config import (
+        get_app_config,
+    )
+
+    app_config = (
+        get_app_config()
+    )
+
+    app.config[
+        "TESTING"
+    ] = app_config[
+        "testing"
+    ]
+
+    app.run(
+        host=app_config[
+            "host"
+        ],
+        port=app_config[
+            "port"
+        ],
+        debug=app_config[
+            "debug"
+        ],
+        threaded=True,
+    )

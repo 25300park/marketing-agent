@@ -1,0 +1,4822 @@
+# -*- coding: utf-8 -*-
+
+import json
+import sqlite3
+from pathlib import Path
+from datetime import datetime, timezone
+
+
+BASE_DIR = Path(__file__).resolve().parent
+DB_PATH = BASE_DIR / "marketing_agent_memory.db"
+
+
+class MemoryStore:
+    """
+    MRHOMES Marketing Agent persistent memory store.
+
+    Phase 1-D:
+    - Shared Memory logs
+    - Approval history
+    - Runtime approval state
+    """
+
+    def __init__(self, db_path=None):
+        self.db_path = Path(db_path) if db_path else DB_PATH
+        self._initialize()
+
+    # =====================================================
+    # Connection
+    # =====================================================
+
+    def _connect(self):
+        conn = sqlite3.connect(
+            str(self.db_path),
+            timeout=10
+        )
+
+        conn.row_factory = sqlite3.Row
+
+        # SQLite durability / concurrency basics
+        conn.execute("PRAGMA journal_mode=WAL")
+        conn.execute("PRAGMA foreign_keys=ON")
+        conn.execute("PRAGMA busy_timeout=5000")
+
+        return conn
+
+    def _now(self):
+        return datetime.now(timezone.utc).isoformat()
+
+    # =====================================================
+    # Schema
+    # =====================================================
+
+    def _initialize(self):
+        with self._connect() as conn:
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS shared_memory_logs (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    agent_id TEXT NOT NULL,
+                    agent_name TEXT NOT NULL,
+
+                    instruction TEXT NOT NULL DEFAULT '',
+                    raw_response TEXT NOT NULL DEFAULT '',
+                    summary TEXT NOT NULL DEFAULT '',
+
+                    facts_json TEXT NOT NULL DEFAULT '[]',
+                    decisions_json TEXT NOT NULL DEFAULT '[]',
+
+                    handoff TEXT NOT NULL DEFAULT '',
+
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS approval_events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    event_type TEXT NOT NULL,
+                    actor TEXT NOT NULL,
+                    status TEXT NOT NULL,
+
+                    reason TEXT NOT NULL DEFAULT '',
+                    note TEXT NOT NULL DEFAULT '',
+
+                    recorded_at TEXT NOT NULL
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS content_objects (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    content_id TEXT NOT NULL,
+                    content_version INTEGER NOT NULL,
+
+                    content_body TEXT NOT NULL,
+                    content_hash TEXT NOT NULL,
+                    hash_algorithm TEXT NOT NULL DEFAULT 'SHA-256',
+
+                    created_by TEXT NOT NULL DEFAULT '',
+                    created_at TEXT NOT NULL,
+
+                    status TEXT NOT NULL DEFAULT 'DRAFT',
+
+                    UNIQUE(
+                        content_id,
+                        content_version
+                    )
+                )
+                """
+            )
+
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS fact_versions (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    fact_id TEXT NOT NULL,
+                    fact_version INTEGER NOT NULL,
+
+                    fact_key TEXT NOT NULL,
+                    fact_value TEXT NOT NULL,
+
+                    fact_hash TEXT NOT NULL,
+                    hash_algorithm TEXT NOT NULL DEFAULT 'SHA-256',
+
+                    source_type TEXT,
+                    source_ref TEXT,
+                    verification_status TEXT,
+
+                    status TEXT NOT NULL DEFAULT 'CURRENT',
+
+                    created_by TEXT,
+                    created_at TEXT NOT NULL,
+
+                    UNIQUE(
+                        fact_id,
+                        fact_version
+                    )
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_fact_versions_fact_id
+                ON fact_versions(fact_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_fact_versions_hash
+                ON fact_versions(fact_hash)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_fact_versions_status
+                ON fact_versions(status)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_content_objects_content_id
+                ON content_objects(content_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_content_objects_hash
+                ON content_objects(content_hash)
+                """
+            )
+
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS content_fact_bindings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    content_id TEXT NOT NULL,
+                    content_version INTEGER NOT NULL,
+
+                    fact_id TEXT NOT NULL,
+                    fact_version INTEGER NOT NULL,
+                    fact_hash TEXT NOT NULL,
+
+                    bound_at TEXT NOT NULL,
+
+                    UNIQUE(
+                        content_id,
+                        content_version,
+                        fact_id,
+                        fact_version
+                    )
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_content_fact_bindings_content
+                ON content_fact_bindings(
+                    content_id,
+                    content_version
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_content_fact_bindings_fact
+                ON content_fact_bindings(
+                    fact_id,
+                    fact_version
+                )
+                """
+            )
+
+            # =================================================
+            # Phase 1-L-2 Source Registry Persistence
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS data_sources (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    source_id TEXT NOT NULL UNIQUE,
+                    source_name TEXT NOT NULL,
+                    source_type TEXT NOT NULL,
+
+                    source_uri TEXT NOT NULL DEFAULT '',
+                    trust_level TEXT NOT NULL DEFAULT 'PROVIDED',
+
+                    verification_required INTEGER NOT NULL DEFAULT 1,
+                    enabled INTEGER NOT NULL DEFAULT 1,
+
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
+
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_data_sources_type
+                ON data_sources(source_type)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_data_sources_enabled
+                ON data_sources(enabled)
+                """
+            )
+
+            # =================================================
+            # Phase 1-L-3 Raw Ingestion Records
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS raw_ingestion_records (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    ingestion_id TEXT NOT NULL UNIQUE,
+
+                    connector_id TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
+
+                    external_record_id TEXT NOT NULL,
+                    source_reference TEXT NOT NULL DEFAULT '',
+
+                    payload_json TEXT NOT NULL,
+                    payload_hash TEXT NOT NULL,
+                    hash_algorithm TEXT NOT NULL DEFAULT 'SHA-256',
+
+                    verification_status TEXT NOT NULL DEFAULT 'PROVIDED',
+
+                    retrieved_at TEXT NOT NULL,
+                    ingested_at TEXT NOT NULL,
+
+                    UNIQUE(
+                        source_id,
+                        external_record_id,
+                        payload_hash
+                    ),
+
+                    FOREIGN KEY(source_id)
+                        REFERENCES data_sources(source_id)
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_raw_ingestion_source
+                ON raw_ingestion_records(source_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_raw_ingestion_connector
+                ON raw_ingestion_records(connector_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_raw_ingestion_external
+                ON raw_ingestion_records(
+                    source_id,
+                    external_record_id
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_raw_ingestion_hash
+                ON raw_ingestion_records(payload_hash)
+                """
+            )
+
+            # =================================================
+            # Phase 1-L-4 Fact Provenance Bindings
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS fact_provenance_bindings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    ingestion_id TEXT NOT NULL,
+
+                    fact_id TEXT NOT NULL,
+                    fact_version INTEGER NOT NULL,
+
+                    source_id TEXT NOT NULL,
+                    payload_hash TEXT NOT NULL,
+                    fact_hash TEXT NOT NULL,
+
+                    verification_status TEXT NOT NULL,
+
+                    verified_by TEXT NOT NULL DEFAULT '',
+                    verification_note TEXT NOT NULL DEFAULT '',
+
+                    bound_at TEXT NOT NULL,
+
+                    UNIQUE(
+                        ingestion_id,
+                        fact_id,
+                        fact_version
+                    ),
+
+                    FOREIGN KEY(ingestion_id)
+                        REFERENCES raw_ingestion_records(ingestion_id),
+
+                    FOREIGN KEY(source_id)
+                        REFERENCES data_sources(source_id)
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_fact_provenance_fact
+                ON fact_provenance_bindings(
+                    fact_id,
+                    fact_version
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_fact_provenance_ingestion
+                ON fact_provenance_bindings(
+                    ingestion_id
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_fact_provenance_source
+                ON fact_provenance_bindings(
+                    source_id
+                )
+                """
+            )
+
+            # =================================================
+            # Phase 1-L-6 Atomic Ingestion Batches
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS ingestion_batches (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    batch_id TEXT NOT NULL UNIQUE,
+
+                    connector_id TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
+
+                    batch_hash TEXT NOT NULL,
+                    hash_algorithm TEXT NOT NULL DEFAULT 'SHA-256',
+
+                    record_count INTEGER NOT NULL,
+                    inserted_count INTEGER NOT NULL DEFAULT 0,
+                    idempotent_count INTEGER NOT NULL DEFAULT 0,
+
+                    status TEXT NOT NULL DEFAULT 'COMMITTED',
+
+                    created_at TEXT NOT NULL,
+                    committed_at TEXT NOT NULL,
+
+                    UNIQUE(
+                        connector_id,
+                        source_id,
+                        batch_hash
+                    ),
+
+                    FOREIGN KEY(source_id)
+                        REFERENCES data_sources(source_id)
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_ingestion_batches_source
+                ON ingestion_batches(source_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_ingestion_batches_connector
+                ON ingestion_batches(connector_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_ingestion_batches_hash
+                ON ingestion_batches(batch_hash)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS connector_failure_events (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+
+                    event_id TEXT NOT NULL UNIQUE,
+
+                    connector_id TEXT NOT NULL,
+                    source_id TEXT NOT NULL,
+
+                    failure_code TEXT NOT NULL,
+                    failure_message TEXT NOT NULL DEFAULT '',
+                    failure_category TEXT NOT NULL DEFAULT '',
+                    failure_stage TEXT NOT NULL DEFAULT '',
+
+                    occurred_at TEXT NOT NULL,
+
+                    recovered INTEGER NOT NULL DEFAULT 0,
+                    recovered_at TEXT,
+                    recovery_note TEXT NOT NULL DEFAULT ''
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_connector_failure_events_connector
+                ON connector_failure_events(
+                    connector_id
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_connector_failure_events_source
+                ON connector_failure_events(
+                    source_id
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_connector_failure_events_recovered
+                ON connector_failure_events(
+                    recovered
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS orchestrator_run_history (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    run_id TEXT NOT NULL UNIQUE,
+                    trigger_type TEXT NOT NULL,
+                    owner_id TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL,
+                    started_at TEXT NOT NULL,
+                    finished_at TEXT,
+                    source_count INTEGER NOT NULL DEFAULT 0,
+                    successful_sources INTEGER NOT NULL DEFAULT 0,
+                    failed_sources INTEGER NOT NULL DEFAULT 0,
+                    skipped_sources INTEGER NOT NULL DEFAULT 0,
+                    auto_verified INTEGER NOT NULL DEFAULT 0,
+                    results_json TEXT NOT NULL DEFAULT '{}',
+                    error TEXT NOT NULL DEFAULT ''
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_orchestrator_run_history_started
+                ON orchestrator_run_history(started_at)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_orchestrator_run_history_status
+                ON orchestrator_run_history(status)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS runtime_locks (
+                    lock_name TEXT PRIMARY KEY,
+                    owner_id TEXT NOT NULL,
+                    acquired_at REAL NOT NULL,
+                    heartbeat_at REAL NOT NULL,
+                    expires_at REAL NOT NULL
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_runtime_locks_expires
+                ON runtime_locks(expires_at)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS runtime_state (
+                    state_key TEXT PRIMARY KEY,
+                    state_value_json TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_memory_agent_id
+                ON shared_memory_logs(agent_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_memory_created_at
+                ON shared_memory_logs(created_at)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_approval_event_type
+                ON approval_events(event_type)
+                """
+            )
+
+            # =================================================
+            # Phase 1-F Memory Scope Migration
+            # =================================================
+
+            memory_columns = {
+                row["name"]
+                for row in conn.execute(
+                    """
+                    PRAGMA table_info(shared_memory_logs)
+                    """
+                ).fetchall()
+            }
+
+            if "project_id" not in memory_columns:
+                conn.execute(
+                    """
+                    ALTER TABLE shared_memory_logs
+                    ADD COLUMN project_id TEXT
+                    NOT NULL
+                    DEFAULT 'MRHOMES_MARKETING'
+                    """
+                )
+
+            if "session_id" not in memory_columns:
+                conn.execute(
+                    """
+                    ALTER TABLE shared_memory_logs
+                    ADD COLUMN session_id TEXT
+                    NOT NULL
+                    DEFAULT 'LEGACY'
+                    """
+                )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_memory_project_id
+                ON shared_memory_logs(project_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_memory_session_id
+                ON shared_memory_logs(session_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_memory_project_session
+                ON shared_memory_logs(
+                    project_id,
+                    session_id
+                )
+                """
+            )
+
+            conn.commit()
+
+    # =====================================================
+    # Shared Memory
+    # =====================================================
+
+    def add_memory_log(self, log):
+        created_at = self._now()
+
+        facts = log.get("facts", [])
+        decisions = log.get("decisions", [])
+
+        with self._connect() as conn:
+
+            cursor = conn.execute(
+                """
+                INSERT INTO shared_memory_logs (
+                    agent_id,
+                    agent_name,
+                    instruction,
+                    raw_response,
+                    summary,
+                    facts_json,
+                    decisions_json,
+                    handoff,
+                    created_at,
+                    project_id,
+                    session_id
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    str(log.get("agent_id", "")),
+                    str(log.get("agent_name", "")),
+                    str(log.get("instruction", "")),
+                    str(
+                        log.get(
+                            "raw_response",
+                            log.get("response", "")
+                        )
+                    ),
+                    str(log.get("summary", "")),
+                    json.dumps(
+                        facts,
+                        ensure_ascii=False
+                    ),
+                    json.dumps(
+                        decisions,
+                        ensure_ascii=False
+                    ),
+                    str(log.get("handoff", "")),
+                    created_at,
+                    str(
+                        log.get(
+                            "project_id",
+                            "MRHOMES_MARKETING"
+                        )
+                    ),
+                    str(
+                        log.get(
+                            "session_id",
+                            "LEGACY"
+                        )
+                    )
+                )
+            )
+
+            conn.commit()
+
+            return cursor.lastrowid
+
+    def get_memory_logs(
+        self,
+        limit=None,
+        project_id=None,
+        session_id=None,
+        agent_id=None,
+        agent_ids=None
+    ):
+        """
+        Shared Memory 조회.
+
+        project_id 지정:
+            해당 Project만 조회
+
+        session_id 지정:
+            해당 Session만 조회
+
+        둘 다 지정:
+            정확한 Project + Session Scope 조회
+
+        아무 Scope도 지정하지 않으면
+            기존 호환성을 위해 전체 로그 조회
+        """
+
+        conditions = []
+        params = []
+
+        if project_id is not None:
+            conditions.append(
+                "project_id = ?"
+            )
+            params.append(
+                str(project_id)
+            )
+
+        if session_id is not None:
+            conditions.append(
+                "session_id = ?"
+            )
+            params.append(
+                str(session_id)
+            )
+
+        # =================================================
+        # Agent Filter
+        # =================================================
+
+        if agent_id is not None:
+            conditions.append(
+                "agent_id = ?"
+            )
+            params.append(
+                str(agent_id)
+            )
+
+        if agent_ids is not None:
+
+            normalized_agent_ids = [
+                str(value)
+                for value in agent_ids
+            ]
+
+            if normalized_agent_ids:
+
+                placeholders = ",".join(
+                    "?"
+                    for _ in normalized_agent_ids
+                )
+
+                conditions.append(
+                    f"agent_id IN ({placeholders})"
+                )
+
+                params.extend(
+                    normalized_agent_ids
+                )
+
+            else:
+                # 빈 agent_ids는 결과 0건
+                conditions.append("1 = 0")
+
+        where_clause = ""
+
+        if conditions:
+            where_clause = (
+                "WHERE "
+                + " AND ".join(conditions)
+            )
+
+        if limit is None:
+
+            sql = f"""
+                SELECT *
+                FROM shared_memory_logs
+                {where_clause}
+                ORDER BY id ASC
+            """
+
+        else:
+
+            sql = f"""
+                SELECT *
+                FROM (
+                    SELECT *
+                    FROM shared_memory_logs
+                    {where_clause}
+                    ORDER BY id DESC
+                    LIMIT ?
+                )
+                ORDER BY id ASC
+            """
+
+            params.append(
+                int(limit)
+            )
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                sql,
+                tuple(params)
+            ).fetchall()
+
+        result = []
+
+        for row in rows:
+
+            try:
+                facts = json.loads(
+                    row["facts_json"] or "[]"
+                )
+            except Exception:
+                facts = []
+
+            try:
+                decisions = json.loads(
+                    row["decisions_json"] or "[]"
+                )
+            except Exception:
+                decisions = []
+
+            result.append({
+                "db_id": row["id"],
+
+                "project_id": row[
+                    "project_id"
+                ],
+                "session_id": row[
+                    "session_id"
+                ],
+
+                "agent_id": row[
+                    "agent_id"
+                ],
+                "agent_name": row[
+                    "agent_name"
+                ],
+                "instruction": row[
+                    "instruction"
+                ],
+                "raw_response": row[
+                    "raw_response"
+                ],
+                "summary": row[
+                    "summary"
+                ],
+                "facts": facts,
+                "decisions": decisions,
+                "handoff": row[
+                    "handoff"
+                ],
+                "created_at": row[
+                    "created_at"
+                ],
+
+                # Legacy compatibility
+                "response": row[
+                    "raw_response"
+                ]
+            })
+
+        return result
+
+
+    # =====================================================
+    # Approval History
+    # =====================================================
+
+    def add_approval_event(self, event):
+
+        recorded_at = (
+            event.get("recorded_at")
+            or self._now()
+        )
+
+        with self._connect() as conn:
+
+            cursor = conn.execute(
+                """
+                INSERT INTO approval_events (
+                    event_type,
+                    actor,
+                    status,
+                    reason,
+                    note,
+                    recorded_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    str(event.get("event_type", "")),
+                    str(event.get("actor", "")),
+                    str(event.get("status", "")),
+                    str(event.get("reason", "")),
+                    str(event.get("note", "")),
+                    str(recorded_at)
+                )
+            )
+
+            conn.commit()
+
+            return cursor.lastrowid
+
+    def get_approval_events(self):
+        with self._connect() as conn:
+
+            rows = conn.execute(
+                """
+                SELECT *
+                FROM approval_events
+                ORDER BY id ASC
+                """
+            ).fetchall()
+
+        return [
+            {
+                "db_id": row["id"],
+                "event_type": row["event_type"],
+                "actor": row["actor"],
+                "status": row["status"],
+                "reason": row["reason"],
+                "note": row["note"],
+                "recorded_at": row["recorded_at"]
+            }
+            for row in rows
+        ]
+
+    # =====================================================
+    # Content Objects
+    # =====================================================
+
+    def add_fact_version(
+        self,
+        fact
+    ):
+        required_fields = [
+            "fact_id",
+            "fact_version",
+            "fact_key",
+            "fact_value",
+            "fact_hash",
+            "created_at"
+        ]
+
+        for field in required_fields:
+            if field not in fact:
+                raise ValueError(
+                    f"Missing fact version field: {field}"
+                )
+
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                INSERT INTO fact_versions (
+                    fact_id,
+                    fact_version,
+                    fact_key,
+                    fact_value,
+                    fact_hash,
+                    hash_algorithm,
+                    source_type,
+                    source_ref,
+                    verification_status,
+                    status,
+                    created_by,
+                    created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    str(fact["fact_id"]),
+                    int(fact["fact_version"]),
+                    str(fact["fact_key"]),
+                    str(fact["fact_value"]),
+                    str(fact["fact_hash"]),
+                    str(
+                        fact.get(
+                            "hash_algorithm",
+                            "SHA-256"
+                        )
+                    ),
+                    str(fact.get("source_type", "")),
+                    str(fact.get("source_ref", "")),
+                    str(
+                        fact.get(
+                            "verification_status",
+                            ""
+                        )
+                    ),
+                    str(fact.get("status", "CURRENT")),
+                    str(fact.get("created_by", "SYSTEM")),
+                    str(fact["created_at"])
+                )
+            )
+
+            conn.commit()
+
+            return cursor.lastrowid
+
+
+    def get_fact_version(
+        self,
+        fact_id,
+        version=None
+    ):
+        with self._connect() as conn:
+
+            if version is None:
+                row = conn.execute(
+                    """
+                    SELECT *
+                    FROM fact_versions
+                    WHERE fact_id = ?
+                    ORDER BY fact_version DESC
+                    LIMIT 1
+                    """,
+                    (
+                        str(fact_id),
+                    )
+                ).fetchone()
+
+            else:
+                row = conn.execute(
+                    """
+                    SELECT *
+                    FROM fact_versions
+                    WHERE fact_id = ?
+                      AND fact_version = ?
+                    LIMIT 1
+                    """,
+                    (
+                        str(fact_id),
+                        int(version)
+                    )
+                ).fetchone()
+
+        if row is None:
+            return None
+
+        return dict(row)
+
+
+    def list_fact_versions(
+        self,
+        fact_id
+    ):
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT *
+                FROM fact_versions
+                WHERE fact_id = ?
+                ORDER BY fact_version ASC
+                """,
+                (
+                    str(fact_id),
+                )
+            ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+
+    def validate_fact_base_version(
+        self,
+        fact_id,
+        base_version
+    ):
+        """
+        수정 작업이 시작된 기준 Fact Version이
+        현재 최신 Version과 동일한지 확인한다.
+        """
+
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT MAX(fact_version)
+                    AS latest_version
+                FROM fact_versions
+                WHERE fact_id = ?
+                """,
+                (
+                    str(fact_id),
+                )
+            ).fetchone()
+
+        latest_version = (
+            int(row["latest_version"])
+            if (
+                row is not None
+                and row["latest_version"] is not None
+            )
+            else None
+        )
+
+        base_version = int(base_version)
+
+        return {
+            "fact_id": str(fact_id),
+            "base_version": base_version,
+            "latest_version": latest_version,
+            "is_stale": (
+                latest_version is not None
+                and base_version != latest_version
+            ),
+            "is_current": (
+                latest_version is not None
+                and base_version == latest_version
+            )
+        }
+
+
+    def add_fact_version_as_current(
+        self,
+        fact,
+        base_version=None
+    ):
+        """
+        새 Fact Version을 CURRENT로 저장하고
+        기존 CURRENT를 SUPERSEDED로 전환한다.
+
+        두 작업은 하나의 SQLite transaction에서 처리한다.
+        """
+
+        required_fields = [
+            "fact_id",
+            "fact_version",
+            "fact_key",
+            "fact_value",
+            "fact_hash",
+            "created_at"
+        ]
+
+        for field in required_fields:
+            if field not in fact:
+                raise ValueError(
+                    f"Missing fact version field: {field}"
+                )
+
+        fact_id = str(
+            fact["fact_id"]
+        )
+
+        fact_version = int(
+            fact["fact_version"]
+        )
+
+        with self._connect() as conn:
+
+            latest_row = conn.execute(
+                """
+                SELECT MAX(fact_version)
+                    AS latest_version
+                FROM fact_versions
+                WHERE fact_id = ?
+                """,
+                (
+                    fact_id,
+                )
+            ).fetchone()
+
+            latest_version = (
+                int(latest_row["latest_version"])
+                if (
+                    latest_row is not None
+                    and latest_row["latest_version"]
+                    is not None
+                )
+                else None
+            )
+
+            if (
+                base_version is not None
+                and latest_version is not None
+                and int(base_version)
+                != latest_version
+            ):
+                raise ValueError(
+                    "STALE_FACT_BASE_VERSION: "
+                    f"base={int(base_version)}, "
+                    f"latest={latest_version}"
+                )
+
+            current = conn.execute(
+                """
+                SELECT *
+                FROM fact_versions
+                WHERE fact_id = ?
+                  AND status = 'CURRENT'
+                ORDER BY fact_version DESC
+                LIMIT 1
+                """,
+                (
+                    fact_id,
+                )
+            ).fetchone()
+
+            if current is not None:
+
+                current_version = int(
+                    current["fact_version"]
+                )
+
+                if fact_version <= current_version:
+                    raise ValueError(
+                        "New fact_version must be greater "
+                        "than current fact_version"
+                    )
+
+            # 기존 CURRENT 상태만 lifecycle 변경
+            conn.execute(
+                """
+                UPDATE fact_versions
+                SET status = 'SUPERSEDED'
+                WHERE fact_id = ?
+                  AND status = 'CURRENT'
+                """,
+                (
+                    fact_id,
+                )
+            )
+
+            cursor = conn.execute(
+                """
+                INSERT INTO fact_versions (
+                    fact_id,
+                    fact_version,
+                    fact_key,
+                    fact_value,
+                    fact_hash,
+                    hash_algorithm,
+                    source_type,
+                    source_ref,
+                    verification_status,
+                    status,
+                    created_by,
+                    created_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    fact_id,
+                    fact_version,
+                    str(fact["fact_key"]),
+                    str(fact["fact_value"]),
+                    str(fact["fact_hash"]),
+                    str(
+                        fact.get(
+                            "hash_algorithm",
+                            "SHA-256"
+                        )
+                    ),
+                    str(
+                        fact.get(
+                            "source_type",
+                            ""
+                        )
+                    ),
+                    str(
+                        fact.get(
+                            "source_ref",
+                            ""
+                        )
+                    ),
+                    str(
+                        fact.get(
+                            "verification_status",
+                            ""
+                        )
+                    ),
+                    "CURRENT",
+                    str(
+                        fact.get(
+                            "created_by",
+                            "SYSTEM"
+                        )
+                    ),
+                    str(
+                        fact["created_at"]
+                    )
+                )
+            )
+
+            conn.commit()
+
+            return cursor.lastrowid
+
+
+    def get_current_fact_version(
+        self,
+        fact_id
+    ):
+        """
+        현재 CURRENT 상태인 Fact Version 반환.
+        """
+
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM fact_versions
+                WHERE fact_id = ?
+                  AND status = 'CURRENT'
+                ORDER BY fact_version DESC
+                LIMIT 1
+                """,
+                (
+                    str(fact_id),
+                )
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return dict(row)
+
+
+    def get_current_content_object(
+        self,
+        content_id
+    ):
+        """
+        현재 CURRENT 상태인 Content Version 반환.
+        """
+
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM content_objects
+                WHERE content_id = ?
+                  AND status = 'CURRENT'
+                ORDER BY content_version DESC
+                LIMIT 1
+                """,
+                (
+                    str(content_id),
+                )
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        return {
+            "db_id": row["id"],
+            "content_id": row["content_id"],
+            "content_version": row[
+                "content_version"
+            ],
+            "content_body": row[
+                "content_body"
+            ],
+            "content_hash": row[
+                "content_hash"
+            ],
+            "hash_algorithm": row[
+                "hash_algorithm"
+            ],
+            "created_by": row[
+                "created_by"
+            ],
+            "created_at": row[
+                "created_at"
+            ],
+            "status": row["status"]
+        }
+
+
+    def get_next_content_version(
+        self,
+        content_id
+    ):
+        """
+        해당 content_id의 다음 Version 번호 반환.
+
+        기존 Version이 없으면 1.
+        """
+
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT MAX(content_version)
+                    AS max_version
+                FROM content_objects
+                WHERE content_id = ?
+                """,
+                (
+                    str(content_id),
+                )
+            ).fetchone()
+
+        if (
+            row is None
+            or row["max_version"] is None
+        ):
+            return 1
+
+        return (
+            int(row["max_version"])
+            + 1
+        )
+
+
+    def bind_fact_to_content_version(
+        self,
+        content_id,
+        content_version,
+        fact_id,
+        fact_version
+    ):
+        """
+        특정 Content Version과
+        특정 Fact Version을 immutable하게 Binding한다.
+
+        Binding 시점의 fact_hash를 함께 저장한다.
+        """
+
+        content_id = str(content_id)
+        fact_id = str(fact_id)
+
+        content_version = int(
+            content_version
+        )
+
+        fact_version = int(
+            fact_version
+        )
+
+        with self._connect() as conn:
+
+            content = conn.execute(
+                """
+                SELECT *
+                FROM content_objects
+                WHERE content_id = ?
+                  AND content_version = ?
+                LIMIT 1
+                """,
+                (
+                    content_id,
+                    content_version
+                )
+            ).fetchone()
+
+            if content is None:
+                raise ValueError(
+                    "Content version not found"
+                )
+
+            fact = conn.execute(
+                """
+                SELECT *
+                FROM fact_versions
+                WHERE fact_id = ?
+                  AND fact_version = ?
+                LIMIT 1
+                """,
+                (
+                    fact_id,
+                    fact_version
+                )
+            ).fetchone()
+
+            if fact is None:
+                raise ValueError(
+                    "Fact version not found"
+                )
+
+            # IDEMPOTENT_FACT_BINDING
+            existing = conn.execute(
+                """
+                SELECT id
+                FROM content_fact_bindings
+                WHERE content_id = ?
+                  AND content_version = ?
+                  AND fact_id = ?
+                  AND fact_version = ?
+                LIMIT 1
+                """,
+                (
+                    content_id,
+                    content_version,
+                    fact_id,
+                    fact_version
+                )
+            ).fetchone()
+
+            if existing is not None:
+                return {
+                    "idempotent": True,
+                    "db_id": int(existing["id"])
+                }
+
+            cursor = conn.execute(
+                """
+                INSERT INTO content_fact_bindings (
+                    content_id,
+                    content_version,
+                    fact_id,
+                    fact_version,
+                    fact_hash,
+                    bound_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    content_id,
+                    content_version,
+                    fact_id,
+                    fact_version,
+                    str(
+                        fact["fact_hash"]
+                    ),
+                    self._now()
+                )
+            )
+
+            conn.commit()
+
+            return {
+                "idempotent": False,
+                "db_id": cursor.lastrowid
+            }
+
+
+    def list_content_fact_bindings(
+        self,
+        content_id,
+        content_version
+    ):
+        """
+        특정 Content Version이 참조한
+        전체 Fact Version Binding 조회.
+        """
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT *
+                FROM content_fact_bindings
+                WHERE content_id = ?
+                  AND content_version = ?
+                ORDER BY id ASC
+                """,
+                (
+                    str(content_id),
+                    int(content_version)
+                )
+            ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+
+    def validate_content_fact_bindings(
+        self,
+        content_id,
+        content_version
+    ):
+        """
+        Binding 시 저장된 fact_hash와
+        현재 DB의 해당 Fact Version Hash가
+        동일한지 검증한다.
+        """
+
+        bindings = (
+            self.list_content_fact_bindings(
+                content_id,
+                content_version
+            )
+        )
+
+        results = []
+
+        with self._connect() as conn:
+
+            for binding in bindings:
+
+                fact = conn.execute(
+                    """
+                    SELECT *
+                    FROM fact_versions
+                    WHERE fact_id = ?
+                      AND fact_version = ?
+                    LIMIT 1
+                    """,
+                    (
+                        binding["fact_id"],
+                        binding["fact_version"]
+                    )
+                ).fetchone()
+
+                valid = (
+                    fact is not None
+                    and
+                    str(fact["fact_hash"])
+                    ==
+                    str(binding["fact_hash"])
+                )
+
+                results.append({
+                    "fact_id":
+                        binding["fact_id"],
+
+                    "fact_version":
+                        binding["fact_version"],
+
+                    "valid":
+                        valid
+                })
+
+        return {
+            "content_id":
+                str(content_id),
+
+            "content_version":
+                int(content_version),
+
+            "binding_count":
+                len(bindings),
+
+            "all_valid":
+                all(
+                    item["valid"]
+                    for item in results
+                ),
+
+            "results":
+                results
+        }
+
+
+    def validate_content_base_version(
+        self,
+        content_id,
+        base_version
+    ):
+        """
+        수정 작업이 시작된 기준 Content Version이
+        현재 최신 Version과 동일한지 확인한다.
+        """
+
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT MAX(content_version)
+                    AS latest_version
+                FROM content_objects
+                WHERE content_id = ?
+                """,
+                (
+                    str(content_id),
+                )
+            ).fetchone()
+
+        latest_version = (
+            int(row["latest_version"])
+            if (
+                row is not None
+                and row["latest_version"] is not None
+            )
+            else None
+        )
+
+        base_version = int(base_version)
+
+        return {
+            "content_id": str(content_id),
+            "base_version": base_version,
+            "latest_version": latest_version,
+            "is_stale": (
+                latest_version is not None
+                and base_version != latest_version
+            ),
+            "is_current": (
+                latest_version is not None
+                and base_version == latest_version
+            )
+        }
+
+
+    def add_content_version_as_current(
+        self,
+        content_object,
+        base_version=None
+    ):
+        """
+        새 Content Version을 CURRENT로 저장하고
+        기존 CURRENT를 SUPERSEDED로 전환한다.
+
+        Content Body / Hash는 변경하지 않는다.
+        Lifecycle 상태 변경과 신규 INSERT는
+        하나의 SQLite transaction에서 처리한다.
+        """
+
+        required_fields = [
+            "content_id",
+            "content_version",
+            "content_body",
+            "content_hash"
+        ]
+
+        for field in required_fields:
+            if field not in content_object:
+                raise ValueError(
+                    "Missing content version field: "
+                    + field
+                )
+
+        content_id = str(
+            content_object["content_id"]
+        )
+
+        content_version = int(
+            content_object["content_version"]
+        )
+
+        if not content_id.strip():
+            raise ValueError(
+                "content_id cannot be empty"
+            )
+
+        if content_version < 1:
+            raise ValueError(
+                "content_version must be >= 1"
+            )
+
+        with self._connect() as conn:
+
+            latest_row = conn.execute(
+                """
+                SELECT MAX(content_version)
+                    AS latest_version
+                FROM content_objects
+                WHERE content_id = ?
+                """,
+                (
+                    content_id,
+                )
+            ).fetchone()
+
+            latest_version = (
+                int(latest_row["latest_version"])
+                if (
+                    latest_row is not None
+                    and latest_row["latest_version"]
+                    is not None
+                )
+                else None
+            )
+
+            if (
+                base_version is not None
+                and latest_version is not None
+                and int(base_version)
+                != latest_version
+            ):
+                raise ValueError(
+                    "STALE_CONTENT_BASE_VERSION: "
+                    f"base={int(base_version)}, "
+                    f"latest={latest_version}"
+                )
+
+            latest = conn.execute(
+                """
+                SELECT *
+                FROM content_objects
+                WHERE content_id = ?
+                ORDER BY content_version DESC
+                LIMIT 1
+                """,
+                (
+                    content_id,
+                )
+            ).fetchone()
+
+            if latest is not None:
+
+                latest_version = int(
+                    latest["content_version"]
+                )
+
+                if (
+                    content_version
+                    <= latest_version
+                ):
+                    raise ValueError(
+                        "New content_version must be "
+                        "greater than latest "
+                        "content_version"
+                    )
+
+            conn.execute(
+                """
+                UPDATE content_objects
+                SET status = 'SUPERSEDED'
+                WHERE content_id = ?
+                  AND content_version < ?
+                """,
+                (
+                    content_id,
+                    content_version
+                )
+            )
+
+            cursor = conn.execute(
+                """
+                INSERT INTO content_objects (
+                    content_id,
+                    content_version,
+                    content_body,
+                    content_hash,
+                    hash_algorithm,
+                    created_by,
+                    created_at,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    content_id,
+                    content_version,
+                    str(
+                        content_object[
+                            "content_body"
+                        ]
+                    ),
+                    str(
+                        content_object[
+                            "content_hash"
+                        ]
+                    ),
+                    str(
+                        content_object.get(
+                            "hash_algorithm",
+                            "SHA-256"
+                        )
+                    ),
+                    str(
+                        content_object.get(
+                            "created_by",
+                            ""
+                        )
+                    ),
+                    str(
+                        content_object.get(
+                            "created_at",
+                            self._now()
+                        )
+                    ),
+                    "CURRENT"
+                )
+            )
+
+            conn.commit()
+
+            return cursor.lastrowid
+
+
+    def add_content_object(
+        self,
+        content_object,
+        status="DRAFT"
+    ):
+        """
+        Canonical Content Object 저장.
+
+        content_id + content_version은 UNIQUE.
+        기존 버전을 덮어쓰지 않는다.
+        """
+
+        with self._connect() as conn:
+
+            cursor = conn.execute(
+                """
+                INSERT INTO content_objects (
+                    content_id,
+                    content_version,
+                    content_body,
+                    content_hash,
+                    hash_algorithm,
+                    created_by,
+                    created_at,
+                    status
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    str(
+                        content_object.get(
+                            "content_id",
+                            ""
+                        )
+                    ),
+                    int(
+                        content_object.get(
+                            "content_version",
+                            1
+                        )
+                    ),
+                    str(
+                        content_object.get(
+                            "content_body",
+                            ""
+                        )
+                    ),
+                    str(
+                        content_object.get(
+                            "content_hash",
+                            ""
+                        )
+                    ),
+                    str(
+                        content_object.get(
+                            "hash_algorithm",
+                            "SHA-256"
+                        )
+                    ),
+                    str(
+                        content_object.get(
+                            "created_by",
+                            ""
+                        )
+                    ),
+                    str(
+                        content_object.get(
+                            "created_at",
+                            self._now()
+                        )
+                    ),
+                    str(status)
+                )
+            )
+
+            conn.commit()
+
+            return cursor.lastrowid
+
+    def get_content_object(
+        self,
+        content_id,
+        version=None
+    ):
+        """
+        version 지정 시 해당 버전.
+        version 미지정 시 최신 버전 반환.
+        """
+
+        with self._connect() as conn:
+
+            if version is None:
+
+                row = conn.execute(
+                    """
+                    SELECT *
+                    FROM content_objects
+                    WHERE content_id = ?
+                    ORDER BY content_version DESC
+                    LIMIT 1
+                    """,
+                    (
+                        str(content_id),
+                    )
+                ).fetchone()
+
+            else:
+
+                row = conn.execute(
+                    """
+                    SELECT *
+                    FROM content_objects
+                    WHERE content_id = ?
+                      AND content_version = ?
+                    LIMIT 1
+                    """,
+                    (
+                        str(content_id),
+                        int(version)
+                    )
+                ).fetchone()
+
+        if not row:
+            return None
+
+        return {
+            "db_id": row["id"],
+            "content_id": row["content_id"],
+            "content_version": row[
+                "content_version"
+            ],
+            "content_body": row[
+                "content_body"
+            ],
+            "content_hash": row[
+                "content_hash"
+            ],
+            "hash_algorithm": row[
+                "hash_algorithm"
+            ],
+            "created_by": row[
+                "created_by"
+            ],
+            "created_at": row[
+                "created_at"
+            ],
+            "status": row["status"]
+        }
+
+    def list_content_objects(
+        self,
+        content_id=None
+    ):
+
+        with self._connect() as conn:
+
+            if content_id is None:
+
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM content_objects
+                    ORDER BY id ASC
+                    """
+                ).fetchall()
+
+            else:
+
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM content_objects
+                    WHERE content_id = ?
+                    ORDER BY content_version ASC
+                    """,
+                    (
+                        str(content_id),
+                    )
+                ).fetchall()
+
+        return [
+            {
+                "db_id": row["id"],
+                "content_id": row[
+                    "content_id"
+                ],
+                "content_version": row[
+                    "content_version"
+                ],
+                "content_body": row[
+                    "content_body"
+                ],
+                "content_hash": row[
+                    "content_hash"
+                ],
+                "hash_algorithm": row[
+                    "hash_algorithm"
+                ],
+                "created_by": row[
+                    "created_by"
+                ],
+                "created_at": row[
+                    "created_at"
+                ],
+                "status": row[
+                    "status"
+                ]
+            }
+            for row in rows
+        ]
+
+    def update_content_status(
+        self,
+        content_id,
+        version,
+        status
+    ):
+
+        with self._connect() as conn:
+
+            cursor = conn.execute(
+                """
+                UPDATE content_objects
+                SET status = ?
+                WHERE content_id = ?
+                  AND content_version = ?
+                """,
+                (
+                    str(status),
+                    str(content_id),
+                    int(version)
+                )
+            )
+
+            conn.commit()
+
+            return cursor.rowcount
+
+
+    # =====================================================
+    # Runtime State
+    # =====================================================
+
+    def set_state(self, key, value):
+
+        payload = json.dumps(
+            value,
+            ensure_ascii=False
+        )
+
+        now = self._now()
+
+        with self._connect() as conn:
+
+            conn.execute(
+                """
+                INSERT INTO runtime_state (
+                    state_key,
+                    state_value_json,
+                    updated_at
+                )
+                VALUES (?, ?, ?)
+
+                ON CONFLICT(state_key)
+                DO UPDATE SET
+                    state_value_json = excluded.state_value_json,
+                    updated_at = excluded.updated_at
+                """,
+                (
+                    str(key),
+                    payload,
+                    now
+                )
+            )
+
+            conn.commit()
+
+    def get_persistence_metrics(self):
+        """
+        Observability용 SQLite / Memory read-only metrics.
+        """
+
+        table_names = {
+            "memory_logs": "shared_memory_logs",
+            "approval_events": "approval_events",
+            "fact_versions": "fact_versions",
+            "content_objects": "content_objects",
+            "content_fact_bindings": "content_fact_bindings",
+            "runtime_state": "runtime_state"
+        }
+
+        result = {
+            "counts": {},
+            "database_size_bytes": 0,
+            "latest_memory_log_at": None,
+            "latest_approval_event_at": None
+        }
+
+        with self._connect() as conn:
+
+            for key, table in table_names.items():
+
+                row = conn.execute(
+                    f"""
+                    SELECT COUNT(*) AS count_value
+                    FROM {table}
+                    """
+                ).fetchone()
+
+                result[
+                    "counts"
+                ][key] = (
+                    int(
+                        row["count_value"]
+                    )
+                    if row is not None
+                    else 0
+                )
+
+            row = conn.execute(
+                """
+                SELECT MAX(created_at)
+                    AS latest_at
+                FROM shared_memory_logs
+                """
+            ).fetchone()
+
+            if row is not None:
+                result[
+                    "latest_memory_log_at"
+                ] = row["latest_at"]
+
+            row = conn.execute(
+                """
+                SELECT MAX(recorded_at)
+                    AS latest_at
+                FROM approval_events
+                """
+            ).fetchone()
+
+            if row is not None:
+                result[
+                    "latest_approval_event_at"
+                ] = row["latest_at"]
+
+        try:
+            result[
+                "database_size_bytes"
+            ] = int(
+                self.db_path.stat().st_size
+            )
+        except Exception:
+            result[
+                "database_size_bytes"
+            ] = 0
+
+        return result
+
+
+    # =====================================================
+    # Phase 1-L-2 Source Registry Persistence
+    # =====================================================
+
+    def register_data_source(self, source):
+        """
+        Canonical Source Registry persistence.
+
+        동일 source_id + 동일 canonical definition:
+            idempotent success
+
+        동일 source_id + 다른 definition:
+            SOURCE_REGISTRY_CONFLICT
+
+        enabled 상태는 별도 메서드로 변경한다.
+        """
+
+        required = [
+            "source_id",
+            "source_name",
+            "source_type",
+            "trust_level",
+            "verification_required",
+            "enabled"
+        ]
+
+        for field in required:
+            if field not in source:
+                raise ValueError(
+                    f"SOURCE_FIELD_REQUIRED:{field}"
+                )
+
+        source_id = str(
+            source["source_id"]
+        ).strip()
+
+        source_name = str(
+            source["source_name"]
+        ).strip()
+
+        source_type = str(
+            source["source_type"]
+        ).strip()
+
+        source_uri = str(
+            source.get(
+                "source_uri",
+                ""
+            )
+        ).strip()
+
+        trust_level = str(
+            source["trust_level"]
+        ).strip()
+
+        verification_required = (
+            1
+            if bool(
+                source["verification_required"]
+            )
+            else 0
+        )
+
+        enabled = (
+            1
+            if bool(source["enabled"])
+            else 0
+        )
+
+        metadata_json = json.dumps(
+            source.get(
+                "metadata",
+                {}
+            ),
+            ensure_ascii=False,
+            sort_keys=True
+        )
+
+        now = self._now()
+
+        with self._connect() as conn:
+
+            existing = conn.execute(
+                """
+                SELECT *
+                FROM data_sources
+                WHERE source_id = ?
+                LIMIT 1
+                """,
+                (
+                    source_id,
+                )
+            ).fetchone()
+
+            if existing is not None:
+
+                same_definition = (
+                    str(existing["source_name"])
+                    == source_name
+
+                    and str(existing["source_type"])
+                    == source_type
+
+                    and str(existing["source_uri"])
+                    == source_uri
+
+                    and str(existing["trust_level"])
+                    == trust_level
+
+                    and int(
+                        existing[
+                            "verification_required"
+                        ]
+                    )
+                    == verification_required
+
+                    and str(
+                        existing["metadata_json"]
+                    )
+                    == metadata_json
+                )
+
+                if not same_definition:
+                    raise ValueError(
+                        "SOURCE_REGISTRY_CONFLICT"
+                    )
+
+                return {
+                    "ok": True,
+                    "idempotent": True,
+                    "source_id": source_id,
+                    "db_id": int(
+                        existing["id"]
+                    ),
+                    "enabled": bool(
+                        existing["enabled"]
+                    )
+                }
+
+            cursor = conn.execute(
+                """
+                INSERT INTO data_sources (
+                    source_id,
+                    source_name,
+                    source_type,
+                    source_uri,
+                    trust_level,
+                    verification_required,
+                    enabled,
+                    metadata_json,
+                    created_at,
+                    updated_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    source_id,
+                    source_name,
+                    source_type,
+                    source_uri,
+                    trust_level,
+                    verification_required,
+                    enabled,
+                    metadata_json,
+                    now,
+                    now
+                )
+            )
+
+            conn.commit()
+
+            return {
+                "ok": True,
+                "idempotent": False,
+                "source_id": source_id,
+                "db_id": cursor.lastrowid,
+                "enabled": bool(enabled)
+            }
+
+
+    def get_data_source(self, source_id):
+
+        with self._connect() as conn:
+
+            row = conn.execute(
+                """
+                SELECT *
+                FROM data_sources
+                WHERE source_id = ?
+                LIMIT 1
+                """,
+                (
+                    str(source_id),
+                )
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        result = dict(row)
+
+        result[
+            "verification_required"
+        ] = bool(
+            result[
+                "verification_required"
+            ]
+        )
+
+        result[
+            "enabled"
+        ] = bool(
+            result["enabled"]
+        )
+
+        try:
+            result["metadata"] = json.loads(
+                result.pop(
+                    "metadata_json"
+                )
+            )
+        except Exception:
+            result["metadata"] = {}
+            result.pop(
+                "metadata_json",
+                None
+            )
+
+        return result
+
+
+    def list_data_sources(
+        self,
+        enabled_only=False
+    ):
+
+        with self._connect() as conn:
+
+            if enabled_only:
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM data_sources
+                    WHERE enabled = 1
+                    ORDER BY source_id ASC
+                    """
+                ).fetchall()
+
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM data_sources
+                    ORDER BY source_id ASC
+                    """
+                ).fetchall()
+
+        results = []
+
+        for row in rows:
+
+            item = dict(row)
+
+            item[
+                "verification_required"
+            ] = bool(
+                item[
+                    "verification_required"
+                ]
+            )
+
+            item["enabled"] = bool(
+                item["enabled"]
+            )
+
+            try:
+                item["metadata"] = (
+                    json.loads(
+                        item.pop(
+                            "metadata_json"
+                        )
+                    )
+                )
+            except Exception:
+                item["metadata"] = {}
+                item.pop(
+                    "metadata_json",
+                    None
+                )
+
+            results.append(item)
+
+        return results
+
+
+    def set_data_source_enabled(
+        self,
+        source_id,
+        enabled
+    ):
+
+        source_id = str(
+            source_id
+        ).strip()
+
+        enabled_value = (
+            1
+            if bool(enabled)
+            else 0
+        )
+
+        with self._connect() as conn:
+
+            existing = conn.execute(
+                """
+                SELECT *
+                FROM data_sources
+                WHERE source_id = ?
+                LIMIT 1
+                """,
+                (
+                    source_id,
+                )
+            ).fetchone()
+
+            if existing is None:
+                raise ValueError(
+                    "SOURCE_NOT_FOUND"
+                )
+
+            current_enabled = int(
+                existing["enabled"]
+            )
+
+            if (
+                current_enabled
+                == enabled_value
+            ):
+                return {
+                    "ok": True,
+                    "idempotent": True,
+                    "source_id":
+                        source_id,
+                    "enabled":
+                        bool(
+                            current_enabled
+                        )
+                }
+
+            conn.execute(
+                """
+                UPDATE data_sources
+                SET enabled = ?,
+                    updated_at = ?
+                WHERE source_id = ?
+                """,
+                (
+                    enabled_value,
+                    self._now(),
+                    source_id
+                )
+            )
+
+            conn.commit()
+
+        return {
+            "ok": True,
+            "idempotent": False,
+            "source_id": source_id,
+            "enabled": bool(
+                enabled_value
+            )
+        }
+
+
+    # =====================================================
+    # Phase 1-L-3 Raw Ingestion Persistence
+    # =====================================================
+
+    def add_raw_ingestion_record(
+        self,
+        ingestion
+    ):
+        required = [
+            "ingestion_id",
+            "connector_id",
+            "source_id",
+            "external_record_id",
+            "payload",
+            "payload_hash",
+            "verification_status",
+            "retrieved_at",
+            "ingested_at"
+        ]
+
+        for field in required:
+            if field not in ingestion:
+                raise ValueError(
+                    f"RAW_INGESTION_FIELD_REQUIRED:{field}"
+                )
+
+        if (
+            str(
+                ingestion[
+                    "verification_status"
+                ]
+            )
+            != "PROVIDED"
+        ):
+            raise ValueError(
+                "RAW_INGESTION_VERIFICATION_ESCALATION_BLOCKED"
+            )
+
+        source_id = str(
+            ingestion["source_id"]
+        )
+
+        payload_json = json.dumps(
+            ingestion["payload"],
+            ensure_ascii=False,
+            sort_keys=True,
+            separators=(",", ":")
+        )
+
+        with self._connect() as conn:
+
+            source = conn.execute(
+                """
+                SELECT *
+                FROM data_sources
+                WHERE source_id = ?
+                LIMIT 1
+                """,
+                (
+                    source_id,
+                )
+            ).fetchone()
+
+            if source is None:
+                raise ValueError(
+                    "RAW_INGESTION_SOURCE_NOT_FOUND"
+                )
+
+            if not bool(
+                source["enabled"]
+            ):
+                raise ValueError(
+                    "RAW_INGESTION_SOURCE_DISABLED"
+                )
+
+            existing = conn.execute(
+                """
+                SELECT *
+                FROM raw_ingestion_records
+                WHERE source_id = ?
+                  AND external_record_id = ?
+                  AND payload_hash = ?
+                LIMIT 1
+                """,
+                (
+                    source_id,
+                    str(
+                        ingestion[
+                            "external_record_id"
+                        ]
+                    ),
+                    str(
+                        ingestion[
+                            "payload_hash"
+                        ]
+                    )
+                )
+            ).fetchone()
+
+            if existing is not None:
+                return {
+                    "ok": True,
+                    "idempotent": True,
+                    "ingestion_id":
+                        existing[
+                            "ingestion_id"
+                        ],
+                    "db_id":
+                        int(
+                            existing["id"]
+                        )
+                }
+
+            cursor = conn.execute(
+                """
+                INSERT INTO raw_ingestion_records (
+                    ingestion_id,
+                    connector_id,
+                    source_id,
+                    external_record_id,
+                    source_reference,
+                    payload_json,
+                    payload_hash,
+                    hash_algorithm,
+                    verification_status,
+                    retrieved_at,
+                    ingested_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    str(
+                        ingestion[
+                            "ingestion_id"
+                        ]
+                    ),
+                    str(
+                        ingestion[
+                            "connector_id"
+                        ]
+                    ),
+                    source_id,
+                    str(
+                        ingestion[
+                            "external_record_id"
+                        ]
+                    ),
+                    str(
+                        ingestion.get(
+                            "source_reference",
+                            ""
+                        )
+                    ),
+                    payload_json,
+                    str(
+                        ingestion[
+                            "payload_hash"
+                        ]
+                    ),
+                    str(
+                        ingestion.get(
+                            "hash_algorithm",
+                            "SHA-256"
+                        )
+                    ),
+                    "PROVIDED",
+                    str(
+                        ingestion[
+                            "retrieved_at"
+                        ]
+                    ),
+                    str(
+                        ingestion[
+                            "ingested_at"
+                        ]
+                    )
+                )
+            )
+
+            conn.commit()
+
+            return {
+                "ok": True,
+                "idempotent": False,
+                "ingestion_id":
+                    str(
+                        ingestion[
+                            "ingestion_id"
+                        ]
+                    ),
+                "db_id":
+                    cursor.lastrowid
+            }
+
+
+    def get_raw_ingestion_record(
+        self,
+        ingestion_id
+    ):
+
+        with self._connect() as conn:
+
+            row = conn.execute(
+                """
+                SELECT *
+                FROM raw_ingestion_records
+                WHERE ingestion_id = ?
+                LIMIT 1
+                """,
+                (
+                    str(ingestion_id),
+                )
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        item = dict(row)
+
+        try:
+            item["payload"] = json.loads(
+                item.pop(
+                    "payload_json"
+                )
+            )
+        except Exception:
+            item["payload"] = {}
+            item.pop(
+                "payload_json",
+                None
+            )
+
+        return item
+
+
+    def list_raw_ingestion_records(
+        self,
+        source_id=None,
+        limit=100
+    ):
+
+        limit = max(
+            1,
+            min(
+                int(limit),
+                1000
+            )
+        )
+
+        with self._connect() as conn:
+
+            if source_id:
+
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM raw_ingestion_records
+                    WHERE source_id = ?
+                    ORDER BY id DESC
+                    LIMIT ?
+                    """,
+                    (
+                        str(source_id),
+                        limit
+                    )
+                ).fetchall()
+
+            else:
+
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM raw_ingestion_records
+                    ORDER BY id DESC
+                    LIMIT ?
+                    """,
+                    (
+                        limit,
+                    )
+                ).fetchall()
+
+        result = []
+
+        for row in rows:
+
+            item = dict(row)
+
+            try:
+                item[
+                    "payload"
+                ] = json.loads(
+                    item.pop(
+                        "payload_json"
+                    )
+                )
+            except Exception:
+                item["payload"] = {}
+                item.pop(
+                    "payload_json",
+                    None
+                )
+
+            result.append(item)
+
+        return result
+
+
+    # =====================================================
+    # Phase 1-L-4 Fact Provenance Persistence
+    # =====================================================
+
+    def bind_raw_ingestion_to_fact(
+        self,
+        ingestion_id,
+        fact_id,
+        fact_version,
+        verification_status,
+        verified_by="",
+        verification_note=""
+    ):
+        ingestion_id = str(
+            ingestion_id
+        ).strip()
+
+        fact_id = str(
+            fact_id
+        ).strip()
+
+        fact_version = int(
+            fact_version
+        )
+
+        verification_status = str(
+            verification_status
+        ).strip().upper()
+
+        allowed_statuses = {
+            "PROVIDED",
+            "UNVERIFIED",
+            "VERIFIED",
+            "REJECTED"
+        }
+
+        if (
+            verification_status
+            not in allowed_statuses
+        ):
+            raise ValueError(
+                "INVALID_PROVENANCE_VERIFICATION_STATUS"
+            )
+
+        with self._connect() as conn:
+
+            raw = conn.execute(
+                """
+                SELECT *
+                FROM raw_ingestion_records
+                WHERE ingestion_id = ?
+                LIMIT 1
+                """,
+                (
+                    ingestion_id,
+                )
+            ).fetchone()
+
+            if raw is None:
+                raise ValueError(
+                    "PROVENANCE_RAW_NOT_FOUND"
+                )
+
+            fact = conn.execute(
+                """
+                SELECT *
+                FROM fact_versions
+                WHERE fact_id = ?
+                  AND fact_version = ?
+                LIMIT 1
+                """,
+                (
+                    fact_id,
+                    fact_version
+                )
+            ).fetchone()
+
+            if fact is None:
+                raise ValueError(
+                    "PROVENANCE_FACT_NOT_FOUND"
+                )
+
+            # VERIFIED binding은 Fact 자체도 VERIFIED여야 한다.
+            if (
+                verification_status
+                == "VERIFIED"
+                and str(
+                    fact[
+                        "verification_status"
+                    ]
+                ).upper()
+                != "VERIFIED"
+            ):
+                raise ValueError(
+                    "PROVENANCE_FACT_NOT_VERIFIED"
+                )
+
+            # Raw source와 Fact source_ref가 연결 가능한지 검사
+            source_id = str(
+                raw["source_id"]
+            )
+
+            fact_source_ref = str(
+                fact["source_ref"] or ""
+            )
+
+            if (
+                fact_source_ref
+                and fact_source_ref
+                not in {
+                    source_id,
+                    ingestion_id
+                }
+            ):
+                raise ValueError(
+                    "PROVENANCE_SOURCE_MISMATCH"
+                )
+
+            existing = conn.execute(
+                """
+                SELECT *
+                FROM fact_provenance_bindings
+                WHERE ingestion_id = ?
+                  AND fact_id = ?
+                  AND fact_version = ?
+                LIMIT 1
+                """,
+                (
+                    ingestion_id,
+                    fact_id,
+                    fact_version
+                )
+            ).fetchone()
+
+            if existing is not None:
+
+                same = (
+                    str(
+                        existing[
+                            "verification_status"
+                        ]
+                    )
+                    == verification_status
+
+                    and str(
+                        existing[
+                            "verified_by"
+                        ]
+                    )
+                    == str(
+                        verified_by
+                    )
+
+                    and str(
+                        existing[
+                            "verification_note"
+                        ]
+                    )
+                    == str(
+                        verification_note
+                    )
+                )
+
+                if same:
+                    return {
+                        "ok": True,
+                        "idempotent": True,
+                        "db_id": int(
+                            existing["id"]
+                        )
+                    }
+
+                raise ValueError(
+                    "PROVENANCE_BINDING_CONFLICT"
+                )
+
+            cursor = conn.execute(
+                """
+                INSERT INTO fact_provenance_bindings (
+                    ingestion_id,
+                    fact_id,
+                    fact_version,
+                    source_id,
+                    payload_hash,
+                    fact_hash,
+                    verification_status,
+                    verified_by,
+                    verification_note,
+                    bound_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    ingestion_id,
+                    fact_id,
+                    fact_version,
+                    source_id,
+                    str(
+                        raw[
+                            "payload_hash"
+                        ]
+                    ),
+                    str(
+                        fact[
+                            "fact_hash"
+                        ]
+                    ),
+                    verification_status,
+                    str(
+                        verified_by
+                    ),
+                    str(
+                        verification_note
+                    ),
+                    self._now()
+                )
+            )
+
+            conn.commit()
+
+            return {
+                "ok": True,
+                "idempotent": False,
+                "db_id":
+                    cursor.lastrowid
+            }
+
+
+    def list_fact_provenance(
+        self,
+        fact_id,
+        fact_version=None
+    ):
+
+        with self._connect() as conn:
+
+            if fact_version is None:
+
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM fact_provenance_bindings
+                    WHERE fact_id = ?
+                    ORDER BY id ASC
+                    """,
+                    (
+                        str(
+                            fact_id
+                        ),
+                    )
+                ).fetchall()
+
+            else:
+
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM fact_provenance_bindings
+                    WHERE fact_id = ?
+                      AND fact_version = ?
+                    ORDER BY id ASC
+                    """,
+                    (
+                        str(
+                            fact_id
+                        ),
+                        int(
+                            fact_version
+                        )
+                    )
+                ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+
+    def list_ingestion_provenance(
+        self,
+        ingestion_id
+    ):
+
+        with self._connect() as conn:
+
+            rows = conn.execute(
+                """
+                SELECT *
+                FROM fact_provenance_bindings
+                WHERE ingestion_id = ?
+                ORDER BY id ASC
+                """,
+                (
+                    str(
+                        ingestion_id
+                    ),
+                )
+            ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+
+    # =====================================================
+    # Phase 1-L-6 Atomic Batch Persistence
+    # =====================================================
+
+    def add_raw_ingestion_batch_atomic(
+        self,
+        batch
+    ):
+        required = [
+            "batch_id",
+            "connector_id",
+            "source_id",
+            "batch_hash",
+            "record_count",
+            "raw_objects",
+            "created_at"
+        ]
+
+        for field in required:
+            if field not in batch:
+                raise ValueError(
+                    f"INGESTION_BATCH_FIELD_REQUIRED:{field}"
+                )
+
+        source_id = str(
+            batch["source_id"]
+        )
+
+        connector_id = str(
+            batch["connector_id"]
+        )
+
+        raw_objects = list(
+            batch["raw_objects"]
+        )
+
+        if (
+            int(
+                batch["record_count"]
+            )
+            != len(raw_objects)
+        ):
+            raise ValueError(
+                "INGESTION_BATCH_RECORD_COUNT_MISMATCH"
+            )
+
+        with self._connect() as conn:
+
+            # Transaction lock를 먼저 획득해
+            # concurrent duplicate ingestion도 직렬화한다.
+            conn.execute(
+                "BEGIN IMMEDIATE"
+            )
+
+            try:
+
+                source = conn.execute(
+                    """
+                    SELECT *
+                    FROM data_sources
+                    WHERE source_id = ?
+                    LIMIT 1
+                    """,
+                    (
+                        source_id,
+                    )
+                ).fetchone()
+
+                if source is None:
+                    raise ValueError(
+                        "INGESTION_BATCH_SOURCE_NOT_FOUND"
+                    )
+
+                if not bool(
+                    source["enabled"]
+                ):
+                    raise ValueError(
+                        "INGESTION_BATCH_SOURCE_DISABLED"
+                    )
+
+                existing_batch = conn.execute(
+                    """
+                    SELECT *
+                    FROM ingestion_batches
+                    WHERE connector_id = ?
+                      AND source_id = ?
+                      AND batch_hash = ?
+                    LIMIT 1
+                    """,
+                    (
+                        connector_id,
+                        source_id,
+                        str(
+                            batch[
+                                "batch_hash"
+                            ]
+                        )
+                    )
+                ).fetchone()
+
+                if existing_batch is not None:
+
+                    conn.rollback()
+
+                    return {
+                        "ok": True,
+                        "idempotent": True,
+                        "batch_id":
+                            existing_batch[
+                                "batch_id"
+                            ],
+                        "record_count":
+                            int(
+                                existing_batch[
+                                    "record_count"
+                                ]
+                            ),
+                        "inserted_count":
+                            0,
+                        "idempotent_count":
+                            int(
+                                existing_batch[
+                                    "record_count"
+                                ]
+                            )
+                    }
+
+                # -----------------------------------------
+                # PREVALIDATION
+                # 모든 Record를 먼저 검사한다.
+                # 하나라도 실패하면 INSERT 시작 전 rollback.
+                # -----------------------------------------
+
+                prepared = []
+
+                seen_keys = set()
+
+                for index, raw in enumerate(
+                    raw_objects
+                ):
+
+                    if not isinstance(
+                        raw,
+                        dict
+                    ):
+                        raise ValueError(
+                            "INVALID_RAW_INGESTION_OBJECT"
+                        )
+
+                    raw_source_id = str(
+                        raw.get(
+                            "source_id",
+                            ""
+                        )
+                    )
+
+                    if raw_source_id != source_id:
+                        raise ValueError(
+                            "INGESTION_BATCH_SOURCE_MISMATCH"
+                        )
+
+                    if (
+                        str(
+                            raw.get(
+                                "verification_status",
+                                ""
+                            )
+                        )
+                        != "PROVIDED"
+                    ):
+                        raise ValueError(
+                            "INGESTION_BATCH_VERIFICATION_ESCALATION_BLOCKED"
+                        )
+
+                    external_record_id = str(
+                        raw.get(
+                            "external_record_id",
+                            ""
+                        )
+                    ).strip()
+
+                    payload_hash = str(
+                        raw.get(
+                            "payload_hash",
+                            ""
+                        )
+                    ).strip()
+
+                    ingestion_id = str(
+                        raw.get(
+                            "ingestion_id",
+                            ""
+                        )
+                    ).strip()
+
+                    if not external_record_id:
+                        raise ValueError(
+                            "EXTERNAL_RECORD_ID_REQUIRED"
+                        )
+
+                    if not payload_hash:
+                        raise ValueError(
+                            "RAW_PAYLOAD_HASH_REQUIRED"
+                        )
+
+                    if not ingestion_id:
+                        raise ValueError(
+                            "RAW_INGESTION_ID_REQUIRED"
+                        )
+
+                    if not isinstance(
+                        raw.get("payload"),
+                        dict
+                    ):
+                        raise ValueError(
+                            "CONNECTOR_PAYLOAD_MUST_BE_OBJECT"
+                        )
+
+                    batch_key = (
+                        source_id,
+                        external_record_id,
+                        payload_hash
+                    )
+
+                    if batch_key in seen_keys:
+                        raise ValueError(
+                            "INGESTION_BATCH_INTERNAL_DUPLICATE"
+                        )
+
+                    seen_keys.add(
+                        batch_key
+                    )
+
+                    payload_json = json.dumps(
+                        raw["payload"],
+                        ensure_ascii=False,
+                        sort_keys=True,
+                        separators=(",", ":")
+                    )
+
+                    duplicate = conn.execute(
+                        """
+                        SELECT *
+                        FROM raw_ingestion_records
+                        WHERE source_id = ?
+                          AND external_record_id = ?
+                          AND payload_hash = ?
+                        LIMIT 1
+                        """,
+                        (
+                            source_id,
+                            external_record_id,
+                            payload_hash
+                        )
+                    ).fetchone()
+
+                    prepared.append(
+                        {
+                            "index":
+                                index,
+
+                            "raw":
+                                raw,
+
+                            "payload_json":
+                                payload_json,
+
+                            "duplicate":
+                                duplicate
+                        }
+                    )
+
+                inserted_count = 0
+                idempotent_count = 0
+                results = []
+
+                # -----------------------------------------
+                # INSERT PHASE
+                # 하나의 transaction 내부.
+                # -----------------------------------------
+
+                for item in prepared:
+
+                    raw = item["raw"]
+
+                    duplicate = item[
+                        "duplicate"
+                    ]
+
+                    if duplicate is not None:
+
+                        idempotent_count += 1
+
+                        results.append(
+                            {
+                                "external_record_id":
+                                    raw[
+                                        "external_record_id"
+                                    ],
+
+                                "ingestion_id":
+                                    duplicate[
+                                        "ingestion_id"
+                                    ],
+
+                                "idempotent":
+                                    True
+                            }
+                        )
+
+                        continue
+
+                    conn.execute(
+                        """
+                        INSERT INTO raw_ingestion_records (
+                            ingestion_id,
+                            connector_id,
+                            source_id,
+                            external_record_id,
+                            source_reference,
+                            payload_json,
+                            payload_hash,
+                            hash_algorithm,
+                            verification_status,
+                            retrieved_at,
+                            ingested_at
+                        )
+                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                        """,
+                        (
+                            str(
+                                raw[
+                                    "ingestion_id"
+                                ]
+                            ),
+                            str(
+                                raw[
+                                    "connector_id"
+                                ]
+                            ),
+                            source_id,
+                            str(
+                                raw[
+                                    "external_record_id"
+                                ]
+                            ),
+                            str(
+                                raw.get(
+                                    "source_reference",
+                                    ""
+                                )
+                            ),
+                            item[
+                                "payload_json"
+                            ],
+                            str(
+                                raw[
+                                    "payload_hash"
+                                ]
+                            ),
+                            str(
+                                raw.get(
+                                    "hash_algorithm",
+                                    "SHA-256"
+                                )
+                            ),
+                            "PROVIDED",
+                            str(
+                                raw[
+                                    "retrieved_at"
+                                ]
+                            ),
+                            str(
+                                raw[
+                                    "ingested_at"
+                                ]
+                            )
+                        )
+                    )
+
+                    inserted_count += 1
+
+                    results.append(
+                        {
+                            "external_record_id":
+                                raw[
+                                    "external_record_id"
+                                ],
+
+                            "ingestion_id":
+                                raw[
+                                    "ingestion_id"
+                                ],
+
+                            "idempotent":
+                                False
+                        }
+                    )
+
+                committed_at = self._now()
+
+                conn.execute(
+                    """
+                    INSERT INTO ingestion_batches (
+                        batch_id,
+                        connector_id,
+                        source_id,
+                        batch_hash,
+                        hash_algorithm,
+                        record_count,
+                        inserted_count,
+                        idempotent_count,
+                        status,
+                        created_at,
+                        committed_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        str(
+                            batch[
+                                "batch_id"
+                            ]
+                        ),
+                        connector_id,
+                        source_id,
+                        str(
+                            batch[
+                                "batch_hash"
+                            ]
+                        ),
+                        str(
+                            batch.get(
+                                "hash_algorithm",
+                                "SHA-256"
+                            )
+                        ),
+                        len(
+                            raw_objects
+                        ),
+                        inserted_count,
+                        idempotent_count,
+                        "COMMITTED",
+                        str(
+                            batch[
+                                "created_at"
+                            ]
+                        ),
+                        committed_at
+                    )
+                )
+
+                conn.commit()
+
+                return {
+                    "ok": True,
+                    "idempotent": False,
+                    "batch_id":
+                        str(
+                            batch[
+                                "batch_id"
+                            ]
+                        ),
+                    "record_count":
+                        len(
+                            raw_objects
+                        ),
+                    "inserted_count":
+                        inserted_count,
+                    "idempotent_count":
+                        idempotent_count,
+                    "records":
+                        results
+                }
+
+            except Exception:
+
+                conn.rollback()
+                raise
+
+
+    def get_ingestion_batch(
+        self,
+        batch_id
+    ):
+
+        with self._connect() as conn:
+
+            row = conn.execute(
+                """
+                SELECT *
+                FROM ingestion_batches
+                WHERE batch_id = ?
+                LIMIT 1
+                """,
+                (
+                    str(batch_id),
+                )
+            ).fetchone()
+
+        return (
+            dict(row)
+            if row is not None
+            else None
+        )
+
+
+    def list_ingestion_batches(
+        self,
+        source_id=None,
+        limit=100
+    ):
+
+        limit = max(
+            1,
+            min(
+                int(limit),
+                1000
+            )
+        )
+
+        with self._connect() as conn:
+
+            if source_id:
+
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM ingestion_batches
+                    WHERE source_id = ?
+                    ORDER BY id DESC
+                    LIMIT ?
+                    """,
+                    (
+                        str(source_id),
+                        limit
+                    )
+                ).fetchall()
+
+            else:
+
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM ingestion_batches
+                    ORDER BY id DESC
+                    LIMIT ?
+                    """,
+                    (
+                        limit,
+                    )
+                ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+
+    # =====================================================
+    # Phase 1-O-7
+    # Connector Persistent Failure History
+    # =====================================================
+
+    def add_connector_failure_event(
+        self,
+        event
+    ):
+        occurred_at = str(
+            event.get(
+                "occurred_at",
+                self._now()
+            )
+        )
+
+        with self._connect() as conn:
+
+            cursor = conn.execute(
+                """
+                INSERT INTO connector_failure_events (
+                    event_id,
+                    connector_id,
+                    source_id,
+                    failure_code,
+                    failure_message,
+                    failure_category,
+                    failure_stage,
+                    occurred_at,
+                    recovered,
+                    recovered_at,
+                    recovery_note
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, 0, NULL, '')
+                """,
+                (
+                    str(
+                        event["event_id"]
+                    ),
+                    str(
+                        event["connector_id"]
+                    ),
+                    str(
+                        event["source_id"]
+                    ),
+                    str(
+                        event.get(
+                            "failure_code",
+                            "CONNECTOR_EXECUTION_FAILED"
+                        )
+                    ),
+                    str(
+                        event.get(
+                            "failure_message",
+                            ""
+                        )
+                    ),
+                    str(
+                        event.get(
+                            "failure_category",
+                            ""
+                        )
+                    ),
+                    str(
+                        event.get(
+                            "failure_stage",
+                            ""
+                        )
+                    ),
+                    occurred_at
+                )
+            )
+
+            conn.commit()
+
+            return cursor.lastrowid
+
+
+    def recover_connector_failure_events(
+        self,
+        connector_id,
+        source_id="",
+        recovery_note=""
+    ):
+        recovered_at = self._now()
+
+        with self._connect() as conn:
+
+            if source_id:
+
+                cursor = conn.execute(
+                    """
+                    UPDATE connector_failure_events
+                    SET
+                        recovered = 1,
+                        recovered_at = ?,
+                        recovery_note = ?
+                    WHERE connector_id = ?
+                      AND source_id = ?
+                      AND recovered = 0
+                    """,
+                    (
+                        recovered_at,
+                        str(
+                            recovery_note or ""
+                        ),
+                        str(
+                            connector_id
+                        ),
+                        str(
+                            source_id
+                        )
+                    )
+                )
+
+            else:
+
+                cursor = conn.execute(
+                    """
+                    UPDATE connector_failure_events
+                    SET
+                        recovered = 1,
+                        recovered_at = ?,
+                        recovery_note = ?
+                    WHERE connector_id = ?
+                      AND recovered = 0
+                    """,
+                    (
+                        recovered_at,
+                        str(
+                            recovery_note or ""
+                        ),
+                        str(
+                            connector_id
+                        )
+                    )
+                )
+
+            conn.commit()
+
+            return cursor.rowcount
+
+
+    def list_connector_failure_events(
+        self,
+        connector_id="",
+        source_id="",
+        recovered=None,
+        limit=100
+    ):
+        limit = max(
+            1,
+            min(
+                int(limit),
+                1000
+            )
+        )
+
+        clauses = []
+        params = []
+
+        if connector_id:
+            clauses.append(
+                "connector_id = ?"
+            )
+            params.append(
+                str(
+                    connector_id
+                )
+            )
+
+        if source_id:
+            clauses.append(
+                "source_id = ?"
+            )
+            params.append(
+                str(
+                    source_id
+                )
+            )
+
+        if recovered is not None:
+            clauses.append(
+                "recovered = ?"
+            )
+            params.append(
+                1
+                if bool(
+                    recovered
+                )
+                else 0
+            )
+
+        where_sql = ""
+
+        if clauses:
+            where_sql = (
+                " WHERE "
+                + " AND ".join(
+                    clauses
+                )
+            )
+
+        sql = (
+            """
+            SELECT *
+            FROM connector_failure_events
+            """
+            + where_sql
+            +
+            """
+            ORDER BY id DESC
+            LIMIT ?
+            """
+        )
+
+        params.append(
+            limit
+        )
+
+        with self._connect() as conn:
+
+            rows = conn.execute(
+                sql,
+                tuple(
+                    params
+                )
+            ).fetchall()
+
+        result = []
+
+        for row in rows:
+
+            item = dict(
+                row
+            )
+
+            item[
+                "recovered"
+            ] = bool(
+                item[
+                    "recovered"
+                ]
+            )
+
+            result.append(
+                item
+            )
+
+        return result
+
+
+    # =====================================================
+    # Phase 1-O-9
+    # Persistent Runtime Corruption Guard
+    # =====================================================
+
+    def validate_runtime_state_integrity(self):
+        """
+        Validate raw runtime_state JSON without using get_state().
+
+        This is intentionally separate from get_state(), because
+        get_state() safely returns a default when JSON decoding fails.
+        Restart safety must be able to distinguish:
+        - missing state
+        - corrupt persisted state
+        """
+
+        issues = []
+        checked_count = 0
+
+        with self._connect() as conn:
+
+            rows = conn.execute(
+                """
+                SELECT
+                    state_key,
+                    state_value_json
+                FROM runtime_state
+                ORDER BY state_key
+                """
+            ).fetchall()
+
+        for row in rows:
+
+            checked_count += 1
+
+            key = str(
+                row["state_key"]
+                or ""
+            ).strip()
+
+            raw_value = row[
+                "state_value_json"
+            ]
+
+            if not key:
+                issues.append(
+                    "RUNTIME_STATE_EMPTY_KEY"
+                )
+                continue
+
+            if raw_value is None:
+                issues.append(
+                    "RUNTIME_STATE_NULL_JSON:"
+                    + key
+                )
+                continue
+
+            try:
+                json.loads(
+                    raw_value
+                )
+
+            except Exception:
+                issues.append(
+                    "RUNTIME_STATE_CORRUPT_JSON:"
+                    + key
+                )
+
+        return {
+            "ok":
+                len(issues) == 0,
+
+            "checked_count":
+                checked_count,
+
+            "issues":
+                issues,
+        }
+
+
+    def validate_connector_failure_history_integrity(
+        self
+    ):
+        """
+        Validate durable connector failure-history invariants.
+        """
+
+        issues = []
+
+        with self._connect() as conn:
+
+            rows = conn.execute(
+                """
+                SELECT
+                    event_id,
+                    connector_id,
+                    source_id,
+                    failure_code,
+                    recovered,
+                    recovered_at
+                FROM connector_failure_events
+                """
+            ).fetchall()
+
+        for row in rows:
+
+            event_id = str(
+                row["event_id"]
+                or ""
+            ).strip()
+
+            connector_id = str(
+                row["connector_id"]
+                or ""
+            ).strip()
+
+            source_id = str(
+                row["source_id"]
+                or ""
+            ).strip()
+
+            failure_code = str(
+                row["failure_code"]
+                or ""
+            ).strip()
+
+            recovered = row[
+                "recovered"
+            ]
+
+            if not event_id:
+                issues.append(
+                    "CONNECTOR_FAILURE_EVENT_ID_MISSING"
+                )
+
+            if not connector_id:
+                issues.append(
+                    "CONNECTOR_FAILURE_CONNECTOR_ID_MISSING:"
+                    + event_id
+                )
+
+            if not source_id:
+                issues.append(
+                    "CONNECTOR_FAILURE_SOURCE_ID_MISSING:"
+                    + event_id
+                )
+
+            if not failure_code:
+                issues.append(
+                    "CONNECTOR_FAILURE_CODE_MISSING:"
+                    + event_id
+                )
+
+            if recovered not in (
+                0,
+                1
+            ):
+                issues.append(
+                    "CONNECTOR_FAILURE_RECOVERY_FLAG_INVALID:"
+                    + event_id
+                )
+
+            if (
+                recovered == 1
+                and
+                not row["recovered_at"]
+            ):
+                issues.append(
+                    "CONNECTOR_FAILURE_RECOVERY_TIME_MISSING:"
+                    + event_id
+                )
+
+        return {
+            "ok":
+                len(issues) == 0,
+
+            "checked_count":
+                len(rows),
+
+            "issues":
+                issues,
+        }
+
+
+    # =====================================================
+    # Phase 1-P-3
+    # Cross-Process Runtime Lease Lock
+    # =====================================================
+
+    def acquire_runtime_lock(
+        self,
+        lock_name,
+        owner_id,
+        ttl_seconds=300,
+    ):
+        import time
+
+        lock_name = str(
+            lock_name or ""
+        ).strip()
+
+        owner_id = str(
+            owner_id or ""
+        ).strip()
+
+        if not lock_name:
+            raise ValueError(
+                "RUNTIME_LOCK_NAME_REQUIRED"
+            )
+
+        if not owner_id:
+            raise ValueError(
+                "RUNTIME_LOCK_OWNER_REQUIRED"
+            )
+
+        ttl_seconds = float(
+            ttl_seconds
+        )
+
+        if ttl_seconds <= 0:
+            raise ValueError(
+                "RUNTIME_LOCK_TTL_INVALID"
+            )
+
+        now = time.time()
+        expires_at = (
+            now + ttl_seconds
+        )
+
+        with self._connect() as conn:
+
+            conn.execute(
+                "BEGIN IMMEDIATE"
+            )
+
+            row = conn.execute(
+                """
+                SELECT
+                    owner_id,
+                    expires_at
+                FROM runtime_locks
+                WHERE lock_name = ?
+                """,
+                (
+                    lock_name,
+                )
+            ).fetchone()
+
+            if row:
+
+                current_owner = str(
+                    row["owner_id"]
+                )
+
+                current_expires = float(
+                    row["expires_at"]
+                )
+
+                # Existing valid lease owned by another process.
+                if (
+                    current_expires > now
+                    and
+                    current_owner != owner_id
+                ):
+                    conn.rollback()
+
+                    return {
+                        "ok": False,
+                        "acquired": False,
+                        "lock_name":
+                            lock_name,
+                        "owner_id":
+                            current_owner,
+                        "expires_at":
+                            current_expires,
+                        "reason":
+                            "RUNTIME_LOCK_HELD",
+                    }
+
+            conn.execute(
+                """
+                INSERT INTO runtime_locks (
+                    lock_name,
+                    owner_id,
+                    acquired_at,
+                    heartbeat_at,
+                    expires_at
+                )
+                VALUES (?, ?, ?, ?, ?)
+
+                ON CONFLICT(lock_name)
+                DO UPDATE SET
+                    owner_id =
+                        excluded.owner_id,
+                    acquired_at =
+                        excluded.acquired_at,
+                    heartbeat_at =
+                        excluded.heartbeat_at,
+                    expires_at =
+                        excluded.expires_at
+                """,
+                (
+                    lock_name,
+                    owner_id,
+                    now,
+                    now,
+                    expires_at,
+                )
+            )
+
+            conn.commit()
+
+        return {
+            "ok": True,
+            "acquired": True,
+            "lock_name":
+                lock_name,
+            "owner_id":
+                owner_id,
+            "expires_at":
+                expires_at,
+        }
+
+
+    def renew_runtime_lock(
+        self,
+        lock_name,
+        owner_id,
+        ttl_seconds=300,
+    ):
+        import time
+
+        now = time.time()
+
+        expires_at = (
+            now
+            + float(
+                ttl_seconds
+            )
+        )
+
+        with self._connect() as conn:
+
+            cursor = conn.execute(
+                """
+                UPDATE runtime_locks
+                SET
+                    heartbeat_at = ?,
+                    expires_at = ?
+                WHERE
+                    lock_name = ?
+                    AND owner_id = ?
+                    AND expires_at > ?
+                """,
+                (
+                    now,
+                    expires_at,
+                    str(lock_name),
+                    str(owner_id),
+                    now,
+                )
+            )
+
+            conn.commit()
+
+            renewed = (
+                cursor.rowcount == 1
+            )
+
+        return {
+            "ok":
+                renewed,
+            "renewed":
+                renewed,
+            "expires_at":
+                expires_at
+                if renewed
+                else None,
+        }
+
+
+    def release_runtime_lock(
+        self,
+        lock_name,
+        owner_id,
+    ):
+
+        with self._connect() as conn:
+
+            cursor = conn.execute(
+                """
+                DELETE FROM runtime_locks
+                WHERE
+                    lock_name = ?
+                    AND owner_id = ?
+                """,
+                (
+                    str(lock_name),
+                    str(owner_id),
+                )
+            )
+
+            conn.commit()
+
+        released = (
+            cursor.rowcount == 1
+        )
+
+        return {
+            "ok": True,
+            "released":
+                released,
+        }
+
+
+    def get_runtime_lock(
+        self,
+        lock_name,
+    ):
+
+        with self._connect() as conn:
+
+            row = conn.execute(
+                """
+                SELECT
+                    lock_name,
+                    owner_id,
+                    acquired_at,
+                    heartbeat_at,
+                    expires_at
+                FROM runtime_locks
+                WHERE lock_name = ?
+                """,
+                (
+                    str(lock_name),
+                )
+            ).fetchone()
+
+        if not row:
+            return None
+
+        return dict(
+            row
+        )
+
+
+    # =====================================================
+    # Phase 1-P-7
+    # Persistent Orchestrator Run History
+    # =====================================================
+
+    def start_orchestrator_run(
+        self,
+        run_id,
+        trigger_type,
+        owner_id="",
+    ):
+        run_id = str(
+            run_id or ""
+        ).strip()
+
+        if not run_id:
+            raise ValueError(
+                "ORCHESTRATOR_RUN_ID_REQUIRED"
+            )
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                INSERT INTO orchestrator_run_history (
+                    run_id,
+                    trigger_type,
+                    owner_id,
+                    status,
+                    started_at,
+                    results_json
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    run_id,
+                    str(trigger_type or "MANUAL"),
+                    str(owner_id or ""),
+                    "RUNNING",
+                    self._now(),
+                    "{}",
+                )
+            )
+
+            conn.commit()
+
+        return run_id
+
+
+    def finish_orchestrator_run(
+        self,
+        run_id,
+        status,
+        source_count=0,
+        successful_sources=0,
+        failed_sources=0,
+        skipped_sources=0,
+        auto_verified=False,
+        results=None,
+        error="",
+    ):
+        payload = (
+            results
+            if isinstance(
+                results,
+                dict
+            )
+            else {}
+        )
+
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                UPDATE orchestrator_run_history
+                SET
+                    status = ?,
+                    finished_at = ?,
+                    source_count = ?,
+                    successful_sources = ?,
+                    failed_sources = ?,
+                    skipped_sources = ?,
+                    auto_verified = ?,
+                    results_json = ?,
+                    error = ?
+                WHERE run_id = ?
+                """,
+                (
+                    str(status),
+                    self._now(),
+                    int(source_count),
+                    int(successful_sources),
+                    int(failed_sources),
+                    int(skipped_sources),
+                    1 if auto_verified else 0,
+                    json.dumps(
+                        payload,
+                        ensure_ascii=False,
+                        default=str,
+                    ),
+                    str(error or ""),
+                    str(run_id),
+                )
+            )
+
+            conn.commit()
+
+        return (
+            cursor.rowcount == 1
+        )
+
+
+    def list_orchestrator_runs(
+        self,
+        limit=100,
+        status="",
+    ):
+        limit = max(
+            1,
+            min(
+                int(limit),
+                1000,
+            )
+        )
+
+        params = []
+        where = ""
+
+        if str(status or "").strip():
+            where = "WHERE status = ?"
+            params.append(
+                str(status).strip()
+            )
+
+        params.append(
+            limit
+        )
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT *
+                FROM orchestrator_run_history
+                {where}
+                ORDER BY id DESC
+                LIMIT ?
+                """,
+                tuple(params)
+            ).fetchall()
+
+        result = []
+
+        for row in rows:
+            item = dict(
+                row
+            )
+
+            try:
+                item[
+                    "results"
+                ] = json.loads(
+                    item.get(
+                        "results_json",
+                        "{}"
+                    )
+                )
+            except Exception:
+                item[
+                    "results"
+                ] = {}
+
+            item[
+                "auto_verified"
+            ] = bool(
+                item.get(
+                    "auto_verified"
+                )
+            )
+
+            result.append(
+                item
+            )
+
+        return result
+
+
+    def get_state(self, key, default=None):
+
+        with self._connect() as conn:
+
+            row = conn.execute(
+                """
+                SELECT state_value_json
+                FROM runtime_state
+                WHERE state_key = ?
+                """,
+                (str(key),)
+            ).fetchone()
+
+        if not row:
+            return default
+
+        try:
+            return json.loads(
+                row["state_value_json"]
+            )
+        except Exception:
+            return default
+
+    # =====================================================
+    # Maintenance
+    # =====================================================
+
+    def clear_memory_domain(self):
+        """
+        Shared Memory와 Approval History만 초기화한다.
+        runtime_state는 유지한다.
+        """
+
+        with self._connect() as conn:
+
+            conn.execute(
+                "DELETE FROM shared_memory_logs"
+            )
+
+            conn.execute(
+                "DELETE FROM approval_events"
+            )
+
+            conn.commit()
+
+        return True
+
+    def clear_memory_logs(self):
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM shared_memory_logs"
+            )
+            conn.commit()
+
+        return True
+
+    def clear_approval_events(self):
+        with self._connect() as conn:
+            conn.execute(
+                "DELETE FROM approval_events"
+            )
+            conn.commit()
+
+        return True
+
+
+    def clear_all(self):
+
+        with self._connect() as conn:
+
+            conn.execute(
+                "DELETE FROM shared_memory_logs"
+            )
+
+            conn.execute(
+                "DELETE FROM approval_events"
+            )
+
+            conn.execute(
+                "DELETE FROM runtime_state"
+            )
+
+            conn.commit()
+
+        return True
+
+
+memory_store = MemoryStore()
+
+
+if __name__ == "__main__":
+    print("DB_PATH =", DB_PATH)
+    print("MEMORY_STORE_READY")

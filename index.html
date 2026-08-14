@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <title>MRHOMES — Content Approval Dashboard</title>
+    <style>
+        body { font-family: 'Segoe UI', sans-serif; background: #f4f6f9; margin: 0; padding: 20px; }
+        .header { background: #1a2530; color: white; padding: 15px 25px; border-radius: 8px; }
+        .card { background: white; border-radius: 8px; padding: 20px; margin-top: 20px; box-shadow: 0 2px 5px rgba(0,0,0,0.05); }
+        select, button { padding: 10px 15px; font-size: 14px; border-radius: 5px; border: 1px solid #ccc; }
+        button { background: #004085; color: white; cursor: pointer; border: none; }
+        .btn-approve { background: #28a745; margin-top: 10px; }
+        .item-box { border: 1px solid #e0e0e0; padding: 15px; margin-top: 15px; border-radius: 6px; background: #fafafa; }
+        .badge { display: inline-block; padding: 3px 8px; background: #007bff; color: white; border-radius: 4px; font-size: 12px; font-weight: bold; }
+    </style>
+</head>
+<body>
+    <div class="header">
+        <h2>🏠 MRHOMES — Content Approval Dashboard (Phase 1)</h2>
+    </div>
+
+    <div class="card">
+        <label for="runSelect"><b>Run 선택:</b> </label>
+        <select id="runSelect"><option value="">-- 로딩 중 --</option></select>
+        <button onclick="loadStatus()">Load Data</button>
+    </div>
+
+    <div class="card" id="contentArea">
+        <p>Run을 선택한 후 Load Data 버튼을 눌러주세요.</p>
+    </div>
+
+    <script>
+        async function fetchRuns() {
+            try {
+                const res = await fetch('/api/runs');
+                const runs = await res.json();
+                const select = document.getElementById('runSelect');
+                select.innerHTML = '';
+                runs.forEach(run => {
+                    const opt = document.createElement('option');
+                    opt.value = run; opt.textContent = run;
+                    select.appendChild(opt);
+                });
+            } catch(e) { console.error(e); }
+        }
+
+        async function loadStatus() {
+            const runId = document.getElementById('runSelect').value;
+            if(!runId) return;
+            const res = await fetch(`/api/status?run_id=${runId}`);
+            const data = await res.json();
+            
+            let html = `<h3>Run ID: ${data.run_id}</h3><h4>10인 에이전트 생성 콘텐츠 검토 및 승인</h4>`;
+            
+            if(data.calendar && data.calendar.items) {
+                data.calendar.items.forEach(item => {
+                    html += `<div class="item-box">
+                        <span class="badge">${item.channel.toUpperCase()}</span> <b>${item.title}</b><br>
+                        <small>담당: ${item.assigned_agent}</small><br>
+                        <button class="btn-approve" onclick="alert('${item.id} 승인 완료! (자동 포스팅 대기)')">✅ 게시 승인 (Approve)</button>
+                    </div>`;
+                });
+            }
+            document.getElementById('contentArea').innerHTML = html;
+        }
+        window.onload = fetchRuns;
+    </script>
+</body>
+</html>

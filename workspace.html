@@ -1,0 +1,2105 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MRHOMES INC - CEO 마케팅 이사회 커맨드 센터</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-gray-950 text-gray-100 h-screen flex flex-col font-sans overflow-hidden">
+
+    <header class="bg-gray-900 border-b border-gray-800 px-6 py-3 flex justify-between items-center z-10">
+        <div class="flex items-center gap-3">
+            <div class="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-bold text-lg">MR</div>
+            <div>
+                <h1 class="font-bold text-lg text-white leading-none">MRHOMES INC</h1>
+                <p class="text-xs text-gray-400 mt-1">10인 AI 마케팅 이사회 커맨드 센터 (CEO Directing)</p>
+            </div>
+        </div>
+        <div class="flex items-center gap-4">
+
+            <button
+                id="dashboard-open-btn"
+                onclick="openSystemDashboard()"
+                class="text-xs bg-blue-600/10 text-blue-400 px-3 py-1.5 rounded-lg border border-blue-500/30 hover:bg-blue-600/20 transition flex items-center gap-2"
+            >
+                <i class="fa-solid fa-chart-line"></i>
+                System
+            </button>
+            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Executive Board Active
+            </span>
+            <div class="text-xs text-gray-400 border-l border-gray-800 pl-4">
+                주간 목표: <span class="text-blue-400 font-semibold">블로그 3회 | FB/IG 3회 | 숏폼 1~2회 | 유튜브 1회</span>
+            </div>
+        </div>
+    </header>
+
+    <div class="flex flex-1 overflow-hidden">
+        <aside class="w-80 bg-gray-900/50 border-r border-gray-800 flex flex-col">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center">
+                <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Board Members (10)</h2>
+                <button onclick="clearMemory()" class="text-[10px] bg-red-900/30 text-red-400 border border-red-700/50 px-2 py-0.5 rounded hover:bg-red-800/40">회의록 리셋</button>
+            </div>
+            <div class="flex-1 overflow-y-auto p-2 space-y-1" id="agent-list"></div>
+        </aside>
+
+        <main class="flex-1 bg-gray-950 flex flex-col border-r border-gray-800">
+            <div class="p-4 border-b border-gray-800 bg-gray-900/30 flex justify-between items-center">
+                <div class="flex items-center gap-3">
+                    <div class="w-9 h-9 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-sm border border-blue-500/30" id="active-agent-icon">01</div>
+                    <div>
+                        <h3 class="font-bold text-sm text-white" id="active-agent-name">01번 총괄 이사 (CMO)</h3>
+                        <p class="text-xs text-gray-400" id="active-agent-role">주간 마케팅 전략 수립 및 전체 마케팅 이사회 주관</p>
+                    </div>
+                </div>
+                <div class="flex gap-2">
+                    <button onclick="quickFeedback('이 제시안 그대로 최종 승인합니다. 다음 단계 진행하세요.')" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 text-xs px-3 py-1.5 rounded border border-emerald-500/30">
+                        <i class="fa-solid fa-check mr-1"></i> 그대로 승인
+                    </button>
+                    <button onclick="quickFeedback('제시안에 일부 수정이 필요합니다. BGC High Street South 시세를 강조하여 다시 보완하세요.')" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 text-xs px-3 py-1.5 rounded border border-amber-500/30">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i> 일부 수정
+                    </button>
+                </div>
+            </div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-4" id="chat-stream"></div>
+
+            <div class="p-4 border-t border-gray-800 bg-gray-900/50">
+                <div class="flex gap-2">
+                    <textarea id="user-input" rows="2" placeholder="대표님의 지시사항이나 수정 요구를 입력하세요... (Shift+Enter 줄바꿈, Enter 전송)" class="flex-1 bg-gray-900 border border-gray-700 rounded-lg p-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 transition resize-none" onkeydown="handleKeyPress(event)"></textarea>
+                    <button onclick="sendMessage()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 rounded-lg text-sm font-semibold transition flex items-center justify-center">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </div>
+            </div>
+        </main>
+
+        <section class="w-[450px] bg-gray-900/30 flex flex-col">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center bg-gray-900/50">
+                <h3 class="font-bold text-sm text-gray-200 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-blue-400"></i> 실시간 회의록 (Shared Memory)
+                </h3>
+                <span class="text-xs text-emerald-400 font-mono">Live Sync</span>
+            </div>
+            <div class="flex-1 overflow-y-auto p-4 font-mono text-xs text-gray-300 bg-gray-950/70" id="shared-memory-preview">
+                <p class="text-gray-500">// 아직 진행된 회의록이 없습니다.</p>
+            </div>
+        </section>
+    </div>
+
+
+    <!-- =====================================================
+         Phase 1-K-8 System Observability Dashboard
+         ===================================================== -->
+    <div
+        id="system-dashboard-overlay"
+        class="fixed inset-0 z-50 hidden"
+    >
+        <div
+            class="absolute inset-0 bg-black/60 backdrop-blur-sm"
+            onclick="closeSystemDashboard()"
+        ></div>
+
+        <section
+            class="absolute right-0 top-0 h-full w-[720px] max-w-[95vw] bg-gray-950 border-l border-gray-800 shadow-2xl flex flex-col"
+        >
+            <div class="px-5 py-4 border-b border-gray-800 bg-gray-900 flex justify-between items-center">
+                <div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-chart-line text-blue-400"></i>
+                        <h2 class="font-bold text-white text-base">
+                            System Observability
+                        </h2>
+                    </div>
+                    <p class="text-[11px] text-gray-500 mt-1">
+                        MRHOMES AI Marketing Board · Operations Dashboard
+                    </p>
+                </div>
+
+                <div class="flex items-center gap-2">
+                    <span
+                        id="dashboard-last-updated"
+                        class="text-[10px] text-gray-500 font-mono"
+                    >
+                        -
+                    </span>
+
+                    <button
+                        onclick="refreshSystemDashboard()"
+                        class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800"
+                        title="Refresh"
+                    >
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+
+                    <button
+                        onclick="closeSystemDashboard()"
+                        class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800"
+                    >
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div
+                id="dashboard-scroll"
+                class="flex-1 overflow-y-auto p-5 space-y-5"
+            >
+
+
+                <div
+                    id="dashboard-alert-banner"
+                    class="hidden rounded-xl border px-4 py-3"
+                >
+                    <div class="flex items-start gap-3">
+                        <i
+                            id="dashboard-alert-icon"
+                            class="fa-solid fa-circle-info mt-0.5"
+                        ></i>
+
+                        <div class="flex-1">
+                            <p
+                                id="dashboard-alert-title"
+                                class="text-xs font-bold"
+                            >
+                                System Normal
+                            </p>
+
+                            <p
+                                id="dashboard-alert-message"
+                                class="text-[10px] mt-1 opacity-80"
+                            >
+                                No operational alerts.
+                            </p>
+                        </div>
+
+                        <span
+                            id="dashboard-alert-severity"
+                            class="text-[9px] font-bold uppercase"
+                        >
+                            NORMAL
+                        </span>
+                    </div>
+                </div>
+
+                <!-- Overall Health -->
+                <section>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-[11px] uppercase tracking-wider text-gray-500 font-bold">
+                            System Health
+                        </h3>
+
+                        <span
+                            id="dash-overall-status"
+                            class="text-xs font-bold px-2.5 py-1 rounded-full border border-gray-700 text-gray-400"
+                        >
+                            LOADING
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Gemini</p>
+                            <p id="dash-provider-status" class="mt-1 text-sm font-bold text-gray-300">-</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Database</p>
+                            <p id="dash-db-status" class="mt-1 text-sm font-bold text-gray-300">-</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Approval</p>
+                            <p id="dash-approval-health" class="mt-1 text-sm font-bold text-gray-300">-</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Publisher</p>
+                            <p id="dash-publisher-status" class="mt-1 text-sm font-bold text-gray-300">-</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 bg-gray-900/60 border border-gray-800 rounded-lg px-3 py-2">
+                        <span class="text-[10px] text-gray-500">Operational Mode</span>
+                        <span id="dash-operational-mode" class="ml-2 text-[11px] font-mono text-blue-400">-</span>
+                    </div>
+                </section>
+
+                <!-- Approval -->
+                <section>
+                    <h3 class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mb-2">
+                        Approval
+                    </h3>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Workflow</p>
+                            <p id="dash-workflow" class="text-xs font-semibold text-white mt-1 break-all">-</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">QA</p>
+                            <p id="dash-qa-status" class="text-xs font-semibold text-white mt-1">-</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">CEO</p>
+                            <p id="dash-ceo-status" class="text-xs font-semibold text-white mt-1">-</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Content</p>
+                            <p id="dash-content-version" class="text-xs font-semibold text-white mt-1">-</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Provider & Persistence -->
+                <section class="grid grid-cols-2 gap-3">
+                    <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-bold text-gray-200">
+                                <i class="fa-solid fa-microchip text-purple-400 mr-1"></i>
+                                Gemini Provider
+                            </h3>
+                            <span id="dash-provider-model" class="text-[9px] text-gray-500 font-mono">-</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div>
+                                <p class="text-[10px] text-gray-500">Calls</p>
+                                <p id="dash-provider-calls" class="font-bold text-white">0</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-500">Retries</p>
+                                <p id="dash-provider-retries" class="font-bold text-white">0</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-500">Failures</p>
+                                <p id="dash-provider-failures" class="font-bold text-white">0</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-500">Success Rate</p>
+                                <p id="dash-provider-success-rate" class="font-bold text-white">-</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                        <div class="flex items-center justify-between mb-3">
+                            <h3 class="text-xs font-bold text-gray-200">
+                                <i class="fa-solid fa-database text-cyan-400 mr-1"></i>
+                                Persistence
+                            </h3>
+                            <span id="dash-db-size" class="text-[9px] text-gray-500 font-mono">-</span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2 text-xs">
+                            <div>
+                                <p class="text-[10px] text-gray-500">Memory Logs</p>
+                                <p id="dash-memory-logs" class="font-bold text-white">0</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-500">Audit Events</p>
+                                <p id="dash-audit-events" class="font-bold text-white">0</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-500">Fact Versions</p>
+                                <p id="dash-fact-versions" class="font-bold text-white">0</p>
+                            </div>
+                            <div>
+                                <p class="text-[10px] text-gray-500">Content Versions</p>
+                                <p id="dash-content-versions" class="font-bold text-white">0</p>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Phase 1-L-9 Connector Visibility -->
+                <section>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-[11px] uppercase tracking-wider text-gray-500 font-bold">
+                            Connector / Real Data
+                        </h3>
+
+                        <span
+                            id="dash-connector-status"
+                            class="text-xs font-bold text-gray-300"
+                        >
+                            -
+                        </span>
+                    </div>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Executions</p>
+                            <p id="dash-connector-executions" class="text-lg font-bold text-white">0</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Failures</p>
+                            <p id="dash-connector-failures" class="text-lg font-bold text-white">0</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Inserted</p>
+                            <p id="dash-connector-inserted" class="text-lg font-bold text-white">0</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Replayed</p>
+                            <p id="dash-connector-replayed" class="text-lg font-bold text-white">0</p>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-3 gap-2 mt-2">
+                        <div class="bg-blue-950/20 border border-blue-900/40 rounded-xl p-3">
+                            <p class="text-[10px] text-blue-400/70">Sources</p>
+                            <p id="dash-connector-sources" class="text-lg font-bold text-blue-400">-</p>
+                        </div>
+
+                        <div class="bg-cyan-950/20 border border-cyan-900/40 rounded-xl p-3">
+                            <p class="text-[10px] text-cyan-400/70">Raw Records</p>
+                            <p id="dash-connector-raw" class="text-lg font-bold text-cyan-400">-</p>
+                        </div>
+
+                        <div class="bg-purple-950/20 border border-purple-900/40 rounded-xl p-3">
+                            <p class="text-[10px] text-purple-400/70">Batches</p>
+                            <p id="dash-connector-batches" class="text-lg font-bold text-purple-400">-</p>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 bg-gray-900 border border-gray-800 rounded-xl p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">
+                                Google Sheets Scheduler
+                            </span>
+
+                            <span
+                                id="dash-google-sheets-status"
+                                class="text-xs font-bold text-gray-300"
+                            >
+                                -
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-5 gap-2">
+                            <div>
+                                <p class="text-[10px] text-gray-500">Thread</p>
+                                <p id="dash-google-sheets-thread" class="text-xs font-bold text-white">-</p>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] text-gray-500">Last Result</p>
+                                <p id="dash-google-sheets-last-result" class="text-xs font-bold text-white">-</p>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] text-gray-500">Executions</p>
+                                <p id="dash-google-sheets-executions" class="text-xs font-bold text-white">0</p>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] text-gray-500">Retries</p>
+                                <p id="dash-google-sheets-retries" class="text-xs font-bold text-white">0</p>
+                            </div>
+
+                            <div>
+                                <p class="text-[10px] text-gray-500">Interval</p>
+                                <p id="dash-google-sheets-interval" class="text-xs font-bold text-white">-</p>
+                            </div>
+                        </div>
+
+                        <div class="mt-2 text-[10px] font-mono text-gray-500">
+                            <span id="dash-google-sheets-last-error">none</span>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 bg-gray-900 border border-gray-800 rounded-xl p-3">
+                        <div class="flex items-center justify-between mb-2">
+                            <span class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">
+                                Multi-Source Health
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-2">
+                            <div class="bg-gray-950 border border-gray-800 rounded-lg p-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-white">
+                                        Google Sheets
+                                    </span>
+                                    <span id="dash-source-google-status"
+                                          class="text-xs font-bold text-gray-300">
+                                        UNKNOWN
+                                    </span>
+                                </div>
+
+                                <div class="mt-2 text-[10px] text-gray-500">
+                                    Success:
+                                    <span id="dash-source-google-success">0</span>
+                                    · Failure:
+                                    <span id="dash-source-google-failure">0</span>
+                                    · Consecutive:
+                                    <span id="dash-source-google-consecutive">0</span>
+                                </div>
+
+                                <div id="dash-source-google-error"
+                                     class="mt-1 text-[10px] font-mono text-gray-500">
+                                    none
+                                </div>
+                            </div>
+
+                            <div class="bg-gray-950 border border-gray-800 rounded-lg p-3">
+                                <div class="flex items-center justify-between">
+                                    <span class="text-xs font-bold text-white">
+                                        REST API
+                                    </span>
+                                    <span id="dash-source-rest-status"
+                                          class="text-xs font-bold text-gray-300">
+                                        UNKNOWN
+                                    </span>
+                                </div>
+
+                                <div class="mt-2 text-[10px] text-gray-500">
+                                    Success:
+                                    <span id="dash-source-rest-success">0</span>
+                                    · Failure:
+                                    <span id="dash-source-rest-failure">0</span>
+                                    · Consecutive:
+                                    <span id="dash-source-rest-consecutive">0</span>
+                                </div>
+
+                                <div id="dash-source-rest-error"
+                                     class="mt-1 text-[10px] font-mono text-gray-500">
+                                    none
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="mt-2 bg-gray-900/60 border border-gray-800 rounded-lg px-3 py-2">
+                        <span class="text-[10px] text-gray-500">
+                            Last Connector Failure
+                        </span>
+
+                        <span
+                            id="dash-connector-last-failure"
+                            class="ml-2 text-[10px] font-mono text-gray-400"
+                        >
+                            none
+                        </span>
+                    </div>
+
+                    <!-- Phase 1-O-8 Persistent Connector Failure History -->
+                    <div class="mt-3 bg-gray-900/60 border border-gray-800 rounded-xl p-3">
+
+                        <div class="flex items-center justify-between mb-2">
+                            <p class="text-[10px] uppercase tracking-wider text-gray-500 font-bold">
+                                Persistent Connector Failure History
+                            </p>
+
+                            <span
+                                id="dash-persistent-failure-status"
+                                class="text-[10px] font-bold text-gray-400"
+                            >
+                                OK
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+
+                            <div class="bg-gray-950/60 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-gray-500">
+                                    Total
+                                </p>
+                                <p
+                                    id="dash-persistent-failure-total"
+                                    class="text-sm font-bold text-white"
+                                >
+                                    0
+                                </p>
+                            </div>
+
+                            <div class="bg-red-950/20 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-red-400/70">
+                                    Unrecovered
+                                </p>
+                                <p
+                                    id="dash-persistent-failure-unrecovered"
+                                    class="text-sm font-bold text-red-400"
+                                >
+                                    0
+                                </p>
+                            </div>
+
+                            <div class="bg-emerald-950/20 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-emerald-400/70">
+                                    Recovered
+                                </p>
+                                <p
+                                    id="dash-persistent-failure-recovered"
+                                    class="text-sm font-bold text-emerald-400"
+                                >
+                                    0
+                                </p>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-2 text-[10px] font-mono text-gray-500">
+                            Latest:
+                            <span
+                                id="dash-persistent-failure-latest"
+                                class="ml-1 text-gray-400"
+                            >
+                                none
+                            </span>
+                        </div>
+
+                    </div>
+
+                </section>
+
+                <!-- Phase 1-P-9 Production Runtime -->
+                <section>
+                    <h3 class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mb-2">
+                        Production Runtime
+                    </h3>
+
+                    <div class="bg-gray-900/60 border border-gray-800 rounded-xl p-3">
+
+                        <div class="flex items-center justify-between mb-3">
+                            <span class="text-[10px] text-gray-500">
+                                Production Alert
+                            </span>
+
+                            <span
+                                id="dash-production-alert-status"
+                                class="text-xs font-bold text-white"
+                            >
+                                -
+                            </span>
+                        </div>
+
+                        <div class="grid grid-cols-3 gap-2">
+
+                            <div class="bg-gray-950/60 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-gray-500">Lifecycle</p>
+                                <p id="dash-runtime-lifecycle"
+                                   class="text-xs font-bold text-white">-</p>
+                            </div>
+
+                            <div class="bg-gray-950/60 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-gray-500">Scheduler</p>
+                                <p id="dash-runtime-scheduler"
+                                   class="text-xs font-bold text-white">-</p>
+                            </div>
+
+                            <div class="bg-gray-950/60 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-gray-500">Leader</p>
+                                <p id="dash-runtime-leader"
+                                   class="text-xs font-bold text-white">-</p>
+                            </div>
+
+                            <div class="bg-gray-950/60 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-gray-500">Google Circuit</p>
+                                <p id="dash-runtime-google-circuit"
+                                   class="text-xs font-bold text-white">-</p>
+                            </div>
+
+                            <div class="bg-gray-950/60 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-gray-500">REST Circuit</p>
+                                <p id="dash-runtime-rest-circuit"
+                                   class="text-xs font-bold text-white">-</p>
+                            </div>
+
+                            <div class="bg-gray-950/60 rounded-lg px-3 py-2">
+                                <p class="text-[10px] text-gray-500">Total Runs</p>
+                                <p id="dash-runtime-total-runs"
+                                   class="text-xs font-bold text-white">0</p>
+                            </div>
+
+                        </div>
+
+                        <div class="mt-3 bg-gray-950/50 rounded-lg px-3 py-2">
+                            <div class="grid grid-cols-3 gap-2">
+
+                                <div>
+                                    <p class="text-[10px] text-gray-500">
+                                        Last Run
+                                    </p>
+                                    <p id="dash-runtime-last-run-status"
+                                       class="text-xs font-bold text-white">
+                                        -
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p class="text-[10px] text-gray-500">
+                                        Trigger
+                                    </p>
+                                    <p id="dash-runtime-last-run-trigger"
+                                       class="text-xs font-bold text-white">
+                                        -
+                                    </p>
+                                </div>
+
+                                <div>
+                                    <p class="text-[10px] text-gray-500">
+                                        Failed / Skipped
+                                    </p>
+                                    <p id="dash-runtime-last-run-counts"
+                                       class="text-xs font-bold text-white">
+                                        0 / 0
+                                    </p>
+                                </div>
+
+                            </div>
+                        </div>
+
+                        <div class="mt-2 text-[10px] font-mono text-gray-500">
+                            <span id="dash-runtime-leader-owner">
+                                leader: none
+                            </span>
+                        </div>
+
+                    </div>
+                </section>
+
+                <!-- Failure Recovery -->
+                <section>
+                    <h3 class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mb-2">
+                        Failure / Recovery
+                    </h3>
+
+                    <div class="grid grid-cols-4 gap-2">
+                        <div class="bg-red-950/20 border border-red-900/50 rounded-xl p-3">
+                            <p class="text-[10px] text-red-400/70">Failures</p>
+                            <p id="dash-total-failures" class="text-lg font-bold text-red-400">0</p>
+                        </div>
+
+                        <div class="bg-emerald-950/20 border border-emerald-900/50 rounded-xl p-3">
+                            <p class="text-[10px] text-emerald-400/70">Recoveries</p>
+                            <p id="dash-total-recoveries" class="text-lg font-bold text-emerald-400">0</p>
+                        </div>
+
+                        <div class="bg-gray-900 border border-gray-800 rounded-xl p-3">
+                            <p class="text-[10px] text-gray-500">Recovery Rate</p>
+                            <p id="dash-recovery-rate" class="text-lg font-bold text-white">-</p>
+                        </div>
+
+                        <div class="bg-amber-950/20 border border-amber-900/50 rounded-xl p-3">
+                            <p class="text-[10px] text-amber-400/70">Unrecovered</p>
+                            <p id="dash-unrecovered" class="text-lg font-bold text-amber-400">0</p>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Capabilities -->
+                <section>
+                    <h3 class="text-[11px] uppercase tracking-wider text-gray-500 font-bold mb-2">
+                        Capabilities
+                    </h3>
+
+                    <div
+                        id="dash-capabilities"
+                        class="flex flex-wrap gap-2"
+                    ></div>
+                </section>
+
+                <!-- Audit Timeline -->
+                <section>
+                    <div class="flex justify-between items-center mb-2">
+                        <h3 class="text-[11px] uppercase tracking-wider text-gray-500 font-bold">
+                            Approval Audit Timeline
+                        </h3>
+
+                        <span
+                            id="dash-audit-count"
+                            class="text-[10px] text-gray-500"
+                        >
+                            0 events
+                        </span>
+                    </div>
+
+                    <div
+                        id="dash-audit-timeline"
+                        class="space-y-2"
+                    >
+                        <div class="text-xs text-gray-500 p-3 bg-gray-900 border border-gray-800 rounded-lg">
+                            Loading...
+                        </div>
+                    </div>
+                </section>
+
+            </div>
+        </section>
+    </div>
+
+    <script>
+        const agents = [
+            { id: "01", name: "01번 총괄 이사 (CMO)", role: "주간 마케팅 전략 수립 및 이사회 총괄" },
+            { id: "02", name: "02번 콘텐츠 기획 전략가", role: "주간 매체별 발행 캘린더 기획" },
+            { id: "03", name: "03번 부동산 데이터 분석가", role: "BGC/마카티 실거래가 & 시세 데이터 추출" },
+            { id: "04", name: "04번 SEO 블로그 에디터", role: "주 3회 영문 SEO 아티클 작성 (blog.rbs-homes.com)" },
+            { id: "05", name: "05번 소셜 카피라이터", role: "주 3회 FB/IG 캡션 & 카드뉴스 기획" },
+            { id: "06", name: "06번 숏폼 영상 기획자", role: "주 1~2회 틱톡/Reels 대본 & 스토리보드" },
+            { id: "07", name: "07번 롱폼 영상 기획자", role: "주 1회 유튜브 매물 분석 스크립트 작성" },
+            { id: "08", name: "08번 AI 프롬프트 엔지니어", role: "Midjourney / Hailuo AI / NIM Visual 프롬프트" },
+            { id: "09", name: "09번 QA & 검수원", role: "표시광고법 검수 & rbs-homes.com 브랜딩 스캔" },
+            { id: "10", name: "10번 시스템 퍼블리셔", role: "WP / Meta API / 자동 게시 페이로드 작성" }
+        ];
+
+        let currentAgentId = "01";
+        // 에이전트별 대화 기록을 클라이언트 사이드에서 보존
+        const chatHistories = {};
+
+        function renderAgentList() {
+            const listEl = document.getElementById('agent-list');
+            listEl.innerHTML = agents.map(agent => {
+                const isActive = agent.id === currentAgentId;
+                return `
+                    <div onclick="selectAgent('${agent.id}')" class="p-3 rounded-lg cursor-pointer transition flex items-center justify-between ${isActive ? 'bg-blue-600/10 border border-blue-500/40' : 'hover:bg-gray-800/50 border border-transparent'}">
+                        <div class="flex items-center gap-3">
+                            <span class="text-xs font-bold w-6 text-center ${isActive ? 'text-blue-400' : 'text-gray-500'}">${agent.id}</span>
+                            <div>
+                                <h4 class="text-xs font-semibold ${isActive ? 'text-white' : 'text-gray-300'}">${agent.name.split('(')[0]}</h4>
+                                <p class="text-[10px] text-gray-500 truncate w-36">${agent.role}</p>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+        }
+
+        function selectAgent(id) {
+            currentAgentId = id;
+            const agent = agents.find(a => a.id === id);
+            document.getElementById('active-agent-icon').innerText = agent.id;
+            document.getElementById('active-agent-name').innerText = agent.name;
+            document.getElementById('active-agent-role').innerText = agent.role;
+            renderAgentList();
+            restoreChatHistory(agent);
+        }
+
+        function restoreChatHistory(agent) {
+            const streamEl = document.getElementById('chat-stream');
+            if (chatHistories[agent.id] && chatHistories[agent.id].length > 0) {
+                streamEl.innerHTML = chatHistories[agent.id].join('');
+            } else {
+                streamEl.innerHTML = `
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">${agent.id}</div>
+                        <div class="flex-1 bg-gray-900 border border-gray-800 rounded-xl p-3 text-xs leading-relaxed text-gray-200">
+                            <p class="font-semibold text-blue-400 mb-1">${agent.name}</p>
+                            대표님, 안녕하십니까. 이전 회의록과 다른 담당자들의 논의 내용을 공유 메모리를 통해 모두 인지하고 있습니다. 지시나 수정 사항을 주시면 즉시 반영하겠습니다.
+                        </div>
+                    </div>
+                `;
+            }
+            streamEl.scrollTop = streamEl.scrollHeight;
+        }
+
+        function handleKeyPress(e) {
+            if (e.key === 'Enter' && !e.shiftKey) {
+                e.preventDefault();
+                sendMessage();
+            }
+        }
+
+        function quickFeedback(msg) {
+            document.getElementById('user-input').value = msg;
+            sendMessage();
+        }
+
+        async function sendMessage() {
+            const inputEl = document.getElementById('user-input');
+            const text = inputEl.value.trim();
+            if (!text) return;
+
+            const streamEl = document.getElementById('chat-stream');
+            const userMsgHtml = `<div class="flex gap-3 justify-end"><div class="bg-blue-600 text-white rounded-xl p-3 text-xs leading-relaxed max-w-lg shadow-md">${text}</div></div>`;
+            
+            streamEl.innerHTML += userMsgHtml;
+            inputEl.value = '';
+            streamEl.scrollTop = streamEl.scrollHeight;
+
+            if (!chatHistories[currentAgentId]) chatHistories[currentAgentId] = [];
+            chatHistories[currentAgentId].push(userMsgHtml);
+
+            const loadingId = 'loading-' + Date.now();
+            const agent = agents.find(a => a.id === currentAgentId);
+            streamEl.innerHTML += `
+                <div class="flex gap-3" id="${loadingId}">
+                    <div class="w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">${agent.id}</div>
+                    <div class="flex-1 bg-gray-900 border border-gray-800 rounded-xl p-3 text-xs leading-relaxed text-gray-400 flex items-center gap-2">
+                        <i class="fa-solid fa-circle-notch animate-spin text-blue-400"></i> ${agent.name} 담당자가 회의록을 검토하고 의견을 작성 중입니다...
+                    </div>
+                </div>
+            `;
+            streamEl.scrollTop = streamEl.scrollHeight;
+
+            try {
+                const response = await fetch('/api/chat', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ agent_id: currentAgentId, message: text })
+                });
+                const data = await response.json();
+
+                const loader = document.getElementById(loadingId);
+                if (loader) loader.remove();
+
+                const replyMsgHtml = `
+                    <div class="flex gap-3">
+                        <div class="w-8 h-8 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-xs border border-blue-500/30">${agent.id}</div>
+                        <div class="flex-1 bg-gray-900 border border-gray-800 rounded-xl p-3 text-xs leading-relaxed text-gray-200 shadow-md">
+                            <p class="font-semibold text-blue-400 mb-1">${agent.name}</p>
+                            ${data.reply ? data.reply.replace(/\n/g, '<br>') : '⚠️ 응답 오류'}
+                        </div>
+                    </div>
+                `;
+
+                streamEl.innerHTML += replyMsgHtml;
+                chatHistories[currentAgentId].push(replyMsgHtml);
+                streamEl.scrollTop = streamEl.scrollHeight;
+
+                if (data.memory_logs) {
+                    updateSharedMemoryUI(data.memory_logs);
+                }
+            } catch (err) {
+                const loader = document.getElementById(loadingId);
+                if (loader) loader.remove();
+                streamEl.innerHTML += `<div class="text-xs text-red-400 p-3 bg-red-900/20 rounded-lg border border-red-500/30">⚠️ 통신 오류가 발생했습니다.</div>`;
+            }
+        }
+
+        function updateSharedMemoryUI(logs) {
+            const memoryEl = document.getElementById('shared-memory-preview');
+            if (!logs || logs.length === 0) {
+                memoryEl.innerHTML = `<p class="text-gray-500">// 아직 진행된 회의록이 없습니다.</p>`;
+                return;
+            }
+            memoryEl.innerHTML = logs.map((log, idx) => `
+                <div class="mb-3 p-2 bg-gray-900 border border-gray-800 rounded">
+                    <p class="text-blue-400 font-bold text-[11px]">[안건 ${idx}] Agent ${log.agent_id} (${log.agent_name})</p>
+                    <p class="text-gray-400 text-[10px] my-1">CEO 지시: ${log.instruction}</p>
+                    <p class="text-gray-300 text-[10px] bg-gray-950 p-1.5 rounded truncate">${log.response}</p>
+                </div>
+            `).join('');
+            memoryEl.scrollTop = memoryEl.scrollHeight;
+        }
+
+        async function clearMemory() {
+            if (confirm("이사회 회의록 및 대화 기록을 초기화하시겠습니까?")) {
+                await fetch('/api/memory/clear', { method: 'POST' });
+                for (let k in chatHistories) delete chatHistories[k];
+                document.getElementById('shared-memory-preview').innerHTML = `<p class="text-gray-500">// 회의록이 초기화되었습니다.</p>`;
+                selectAgent(currentAgentId);
+            }
+        }
+
+
+        // =====================================================
+        // Phase 1-K-8 System Dashboard
+        // =====================================================
+
+        function dashboardText(id, value) {
+            const el = document.getElementById(id);
+
+            if (!el) return;
+
+            if (
+                value === null ||
+                value === undefined ||
+                value === ""
+            ) {
+                el.textContent = "-";
+                return;
+            }
+
+            el.textContent = String(value);
+        }
+
+
+        function dashboardStatusClass(status) {
+            const value = String(
+                status || ""
+            ).toUpperCase();
+
+            if (
+                [
+                    "NORMAL",
+                    "OK",
+                    "AVAILABLE",
+                    "PASS",
+                    "APPROVED"
+                ].includes(value)
+            ) {
+                return "text-emerald-400";
+            }
+
+            if (
+                [
+                    "DEGRADED",
+                    "BLOCKED",
+                    "REVISE",
+                    "READ_ONLY"
+                ].includes(value)
+            ) {
+                return "text-amber-400";
+            }
+
+            if (
+                [
+                    "CRITICAL",
+                    "ERROR",
+                    "FAILED",
+                    "REJECTED",
+                    "BLOCK"
+                ].includes(value)
+            ) {
+                return "text-red-400";
+            }
+
+            return "text-gray-300";
+        }
+
+
+        function setDashboardStatus(id, status) {
+            const el = document.getElementById(id);
+
+            if (!el) return;
+
+            el.textContent = status || "-";
+
+            el.classList.remove(
+                "text-emerald-400",
+                "text-amber-400",
+                "text-red-400",
+                "text-gray-300"
+            );
+
+            el.classList.add(
+                dashboardStatusClass(status)
+            );
+        }
+
+
+        function escapeDashboardHtml(value) {
+            return String(
+                value ?? ""
+            )
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+
+        function openSystemDashboard() {
+            const overlay = document.getElementById(
+                "system-dashboard-overlay"
+            );
+
+            if (!overlay) return;
+
+            overlay.classList.remove(
+                "hidden"
+            );
+
+            refreshSystemDashboard();
+        }
+
+
+        function closeSystemDashboard() {
+            const overlay = document.getElementById(
+                "system-dashboard-overlay"
+            );
+
+            if (!overlay) return;
+
+            overlay.classList.add(
+                "hidden"
+            );
+        }
+
+
+        function renderDashboardCapabilities(
+            capabilities
+        ) {
+            const container = document.getElementById(
+                "dash-capabilities"
+            );
+
+            if (!container) return;
+
+            const entries = Object.entries(
+                capabilities || {}
+            );
+
+            if (!entries.length) {
+                container.innerHTML = `
+                    <span class="text-[10px] text-gray-500">
+                        No capability data
+                    </span>
+                `;
+                return;
+            }
+
+            container.innerHTML = entries
+                .map(
+                    ([key, allowed]) => {
+                        const cls = allowed
+                            ? "bg-emerald-500/10 border-emerald-500/30 text-emerald-400"
+                            : "bg-red-500/10 border-red-500/30 text-red-400";
+
+                        return `
+                            <span class="text-[10px] px-2 py-1 rounded border ${cls}">
+                                ${escapeDashboardHtml(key)}
+                                ·
+                                ${allowed ? "ON" : "OFF"}
+                            </span>
+                        `;
+                    }
+                )
+                .join("");
+        }
+
+
+        function renderDashboardAudit(audit) {
+            const timelineEl =
+                document.getElementById(
+                    "dash-audit-timeline"
+                );
+
+            if (!timelineEl) return;
+
+            const events = (
+                audit &&
+                Array.isArray(
+                    audit.timeline
+                )
+            )
+                ? audit.timeline
+                    .slice(-12)
+                    .reverse()
+                : [];
+
+            dashboardText(
+                "dash-audit-count",
+                `${audit?.event_count || 0} events`
+            );
+
+            if (!events.length) {
+                timelineEl.innerHTML = `
+                    <div class="text-xs text-gray-500 p-3 bg-gray-900 border border-gray-800 rounded-lg">
+                        Audit event가 없습니다.
+                    </div>
+                `;
+                return;
+            }
+
+            timelineEl.innerHTML = events
+                .map(
+                    event => {
+                        const classification =
+                            String(
+                                event.classification ||
+                                "OTHER"
+                            );
+
+                        let dot =
+                            "bg-blue-400";
+
+                        if (
+                            classification ===
+                            "FAILURE"
+                        ) {
+                            dot =
+                                "bg-red-400";
+                        }
+
+                        if (
+                            classification ===
+                            "RECOVERY"
+                        ) {
+                            dot =
+                                "bg-emerald-400";
+                        }
+
+                        return `
+                            <div class="bg-gray-900 border border-gray-800 rounded-lg p-3">
+                                <div class="flex items-start gap-3">
+
+                                    <span class="w-2 h-2 rounded-full ${dot} mt-1.5 shrink-0"></span>
+
+                                    <div class="min-w-0 flex-1">
+
+                                        <div class="flex justify-between gap-3">
+
+                                            <p class="text-[11px] font-semibold text-gray-200 truncate">
+                                                ${escapeDashboardHtml(
+                                                    event.event_type
+                                                )}
+                                            </p>
+
+                                            <span class="text-[9px] text-gray-600 font-mono shrink-0">
+                                                ${escapeDashboardHtml(
+                                                    event.timestamp
+                                                        ? event.timestamp.slice(
+                                                            11,
+                                                            19
+                                                        )
+                                                        : "-"
+                                                )}
+                                            </span>
+
+                                        </div>
+
+                                        <div class="flex flex-wrap gap-x-3 gap-y-1 mt-1 text-[10px]">
+
+                                            <span class="text-blue-400">
+                                                ${escapeDashboardHtml(
+                                                    event.actor
+                                                )}
+                                            </span>
+
+                                            <span class="${dashboardStatusClass(
+                                                event.status
+                                            )}">
+                                                ${escapeDashboardHtml(
+                                                    event.status
+                                                )}
+                                            </span>
+
+                                            ${
+                                                event.workflow_state
+                                                    ? `
+                                                        <span class="text-gray-500">
+                                                            ${escapeDashboardHtml(
+                                                                event.workflow_state
+                                                            )}
+                                                        </span>
+                                                      `
+                                                    : ""
+                                            }
+
+                                        </div>
+
+                                        ${
+                                            event.reason
+                                                ? `
+                                                    <p class="text-[10px] text-gray-500 mt-1 break-words">
+                                                        ${escapeDashboardHtml(
+                                                            event.reason
+                                                        )}
+                                                    </p>
+                                                  `
+                                                : ""
+                                        }
+
+                                    </div>
+
+                                </div>
+                            </div>
+                        `;
+                    }
+                )
+                .join("");
+        }
+
+
+
+        function determineDashboardSeverity(dashboard) {
+            const health =
+                dashboard.health || {};
+
+            const components =
+                health.components || {};
+
+            const failure =
+                dashboard.failure_recovery || {};
+
+            const mode =
+                String(
+                    health.operational_mode || ""
+                ).toUpperCase();
+
+            const overall =
+                String(
+                    health.overall_status || ""
+                ).toUpperCase();
+
+            const persistence =
+                String(
+                    components.persistence?.status ||
+                    ""
+                ).toUpperCase();
+
+            const provider =
+                String(
+                    components.provider?.status ||
+                    ""
+                ).toUpperCase();
+
+            const publisher =
+                String(
+                    components.publisher?.status ||
+                    ""
+                ).toUpperCase();
+
+            const connectorStatus =
+                String(
+                    dashboard?.connectors?.status ||
+                    ""
+                ).toUpperCase();
+
+            const unrecovered =
+                Number(
+                    failure.unrecovered_failure_count ||
+                    0
+                );
+
+            if (
+                overall === "CRITICAL" ||
+                mode === "SAFE_READ_ONLY" ||
+                persistence === "ERROR" ||
+                provider === "ERROR" ||
+                connectorStatus === "ERROR" ||
+                connectorStatus === "CRITICAL"
+            ) {
+                return {
+                    severity: "CRITICAL",
+                    title: "Critical Operational Condition",
+                    message:
+                        `mode=${mode || "-"} · ` +
+                        `provider=${provider || "-"} · ` +
+                        `persistence=${persistence || "-"}`
+                };
+            }
+
+            if (
+                overall === "DEGRADED" ||
+                mode.startsWith("DEGRADED_") ||
+                persistence === "DEGRADED" ||
+                persistence === "READ_ONLY" ||
+                provider === "DEGRADED" ||
+                connectorStatus === "DEGRADED" ||
+                publisher === "BLOCKED" ||
+                unrecovered > 0
+            ) {
+                return {
+                    severity: "WARNING",
+                    title: "Operational Attention Required",
+                    message:
+                        `mode=${mode || "-"} · ` +
+                        `unrecovered=${unrecovered}`
+                };
+            }
+
+            return {
+                severity: "NORMAL",
+                title: "System Operating Normally",
+                message:
+                    "No active operational warning detected."
+            };
+        }
+
+
+        function renderDashboardAlert(alert) {
+            const banner =
+                document.getElementById(
+                    "dashboard-alert-banner"
+                );
+
+            const icon =
+                document.getElementById(
+                    "dashboard-alert-icon"
+                );
+
+            const title =
+                document.getElementById(
+                    "dashboard-alert-title"
+                );
+
+            const message =
+                document.getElementById(
+                    "dashboard-alert-message"
+                );
+
+            const severity =
+                document.getElementById(
+                    "dashboard-alert-severity"
+                );
+
+            if (
+                !banner ||
+                !icon ||
+                !title ||
+                !message ||
+                !severity
+            ) {
+                return;
+            }
+
+            banner.classList.remove(
+                "hidden",
+                "bg-emerald-950/20",
+                "border-emerald-800/50",
+                "text-emerald-400",
+                "bg-amber-950/20",
+                "border-amber-800/50",
+                "text-amber-400",
+                "bg-red-950/30",
+                "border-red-800/60",
+                "text-red-400"
+            );
+
+            icon.className =
+                "fa-solid mt-0.5";
+
+            if (
+                alert.severity === "CRITICAL"
+            ) {
+                banner.classList.add(
+                    "bg-red-950/30",
+                    "border-red-800/60",
+                    "text-red-400"
+                );
+
+                icon.classList.add(
+                    "fa-triangle-exclamation"
+                );
+            }
+
+            else if (
+                alert.severity === "WARNING"
+            ) {
+                banner.classList.add(
+                    "bg-amber-950/20",
+                    "border-amber-800/50",
+                    "text-amber-400"
+                );
+
+                icon.classList.add(
+                    "fa-circle-exclamation"
+                );
+            }
+
+            else {
+                banner.classList.add(
+                    "bg-emerald-950/20",
+                    "border-emerald-800/50",
+                    "text-emerald-400"
+                );
+
+                icon.classList.add(
+                    "fa-circle-check"
+                );
+            }
+
+            title.textContent =
+                alert.title;
+
+            message.textContent =
+                alert.message;
+
+            severity.textContent =
+                alert.severity;
+        }
+
+
+        async function refreshConnectorDataCounts() {
+            try {
+                const responses = await Promise.all([
+                    fetch(
+                        "/api/connectors/sources",
+                        {
+                            method: "GET",
+                            cache: "no-store"
+                        }
+                    ),
+                    fetch(
+                        "/api/connectors/ingestions?limit=1000",
+                        {
+                            method: "GET",
+                            cache: "no-store"
+                        }
+                    ),
+                    fetch(
+                        "/api/connectors/batches?limit=1000",
+                        {
+                            method: "GET",
+                            cache: "no-store"
+                        }
+                    )
+                ]);
+
+                if (
+                    responses.some(
+                        response => !response.ok
+                    )
+                ) {
+                    throw new Error(
+                        "CONNECTOR_DATA_HTTP_ERROR"
+                    );
+                }
+
+                const [
+                    sources,
+                    ingestions,
+                    batches
+                ] = await Promise.all(
+                    responses.map(
+                        response =>
+                            response.json()
+                    )
+                );
+
+                if (
+                    !sources.ok ||
+                    !ingestions.ok ||
+                    !batches.ok
+                ) {
+                    throw new Error(
+                        "CONNECTOR_DATA_API_ERROR"
+                    );
+                }
+
+                dashboardText(
+                    "dash-connector-sources",
+                    sources.count ?? 0
+                );
+
+                dashboardText(
+                    "dash-connector-raw",
+                    ingestions.count ?? 0
+                );
+
+                dashboardText(
+                    "dash-connector-batches",
+                    batches.count ?? 0
+                );
+
+            } catch (error) {
+                console.error(
+                    "Connector Dashboard Data Error:",
+                    error
+                );
+
+                dashboardText(
+                    "dash-connector-sources",
+                    "ERROR"
+                );
+
+                dashboardText(
+                    "dash-connector-raw",
+                    "ERROR"
+                );
+
+                dashboardText(
+                    "dash-connector-batches",
+                    "ERROR"
+                );
+            }
+        }
+
+
+        async function refreshSystemDashboard() {
+            const statusEl =
+                document.getElementById(
+                    "dash-overall-status"
+                );
+
+            if (statusEl) {
+                statusEl.textContent =
+                    "LOADING";
+            }
+
+            try {
+                const response = await fetch(
+                    "/api/dashboard",
+                    {
+                        method: "GET",
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Dashboard API HTTP ${response.status}`
+                    );
+                }
+
+                const payload =
+                    await response.json();
+
+                if (
+                    !payload.ok ||
+                    !payload.dashboard
+                ) {
+                    throw new Error(
+                        payload.error ||
+                        "Dashboard payload invalid"
+                    );
+                }
+
+                const d =
+                    payload.dashboard;
+
+                const health =
+                    d.health || {};
+
+                const components =
+                    health.components || {};
+
+                const approval =
+                    d.approval || {};
+
+                const provider =
+                    d.provider || {};
+
+                const persistence =
+                    d.persistence || {};
+
+                const connectors =
+                    d.connectors || {};
+
+                const googleSheets =
+                    d.google_sheets || {};
+
+                const sourceHealth =
+                    Array.isArray(d.source_health)
+                        ? d.source_health
+                        : [];
+
+                const googleSourceHealth =
+                    sourceHealth.find(
+                        item =>
+                            item.source_id ===
+                            "SOURCE_GOOGLE_SHEETS"
+                    ) || {};
+
+                const restSourceHealth =
+                    sourceHealth.find(
+                        item =>
+                            item.source_id ===
+                            "SOURCE_REST_API"
+                    ) || {};
+
+                const failure =
+                    d.failure_recovery || {};
+
+                const persistentConnectorFailure =
+                    d.connector_failure_history || {};
+
+                const productionRuntime =
+                    d.production_runtime || {};
+
+                const multiSourceScheduler =
+                    d.multi_source_scheduler || {};
+
+                const sourceRuntimeGuards =
+                    d.source_runtime_guards || {};
+
+                const orchestratorHistory =
+                    d.orchestrator_history || {};
+
+                const productionAlerts =
+                    d.production_alerts || {};
+
+                setDashboardStatus(
+                    "dash-overall-status",
+                    health.overall_status
+                );
+
+                setDashboardStatus(
+                    "dash-provider-status",
+                    components.provider?.status
+                );
+
+                setDashboardStatus(
+                    "dash-db-status",
+                    components.persistence?.status
+                );
+
+                setDashboardStatus(
+                    "dash-approval-health",
+                    components.approval?.status
+                );
+
+                setDashboardStatus(
+                    "dash-publisher-status",
+                    components.publisher?.status
+                );
+
+                dashboardText(
+                    "dash-operational-mode",
+                    health.operational_mode
+                );
+
+                dashboardText(
+                    "dash-workflow",
+                    approval.workflow_state
+                );
+
+                setDashboardStatus(
+                    "dash-qa-status",
+                    approval.qa_status
+                );
+
+                setDashboardStatus(
+                    "dash-ceo-status",
+                    approval.ceo_approved
+                        ? "APPROVED"
+                        : "NOT APPROVED"
+                );
+
+                dashboardText(
+                    "dash-content-version",
+                    approval.content_id
+                        ? (
+                            `${approval.content_id} / v` +
+                            `${approval.content_version ?? "-"}`
+                        )
+                        : "-"
+                );
+
+                dashboardText(
+                    "dash-provider-model",
+                    provider.model
+                );
+
+                dashboardText(
+                    "dash-provider-calls",
+                    provider.total_calls ?? 0
+                );
+
+                dashboardText(
+                    "dash-provider-retries",
+                    provider.retry_count ?? 0
+                );
+
+                dashboardText(
+                    "dash-provider-failures",
+                    provider.failed_calls ?? 0
+                );
+
+                dashboardText(
+                    "dash-provider-success-rate",
+                    `${provider.success_rate_percent ?? 0}%`
+                );
+
+                dashboardText(
+                    "dash-db-size",
+                    `${
+                        persistence.database?.size_mb ??
+                        0
+                    } MB`
+                );
+
+                dashboardText(
+                    "dash-memory-logs",
+                    persistence.counts?.memory_logs ??
+                    0
+                );
+
+                dashboardText(
+                    "dash-audit-events",
+                    persistence.counts?.approval_events ??
+                    0
+                );
+
+                dashboardText(
+                    "dash-fact-versions",
+                    persistence.counts?.fact_versions ??
+                    0
+                );
+
+                dashboardText(
+                    "dash-content-versions",
+                    persistence.counts?.content_versions ??
+                    0
+                );
+
+                setDashboardStatus(
+                    "dash-connector-status",
+                    connectors.status || "UNKNOWN"
+                );
+
+                dashboardText(
+                    "dash-connector-executions",
+                    connectors.total_executions ?? 0
+                );
+
+                dashboardText(
+                    "dash-connector-failures",
+                    connectors.failed_executions ?? 0
+                );
+
+                dashboardText(
+                    "dash-connector-inserted",
+                    connectors.inserted_records ?? 0
+                );
+
+                dashboardText(
+                    "dash-connector-replayed",
+                    connectors.idempotent_records ?? 0
+                );
+
+                dashboardText(
+                    "dash-google-sheets-status",
+                    googleSheets.enabled
+                        ? "ENABLED"
+                        : "DISABLED"
+                );
+
+                dashboardText(
+                    "dash-google-sheets-thread",
+                    googleSheets.thread_alive
+                        ? "RUNNING"
+                        : "STOPPED"
+                );
+
+                dashboardText(
+                    "dash-google-sheets-last-result",
+                    googleSheets.last_ok === true
+                        ? "OK"
+                        : (
+                            googleSheets.last_ok === false
+                                ? "FAILED"
+                                : "NEVER"
+                        )
+                );
+
+                dashboardText(
+                    "dash-google-sheets-executions",
+                    googleSheets.execution_count ?? 0
+                );
+
+                dashboardText(
+                    "dash-google-sheets-retries",
+                    googleSheets.last_retry_count ?? 0
+                );
+
+                dashboardText(
+                    "dash-google-sheets-interval",
+                    googleSheets.interval_seconds
+                        ? googleSheets.interval_seconds + "s"
+                        : "-"
+                );
+
+                dashboardText(
+                    "dash-google-sheets-last-error",
+                    googleSheets.last_error || "none"
+                );
+
+                setDashboardStatus(
+                    "dash-source-google-status",
+                    googleSourceHealth.status ||
+                        "UNKNOWN"
+                );
+
+                dashboardText(
+                    "dash-source-google-success",
+                    googleSourceHealth.success_count ?? 0
+                );
+
+                dashboardText(
+                    "dash-source-google-failure",
+                    googleSourceHealth.failure_count ?? 0
+                );
+
+                dashboardText(
+                    "dash-source-google-consecutive",
+                    googleSourceHealth.consecutive_failures ?? 0
+                );
+
+                dashboardText(
+                    "dash-source-google-error",
+                    googleSourceHealth.last_error || "none"
+                );
+
+                setDashboardStatus(
+                    "dash-source-rest-status",
+                    restSourceHealth.status ||
+                        "UNKNOWN"
+                );
+
+                dashboardText(
+                    "dash-source-rest-success",
+                    restSourceHealth.success_count ?? 0
+                );
+
+                dashboardText(
+                    "dash-source-rest-failure",
+                    restSourceHealth.failure_count ?? 0
+                );
+
+                dashboardText(
+                    "dash-source-rest-consecutive",
+                    restSourceHealth.consecutive_failures ?? 0
+                );
+
+                dashboardText(
+                    "dash-source-rest-error",
+                    restSourceHealth.last_error || "none"
+                );
+
+                dashboardText(
+                    "dash-connector-last-failure",
+                    connectors.last_failure_code
+                        ? (
+                            connectors.last_failure_code +
+                            (
+                                connectors.last_failure_message
+                                    ? " · " +
+                                      connectors.last_failure_message
+                                    : ""
+                            )
+                        )
+                        : "none"
+                );
+
+                dashboardText(
+                    "dash-persistent-failure-total",
+                    persistentConnectorFailure.total ?? 0
+                );
+
+                dashboardText(
+                    "dash-persistent-failure-unrecovered",
+                    persistentConnectorFailure.unrecovered ?? 0
+                );
+
+                dashboardText(
+                    "dash-persistent-failure-recovered",
+                    persistentConnectorFailure.recovered ?? 0
+                );
+
+                const latestPersistentFailure =
+                    persistentConnectorFailure.latest_failure || {};
+
+                dashboardText(
+                    "dash-persistent-failure-latest",
+                    latestPersistentFailure.failure_code
+                        ? (
+                            latestPersistentFailure.failure_code
+                            +
+                            (
+                                latestPersistentFailure.connector_id
+                                    ? " · " +
+                                      latestPersistentFailure.connector_id
+                                    : ""
+                            )
+                        )
+                        : "none"
+                );
+
+                dashboardText(
+                    "dash-persistent-failure-status",
+                    persistentConnectorFailure.error
+                        ? "ERROR"
+                        : (
+                            (persistentConnectorFailure.unrecovered ?? 0) > 0
+                                ? "ATTENTION"
+                                : "OK"
+                        )
+                );
+
+                const googleRuntimeGuard =
+                    sourceRuntimeGuards[
+                        "SOURCE_GOOGLE_SHEETS"
+                    ] || {};
+
+                const restRuntimeGuard =
+                    sourceRuntimeGuards[
+                        "SOURCE_REST_API"
+                    ] || {};
+
+                const latestOrchestratorRun =
+                    orchestratorHistory.latest_run || {};
+
+
+                dashboardText(
+                    "dash-production-alert-status",
+                    productionAlerts.status || "NORMAL"
+                );
+
+                dashboardText(
+                    "dash-runtime-lifecycle",
+                    productionRuntime.status || "UNKNOWN"
+                );
+
+                dashboardText(
+                    "dash-runtime-scheduler",
+                    multiSourceScheduler.enabled
+                        ? (
+                            multiSourceScheduler.thread_alive
+                                ? "RUNNING"
+                                : "STOPPED"
+                        )
+                        : "DISABLED"
+                );
+
+                dashboardText(
+                    "dash-runtime-leader",
+                    multiSourceScheduler.cluster_leader_present
+                        ? "ACTIVE"
+                        : "NONE"
+                );
+
+                dashboardText(
+                    "dash-runtime-leader-owner",
+                    multiSourceScheduler.cluster_leader_owner
+                        ? (
+                            "leader: "
+                            +
+                            multiSourceScheduler.cluster_leader_owner
+                        )
+                        : "leader: none"
+                );
+
+                dashboardText(
+                    "dash-runtime-google-circuit",
+                    googleRuntimeGuard.circuit_state
+                        || "UNKNOWN"
+                );
+
+                dashboardText(
+                    "dash-runtime-rest-circuit",
+                    restRuntimeGuard.circuit_state
+                        || "UNKNOWN"
+                );
+
+                dashboardText(
+                    "dash-runtime-total-runs",
+                    orchestratorHistory.total_runs ?? 0
+                );
+
+                dashboardText(
+                    "dash-runtime-last-run-status",
+                    latestOrchestratorRun.status || "NEVER"
+                );
+
+                dashboardText(
+                    "dash-runtime-last-run-trigger",
+                    latestOrchestratorRun.trigger_type || "-"
+                );
+
+                dashboardText(
+                    "dash-runtime-last-run-counts",
+                    `${
+                        latestOrchestratorRun.failed_sources ?? 0
+                    } / ${
+                        latestOrchestratorRun.skipped_sources ?? 0
+                    }`
+                );
+
+
+                await refreshConnectorDataCounts();
+
+                dashboardText(
+                    "dash-total-failures",
+                    failure.total_failures ??
+                    0
+                );
+
+                dashboardText(
+                    "dash-total-recoveries",
+                    failure.total_recoveries ??
+                    0
+                );
+
+                dashboardText(
+                    "dash-recovery-rate",
+                    `${
+                        failure.recovery_rate_percent ??
+                        0
+                    }%`
+                );
+
+                dashboardText(
+                    "dash-unrecovered",
+                    failure.unrecovered_failure_count ??
+                    0
+                );
+
+                renderDashboardCapabilities(
+                    d.capabilities || {}
+                );
+
+                renderDashboardAudit(
+                    d.approval_audit || {}
+                );
+
+                dashboardText(
+                    "dashboard-last-updated",
+                    d.generated_at
+                        ? (
+                            "Updated " +
+                            d.generated_at.slice(
+                                11,
+                                19
+                            ) +
+                            " UTC"
+                        )
+                        : "-"
+                );
+
+            } catch (error) {
+                console.error(
+                    "Dashboard API Error:",
+                    error
+                );
+
+                setDashboardStatus(
+                    "dash-overall-status",
+                    "ERROR"
+                );
+
+                const timelineEl =
+                    document.getElementById(
+                        "dash-audit-timeline"
+                    );
+
+                if (timelineEl) {
+                    timelineEl.innerHTML = `
+                        <div class="text-xs text-red-400 p-3 bg-red-950/30 rounded-lg border border-red-900/50">
+                            Dashboard 데이터를 불러오지 못했습니다.
+                        </div>
+                    `;
+                }
+            }
+        }
+
+
+        const dashboardAutoRefresh =
+            setInterval(
+                () => {
+                    const overlay =
+                        document.getElementById(
+                            "system-dashboard-overlay"
+                        );
+
+                    if (
+                        overlay &&
+                        !overlay.classList.contains(
+                            "hidden"
+                        )
+                    ) {
+                        refreshSystemDashboard();
+                    }
+                },
+                15000
+            );
+
+
+        renderAgentList();
+        selectAgent("01");
+    </script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+# Environment / secrets
+.env
+
+# Google Service Account credentials
+credentials/
+*.service-account.json
+google-service-account*.json
+# Python cache
+__pycache__/
+*.pyc
+# Phase 1-Q-3 Environment / Secret Governance
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+logs/
+backups/
+
+# -----------------------------------------------------
+# Local Runtime Database
+# -----------------------------------------------------
+marketing_agent_memory.db
+marketing_agent_memory.db-shm
+marketing_agent_memory.db-wal
+marketing_agent_memory_before_*.db
+*.db-shm
+*.db-wal
+
+# -----------------------------------------------------
+# Development Backup Files
+# -----------------------------------------------------
+*_before_*.py
+*_before_*.html
+*_before_*.js
+*_before_*.db
+
+# -----------------------------------------------------
+# Python Runtime
+# -----------------------------------------------------
+__pycache__/
+*.pyc
+*.pyo
+
+# -----------------------------------------------------
+# Local Generated Runtime
+# -----------------------------------------------------
+logs/
+backups/
