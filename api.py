@@ -1522,6 +1522,143 @@ def update_campaign_task_status_api(task_id):
         )
 
 
+
+# =========================================================
+# Phase 2-B Agent Workflow Orchestrator API
+# =========================================================
+
+def _campaign_workflow_orchestrator():
+    from campaign_workflow_orchestrator import (
+        CampaignWorkflowOrchestrator,
+    )
+
+    return CampaignWorkflowOrchestrator(
+        memory_store,
+        lambda agent_id, prompt:
+            bridge.chat_with_agent(
+                agent_id,
+                prompt,
+            ),
+    )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/workflow',
+    methods=['GET'],
+)
+def get_campaign_workflow_api(campaign_id):
+    try:
+        snapshot = (
+            _campaign_workflow_orchestrator()
+            .get_snapshot(campaign_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            "workflow": snapshot,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/workflow/start',
+    methods=['POST'],
+)
+def start_campaign_workflow_api(campaign_id):
+    try:
+        snapshot = (
+            _campaign_workflow_orchestrator()
+            .start_campaign(campaign_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            "workflow": snapshot,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/workflow/refresh',
+    methods=['POST'],
+)
+def refresh_campaign_workflow_api(campaign_id):
+    try:
+        snapshot = (
+            _campaign_workflow_orchestrator()
+            .refresh_campaign(campaign_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            "workflow": snapshot,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/workflow/run-next',
+    methods=['POST'],
+)
+def run_next_campaign_workflow_api(campaign_id):
+    try:
+        result = (
+            _campaign_workflow_orchestrator()
+            .run_next(campaign_id)
+        )
+        return json_utf8_response({
+            "ok": result.get("ok", False),
+            "result": result,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/workflow/run',
+    methods=['POST'],
+)
+def run_campaign_workflow_api(campaign_id):
+    try:
+        payload = request.json or {}
+        result = (
+            _campaign_workflow_orchestrator()
+            .run_until_wait(
+                campaign_id,
+                max_steps=payload.get(
+                    "max_steps",
+                    20,
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": result.get("ok", False),
+            "result": result,
+        })
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
 @app.route('/api/memory/clear', methods=['POST'])
 def reset_memory():
     msg = clear_memory_logs()
