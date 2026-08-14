@@ -689,6 +689,58 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-C Campaign Brief System
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_campaign_briefs (
+                    brief_id TEXT PRIMARY KEY,
+                    campaign_id TEXT NOT NULL,
+                    version INTEGER NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'DRAFT',
+                    title TEXT NOT NULL DEFAULT '',
+                    objective TEXT NOT NULL DEFAULT '',
+                    target_audience_json TEXT NOT NULL DEFAULT '{}',
+                    key_message TEXT NOT NULL DEFAULT '',
+                    channels_json TEXT NOT NULL DEFAULT '[]',
+                    offer TEXT NOT NULL DEFAULT '',
+                    call_to_action TEXT NOT NULL DEFAULT '',
+                    constraints_json TEXT NOT NULL DEFAULT '{}',
+                    success_metrics_json TEXT NOT NULL DEFAULT '{}',
+                    verification_required INTEGER NOT NULL DEFAULT 1,
+                    source_task_id TEXT,
+                    created_by_agent_id TEXT NOT NULL DEFAULT '01',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    UNIQUE(campaign_id, version),
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(source_task_id)
+                        REFERENCES marketing_tasks(task_id)
+                        ON DELETE SET NULL
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_campaign_briefs_campaign
+                ON marketing_campaign_briefs(campaign_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_campaign_briefs_status
+                ON marketing_campaign_briefs(status)
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -2644,6 +2696,272 @@ class MemoryStore:
 
             conn.commit()
 
+    # =====================================================
+    # Phase 2-C Campaign Brief System
+    # =====================================================
+
+    CAMPAIGN_BRIEF_STATUSES = {
+        "DRAFT", "READY", "SUPERSEDED", "CANCELLED",
+    }
+
+    def _normalize_campaign_brief_status(self, value):
+        status = str(value or "DRAFT").strip().upper()
+        if status not in self.CAMPAIGN_BRIEF_STATUSES:
+            raise ValueError("INVALID_CAMPAIGN_BRIEF_STATUS")
+        return status
+
+    def _decode_campaign_brief_row(self, row):
+        if row is None:
+            return None
+
+        item = dict(row)
+        for source_key, target_key, default in (
+            ("target_audience_json", "target_audience", {}),
+            ("channels_json", "channels", []),
+            ("constraints_json", "constraints", {}),
+            ("success_metrics_json", "success_metrics", {}),
+        ):
+            raw = item.pop(source_key, "")
+            try:
+                item[target_key] = json.loads(raw)
+            except Exception:
+                item[target_key] = default
+
+        item["verification_required"] = bool(
+            item.get("verification_required", 1)
+        )
+        return item
+
+    def create_campaign_brief(self, brief):
+        campaign_id = str(
+            brief.get("campaign_id", "")
+        ).strip()
+        if not campaign_id:
+            raise ValueError("BRIEF_CAMPAIGN_ID_REQUIRED")
+        if self.get_campaign(campaign_id) is None:
+            raise ValueError("CAMPAIGN_NOT_FOUND")
+
+        brief_id = str(
+            brief.get("brief_id", "")
+        ).strip()
+        if not brief_id:
+            raise ValueError("BRIEF_ID_REQUIRED")
+
+        target_audience = self._json_object(
+            brief.get("target_audience"),
+            "BRIEF_TARGET_AUDIENCE_INVALID",
+        )
+        channels = self._json_list(
+            brief.get("channels"),
+            "BRIEF_CHANNELS_INVALID",
+        )
+        constraints = self._json_object(
+            brief.get("constraints"),
+            "BRIEF_CONSTRAINTS_INVALID",
+        )
+        success_metrics = self._json_object(
+            brief.get("success_metrics"),
+            "BRIEF_SUCCESS_METRICS_INVALID",
+        )
+
+        source_task_id = brief.get("source_task_id")
+        if source_task_id is not None:
+            source_task_id = str(source_task_id).strip() or None
+
+        with self._connect() as conn:
+            if source_task_id:
+                task = conn.execute(
+                    """
+                    SELECT campaign_id
+                    FROM marketing_tasks
+                    WHERE task_id = ?
+                    """,
+                    (source_task_id,),
+                ).fetchone()
+                if task is None:
+                    raise ValueError("BRIEF_SOURCE_TASK_NOT_FOUND")
+                if task["campaign_id"] != campaign_id:
+                    raise ValueError(
+                        "BRIEF_SOURCE_TASK_CAMPAIGN_MISMATCH"
+                    )
+
+            requested_version = brief.get("version")
+            if requested_version is None:
+                row = conn.execute(
+                    """
+                    SELECT COALESCE(MAX(version), 0) AS max_version
+                    FROM marketing_campaign_briefs
+                    WHERE campaign_id = ?
+                    """,
+                    (campaign_id,),
+                ).fetchone()
+                version = int(row["max_version"] or 0) + 1
+            else:
+                try:
+                    version = int(requested_version)
+                except Exception as exc:
+                    raise ValueError("BRIEF_VERSION_INVALID") from exc
+                if version < 1:
+                    raise ValueError("BRIEF_VERSION_INVALID")
+
+            status = self._normalize_campaign_brief_status(
+                brief.get("status", "DRAFT")
+            )
+            now = self._now()
+
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO marketing_campaign_briefs (
+                        brief_id, campaign_id, version, status,
+                        title, objective, target_audience_json,
+                        key_message, channels_json, offer,
+                        call_to_action, constraints_json,
+                        success_metrics_json, verification_required,
+                        source_task_id, created_by_agent_id,
+                        created_at, updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        brief_id,
+                        campaign_id,
+                        version,
+                        status,
+                        str(brief.get("title", "")),
+                        str(brief.get("objective", "")),
+                        json.dumps(
+                            target_audience,
+                            ensure_ascii=False,
+                        ),
+                        str(brief.get("key_message", "")),
+                        json.dumps(
+                            [str(value) for value in channels],
+                            ensure_ascii=False,
+                        ),
+                        str(brief.get("offer", "")),
+                        str(brief.get("call_to_action", "")),
+                        json.dumps(
+                            constraints,
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            success_metrics,
+                            ensure_ascii=False,
+                        ),
+                        1 if brief.get(
+                            "verification_required",
+                            True,
+                        ) else 0,
+                        source_task_id,
+                        str(
+                            brief.get(
+                                "created_by_agent_id",
+                                "01",
+                            )
+                        ).zfill(2),
+                        now,
+                        now,
+                    ),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError as exc:
+                message = str(exc).upper()
+                if "BRIEF_ID" in message or "UNIQUE" in message:
+                    raise ValueError(
+                        "CAMPAIGN_BRIEF_ALREADY_EXISTS"
+                    ) from exc
+                raise
+
+        return self.get_campaign_brief(brief_id)
+
+    def get_campaign_brief(self, brief_id):
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM marketing_campaign_briefs
+                WHERE brief_id = ?
+                """,
+                (str(brief_id),),
+            ).fetchone()
+        return self._decode_campaign_brief_row(row)
+
+    def list_campaign_briefs(
+        self,
+        campaign_id,
+        status=None,
+        limit=100,
+    ):
+        if self.get_campaign(campaign_id) is None:
+            raise ValueError("CAMPAIGN_NOT_FOUND")
+
+        limit = max(1, min(int(limit), 1000))
+        query = (
+            "SELECT * FROM marketing_campaign_briefs "
+            "WHERE campaign_id = ?"
+        )
+        params = [str(campaign_id)]
+
+        if status:
+            query += " AND status = ?"
+            params.append(
+                self._normalize_campaign_brief_status(status)
+            )
+
+        query += " ORDER BY version DESC LIMIT ?"
+        params.append(limit)
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                query,
+                tuple(params),
+            ).fetchall()
+
+        return [
+            self._decode_campaign_brief_row(row)
+            for row in rows
+        ]
+
+    def get_latest_campaign_brief(
+        self,
+        campaign_id,
+        status=None,
+    ):
+        rows = self.list_campaign_briefs(
+            campaign_id,
+            status=status,
+            limit=1,
+        )
+        return rows[0] if rows else None
+
+    def update_campaign_brief_status(
+        self,
+        brief_id,
+        status,
+    ):
+        normalized = self._normalize_campaign_brief_status(
+            status
+        )
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                UPDATE marketing_campaign_briefs
+                SET status = ?, updated_at = ?
+                WHERE brief_id = ?
+                """,
+                (
+                    normalized,
+                    self._now(),
+                    str(brief_id),
+                ),
+            )
+            conn.commit()
+
+        if cursor.rowcount == 0:
+            raise ValueError("CAMPAIGN_BRIEF_NOT_FOUND")
+        return self.get_campaign_brief(brief_id)
+
     def get_persistence_metrics(self):
         """
         Observability용 SQLite / Memory read-only metrics.
@@ -2657,6 +2975,7 @@ class MemoryStore:
             "content_fact_bindings": "content_fact_bindings",
             "campaigns": "marketing_campaigns",
             "campaign_tasks": "marketing_tasks",
+            "campaign_briefs": "marketing_campaign_briefs",
             "runtime_state": "runtime_state"
         }
 

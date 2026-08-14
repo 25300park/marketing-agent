@@ -1524,6 +1524,113 @@ def update_campaign_task_status_api(task_id):
 
 
 # =========================================================
+# Phase 2-C Campaign Brief System API
+# =========================================================
+
+def _campaign_brief_service():
+    from campaign_brief_service import CampaignBriefService
+    return CampaignBriefService(memory_store)
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/briefs',
+    methods=['POST'],
+)
+def create_campaign_brief_api(campaign_id):
+    try:
+        brief = _campaign_brief_service().create_brief(
+            campaign_id,
+            request.json or {},
+        )
+        return json_utf8_response(
+            {"ok": True, "brief": brief},
+            201,
+        )
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/briefs',
+    methods=['GET'],
+)
+def list_campaign_briefs_api(campaign_id):
+    try:
+        limit = parse_connector_limit(
+            request.args.get("limit"),
+            default=100,
+            maximum=1000,
+        )
+        briefs = memory_store.list_campaign_briefs(
+            campaign_id,
+            status=request.args.get("status"),
+            limit=limit,
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(briefs),
+            "briefs": briefs,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/briefs/latest',
+    methods=['GET'],
+)
+def latest_campaign_brief_api(campaign_id):
+    try:
+        brief = memory_store.get_latest_campaign_brief(
+            campaign_id,
+            status=request.args.get("status"),
+        )
+        return json_utf8_response({
+            "ok": True,
+            "brief": brief,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/briefs/<brief_id>/ready',
+    methods=['POST'],
+)
+def mark_campaign_brief_ready_api(campaign_id, brief_id):
+    try:
+        brief = memory_store.get_campaign_brief(brief_id)
+        if brief is None:
+            raise ValueError("CAMPAIGN_BRIEF_NOT_FOUND")
+        if brief.get("campaign_id") != campaign_id:
+            raise ValueError("CAMPAIGN_BRIEF_CAMPAIGN_MISMATCH")
+
+        brief = _campaign_brief_service().mark_ready(brief_id)
+        return json_utf8_response({
+            "ok": True,
+            "brief": brief,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_BRIEF_NOT_FOUND" else 400,
+        )
+
+
+# =========================================================
 # Phase 2-B Agent Workflow Orchestrator API
 # =========================================================
 
