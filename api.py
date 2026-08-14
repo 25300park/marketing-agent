@@ -1631,6 +1631,125 @@ def mark_campaign_brief_ready_api(campaign_id, brief_id):
 
 
 # =========================================================
+# Phase 2-D Content Production Workflow API
+# =========================================================
+
+def _content_production_service():
+    from content_production_service import (
+        ContentProductionService,
+    )
+    return ContentProductionService(memory_store)
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/content-workflows',
+    methods=['POST'],
+)
+def create_content_workflow_api(campaign_id):
+    try:
+        payload = request.json or {}
+        result = (
+            _content_production_service()
+            .provision_from_ready_brief(
+                campaign_id,
+                payload.get("brief_id"),
+                payload,
+            )
+        )
+        return json_utf8_response(
+            {"ok": True, **result},
+            201,
+        )
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code in {
+                "CAMPAIGN_NOT_FOUND",
+                "CAMPAIGN_BRIEF_NOT_FOUND",
+            }
+            else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/content-workflows',
+    methods=['GET'],
+)
+def list_content_workflows_api(campaign_id):
+    try:
+        limit = parse_connector_limit(
+            request.args.get("limit"),
+            default=100,
+            maximum=1000,
+        )
+        items = memory_store.list_content_workflows(
+            campaign_id=campaign_id,
+            workflow_status=request.args.get("status"),
+            limit=limit,
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "content_workflows": items,
+        })
+    except ValueError as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>',
+    methods=['GET'],
+)
+def get_content_workflow_api(content_id):
+    try:
+        snapshot = (
+            _content_production_service()
+            .get_snapshot(content_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            **snapshot,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CONTENT_WORKFLOW_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/sync',
+    methods=['POST'],
+)
+def sync_content_workflow_api(content_id):
+    try:
+        workflow = (
+            _content_production_service()
+            .sync_from_tasks(content_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            "workflow": workflow,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CONTENT_WORKFLOW_NOT_FOUND"
+            else 400,
+        )
+
+
+# =========================================================
 # Phase 2-B Agent Workflow Orchestrator API
 # =========================================================
 

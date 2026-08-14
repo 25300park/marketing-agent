@@ -741,6 +741,64 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-D Content Production Workflow
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_content_workflows (
+                    content_id TEXT PRIMARY KEY,
+                    campaign_id TEXT NOT NULL,
+                    brief_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    content_type TEXT NOT NULL DEFAULT 'POST',
+                    channel TEXT NOT NULL,
+                    workflow_status TEXT NOT NULL DEFAULT 'PLANNED',
+                    planner_task_id TEXT NOT NULL,
+                    copy_task_id TEXT NOT NULL,
+                    designer_task_id TEXT NOT NULL,
+                    current_version INTEGER NOT NULL DEFAULT 0,
+                    plan_json TEXT NOT NULL DEFAULT '{}',
+                    designer_handoff_json TEXT NOT NULL DEFAULT '{}',
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(brief_id)
+                        REFERENCES marketing_campaign_briefs(brief_id)
+                        ON DELETE RESTRICT,
+                    FOREIGN KEY(planner_task_id)
+                        REFERENCES marketing_tasks(task_id)
+                        ON DELETE RESTRICT,
+                    FOREIGN KEY(copy_task_id)
+                        REFERENCES marketing_tasks(task_id)
+                        ON DELETE RESTRICT,
+                    FOREIGN KEY(designer_task_id)
+                        REFERENCES marketing_tasks(task_id)
+                        ON DELETE RESTRICT
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_content_workflows_campaign
+                ON marketing_content_workflows(campaign_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_content_workflows_status
+                ON marketing_content_workflows(workflow_status)
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -2962,6 +3020,338 @@ class MemoryStore:
             raise ValueError("CAMPAIGN_BRIEF_NOT_FOUND")
         return self.get_campaign_brief(brief_id)
 
+
+    # =====================================================
+    # Phase 2-D Content Production Workflow
+    # =====================================================
+
+    CONTENT_WORKFLOW_STATUSES = {
+        "PLANNED", "PRODUCING", "DRAFT",
+        "REVIEW_READY", "BLOCKED", "CANCELLED",
+    }
+
+    def _normalize_content_workflow_status(self, value):
+        status = str(value or "PLANNED").strip().upper()
+        if status not in self.CONTENT_WORKFLOW_STATUSES:
+            raise ValueError("INVALID_CONTENT_WORKFLOW_STATUS")
+        return status
+
+    def _content_workflow_row(self, row):
+        if row is None:
+            return None
+        item = dict(row)
+        for source_key, target_key in (
+            ("plan_json", "plan"),
+            ("designer_handoff_json", "designer_handoff"),
+            ("metadata_json", "metadata"),
+        ):
+            raw = item.pop(source_key, "{}")
+            try:
+                item[target_key] = json.loads(raw)
+            except Exception:
+                item[target_key] = {}
+        item["current_version"] = int(
+            item.get("current_version", 0) or 0
+        )
+        return item
+
+    def create_content_workflow(self, item):
+        content_id = str(item.get("content_id", "")).strip()
+        campaign_id = str(item.get("campaign_id", "")).strip()
+        brief_id = str(item.get("brief_id", "")).strip()
+        title = str(item.get("title", "")).strip()
+        channel = str(item.get("channel", "")).strip().upper()
+
+        if not content_id:
+            raise ValueError("CONTENT_WORKFLOW_ID_REQUIRED")
+        if not campaign_id:
+            raise ValueError("CONTENT_WORKFLOW_CAMPAIGN_REQUIRED")
+        if not brief_id:
+            raise ValueError("CONTENT_WORKFLOW_BRIEF_REQUIRED")
+        if not title:
+            raise ValueError("CONTENT_WORKFLOW_TITLE_REQUIRED")
+        if not channel:
+            raise ValueError("CONTENT_WORKFLOW_CHANNEL_REQUIRED")
+
+        workflow_status = self._normalize_content_workflow_status(
+            item.get("workflow_status", "PLANNED")
+        )
+        if workflow_status != "PLANNED":
+            raise ValueError("CONTENT_WORKFLOW_MUST_START_PLANNED")
+
+        plan = self._json_object(
+            item.get("plan"),
+            "CONTENT_PLAN_INVALID",
+        )
+        metadata = self._json_object(
+            item.get("metadata"),
+            "CONTENT_METADATA_INVALID",
+        )
+        designer_handoff = self._json_object(
+            item.get("designer_handoff"),
+            "CONTENT_DESIGNER_HANDOFF_INVALID",
+        )
+
+        planner_task_id = str(
+            item.get("planner_task_id", "")
+        ).strip()
+        copy_task_id = str(
+            item.get("copy_task_id", "")
+        ).strip()
+        designer_task_id = str(
+            item.get("designer_task_id", "")
+        ).strip()
+
+        if not all(
+            [planner_task_id, copy_task_id, designer_task_id]
+        ):
+            raise ValueError("CONTENT_WORKFLOW_TASK_IDS_REQUIRED")
+
+        now = self._now()
+
+        with self._connect() as conn:
+            campaign = conn.execute(
+                """
+                SELECT campaign_id
+                FROM marketing_campaigns
+                WHERE campaign_id = ?
+                """,
+                (campaign_id,),
+            ).fetchone()
+            if campaign is None:
+                raise ValueError("CAMPAIGN_NOT_FOUND")
+
+            brief = conn.execute(
+                """
+                SELECT campaign_id, status
+                FROM marketing_campaign_briefs
+                WHERE brief_id = ?
+                """,
+                (brief_id,),
+            ).fetchone()
+            if brief is None:
+                raise ValueError("CAMPAIGN_BRIEF_NOT_FOUND")
+            if brief["campaign_id"] != campaign_id:
+                raise ValueError(
+                    "CONTENT_BRIEF_CAMPAIGN_MISMATCH"
+                )
+            if brief["status"] != "READY":
+                raise ValueError(
+                    "CONTENT_REQUIRES_READY_BRIEF"
+                )
+
+            for task_id in (
+                planner_task_id,
+                copy_task_id,
+                designer_task_id,
+            ):
+                task = conn.execute(
+                    """
+                    SELECT campaign_id
+                    FROM marketing_tasks
+                    WHERE task_id = ?
+                    """,
+                    (task_id,),
+                ).fetchone()
+                if task is None:
+                    raise ValueError(
+                        "CONTENT_WORKFLOW_TASK_NOT_FOUND"
+                    )
+                if task["campaign_id"] != campaign_id:
+                    raise ValueError(
+                        "CONTENT_WORKFLOW_TASK_CAMPAIGN_MISMATCH"
+                    )
+
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO marketing_content_workflows (
+                        content_id, campaign_id, brief_id, title,
+                        content_type, channel, workflow_status,
+                        planner_task_id, copy_task_id,
+                        designer_task_id, current_version,
+                        plan_json, designer_handoff_json,
+                        metadata_json, created_at, updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        content_id,
+                        campaign_id,
+                        brief_id,
+                        title,
+                        str(
+                            item.get("content_type", "POST")
+                        ).strip().upper() or "POST",
+                        channel,
+                        "PLANNED",
+                        planner_task_id,
+                        copy_task_id,
+                        designer_task_id,
+                        0,
+                        json.dumps(plan, ensure_ascii=False),
+                        json.dumps(
+                            designer_handoff,
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            metadata,
+                            ensure_ascii=False,
+                        ),
+                        now,
+                        now,
+                    ),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError as exc:
+                if "UNIQUE" in str(exc).upper():
+                    raise ValueError(
+                        "CONTENT_WORKFLOW_ID_ALREADY_EXISTS"
+                    ) from exc
+                raise
+
+        return self.get_content_workflow(content_id)
+
+    def get_content_workflow(self, content_id):
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM marketing_content_workflows
+                WHERE content_id = ?
+                LIMIT 1
+                """,
+                (str(content_id),),
+            ).fetchone()
+        return self._content_workflow_row(row)
+
+    def list_content_workflows(
+        self,
+        campaign_id=None,
+        workflow_status=None,
+        limit=100,
+    ):
+        clauses = []
+        params = []
+
+        if campaign_id is not None:
+            clauses.append("campaign_id = ?")
+            params.append(str(campaign_id))
+
+        if workflow_status is not None:
+            normalized = self._normalize_content_workflow_status(
+                workflow_status
+            )
+            clauses.append("workflow_status = ?")
+            params.append(normalized)
+
+        where_sql = (
+            " WHERE " + " AND ".join(clauses)
+            if clauses
+            else ""
+        )
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT *
+                FROM marketing_content_workflows
+                {where_sql}
+                ORDER BY created_at ASC, content_id ASC
+                LIMIT ?
+                """,
+                (*params, max(1, min(int(limit), 1000))),
+            ).fetchall()
+
+        return [
+            self._content_workflow_row(row)
+            for row in rows
+        ]
+
+    def update_content_workflow(
+        self,
+        content_id,
+        *,
+        workflow_status=None,
+        current_version=None,
+        plan=None,
+        designer_handoff=None,
+        metadata=None,
+    ):
+        current = self.get_content_workflow(content_id)
+        if current is None:
+            raise ValueError("CONTENT_WORKFLOW_NOT_FOUND")
+
+        updates = []
+        params = []
+
+        if workflow_status is not None:
+            updates.append("workflow_status = ?")
+            params.append(
+                self._normalize_content_workflow_status(
+                    workflow_status
+                )
+            )
+
+        if current_version is not None:
+            version = int(current_version)
+            if version < 0:
+                raise ValueError(
+                    "CONTENT_WORKFLOW_VERSION_INVALID"
+                )
+            updates.append("current_version = ?")
+            params.append(version)
+
+        if plan is not None:
+            value = self._json_object(
+                plan,
+                "CONTENT_PLAN_INVALID",
+            )
+            updates.append("plan_json = ?")
+            params.append(
+                json.dumps(value, ensure_ascii=False)
+            )
+
+        if designer_handoff is not None:
+            value = self._json_object(
+                designer_handoff,
+                "CONTENT_DESIGNER_HANDOFF_INVALID",
+            )
+            updates.append("designer_handoff_json = ?")
+            params.append(
+                json.dumps(value, ensure_ascii=False)
+            )
+
+        if metadata is not None:
+            value = self._json_object(
+                metadata,
+                "CONTENT_METADATA_INVALID",
+            )
+            updates.append("metadata_json = ?")
+            params.append(
+                json.dumps(value, ensure_ascii=False)
+            )
+
+        if not updates:
+            return current
+
+        updates.append("updated_at = ?")
+        params.append(self._now())
+        params.append(str(content_id))
+
+        with self._connect() as conn:
+            conn.execute(
+                f"""
+                UPDATE marketing_content_workflows
+                SET {", ".join(updates)}
+                WHERE content_id = ?
+                """,
+                tuple(params),
+            )
+            conn.commit()
+
+        return self.get_content_workflow(content_id)
+
     def get_persistence_metrics(self):
         """
         Observability용 SQLite / Memory read-only metrics.
@@ -2976,6 +3366,7 @@ class MemoryStore:
             "campaigns": "marketing_campaigns",
             "campaign_tasks": "marketing_tasks",
             "campaign_briefs": "marketing_campaign_briefs",
+            "content_workflows": "marketing_content_workflows",
             "runtime_state": "runtime_state"
         }
 
