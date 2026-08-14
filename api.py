@@ -1818,6 +1818,233 @@ def update_marketing_asset_status_api(asset_id):
 
 
 # =========================================================
+# Phase 2-F Claim-Level Fact Binding API
+# =========================================================
+
+def _fact_binding_service():
+    from fact_binding_service import (
+        FactBindingService,
+    )
+    return FactBindingService(memory_store)
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/claims',
+    methods=['POST'],
+)
+def create_content_claim_api(content_id):
+    try:
+        claim = (
+            _fact_binding_service()
+            .create_claim(
+                content_id,
+                request.json or {},
+            )
+        )
+        return json_utf8_response(
+            {
+                "ok": True,
+                "claim": claim,
+            },
+            201,
+        )
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            404
+            if code == "CONTENT_WORKFLOW_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/claims',
+    methods=['GET'],
+)
+def list_content_claims_api(content_id):
+    version = request.args.get(
+        "version"
+    )
+
+    try:
+        items = (
+            memory_store
+            .list_content_claims(
+                content_id,
+                int(version)
+                if version is not None
+                else None,
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "claims": items,
+        })
+    except (
+        ValueError,
+        TypeError,
+    ) as exc:
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/content-claims/<claim_id>/facts',
+    methods=['POST'],
+)
+def bind_fact_to_content_claim_api(claim_id):
+    try:
+        payload = request.json or {}
+        result = (
+            _fact_binding_service()
+            .bind_fact(
+                claim_id,
+                payload.get("fact_id"),
+                payload.get("fact_version"),
+            )
+        )
+        return json_utf8_response(
+            {
+                "ok": True,
+                "binding": result,
+            },
+            201,
+        )
+    except (
+        ValueError,
+        TypeError,
+    ) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            404
+            if code
+            in {
+                "CONTENT_CLAIM_NOT_FOUND",
+                "CONTENT_CLAIM_FACT_NOT_FOUND",
+            }
+            else 400,
+        )
+
+
+@app.route(
+    '/api/content-claims/<claim_id>/ready',
+    methods=['POST'],
+)
+def mark_content_claim_ready_api(claim_id):
+    try:
+        result = (
+            _fact_binding_service()
+            .mark_claim_ready(
+                claim_id
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "evidence": result,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            404
+            if code == "CONTENT_CLAIM_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/evidence',
+    methods=['GET'],
+)
+def get_content_evidence_api(content_id):
+    version = request.args.get(
+        "version"
+    )
+
+    try:
+        result = (
+            _fact_binding_service()
+            .evaluate_content(
+                content_id,
+                int(version)
+                if version is not None
+                else None,
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "evidence": result,
+        })
+    except (
+        ValueError,
+        TypeError,
+    ) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            404
+            if code == "CONTENT_WORKFLOW_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/evidence/prepare',
+    methods=['POST'],
+)
+def prepare_content_evidence_api(content_id):
+    try:
+        payload = request.json or {}
+        result = (
+            _fact_binding_service()
+            .prepare_for_qa(
+                content_id,
+                payload.get(
+                    "version"
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "evidence": result,
+        })
+    except (
+        ValueError,
+        TypeError,
+    ) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            404
+            if code == "CONTENT_WORKFLOW_NOT_FOUND"
+            else 400,
+        )
+
+
+# =========================================================
 # Phase 2-D Content Production Workflow API
 # =========================================================
 

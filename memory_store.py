@@ -906,6 +906,96 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-F Claim-Level Fact Binding
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_content_claims (
+                    claim_id TEXT PRIMARY KEY,
+                    content_id TEXT NOT NULL,
+                    campaign_id TEXT NOT NULL,
+                    content_version INTEGER NOT NULL,
+                    claim_text TEXT NOT NULL,
+                    claim_type TEXT NOT NULL DEFAULT 'FACTUAL',
+                    requires_evidence INTEGER NOT NULL DEFAULT 1,
+                    status TEXT NOT NULL DEFAULT 'DRAFT',
+                    created_by_agent_id TEXT NOT NULL DEFAULT '06',
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY(content_id)
+                        REFERENCES marketing_content_workflows(content_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_content_claims_content
+                ON marketing_content_claims(
+                    content_id,
+                    content_version
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_content_claims_status
+                ON marketing_content_claims(status)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_claim_fact_bindings (
+                    id INTEGER PRIMARY KEY AUTOINCREMENT,
+                    claim_id TEXT NOT NULL,
+                    content_id TEXT NOT NULL,
+                    content_version INTEGER NOT NULL,
+                    fact_id TEXT NOT NULL,
+                    fact_version INTEGER NOT NULL,
+                    fact_hash TEXT NOT NULL,
+                    bound_at TEXT NOT NULL,
+                    UNIQUE(
+                        claim_id,
+                        fact_id,
+                        fact_version
+                    ),
+                    FOREIGN KEY(claim_id)
+                        REFERENCES marketing_content_claims(claim_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_claim_fact_claim
+                ON marketing_claim_fact_bindings(claim_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_claim_fact_content
+                ON marketing_claim_fact_bindings(
+                    content_id,
+                    content_version
+                )
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -4034,6 +4124,620 @@ class MemoryStore:
 
         return self.get_marketing_asset(asset_id)
 
+    # =====================================================
+    # Phase 2-F Claim-Level Fact Binding
+    # =====================================================
+
+    @staticmethod
+    def _normalize_content_claim_type(value):
+        claim_type = str(
+            value or "FACTUAL"
+        ).strip().upper()
+
+        if claim_type not in {
+            "FACTUAL",
+            "NON_FACTUAL",
+        }:
+            raise ValueError(
+                "CONTENT_CLAIM_TYPE_INVALID"
+            )
+
+        return claim_type
+
+    @staticmethod
+    def _normalize_content_claim_status(value):
+        status = str(
+            value or "DRAFT"
+        ).strip().upper()
+
+        if status not in {
+            "DRAFT",
+            "BOUND",
+            "READY",
+            "REJECTED",
+        }:
+            raise ValueError(
+                "CONTENT_CLAIM_STATUS_INVALID"
+            )
+
+        return status
+
+    @staticmethod
+    def _content_claim_row(row):
+        if row is None:
+            return None
+
+        item = dict(row)
+
+        try:
+            item["metadata"] = json.loads(
+                item.pop(
+                    "metadata_json",
+                    "{}",
+                )
+            )
+        except Exception:
+            item["metadata"] = {}
+
+        item["requires_evidence"] = bool(
+            item.get(
+                "requires_evidence",
+                0,
+            )
+        )
+
+        return item
+
+    def create_content_claim(self, item):
+        claim_id = str(
+            item.get("claim_id", "")
+        ).strip()
+
+        content_id = str(
+            item.get("content_id", "")
+        ).strip()
+
+        claim_text = str(
+            item.get("claim_text", "")
+        ).strip()
+
+        if not claim_id:
+            raise ValueError(
+                "CONTENT_CLAIM_ID_REQUIRED"
+            )
+
+        if not content_id:
+            raise ValueError(
+                "CONTENT_CLAIM_CONTENT_ID_REQUIRED"
+            )
+
+        if not claim_text:
+            raise ValueError(
+                "CONTENT_CLAIM_TEXT_REQUIRED"
+            )
+
+        workflow = self.get_content_workflow(
+            content_id
+        )
+
+        if workflow is None:
+            raise ValueError(
+                "CONTENT_WORKFLOW_NOT_FOUND"
+            )
+
+        current_version = int(
+            workflow.get(
+                "current_version",
+                0,
+            )
+            or 0
+        )
+
+        content_version = int(
+            item.get(
+                "content_version",
+                current_version,
+            )
+            or 0
+        )
+
+        if (
+            content_version < 1
+            or
+            content_version != current_version
+        ):
+            raise ValueError(
+                "CONTENT_CLAIM_STALE_CONTENT_VERSION"
+            )
+
+        if self.get_content_object(
+            content_id,
+            content_version,
+        ) is None:
+            raise ValueError(
+                "CONTENT_VERSION_NOT_FOUND"
+            )
+
+        claim_type = (
+            self._normalize_content_claim_type(
+                item.get(
+                    "claim_type",
+                    "FACTUAL",
+                )
+            )
+        )
+
+        requires_evidence = bool(
+            item.get(
+                "requires_evidence",
+                claim_type == "FACTUAL",
+            )
+        )
+
+        if (
+            claim_type == "FACTUAL"
+            and not requires_evidence
+        ):
+            raise ValueError(
+                "FACTUAL_CLAIM_REQUIRES_EVIDENCE"
+            )
+
+        requested_status = (
+            self._normalize_content_claim_status(
+                item.get(
+                    "status",
+                    "DRAFT",
+                )
+            )
+        )
+
+        if requested_status != "DRAFT":
+            raise ValueError(
+                "CONTENT_CLAIM_MUST_START_DRAFT"
+            )
+
+        metadata = item.get(
+            "metadata",
+            {},
+        )
+
+        if not isinstance(
+            metadata,
+            dict,
+        ):
+            raise ValueError(
+                "CONTENT_CLAIM_METADATA_INVALID"
+            )
+
+        now = self._now()
+
+        with self._connect() as conn:
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO marketing_content_claims (
+                        claim_id,
+                        content_id,
+                        campaign_id,
+                        content_version,
+                        claim_text,
+                        claim_type,
+                        requires_evidence,
+                        status,
+                        created_by_agent_id,
+                        metadata_json,
+                        created_at,
+                        updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        claim_id,
+                        content_id,
+                        workflow["campaign_id"],
+                        content_version,
+                        claim_text,
+                        claim_type,
+                        1
+                        if requires_evidence
+                        else 0,
+                        "DRAFT",
+                        str(
+                            item.get(
+                                "created_by_agent_id",
+                                "06",
+                            )
+                        ),
+                        json.dumps(
+                            metadata,
+                            ensure_ascii=False,
+                        ),
+                        now,
+                        now,
+                    ),
+                )
+                conn.commit()
+
+            except sqlite3.IntegrityError as exc:
+                if "UNIQUE" in str(
+                    exc
+                ).upper():
+                    raise ValueError(
+                        "CONTENT_CLAIM_ID_ALREADY_EXISTS"
+                    ) from exc
+                raise
+
+        return self.get_content_claim(
+            claim_id
+        )
+
+    def get_content_claim(self, claim_id):
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM marketing_content_claims
+                WHERE claim_id = ?
+                LIMIT 1
+                """,
+                (
+                    str(claim_id),
+                ),
+            ).fetchone()
+
+        return self._content_claim_row(
+            row
+        )
+
+    def list_content_claims(
+        self,
+        content_id,
+        content_version=None,
+    ):
+        content_id = str(
+            content_id
+        )
+
+        with self._connect() as conn:
+            if content_version is None:
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM marketing_content_claims
+                    WHERE content_id = ?
+                    ORDER BY created_at ASC, claim_id ASC
+                    """,
+                    (
+                        content_id,
+                    ),
+                ).fetchall()
+            else:
+                rows = conn.execute(
+                    """
+                    SELECT *
+                    FROM marketing_content_claims
+                    WHERE content_id = ?
+                      AND content_version = ?
+                    ORDER BY created_at ASC, claim_id ASC
+                    """,
+                    (
+                        content_id,
+                        int(
+                            content_version
+                        ),
+                    ),
+                ).fetchall()
+
+        return [
+            self._content_claim_row(
+                row
+            )
+            for row in rows
+        ]
+
+    def update_content_claim_status(
+        self,
+        claim_id,
+        status,
+    ):
+        claim = self.get_content_claim(
+            claim_id
+        )
+
+        if claim is None:
+            raise ValueError(
+                "CONTENT_CLAIM_NOT_FOUND"
+            )
+
+        status = (
+            self._normalize_content_claim_status(
+                status
+            )
+        )
+
+        transitions = {
+            "DRAFT": {
+                "BOUND",
+                "READY",
+                "REJECTED",
+            },
+            "BOUND": {
+                "READY",
+                "REJECTED",
+            },
+            "READY": {
+                "REJECTED",
+            },
+            "REJECTED": set(),
+        }
+
+        if (
+            status != claim["status"]
+            and
+            status not in transitions.get(
+                claim["status"],
+                set(),
+            )
+        ):
+            raise ValueError(
+                "CONTENT_CLAIM_STATUS_TRANSITION_BLOCKED"
+            )
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE marketing_content_claims
+                SET status = ?,
+                    updated_at = ?
+                WHERE claim_id = ?
+                """,
+                (
+                    status,
+                    self._now(),
+                    str(
+                        claim_id
+                    ),
+                ),
+            )
+            conn.commit()
+
+        return self.get_content_claim(
+            claim_id
+        )
+
+    def bind_fact_to_content_claim(
+        self,
+        claim_id,
+        fact_id,
+        fact_version,
+    ):
+        claim = self.get_content_claim(
+            claim_id
+        )
+
+        if claim is None:
+            raise ValueError(
+                "CONTENT_CLAIM_NOT_FOUND"
+            )
+
+        if claim.get(
+            "status"
+        ) == "REJECTED":
+            raise ValueError(
+                "CONTENT_CLAIM_REJECTED"
+            )
+
+        fact_id = str(
+            fact_id
+        ).strip()
+
+        fact_version = int(
+            fact_version
+        )
+
+        fact = self.get_fact_version(
+            fact_id,
+            fact_version,
+        )
+
+        if fact is None:
+            raise ValueError(
+                "CONTENT_CLAIM_FACT_NOT_FOUND"
+            )
+
+        verification_status = str(
+            fact.get(
+                "verification_status",
+                "",
+            )
+        ).strip().upper()
+
+        if verification_status not in {
+            "PROVIDED",
+            "VERIFIED",
+        }:
+            raise ValueError(
+                "CONTENT_CLAIM_FACT_NOT_TRUSTED"
+            )
+
+        provenance = self.list_fact_provenance(
+            fact_id,
+            fact_version,
+        )
+
+        acceptable_provenance = [
+            item
+            for item in provenance
+            if (
+                str(
+                    item.get(
+                        "fact_hash",
+                        "",
+                    )
+                )
+                == str(
+                    fact.get(
+                        "fact_hash",
+                        "",
+                    )
+                )
+                and str(
+                    item.get(
+                        "verification_status",
+                        "",
+                    )
+                ).strip().upper()
+                in {
+                    "PROVIDED",
+                    "VERIFIED",
+                }
+            )
+        ]
+
+        if not acceptable_provenance:
+            raise ValueError(
+                "CONTENT_CLAIM_FACT_PROVENANCE_REQUIRED"
+            )
+
+        content_id = str(
+            claim["content_id"]
+        )
+
+        content_version = int(
+            claim["content_version"]
+        )
+
+        with self._connect() as conn:
+            existing = conn.execute(
+                """
+                SELECT *
+                FROM marketing_claim_fact_bindings
+                WHERE claim_id = ?
+                  AND fact_id = ?
+                  AND fact_version = ?
+                LIMIT 1
+                """,
+                (
+                    str(
+                        claim_id
+                    ),
+                    fact_id,
+                    fact_version,
+                ),
+            ).fetchone()
+
+            if existing is not None:
+                return {
+                    "idempotent": True,
+                    "db_id": int(
+                        existing["id"]
+                    ),
+                }
+
+            conn.execute(
+                """
+                INSERT OR IGNORE INTO
+                content_fact_bindings (
+                    content_id,
+                    content_version,
+                    fact_id,
+                    fact_version,
+                    fact_hash,
+                    bound_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    content_id,
+                    content_version,
+                    fact_id,
+                    fact_version,
+                    str(
+                        fact["fact_hash"]
+                    ),
+                    self._now(),
+                ),
+            )
+
+            cursor = conn.execute(
+                """
+                INSERT INTO marketing_claim_fact_bindings (
+                    claim_id,
+                    content_id,
+                    content_version,
+                    fact_id,
+                    fact_version,
+                    fact_hash,
+                    bound_at
+                )
+                VALUES (?, ?, ?, ?, ?, ?, ?)
+                """,
+                (
+                    str(
+                        claim_id
+                    ),
+                    content_id,
+                    content_version,
+                    fact_id,
+                    fact_version,
+                    str(
+                        fact["fact_hash"]
+                    ),
+                    self._now(),
+                ),
+            )
+
+            if claim.get(
+                "status"
+            ) == "DRAFT":
+                conn.execute(
+                    """
+                    UPDATE marketing_content_claims
+                    SET status = 'BOUND',
+                        updated_at = ?
+                    WHERE claim_id = ?
+                    """,
+                    (
+                        self._now(),
+                        str(
+                            claim_id
+                        ),
+                    ),
+                )
+
+            conn.commit()
+
+            return {
+                "idempotent": False,
+                "db_id":
+                    cursor.lastrowid,
+            }
+
+    def list_content_claim_fact_bindings(
+        self,
+        claim_id,
+    ):
+        with self._connect() as conn:
+            rows = conn.execute(
+                """
+                SELECT *
+                FROM marketing_claim_fact_bindings
+                WHERE claim_id = ?
+                ORDER BY id ASC
+                """,
+                (
+                    str(
+                        claim_id
+                    ),
+                ),
+            ).fetchall()
+
+        return [
+            dict(row)
+            for row in rows
+        ]
+
+
     def get_persistence_metrics(self):
         """
         Observability용 SQLite / Memory read-only metrics.
@@ -4051,6 +4755,8 @@ class MemoryStore:
             "content_workflows": "marketing_content_workflows",
             "creative_briefs": "marketing_creative_briefs",
             "marketing_assets": "marketing_assets",
+            "content_claims": "marketing_content_claims",
+            "claim_fact_bindings": "marketing_claim_fact_bindings",
             "runtime_state": "runtime_state"
         }
 
