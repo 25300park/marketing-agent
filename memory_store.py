@@ -996,6 +996,92 @@ class MemoryStore:
                 """
             )
 
+
+            # =================================================
+            # Phase 2-G QA Production Workflow
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_qa_reviews (
+                    review_id TEXT PRIMARY KEY,
+                    content_id TEXT NOT NULL,
+                    campaign_id TEXT NOT NULL,
+                    content_version INTEGER NOT NULL,
+                    content_hash TEXT NOT NULL,
+                    evidence_hash TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'PENDING',
+                    reason TEXT NOT NULL DEFAULT '',
+                    findings_json TEXT NOT NULL DEFAULT '[]',
+                    evidence_snapshot_json TEXT NOT NULL DEFAULT '{}',
+                    reviewer_agent_id TEXT NOT NULL DEFAULT '09',
+                    created_at TEXT NOT NULL,
+                    decided_at TEXT,
+                    FOREIGN KEY(content_id)
+                        REFERENCES marketing_content_workflows(content_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_qa_reviews_content
+                ON marketing_qa_reviews(
+                    content_id,
+                    content_version,
+                    created_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_qa_reviews_status
+                ON marketing_qa_reviews(status)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_revision_requests (
+                    revision_id TEXT PRIMARY KEY,
+                    review_id TEXT NOT NULL,
+                    content_id TEXT NOT NULL,
+                    content_version INTEGER NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'OPEN',
+                    reason TEXT NOT NULL DEFAULT '',
+                    findings_json TEXT NOT NULL DEFAULT '[]',
+                    requested_by_agent_id TEXT NOT NULL DEFAULT '09',
+                    created_at TEXT NOT NULL,
+                    resolved_at TEXT,
+                    UNIQUE(review_id),
+                    FOREIGN KEY(review_id)
+                        REFERENCES marketing_qa_reviews(review_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(content_id)
+                        REFERENCES marketing_content_workflows(content_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_revision_requests_content
+                ON marketing_revision_requests(
+                    content_id,
+                    status
+                )
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -4757,6 +4843,8 @@ class MemoryStore:
             "marketing_assets": "marketing_assets",
             "content_claims": "marketing_content_claims",
             "claim_fact_bindings": "marketing_claim_fact_bindings",
+            "qa_reviews": "marketing_qa_reviews",
+            "revision_requests": "marketing_revision_requests",
             "runtime_state": "runtime_state"
         }
 

@@ -2045,6 +2045,170 @@ def prepare_content_evidence_api(content_id):
 
 
 # =========================================================
+# Phase 2-G QA Production Workflow API
+# =========================================================
+
+def _qa_agent_executor(prompt):
+    return bridge.chat_with_agent("09", prompt)
+
+
+def _qa_production_service():
+    from qa_production_service import (
+        QAProductionService,
+    )
+    return QAProductionService(
+        memory_store,
+        agent_executor=_qa_agent_executor,
+    )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/qa-reviews',
+    methods=['POST'],
+)
+def create_qa_review_api(content_id):
+    try:
+        review = (
+            _qa_production_service()
+            .create_review(
+                content_id,
+                request.json or {},
+            )
+        )
+        return json_utf8_response(
+            {"ok": True, "review": review},
+            201,
+        )
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code
+            in {
+                "CONTENT_WORKFLOW_NOT_FOUND",
+                "CONTENT_VERSION_NOT_FOUND",
+            }
+            else 400,
+        )
+
+
+@app.route(
+    '/api/qa-reviews/<review_id>',
+    methods=['GET'],
+)
+def get_qa_review_api(review_id):
+    review = (
+        _qa_production_service()
+        .get_review(review_id)
+    )
+    if review is None:
+        return json_utf8_response(
+            {"ok": False, "error": "QA_REVIEW_NOT_FOUND"},
+            404,
+        )
+    return json_utf8_response(
+        {"ok": True, "review": review}
+    )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/qa-reviews',
+    methods=['GET'],
+)
+def list_qa_reviews_api(content_id):
+    version = request.args.get("version")
+    try:
+        reviews = (
+            _qa_production_service()
+            .list_reviews(
+                content_id,
+                int(version)
+                if version is not None
+                else None,
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(reviews),
+            "reviews": reviews,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/qa-reviews/latest',
+    methods=['GET'],
+)
+def latest_qa_review_api(content_id):
+    review = (
+        _qa_production_service()
+        .latest_review(content_id)
+    )
+    if review is None:
+        return json_utf8_response(
+            {"ok": False, "error": "QA_REVIEW_NOT_FOUND"},
+            404,
+        )
+    return json_utf8_response(
+        {"ok": True, "review": review}
+    )
+
+
+@app.route(
+    '/api/qa-reviews/<review_id>/run',
+    methods=['POST'],
+)
+def run_qa_review_api(review_id):
+    try:
+        review = (
+            _qa_production_service()
+            .run_review(review_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            "review": review,
+        })
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "QA_REVIEW_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/revision-requests',
+    methods=['GET'],
+)
+def list_revision_requests_api(content_id):
+    try:
+        items = (
+            _qa_production_service()
+            .list_revision_requests(
+                content_id,
+                request.args.get("status"),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "revision_requests": items,
+        })
+    except ValueError as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+# =========================================================
 # Phase 2-D Content Production Workflow API
 # =========================================================
 
