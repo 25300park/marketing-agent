@@ -1401,6 +1401,127 @@ def connector_provenance_api():
         )
 
 
+# =========================================================
+# Phase 2-A Campaign / Task API
+# =========================================================
+
+@app.route('/api/campaigns', methods=['POST'])
+def create_campaign_api():
+    try:
+        payload = request.json or {}
+        campaign = memory_store.create_campaign(payload)
+        return json_utf8_response(
+            {"ok": True, "campaign": campaign}, 201
+        )
+    except ValueError as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)}, 400
+        )
+
+
+@app.route('/api/campaigns', methods=['GET'])
+def list_campaigns_api():
+    try:
+        limit = parse_connector_limit(
+            request.args.get("limit"), default=100, maximum=1000
+        )
+        campaigns = memory_store.list_campaigns(
+            status=request.args.get("status"), limit=limit
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(campaigns),
+            "campaigns": campaigns,
+        })
+    except ValueError as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)}, 400
+        )
+
+
+@app.route('/api/campaigns/<campaign_id>', methods=['GET'])
+def get_campaign_api(campaign_id):
+    campaign = memory_store.get_campaign(campaign_id)
+    if campaign is None:
+        return json_utf8_response(
+            {"ok": False, "error": "CAMPAIGN_NOT_FOUND"}, 404
+        )
+    return json_utf8_response({"ok": True, "campaign": campaign})
+
+
+@app.route('/api/campaigns/<campaign_id>/status', methods=['PATCH'])
+def update_campaign_status_api(campaign_id):
+    try:
+        payload = request.json or {}
+        campaign = memory_store.update_campaign_status(
+            campaign_id, payload.get("status")
+        )
+        return json_utf8_response({"ok": True, "campaign": campaign})
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route('/api/campaigns/<campaign_id>/tasks', methods=['POST'])
+def create_campaign_task_api(campaign_id):
+    try:
+        payload = dict(request.json or {})
+        payload["campaign_id"] = campaign_id
+        task = memory_store.create_campaign_task(payload)
+        return json_utf8_response({"ok": True, "task": task}, 201)
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route('/api/campaigns/<campaign_id>/tasks', methods=['GET'])
+def list_campaign_tasks_api(campaign_id):
+    try:
+        limit = parse_connector_limit(
+            request.args.get("limit"), default=500, maximum=1000
+        )
+        tasks = memory_store.list_campaign_tasks(
+            campaign_id,
+            status=request.args.get("status"),
+            limit=limit,
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(tasks),
+            "tasks": tasks,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "CAMPAIGN_NOT_FOUND" else 400,
+        )
+
+
+@app.route('/api/tasks/<task_id>/status', methods=['PATCH'])
+def update_campaign_task_status_api(task_id):
+    try:
+        payload = request.json or {}
+        task = memory_store.update_campaign_task_status(
+            task_id,
+            payload.get("status"),
+            output=payload.get("output"),
+        )
+        return json_utf8_response({"ok": True, "task": task})
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "TASK_NOT_FOUND" else 400,
+        )
+
+
 @app.route('/api/memory/clear', methods=['POST'])
 def reset_memory():
     msg = clear_memory_logs()

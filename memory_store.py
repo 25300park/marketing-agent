@@ -603,6 +603,92 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-A Campaign / Task Model
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_campaigns (
+                    campaign_id TEXT PRIMARY KEY,
+                    title TEXT NOT NULL,
+                    objective TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'DRAFT',
+                    priority TEXT NOT NULL DEFAULT 'NORMAL',
+                    owner_agent_id TEXT NOT NULL DEFAULT '01',
+                    created_by TEXT NOT NULL DEFAULT 'CEO',
+                    start_at TEXT,
+                    due_at TEXT,
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_campaigns_status
+                ON marketing_campaigns(status)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_campaigns_owner
+                ON marketing_campaigns(owner_agent_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_tasks (
+                    task_id TEXT PRIMARY KEY,
+                    campaign_id TEXT NOT NULL,
+                    title TEXT NOT NULL,
+                    description TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'TODO',
+                    priority TEXT NOT NULL DEFAULT 'NORMAL',
+                    assigned_agent_id TEXT NOT NULL DEFAULT '',
+                    depends_on_json TEXT NOT NULL DEFAULT '[]',
+                    input_json TEXT NOT NULL DEFAULT '{}',
+                    output_json TEXT NOT NULL DEFAULT '{}',
+                    due_at TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_tasks_campaign
+                ON marketing_tasks(campaign_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_tasks_status
+                ON marketing_tasks(status)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_tasks_agent
+                ON marketing_tasks(assigned_agent_id)
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -2180,6 +2266,347 @@ class MemoryStore:
 
 
     # =====================================================
+    # Phase 2-A Campaign / Task Model
+    # =====================================================
+
+    CAMPAIGN_STATUSES = {
+        "DRAFT", "PLANNED", "ACTIVE", "PAUSED",
+        "COMPLETED", "CANCELLED",
+    }
+
+    TASK_STATUSES = {
+        "TODO", "READY", "IN_PROGRESS", "BLOCKED",
+        "REVIEW", "DONE", "CANCELLED",
+    }
+
+    PRIORITIES = {
+        "LOW", "NORMAL", "HIGH", "CRITICAL",
+    }
+
+    def _normalize_campaign_status(self, value):
+        status = str(value or "DRAFT").strip().upper()
+        if status not in self.CAMPAIGN_STATUSES:
+            raise ValueError("INVALID_CAMPAIGN_STATUS")
+        return status
+
+    def _normalize_task_status(self, value):
+        status = str(value or "TODO").strip().upper()
+        if status not in self.TASK_STATUSES:
+            raise ValueError("INVALID_TASK_STATUS")
+        return status
+
+    def _normalize_priority(self, value):
+        priority = str(value or "NORMAL").strip().upper()
+        if priority not in self.PRIORITIES:
+            raise ValueError("INVALID_PRIORITY")
+        return priority
+
+    def _json_object(self, value, error_code):
+        if value is None:
+            return {}
+        if not isinstance(value, dict):
+            raise ValueError(error_code)
+        return value
+
+    def _json_list(self, value, error_code):
+        if value is None:
+            return []
+        if not isinstance(value, list):
+            raise ValueError(error_code)
+        return value
+
+    def create_campaign(self, campaign):
+        campaign_id = str(campaign.get("campaign_id", "")).strip()
+        title = str(campaign.get("title", "")).strip()
+        if not campaign_id:
+            raise ValueError("CAMPAIGN_ID_REQUIRED")
+        if not title:
+            raise ValueError("CAMPAIGN_TITLE_REQUIRED")
+
+        status = self._normalize_campaign_status(
+            campaign.get("status", "DRAFT")
+        )
+        priority = self._normalize_priority(
+            campaign.get("priority", "NORMAL")
+        )
+        metadata = self._json_object(
+            campaign.get("metadata"),
+            "CAMPAIGN_METADATA_INVALID",
+        )
+        now = self._now()
+
+        with self._connect() as conn:
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO marketing_campaigns (
+                        campaign_id, title, objective, status, priority,
+                        owner_agent_id, created_by, start_at, due_at,
+                        metadata_json, created_at, updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        campaign_id,
+                        title,
+                        str(campaign.get("objective", "")),
+                        status,
+                        priority,
+                        str(campaign.get("owner_agent_id", "01")).zfill(2),
+                        str(campaign.get("created_by", "CEO")),
+                        campaign.get("start_at"),
+                        campaign.get("due_at"),
+                        json.dumps(metadata, ensure_ascii=False),
+                        now,
+                        now,
+                    ),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError as exc:
+                if "UNIQUE" in str(exc).upper():
+                    raise ValueError("CAMPAIGN_ID_ALREADY_EXISTS") from exc
+                raise
+
+        return self.get_campaign(campaign_id)
+
+    def get_campaign(self, campaign_id):
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM marketing_campaigns
+                WHERE campaign_id = ?
+                """,
+                (str(campaign_id),),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        item = dict(row)
+        try:
+            item["metadata"] = json.loads(
+                item.pop("metadata_json", "{}")
+            )
+        except Exception:
+            item["metadata"] = {}
+        return item
+
+    def list_campaigns(self, status=None, limit=100):
+        limit = max(1, min(int(limit), 1000))
+        query = "SELECT * FROM marketing_campaigns"
+        params = []
+
+        if status:
+            query += " WHERE status = ?"
+            params.append(self._normalize_campaign_status(status))
+
+        query += " ORDER BY created_at DESC LIMIT ?"
+        params.append(limit)
+
+        with self._connect() as conn:
+            rows = conn.execute(query, tuple(params)).fetchall()
+
+        result = []
+        for row in rows:
+            item = dict(row)
+            try:
+                item["metadata"] = json.loads(
+                    item.pop("metadata_json", "{}")
+                )
+            except Exception:
+                item["metadata"] = {}
+            result.append(item)
+        return result
+
+    def update_campaign_status(self, campaign_id, status):
+        normalized = self._normalize_campaign_status(status)
+        with self._connect() as conn:
+            cursor = conn.execute(
+                """
+                UPDATE marketing_campaigns
+                SET status = ?, updated_at = ?
+                WHERE campaign_id = ?
+                """,
+                (normalized, self._now(), str(campaign_id)),
+            )
+            conn.commit()
+
+        if cursor.rowcount == 0:
+            raise ValueError("CAMPAIGN_NOT_FOUND")
+        return self.get_campaign(campaign_id)
+
+    def create_campaign_task(self, task):
+        task_id = str(task.get("task_id", "")).strip()
+        campaign_id = str(task.get("campaign_id", "")).strip()
+        title = str(task.get("title", "")).strip()
+        if not task_id:
+            raise ValueError("TASK_ID_REQUIRED")
+        if not campaign_id:
+            raise ValueError("TASK_CAMPAIGN_ID_REQUIRED")
+        if not title:
+            raise ValueError("TASK_TITLE_REQUIRED")
+        if self.get_campaign(campaign_id) is None:
+            raise ValueError("CAMPAIGN_NOT_FOUND")
+
+        dependencies = self._json_list(
+            task.get("depends_on"),
+            "TASK_DEPENDENCIES_INVALID",
+        )
+        dependencies = [str(value) for value in dependencies]
+        if task_id in dependencies:
+            raise ValueError("TASK_SELF_DEPENDENCY_BLOCKED")
+
+        input_data = self._json_object(
+            task.get("input"), "TASK_INPUT_INVALID"
+        )
+        output_data = self._json_object(
+            task.get("output"), "TASK_OUTPUT_INVALID"
+        )
+        status = self._normalize_task_status(
+            task.get("status", "TODO")
+        )
+        priority = self._normalize_priority(
+            task.get("priority", "NORMAL")
+        )
+        now = self._now()
+
+        with self._connect() as conn:
+            for dependency_id in dependencies:
+                dependency = conn.execute(
+                    """
+                    SELECT campaign_id
+                    FROM marketing_tasks
+                    WHERE task_id = ?
+                    """,
+                    (dependency_id,),
+                ).fetchone()
+                if dependency is None:
+                    raise ValueError("TASK_DEPENDENCY_NOT_FOUND")
+                if dependency["campaign_id"] != campaign_id:
+                    raise ValueError("TASK_CROSS_CAMPAIGN_DEPENDENCY_BLOCKED")
+
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO marketing_tasks (
+                        task_id, campaign_id, title, description, status,
+                        priority, assigned_agent_id, depends_on_json,
+                        input_json, output_json, due_at, created_at, updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        task_id,
+                        campaign_id,
+                        title,
+                        str(task.get("description", "")),
+                        status,
+                        priority,
+                        str(task.get("assigned_agent_id", "")),
+                        json.dumps(dependencies, ensure_ascii=False),
+                        json.dumps(input_data, ensure_ascii=False),
+                        json.dumps(output_data, ensure_ascii=False),
+                        task.get("due_at"),
+                        now,
+                        now,
+                    ),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError as exc:
+                if "UNIQUE" in str(exc).upper():
+                    raise ValueError("TASK_ID_ALREADY_EXISTS") from exc
+                raise
+
+        return self.get_campaign_task(task_id)
+
+    def get_campaign_task(self, task_id):
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM marketing_tasks
+                WHERE task_id = ?
+                """,
+                (str(task_id),),
+            ).fetchone()
+
+        if row is None:
+            return None
+
+        item = dict(row)
+        for source_key, target_key, default in (
+            ("depends_on_json", "depends_on", []),
+            ("input_json", "input", {}),
+            ("output_json", "output", {}),
+        ):
+            raw = item.pop(source_key, "")
+            try:
+                item[target_key] = json.loads(raw)
+            except Exception:
+                item[target_key] = default
+        return item
+
+    def list_campaign_tasks(self, campaign_id, status=None, limit=500):
+        if self.get_campaign(campaign_id) is None:
+            raise ValueError("CAMPAIGN_NOT_FOUND")
+
+        limit = max(1, min(int(limit), 1000))
+        query = "SELECT * FROM marketing_tasks WHERE campaign_id = ?"
+        params = [str(campaign_id)]
+
+        if status:
+            query += " AND status = ?"
+            params.append(self._normalize_task_status(status))
+
+        query += " ORDER BY created_at ASC LIMIT ?"
+        params.append(limit)
+
+        with self._connect() as conn:
+            rows = conn.execute(query, tuple(params)).fetchall()
+
+        return [
+            self.get_campaign_task(row["task_id"])
+            for row in rows
+        ]
+
+    def update_campaign_task_status(self, task_id, status, output=None):
+        normalized = self._normalize_task_status(status)
+        output_data = None
+        if output is not None:
+            output_data = self._json_object(output, "TASK_OUTPUT_INVALID")
+
+        with self._connect() as conn:
+            if output_data is None:
+                cursor = conn.execute(
+                    """
+                    UPDATE marketing_tasks
+                    SET status = ?, updated_at = ?
+                    WHERE task_id = ?
+                    """,
+                    (normalized, self._now(), str(task_id)),
+                )
+            else:
+                cursor = conn.execute(
+                    """
+                    UPDATE marketing_tasks
+                    SET status = ?, output_json = ?, updated_at = ?
+                    WHERE task_id = ?
+                    """,
+                    (
+                        normalized,
+                        json.dumps(output_data, ensure_ascii=False),
+                        self._now(),
+                        str(task_id),
+                    ),
+                )
+            conn.commit()
+
+        if cursor.rowcount == 0:
+            raise ValueError("TASK_NOT_FOUND")
+        return self.get_campaign_task(task_id)
+
+    # =====================================================
     # Runtime State
     # =====================================================
 
@@ -2228,6 +2655,8 @@ class MemoryStore:
             "fact_versions": "fact_versions",
             "content_objects": "content_objects",
             "content_fact_bindings": "content_fact_bindings",
+            "campaigns": "marketing_campaigns",
+            "campaign_tasks": "marketing_tasks",
             "runtime_state": "runtime_state"
         }
 
