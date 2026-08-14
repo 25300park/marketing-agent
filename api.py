@@ -1631,6 +1631,193 @@ def mark_campaign_brief_ready_api(campaign_id, brief_id):
 
 
 # =========================================================
+# Phase 2-E Creative Brief / Asset Model API
+# =========================================================
+
+def _creative_asset_service():
+    from creative_asset_service import (
+        CreativeAssetService,
+    )
+    return CreativeAssetService(memory_store)
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/creative-briefs',
+    methods=['POST'],
+)
+def create_creative_brief_api(content_id):
+    try:
+        payload = request.json or {}
+        brief = (
+            _creative_asset_service()
+            .create_creative_brief(
+                content_id,
+                payload,
+            )
+        )
+        return json_utf8_response(
+            {"ok": True, "creative_brief": brief},
+            201,
+        )
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CONTENT_WORKFLOW_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/creative-briefs',
+    methods=['GET'],
+)
+def list_creative_briefs_api(content_id):
+    try:
+        limit = parse_connector_limit(
+            request.args.get("limit"),
+            default=100,
+            maximum=1000,
+        )
+        items = memory_store.list_creative_briefs(
+            content_id=content_id,
+            status=request.args.get("status"),
+            limit=limit,
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "creative_briefs": items,
+        })
+    except ValueError as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/creative-briefs/<creative_brief_id>/ready',
+    methods=['POST'],
+)
+def mark_creative_brief_ready_api(creative_brief_id):
+    try:
+        brief = (
+            _creative_asset_service()
+            .mark_ready(creative_brief_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            "creative_brief": brief,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CREATIVE_BRIEF_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/creative-briefs/<creative_brief_id>/assets',
+    methods=['POST'],
+)
+def provision_creative_assets_api(creative_brief_id):
+    try:
+        result = (
+            _creative_asset_service()
+            .provision_asset_requests(
+                creative_brief_id,
+                request.json or {},
+            )
+        )
+        return json_utf8_response(
+            {"ok": True, **result},
+            201,
+        )
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CREATIVE_BRIEF_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/creative-briefs/<creative_brief_id>/assets',
+    methods=['GET'],
+)
+def list_creative_assets_api(creative_brief_id):
+    items = memory_store.list_marketing_assets(
+        creative_brief_id=creative_brief_id,
+        status=request.args.get("status"),
+    )
+    return json_utf8_response({
+        "ok": True,
+        "count": len(items),
+        "assets": items,
+    })
+
+
+@app.route(
+    '/api/creative-briefs/<creative_brief_id>',
+    methods=['GET'],
+)
+def get_creative_brief_snapshot_api(creative_brief_id):
+    try:
+        snapshot = (
+            _creative_asset_service()
+            .get_snapshot(creative_brief_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            **snapshot,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CREATIVE_BRIEF_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/assets/<asset_id>/status',
+    methods=['PATCH'],
+)
+def update_marketing_asset_status_api(asset_id):
+    try:
+        payload = request.json or {}
+        asset = memory_store.update_marketing_asset_status(
+            asset_id,
+            payload.get("status"),
+            provider=payload.get("provider"),
+            storage_uri=payload.get("storage_uri"),
+            public_url=payload.get("public_url"),
+            checksum=payload.get("checksum"),
+            mime_type=payload.get("mime_type"),
+            metadata=payload.get("metadata"),
+        )
+        return json_utf8_response({
+            "ok": True,
+            "asset": asset,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404 if code == "ASSET_NOT_FOUND" else 400,
+        )
+
+
+# =========================================================
 # Phase 2-D Content Production Workflow API
 # =========================================================
 

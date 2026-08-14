@@ -799,6 +799,113 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-E Creative Brief / Asset Model
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_creative_briefs (
+                    creative_brief_id TEXT PRIMARY KEY,
+                    content_id TEXT NOT NULL,
+                    campaign_id TEXT NOT NULL,
+                    version INTEGER NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'DRAFT',
+                    source_content_version INTEGER NOT NULL,
+                    visual_direction_json TEXT NOT NULL DEFAULT '{}',
+                    required_assets_json TEXT NOT NULL DEFAULT '[]',
+                    brand_rules_json TEXT NOT NULL DEFAULT '{}',
+                    dimensions_json TEXT NOT NULL DEFAULT '{}',
+                    prompt_guidance TEXT NOT NULL DEFAULT '',
+                    created_by_agent_id TEXT NOT NULL DEFAULT '07',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    UNIQUE(content_id, version),
+                    FOREIGN KEY(content_id)
+                        REFERENCES marketing_content_workflows(content_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_creative_briefs_content
+                ON marketing_creative_briefs(content_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_creative_briefs_status
+                ON marketing_creative_briefs(status)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_assets (
+                    asset_id TEXT PRIMARY KEY,
+                    creative_brief_id TEXT NOT NULL,
+                    content_id TEXT NOT NULL,
+                    campaign_id TEXT NOT NULL,
+                    asset_type TEXT NOT NULL,
+                    asset_role TEXT NOT NULL DEFAULT '',
+                    version INTEGER NOT NULL DEFAULT 1,
+                    status TEXT NOT NULL DEFAULT 'REQUESTED',
+                    source_content_version INTEGER NOT NULL,
+                    provider TEXT NOT NULL DEFAULT '',
+                    storage_uri TEXT NOT NULL DEFAULT '',
+                    public_url TEXT NOT NULL DEFAULT '',
+                    checksum TEXT NOT NULL DEFAULT '',
+                    mime_type TEXT NOT NULL DEFAULT '',
+                    width INTEGER,
+                    height INTEGER,
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY(creative_brief_id)
+                        REFERENCES marketing_creative_briefs(creative_brief_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(content_id)
+                        REFERENCES marketing_content_workflows(content_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_assets_creative_brief
+                ON marketing_assets(creative_brief_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_assets_content
+                ON marketing_assets(content_id)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_assets_status
+                ON marketing_assets(status)
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -3352,6 +3459,581 @@ class MemoryStore:
 
         return self.get_content_workflow(content_id)
 
+    # =====================================================
+    # Phase 2-E Creative Brief / Asset Model
+    # =====================================================
+
+    @staticmethod
+    def _normalize_creative_brief_status(value):
+        status = str(value or "DRAFT").strip().upper()
+        allowed = {
+            "DRAFT",
+            "READY",
+            "SUPERSEDED",
+            "CANCELLED",
+        }
+        if status not in allowed:
+            raise ValueError("CREATIVE_BRIEF_STATUS_INVALID")
+        return status
+
+    @staticmethod
+    def _normalize_asset_status(value):
+        status = str(value or "REQUESTED").strip().upper()
+        allowed = {
+            "REQUESTED",
+            "GENERATING",
+            "GENERATED",
+            "UPLOADED",
+            "READY",
+            "REJECTED",
+            "FAILED",
+            "ARCHIVED",
+        }
+        if status not in allowed:
+            raise ValueError("ASSET_STATUS_INVALID")
+        return status
+
+    @staticmethod
+    def _normalize_asset_type(value):
+        asset_type = str(value or "").strip().upper()
+        allowed = {
+            "IMAGE",
+            "VIDEO",
+            "THUMBNAIL",
+            "DOCUMENT",
+            "OTHER",
+        }
+        if asset_type not in allowed:
+            raise ValueError("ASSET_TYPE_INVALID")
+        return asset_type
+
+    def _creative_brief_row(self, row):
+        if row is None:
+            return None
+        item = dict(row)
+        for source_key, target_key, fallback in (
+            ("visual_direction_json", "visual_direction", {}),
+            ("required_assets_json", "required_assets", []),
+            ("brand_rules_json", "brand_rules", {}),
+            ("dimensions_json", "dimensions", {}),
+        ):
+            raw = item.pop(source_key, None)
+            try:
+                item[target_key] = json.loads(raw) if raw else fallback
+            except Exception:
+                item[target_key] = fallback
+        item["version"] = int(item.get("version", 0) or 0)
+        item["source_content_version"] = int(
+            item.get("source_content_version", 0) or 0
+        )
+        return item
+
+    def _asset_row(self, row):
+        if row is None:
+            return None
+        item = dict(row)
+        raw = item.pop("metadata_json", "{}")
+        try:
+            item["metadata"] = json.loads(raw)
+        except Exception:
+            item["metadata"] = {}
+        for key in (
+            "version",
+            "source_content_version",
+        ):
+            item[key] = int(item.get(key, 0) or 0)
+        return item
+
+    def create_creative_brief(self, item):
+        creative_brief_id = str(
+            item.get("creative_brief_id", "")
+        ).strip()
+        content_id = str(item.get("content_id", "")).strip()
+
+        if not creative_brief_id:
+            raise ValueError("CREATIVE_BRIEF_ID_REQUIRED")
+        if not content_id:
+            raise ValueError("CREATIVE_BRIEF_CONTENT_ID_REQUIRED")
+
+        workflow = self.get_content_workflow(content_id)
+        if workflow is None:
+            raise ValueError("CONTENT_WORKFLOW_NOT_FOUND")
+        if workflow.get("workflow_status") != "REVIEW_READY":
+            raise ValueError(
+                "CREATIVE_BRIEF_REQUIRES_REVIEW_READY_CONTENT"
+            )
+
+        current_version = int(
+            workflow.get("current_version", 0) or 0
+        )
+        if current_version < 1:
+            raise ValueError("CREATIVE_BRIEF_CONTENT_VERSION_REQUIRED")
+
+        source_version = int(
+            item.get("source_content_version", current_version)
+        )
+        if source_version != current_version:
+            raise ValueError("CREATIVE_BRIEF_STALE_CONTENT_VERSION")
+
+        if self.get_content_object(
+            content_id,
+            source_version,
+        ) is None:
+            raise ValueError("CONTENT_VERSION_NOT_FOUND")
+
+        requested_status = self._normalize_creative_brief_status(
+            item.get("status", "DRAFT")
+        )
+        if requested_status != "DRAFT":
+            raise ValueError("CREATIVE_BRIEF_MUST_START_DRAFT")
+
+        visual_direction = self._json_object(
+            item.get("visual_direction"),
+            "CREATIVE_VISUAL_DIRECTION_INVALID",
+        )
+        required_assets = self._json_list(
+            item.get("required_assets"),
+            "CREATIVE_REQUIRED_ASSETS_INVALID",
+        )
+        brand_rules = self._json_object(
+            item.get("brand_rules"),
+            "CREATIVE_BRAND_RULES_INVALID",
+        )
+        dimensions = self._json_object(
+            item.get("dimensions"),
+            "CREATIVE_DIMENSIONS_INVALID",
+        )
+
+        now = self._now()
+
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT COALESCE(MAX(version), 0) AS max_version
+                FROM marketing_creative_briefs
+                WHERE content_id = ?
+                """,
+                (content_id,),
+            ).fetchone()
+            version = int(row["max_version"] or 0) + 1
+
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO marketing_creative_briefs (
+                        creative_brief_id,
+                        content_id,
+                        campaign_id,
+                        version,
+                        status,
+                        source_content_version,
+                        visual_direction_json,
+                        required_assets_json,
+                        brand_rules_json,
+                        dimensions_json,
+                        prompt_guidance,
+                        created_by_agent_id,
+                        created_at,
+                        updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        creative_brief_id,
+                        content_id,
+                        workflow["campaign_id"],
+                        version,
+                        "DRAFT",
+                        source_version,
+                        json.dumps(
+                            visual_direction,
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            required_assets,
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            brand_rules,
+                            ensure_ascii=False,
+                        ),
+                        json.dumps(
+                            dimensions,
+                            ensure_ascii=False,
+                        ),
+                        str(item.get("prompt_guidance", "")),
+                        str(
+                            item.get(
+                                "created_by_agent_id",
+                                "07",
+                            )
+                        ),
+                        now,
+                        now,
+                    ),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError as exc:
+                if "UNIQUE" in str(exc).upper():
+                    raise ValueError(
+                        "CREATIVE_BRIEF_ID_ALREADY_EXISTS"
+                    ) from exc
+                raise
+
+        return self.get_creative_brief(creative_brief_id)
+
+    def get_creative_brief(self, creative_brief_id):
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM marketing_creative_briefs
+                WHERE creative_brief_id = ?
+                LIMIT 1
+                """,
+                (str(creative_brief_id),),
+            ).fetchone()
+        return self._creative_brief_row(row)
+
+    def list_creative_briefs(
+        self,
+        content_id=None,
+        status=None,
+        limit=100,
+    ):
+        clauses = []
+        params = []
+
+        if content_id is not None:
+            clauses.append("content_id = ?")
+            params.append(str(content_id))
+
+        if status is not None:
+            clauses.append("status = ?")
+            params.append(
+                self._normalize_creative_brief_status(status)
+            )
+
+        where_sql = (
+            " WHERE " + " AND ".join(clauses)
+            if clauses
+            else ""
+        )
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT *
+                FROM marketing_creative_briefs
+                {where_sql}
+                ORDER BY version ASC, created_at ASC
+                LIMIT ?
+                """,
+                (*params, max(1, min(int(limit), 1000))),
+            ).fetchall()
+
+        return [
+            self._creative_brief_row(row)
+            for row in rows
+        ]
+
+    def mark_creative_brief_ready(self, creative_brief_id):
+        brief = self.get_creative_brief(creative_brief_id)
+        if brief is None:
+            raise ValueError("CREATIVE_BRIEF_NOT_FOUND")
+        if brief.get("status") == "CANCELLED":
+            raise ValueError("CREATIVE_BRIEF_CANCELLED")
+
+        workflow = self.get_content_workflow(
+            brief["content_id"]
+        )
+        if workflow is None:
+            raise ValueError("CONTENT_WORKFLOW_NOT_FOUND")
+        if workflow.get("workflow_status") != "REVIEW_READY":
+            raise ValueError(
+                "CREATIVE_BRIEF_REQUIRES_REVIEW_READY_CONTENT"
+            )
+        if int(workflow.get("current_version", 0) or 0) != int(
+            brief["source_content_version"]
+        ):
+            raise ValueError("CREATIVE_BRIEF_STALE_CONTENT_VERSION")
+
+        if not brief.get("visual_direction"):
+            raise ValueError(
+                "CREATIVE_VISUAL_DIRECTION_REQUIRED"
+            )
+        if not brief.get("required_assets"):
+            raise ValueError(
+                "CREATIVE_REQUIRED_ASSETS_REQUIRED"
+            )
+
+        now = self._now()
+
+        with self._connect() as conn:
+            conn.execute(
+                """
+                UPDATE marketing_creative_briefs
+                SET status = 'SUPERSEDED',
+                    updated_at = ?
+                WHERE content_id = ?
+                  AND status = 'READY'
+                  AND creative_brief_id <> ?
+                """,
+                (
+                    now,
+                    brief["content_id"],
+                    brief["creative_brief_id"],
+                ),
+            )
+            conn.execute(
+                """
+                UPDATE marketing_creative_briefs
+                SET status = 'READY',
+                    updated_at = ?
+                WHERE creative_brief_id = ?
+                """,
+                (now, brief["creative_brief_id"]),
+            )
+            conn.commit()
+
+        return self.get_creative_brief(creative_brief_id)
+
+    def create_marketing_asset(self, item):
+        asset_id = str(item.get("asset_id", "")).strip()
+        creative_brief_id = str(
+            item.get("creative_brief_id", "")
+        ).strip()
+
+        if not asset_id:
+            raise ValueError("ASSET_ID_REQUIRED")
+        if not creative_brief_id:
+            raise ValueError("ASSET_CREATIVE_BRIEF_REQUIRED")
+
+        brief = self.get_creative_brief(creative_brief_id)
+        if brief is None:
+            raise ValueError("CREATIVE_BRIEF_NOT_FOUND")
+        if brief.get("status") != "READY":
+            raise ValueError("ASSET_REQUIRES_READY_CREATIVE_BRIEF")
+
+        requested_status = self._normalize_asset_status(
+            item.get("status", "REQUESTED")
+        )
+        if requested_status != "REQUESTED":
+            raise ValueError("ASSET_MUST_START_REQUESTED")
+
+        asset_type = self._normalize_asset_type(
+            item.get("asset_type")
+        )
+        metadata = self._json_object(
+            item.get("metadata"),
+            "ASSET_METADATA_INVALID",
+        )
+
+        width = item.get("width")
+        height = item.get("height")
+        if width is not None:
+            width = int(width)
+            if width <= 0:
+                raise ValueError("ASSET_WIDTH_INVALID")
+        if height is not None:
+            height = int(height)
+            if height <= 0:
+                raise ValueError("ASSET_HEIGHT_INVALID")
+
+        now = self._now()
+
+        with self._connect() as conn:
+            try:
+                conn.execute(
+                    """
+                    INSERT INTO marketing_assets (
+                        asset_id,
+                        creative_brief_id,
+                        content_id,
+                        campaign_id,
+                        asset_type,
+                        asset_role,
+                        version,
+                        status,
+                        source_content_version,
+                        provider,
+                        storage_uri,
+                        public_url,
+                        checksum,
+                        mime_type,
+                        width,
+                        height,
+                        metadata_json,
+                        created_at,
+                        updated_at
+                    )
+                    VALUES (?, ?, ?, ?, ?, ?, ?, 'REQUESTED', ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        asset_id,
+                        creative_brief_id,
+                        brief["content_id"],
+                        brief["campaign_id"],
+                        asset_type,
+                        str(item.get("asset_role", "")).strip().upper(),
+                        max(1, int(item.get("version", 1))),
+                        int(brief["source_content_version"]),
+                        str(item.get("provider", "")).strip(),
+                        str(item.get("storage_uri", "")).strip(),
+                        str(item.get("public_url", "")).strip(),
+                        str(item.get("checksum", "")).strip(),
+                        str(item.get("mime_type", "")).strip(),
+                        width,
+                        height,
+                        json.dumps(metadata, ensure_ascii=False),
+                        now,
+                        now,
+                    ),
+                )
+                conn.commit()
+            except sqlite3.IntegrityError as exc:
+                if "UNIQUE" in str(exc).upper():
+                    raise ValueError("ASSET_ID_ALREADY_EXISTS") from exc
+                raise
+
+        return self.get_marketing_asset(asset_id)
+
+    def get_marketing_asset(self, asset_id):
+        with self._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM marketing_assets
+                WHERE asset_id = ?
+                LIMIT 1
+                """,
+                (str(asset_id),),
+            ).fetchone()
+        return self._asset_row(row)
+
+    def list_marketing_assets(
+        self,
+        creative_brief_id=None,
+        content_id=None,
+        status=None,
+        limit=100,
+    ):
+        clauses = []
+        params = []
+
+        if creative_brief_id is not None:
+            clauses.append("creative_brief_id = ?")
+            params.append(str(creative_brief_id))
+        if content_id is not None:
+            clauses.append("content_id = ?")
+            params.append(str(content_id))
+        if status is not None:
+            clauses.append("status = ?")
+            params.append(
+                self._normalize_asset_status(status)
+            )
+
+        where_sql = (
+            " WHERE " + " AND ".join(clauses)
+            if clauses
+            else ""
+        )
+
+        with self._connect() as conn:
+            rows = conn.execute(
+                f"""
+                SELECT *
+                FROM marketing_assets
+                {where_sql}
+                ORDER BY created_at ASC, asset_id ASC
+                LIMIT ?
+                """,
+                (*params, max(1, min(int(limit), 1000))),
+            ).fetchall()
+
+        return [
+            self._asset_row(row)
+            for row in rows
+        ]
+
+    def update_marketing_asset_status(
+        self,
+        asset_id,
+        status,
+        *,
+        provider=None,
+        storage_uri=None,
+        public_url=None,
+        checksum=None,
+        mime_type=None,
+        metadata=None,
+    ):
+        asset = self.get_marketing_asset(asset_id)
+        if asset is None:
+            raise ValueError("ASSET_NOT_FOUND")
+
+        next_status = self._normalize_asset_status(status)
+        current_status = asset["status"]
+
+        transitions = {
+            "REQUESTED": {"GENERATING", "FAILED", "REJECTED"},
+            "GENERATING": {"GENERATED", "FAILED", "REJECTED"},
+            "GENERATED": {"UPLOADED", "READY", "FAILED", "REJECTED"},
+            "UPLOADED": {"READY", "FAILED", "REJECTED"},
+            "READY": {"ARCHIVED", "REJECTED"},
+            "REJECTED": {"ARCHIVED"},
+            "FAILED": {"REQUESTED", "ARCHIVED"},
+            "ARCHIVED": set(),
+        }
+
+        if (
+            next_status != current_status
+            and next_status not in transitions.get(
+                current_status,
+                set(),
+            )
+        ):
+            raise ValueError("ASSET_STATUS_TRANSITION_BLOCKED")
+
+        updates = ["status = ?", "updated_at = ?"]
+        params = [next_status, self._now()]
+
+        for column, value in (
+            ("provider", provider),
+            ("storage_uri", storage_uri),
+            ("public_url", public_url),
+            ("checksum", checksum),
+            ("mime_type", mime_type),
+        ):
+            if value is not None:
+                updates.append(f"{column} = ?")
+                params.append(str(value).strip())
+
+        if metadata is not None:
+            parsed = self._json_object(
+                metadata,
+                "ASSET_METADATA_INVALID",
+            )
+            updates.append("metadata_json = ?")
+            params.append(
+                json.dumps(parsed, ensure_ascii=False)
+            )
+
+        params.append(str(asset_id))
+
+        with self._connect() as conn:
+            conn.execute(
+                f"""
+                UPDATE marketing_assets
+                SET {", ".join(updates)}
+                WHERE asset_id = ?
+                """,
+                tuple(params),
+            )
+            conn.commit()
+
+        return self.get_marketing_asset(asset_id)
+
     def get_persistence_metrics(self):
         """
         Observability용 SQLite / Memory read-only metrics.
@@ -3367,6 +4049,8 @@ class MemoryStore:
             "campaign_tasks": "marketing_tasks",
             "campaign_briefs": "marketing_campaign_briefs",
             "content_workflows": "marketing_content_workflows",
+            "creative_briefs": "marketing_creative_briefs",
+            "marketing_assets": "marketing_assets",
             "runtime_state": "runtime_state"
         }
 
