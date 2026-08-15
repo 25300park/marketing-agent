@@ -1136,6 +1136,76 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-I Publisher Job Model
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_publisher_jobs (
+                    job_id TEXT PRIMARY KEY,
+                    approval_id TEXT NOT NULL,
+                    content_id TEXT NOT NULL,
+                    campaign_id TEXT NOT NULL,
+                    content_version INTEGER NOT NULL,
+                    content_hash TEXT NOT NULL,
+                    evidence_hash TEXT NOT NULL,
+                    channel TEXT NOT NULL,
+                    target_ref TEXT NOT NULL DEFAULT '',
+                    status TEXT NOT NULL DEFAULT 'READY',
+                    publisher_agent_id TEXT NOT NULL DEFAULT '10',
+                    approval_snapshot_json TEXT NOT NULL DEFAULT '{}',
+                    content_snapshot_json TEXT NOT NULL DEFAULT '{}',
+                    asset_snapshot_json TEXT NOT NULL DEFAULT '[]',
+                    preview_payload_json TEXT NOT NULL DEFAULT '{}',
+                    preview_payload_hash TEXT NOT NULL DEFAULT '',
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    preview_ready_at TEXT,
+                    cancelled_at TEXT,
+                    UNIQUE(approval_id, channel, target_ref),
+                    FOREIGN KEY(approval_id)
+                        REFERENCES marketing_ceo_approvals(approval_id)
+                        ON DELETE RESTRICT,
+                    FOREIGN KEY(content_id)
+                        REFERENCES marketing_content_workflows(content_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_publisher_jobs_content
+                ON marketing_publisher_jobs(
+                    content_id,
+                    content_version,
+                    created_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_publisher_jobs_status
+                ON marketing_publisher_jobs(status)
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_publisher_jobs_channel
+                ON marketing_publisher_jobs(channel)
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -4900,6 +4970,7 @@ class MemoryStore:
             "qa_reviews": "marketing_qa_reviews",
             "revision_requests": "marketing_revision_requests",
             "ceo_approvals": "marketing_ceo_approvals",
+            "publisher_jobs": "marketing_publisher_jobs",
             "runtime_state": "runtime_state"
         }
 

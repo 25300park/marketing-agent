@@ -2045,6 +2045,185 @@ def prepare_content_evidence_api(content_id):
 
 
 # =========================================================
+# Phase 2-I Publisher Job Model API
+# =========================================================
+
+def _publisher_job_service():
+    from publisher_job_service import (
+        PublisherJobService,
+    )
+    return PublisherJobService(
+        memory_store
+    )
+
+
+@app.route(
+    '/api/ceo-approvals/<approval_id>/publisher-jobs',
+    methods=['POST'],
+)
+def create_publisher_job_api(approval_id):
+    try:
+        job = (
+            _publisher_job_service()
+            .create_job(
+                approval_id,
+                request.json or {},
+            )
+        )
+        return json_utf8_response(
+            {"ok": True, "job": job},
+            201,
+        )
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code in {
+                "CEO_APPROVAL_NOT_FOUND",
+                "CONTENT_WORKFLOW_NOT_FOUND",
+                "CONTENT_VERSION_NOT_FOUND",
+                "ASSET_NOT_FOUND",
+            }
+            else 400,
+        )
+
+
+@app.route(
+    '/api/publisher-jobs/<job_id>',
+    methods=['GET'],
+)
+def get_publisher_job_api(job_id):
+    job = (
+        _publisher_job_service()
+        .get_job(job_id)
+    )
+    if job is None:
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": "PUBLISHER_JOB_NOT_FOUND",
+            },
+            404,
+        )
+    return json_utf8_response(
+        {"ok": True, "job": job}
+    )
+
+
+@app.route(
+    '/api/publisher-jobs',
+    methods=['GET'],
+)
+def list_publisher_jobs_api():
+    try:
+        items = (
+            _publisher_job_service()
+            .list_jobs(
+                content_id=request.args.get(
+                    "content_id"
+                ),
+                status=request.args.get(
+                    "status"
+                ),
+                channel=request.args.get(
+                    "channel"
+                ),
+                limit=request.args.get(
+                    "limit",
+                    100,
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "jobs": items,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/publisher-jobs/<job_id>/validate',
+    methods=['GET'],
+)
+def validate_publisher_job_api(job_id):
+    try:
+        result = (
+            _publisher_job_service()
+            .validate_job(job_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "PUBLISHER_JOB_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/publisher-jobs/<job_id>/preview-ready',
+    methods=['POST'],
+)
+def preview_ready_publisher_job_api(job_id):
+    try:
+        job = (
+            _publisher_job_service()
+            .mark_preview_ready(job_id)
+        )
+        return json_utf8_response({
+            "ok": True,
+            "job": job,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "PUBLISHER_JOB_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/publisher-jobs/<job_id>/cancel',
+    methods=['POST'],
+)
+def cancel_publisher_job_api(job_id):
+    try:
+        payload = request.json or {}
+        job = (
+            _publisher_job_service()
+            .cancel_job(
+                job_id,
+                payload.get("reason", ""),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "job": job,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "PUBLISHER_JOB_NOT_FOUND"
+            else 400,
+        )
+
+
+# =========================================================
 # Phase 2-H CEO Approval Workflow API
 # =========================================================
 
