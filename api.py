@@ -2045,6 +2045,211 @@ def prepare_content_evidence_api(content_id):
 
 
 # =========================================================
+# Phase 2-J Scheduling / Queue API
+# =========================================================
+
+def _publish_queue_service():
+    from publish_queue_service import (
+        PublishQueueService,
+    )
+    return PublishQueueService(
+        memory_store
+    )
+
+
+@app.route(
+    '/api/publisher-jobs/<job_id>/queue',
+    methods=['POST'],
+)
+def enqueue_publisher_job_api(job_id):
+    try:
+        item = (
+            _publish_queue_service()
+            .enqueue(
+                job_id,
+                request.json or {},
+            )
+        )
+        return json_utf8_response(
+            {"ok": True, "queue": item},
+            201,
+        )
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "PUBLISHER_JOB_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/publish-queue',
+    methods=['GET'],
+)
+def list_publish_queue_api():
+    try:
+        items = (
+            _publish_queue_service()
+            .list_items(
+                status=request.args.get(
+                    "status"
+                ),
+                limit=request.args.get(
+                    "limit",
+                    100,
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "queue": items,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/publish-queue/due',
+    methods=['GET'],
+)
+def list_due_publish_queue_api():
+    try:
+        items = (
+            _publish_queue_service()
+            .list_due(
+                now=request.args.get("now"),
+                limit=request.args.get(
+                    "limit",
+                    100,
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "queue": items,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/publish-queue/claim-next',
+    methods=['POST'],
+)
+def claim_next_publish_queue_api():
+    payload = request.json or {}
+    try:
+        item = (
+            _publish_queue_service()
+            .claim_next(
+                worker_id=payload.get(
+                    "worker_id",
+                    "10",
+                ),
+                now=payload.get("now"),
+                lease_seconds=payload.get(
+                    "lease_seconds",
+                    300,
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "queue": item,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/publish-queue/<queue_id>/complete',
+    methods=['POST'],
+)
+def complete_publish_queue_claim_api(queue_id):
+    payload = request.json or {}
+    try:
+        item = (
+            _publish_queue_service()
+            .complete_claim(
+                queue_id,
+                payload.get(
+                    "claim_token",
+                    "",
+                ),
+                success=payload.get(
+                    "success",
+                    False,
+                ),
+                error=payload.get(
+                    "error",
+                    "",
+                ),
+                retry_delay_seconds=payload.get(
+                    "retry_delay_seconds",
+                    300,
+                ),
+                now=payload.get("now"),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "queue": item,
+        })
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "PUBLISH_QUEUE_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/publish-queue/<queue_id>/cancel',
+    methods=['POST'],
+)
+def cancel_publish_queue_api(queue_id):
+    payload = request.json or {}
+    try:
+        item = (
+            _publish_queue_service()
+            .cancel(
+                queue_id,
+                payload.get(
+                    "reason",
+                    "",
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "queue": item,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "PUBLISH_QUEUE_NOT_FOUND"
+            else 400,
+        )
+
+
+# =========================================================
 # Phase 2-I Publisher Job Model API
 # =========================================================
 

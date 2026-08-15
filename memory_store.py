@@ -1206,6 +1206,61 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-J Scheduling / Queue
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_publish_queue (
+                    queue_id TEXT PRIMARY KEY,
+                    job_id TEXT NOT NULL UNIQUE,
+                    status TEXT NOT NULL DEFAULT 'SCHEDULED',
+                    priority INTEGER NOT NULL DEFAULT 50,
+                    scheduled_for TEXT NOT NULL,
+                    next_attempt_at TEXT NOT NULL,
+                    attempt_count INTEGER NOT NULL DEFAULT 0,
+                    max_attempts INTEGER NOT NULL DEFAULT 3,
+                    claim_token TEXT NOT NULL DEFAULT '',
+                    claimed_by TEXT NOT NULL DEFAULT '',
+                    claimed_at TEXT,
+                    claim_expires_at TEXT,
+                    last_error TEXT NOT NULL DEFAULT '',
+                    dispatched_at TEXT,
+                    cancelled_at TEXT,
+                    created_at TEXT NOT NULL,
+                    updated_at TEXT NOT NULL,
+                    metadata_json TEXT NOT NULL DEFAULT '{}',
+                    FOREIGN KEY(job_id)
+                        REFERENCES marketing_publisher_jobs(job_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_publish_queue_due
+                ON marketing_publish_queue(
+                    status,
+                    next_attempt_at,
+                    priority
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_publish_queue_claim
+                ON marketing_publish_queue(
+                    claim_expires_at,
+                    claimed_by
+                )
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -4971,6 +5026,7 @@ class MemoryStore:
             "revision_requests": "marketing_revision_requests",
             "ceo_approvals": "marketing_ceo_approvals",
             "publisher_jobs": "marketing_publisher_jobs",
+            "publish_queue": "marketing_publish_queue",
             "runtime_state": "runtime_state"
         }
 
