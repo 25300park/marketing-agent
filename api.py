@@ -2210,9 +2210,12 @@ def recover_failed_publish_queue_api(queue_id):
         )
 
 
-# =========================================================
-# Phase 2-K Campaign Dashboard API
-# =========================================================
+# =========================================================
+
+# Phase 2-K Campaign Dashboard API
+
+# =========================================================
+
 
 def _campaign_dashboard_service():
     from campaign_dashboard_service import (
@@ -2272,6 +2275,106 @@ def campaign_dashboard_detail_api(campaign_id):
             404
             if code == "CAMPAIGN_NOT_FOUND"
             else 400,
+        )
+
+
+
+# =========================================================
+# Phase 3-K Publishing Dashboard API
+# =========================================================
+
+def _publishing_dashboard_service():
+    from publishing_dashboard_service import (
+        PublishingDashboardService,
+    )
+    return PublishingDashboardService(
+        memory_store
+    )
+
+
+def _publishing_recovery_coordinator():
+    from publishing_recovery_coordinator import (
+        PublishingRecoveryCoordinator,
+    )
+    return PublishingRecoveryCoordinator(
+        memory_store
+    )
+
+
+@app.route(
+    '/api/publishing/dashboard',
+    methods=['GET'],
+)
+def publishing_dashboard_api():
+    try:
+        result = (
+            _publishing_dashboard_service()
+            .build_dashboard(
+                queue_limit=request.args.get(
+                    "queue_limit",
+                    200,
+                ),
+                receipt_limit=request.args.get(
+                    "receipt_limit",
+                    200,
+                ),
+                recovery_limit=request.args.get(
+                    "recovery_limit",
+                    200,
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/publishing/queue/<queue_id>/recover',
+    methods=['POST'],
+)
+def publishing_manual_recovery_api(queue_id):
+    payload = request.json or {}
+    try:
+        result = (
+            _publishing_recovery_coordinator()
+            .recover_failed(
+                queue_id,
+                approved_by=payload.get(
+                    "approved_by"
+                ),
+                approval_note=payload.get(
+                    "approval_note"
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        if code == "PUBLISH_QUEUE_NOT_FOUND":
+            status_code = 404
+        elif code == "PUBLISH_RECOVERY_CONFLICT":
+            status_code = 409
+        else:
+            status_code = 400
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            status_code,
         )
 
 

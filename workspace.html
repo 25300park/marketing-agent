@@ -28,6 +28,14 @@
             </button>
 
             <button
+                onclick="openPublishingDashboard()"
+                class="text-xs bg-cyan-600/10 text-cyan-400 px-3 py-1.5 rounded-lg border border-cyan-500/30 hover:bg-cyan-600/20 transition flex items-center gap-2"
+            >
+                <i class="fa-solid fa-tower-broadcast"></i>
+                Publishing
+            </button>
+
+            <button
                 id="dashboard-open-btn"
                 onclick="openSystemDashboard()"
                 class="text-xs bg-blue-600/10 text-blue-400 px-3 py-1.5 rounded-lg border border-blue-500/30 hover:bg-blue-600/20 transition flex items-center gap-2"
@@ -787,7 +795,410 @@
         </section>
     </div>
 
+
+    <!-- =====================================================
+         Phase 3-K Publishing Operations Dashboard
+         ===================================================== -->
+    <div id="publishing-dashboard-overlay" class="fixed inset-0 z-[70] hidden">
+        <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" onclick="closePublishingDashboard()"></div>
+        <section class="absolute inset-x-6 top-6 bottom-6 bg-gray-950 border border-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-800 bg-gray-900 flex justify-between items-center">
+                <div>
+                    <h2 class="font-bold text-white text-base flex items-center gap-2">
+                        <i class="fa-solid fa-tower-broadcast text-cyan-400"></i>
+                        Publishing Operations
+                    </h2>
+                    <p class="text-[11px] text-gray-500 mt-1">
+                        DISPATCHED = internal handoff complete · MOCK_CONFIRMED = mock evidence only · neither means real external publication.
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <span id="publishing-refresh-status" class="text-[10px] text-gray-500">Not loaded</span>
+                    <button id="publishing-refresh-btn" onclick="refreshPublishingDashboard()" class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800" title="Refresh">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                    <button onclick="closePublishingDashboard()" class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-7 gap-2 p-4 border-b border-gray-800 bg-gray-950">
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Scheduled</p><p id="publishing-kpi-scheduled" class="text-xl font-bold mt-1">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Retry Wait</p><p id="publishing-kpi-retry-wait" class="text-xl font-bold mt-1 text-amber-300">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Claimed</p><p id="publishing-kpi-claimed" class="text-xl font-bold mt-1 text-blue-300">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Dispatched</p><p id="publishing-kpi-dispatched" class="text-xl font-bold mt-1 text-violet-300">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Failed</p><p id="publishing-kpi-failed" class="text-xl font-bold mt-1 text-red-400">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Mock Confirmed</p><p id="publishing-kpi-mock-confirmed" class="text-xl font-bold mt-1 text-emerald-400">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Mock Failed</p><p id="publishing-kpi-mock-failed" class="text-xl font-bold mt-1 text-red-300">-</p></div>
+            </div>
+
+            <div id="publishing-dashboard-error" class="hidden mx-4 mt-3 text-xs text-red-300 bg-red-950/30 border border-red-900/50 rounded-lg px-3 py-2"></div>
+
+            <div class="flex-1 overflow-y-auto p-4 space-y-5">
+                <section>
+                    <div class="flex items-center justify-between mb-2">
+                        <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider">Publishing Queue</h3>
+                        <span class="text-[10px] text-gray-500">Manual Recovery appears only for server-projected eligible FAILED rows.</span>
+                    </div>
+                    <div class="overflow-x-auto border border-gray-800 rounded-xl">
+                        <table class="w-full text-[11px]">
+                            <thead class="bg-gray-900 text-gray-500">
+                                <tr>
+                                    <th class="p-2 text-left">Queue</th>
+                                    <th class="p-2 text-left">Channel</th>
+                                    <th class="p-2 text-left">Status</th>
+                                    <th class="p-2 text-left">Attempt</th>
+                                    <th class="p-2 text-left">Next Attempt</th>
+                                    <th class="p-2 text-left">Last Error</th>
+                                    <th class="p-2 text-left">Publish State</th>
+                                    <th class="p-2 text-left">Action</th>
+                                </tr>
+                            </thead>
+                            <tbody id="publishing-queue-body" class="divide-y divide-gray-900">
+                                <tr><td colspan="8" class="p-4 text-center text-gray-600">Open Publishing to load data.</td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </section>
+
+                <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Delivery Receipt / History</h3>
+                        <div class="overflow-x-auto border border-gray-800 rounded-xl max-h-72 overflow-y-auto">
+                            <table class="w-full text-[10px]">
+                                <thead class="bg-gray-900 text-gray-500 sticky top-0">
+                                    <tr>
+                                        <th class="p-2 text-left">Receipt</th>
+                                        <th class="p-2 text-left">Channel</th>
+                                        <th class="p-2 text-left">Execution</th>
+                                        <th class="p-2 text-left">Delivery</th>
+                                        <th class="p-2 text-left">Error</th>
+                                        <th class="p-2 text-left">Recorded</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="publishing-receipt-body" class="divide-y divide-gray-900">
+                                    <tr><td colspan="6" class="p-4 text-center text-gray-600">No data.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Recovery History</h3>
+                        <div class="overflow-x-auto border border-gray-800 rounded-xl max-h-72 overflow-y-auto">
+                            <table class="w-full text-[10px]">
+                                <thead class="bg-gray-900 text-gray-500 sticky top-0">
+                                    <tr>
+                                        <th class="p-2 text-left">Recovery</th>
+                                        <th class="p-2 text-left">Queue</th>
+                                        <th class="p-2 text-left">Status</th>
+                                        <th class="p-2 text-left">Actor</th>
+                                        <th class="p-2 text-left">Reason</th>
+                                        <th class="p-2 text-left">Created</th>
+                                    </tr>
+                                </thead>
+                                <tbody id="publishing-recovery-history-body" class="divide-y divide-gray-900">
+                                    <tr><td colspan="6" class="p-4 text-center text-gray-600">No data.</td></tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </section>
+    </div>
+
+    <div id="publishing-recovery-modal" class="fixed inset-0 z-[80] hidden">
+        <div class="absolute inset-0 bg-black/80 backdrop-blur-sm"></div>
+        <section class="absolute left-1/2 top-1/2 w-[560px] max-w-[92vw] -translate-x-1/2 -translate-y-1/2 bg-gray-950 border border-gray-700 rounded-2xl shadow-2xl">
+            <div class="px-5 py-4 border-b border-gray-800 flex justify-between items-center">
+                <div>
+                    <h3 class="font-bold text-white">Manual Recovery</h3>
+                    <p class="text-[11px] text-amber-300 mt-1">This action does not publish content. It only returns an eligible FAILED queue item to RETRY_WAIT.</p>
+                </div>
+                <button onclick="closePublishingRecoveryModal()" class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+            <div class="p-5 space-y-4">
+                <div class="grid grid-cols-2 gap-3 text-xs">
+                    <div class="bg-gray-900 rounded-lg p-3"><p class="text-gray-500 text-[10px]">Queue</p><p id="publishing-recovery-queue-id" class="font-mono mt-1"></p></div>
+                    <div class="bg-gray-900 rounded-lg p-3"><p class="text-gray-500 text-[10px]">Channel</p><p id="publishing-recovery-channel" class="mt-1"></p></div>
+                    <div class="bg-gray-900 rounded-lg p-3"><p class="text-gray-500 text-[10px]">Attempt</p><p id="publishing-recovery-attempt" class="mt-1"></p></div>
+                    <div class="bg-gray-900 rounded-lg p-3"><p class="text-gray-500 text-[10px]">Publish State</p><p id="publishing-recovery-state" class="mt-1"></p></div>
+                </div>
+                <div class="bg-red-950/20 border border-red-900/40 rounded-lg p-3 text-xs">
+                    <p class="text-gray-500 text-[10px]">Last Error</p>
+                    <p id="publishing-recovery-last-error" class="text-red-300 mt-1 break-all"></p>
+                </div>
+                <div>
+                    <label class="block text-[11px] text-gray-400 mb-1">approved_by</label>
+                    <input id="publishing-recovery-approved-by" type="text" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm focus:outline-none focus:border-cyan-500" placeholder="CEO / authorized operator">
+                </div>
+                <div>
+                    <label class="block text-[11px] text-gray-400 mb-1">approval_note</label>
+                    <textarea id="publishing-recovery-note" rows="3" class="w-full bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm resize-none focus:outline-none focus:border-cyan-500" placeholder="Reason for explicitly approving recovery"></textarea>
+                </div>
+                <div id="publishing-recovery-error" class="hidden text-xs text-red-300 bg-red-950/30 border border-red-900/50 rounded-lg px-3 py-2"></div>
+                <p class="text-[10px] text-gray-500">Future execution remains controlled by the existing retry policy. MOCK_CONFIRMED is not real external publication.</p>
+            </div>
+            <div class="px-5 py-4 border-t border-gray-800 flex justify-end gap-2">
+                <button onclick="closePublishingRecoveryModal()" class="px-4 py-2 text-xs rounded-lg border border-gray-700 text-gray-400 hover:text-white">Cancel</button>
+                <button id="publishing-recovery-submit" onclick="submitPublishingRecovery()" class="px-4 py-2 text-xs rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold">Recovery 승인</button>
+            </div>
+        </section>
+    </div>
+
 <script>
+
+let publishingDashboardFresh = false;
+let publishingDashboardLoading = false;
+let publishingRecoverySubmitting = false;
+let publishingRecoveryTarget = null;
+let publishingDashboardData = null;
+
+function escapePublishingHtml(value) {
+    return String(value ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#039;");
+}
+
+function openPublishingDashboard() {
+    const overlay = document.getElementById("publishing-dashboard-overlay");
+    if (overlay) overlay.classList.remove("hidden");
+    refreshPublishingDashboard();
+}
+
+function closePublishingDashboard() {
+    const overlay = document.getElementById("publishing-dashboard-overlay");
+    if (overlay) overlay.classList.add("hidden");
+}
+
+function setPublishingRecoveryButtonsDisabled(disabled) {
+    document
+        .querySelectorAll("[data-publishing-recover]")
+        .forEach(button => {
+            button.disabled = Boolean(disabled);
+            button.classList.toggle("opacity-40", Boolean(disabled));
+            button.classList.toggle("cursor-not-allowed", Boolean(disabled));
+        });
+}
+
+function renderPublishingDashboard(data) {
+    publishingDashboardData = data;
+
+    const overview = data.overview || {};
+    const kpis = {
+        "publishing-kpi-scheduled": "SCHEDULED",
+        "publishing-kpi-retry-wait": "RETRY_WAIT",
+        "publishing-kpi-claimed": "CLAIMED",
+        "publishing-kpi-dispatched": "DISPATCHED",
+        "publishing-kpi-failed": "FAILED",
+        "publishing-kpi-mock-confirmed": "MOCK_CONFIRMED",
+        "publishing-kpi-mock-failed": "MOCK_FAILED",
+    };
+    Object.entries(kpis).forEach(([id, key]) => {
+        const el = document.getElementById(id);
+        if (el) el.textContent = overview[key] ?? 0;
+    });
+
+    const queueBody = document.getElementById("publishing-queue-body");
+    const rows = data.queue || [];
+    if (queueBody) {
+        queueBody.innerHTML = rows.length
+            ? rows.map(item => {
+                const eligible = item.recovery_eligible === true;
+                const action = eligible
+                    ? `<button
+                        data-publishing-recover="${escapePublishingHtml(item.queue_id)}"
+                        onclick="openPublishingRecoveryModal('${escapePublishingHtml(item.queue_id)}')"
+                        class="text-[10px] px-2 py-1 rounded border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10"
+                       >Manual Recovery</button>`
+                    : `<span class="text-[10px] text-gray-600">${escapePublishingHtml(item.recovery_block_reason || "-")}</span>`;
+                return `
+                    <tr class="bg-gray-950">
+                        <td class="p-2 font-mono text-gray-300">${escapePublishingHtml(item.queue_id)}</td>
+                        <td class="p-2">${escapePublishingHtml(item.channel || "-")}</td>
+                        <td class="p-2">${escapePublishingHtml(item.status || "-")}</td>
+                        <td class="p-2">${escapePublishingHtml(item.attempt_count)}/${escapePublishingHtml(item.max_attempts)}</td>
+                        <td class="p-2 text-gray-500">${escapePublishingHtml(item.next_attempt_at || "-")}</td>
+                        <td class="p-2 text-red-300 max-w-[220px] truncate" title="${escapePublishingHtml(item.last_error || "")}">${escapePublishingHtml(item.last_error || "-")}</td>
+                        <td class="p-2">${escapePublishingHtml(item.publish_state || "-")}</td>
+                        <td class="p-2">${action}</td>
+                    </tr>
+                `;
+            }).join("")
+            : `<tr><td colspan="8" class="p-5 text-center text-gray-600">No publishing Queue items.</td></tr>`;
+    }
+
+    const receiptBody = document.getElementById("publishing-receipt-body");
+    const receipts = data.receipts || [];
+    if (receiptBody) {
+        receiptBody.innerHTML = receipts.length
+            ? receipts.slice().reverse().map(item => `
+                <tr>
+                    <td class="p-2 font-mono">${escapePublishingHtml(item.receipt_id)}</td>
+                    <td class="p-2">${escapePublishingHtml(item.channel || "-")}</td>
+                    <td class="p-2">${escapePublishingHtml(item.execution_status || "-")}</td>
+                    <td class="p-2">${escapePublishingHtml(item.delivery_status || "-")}</td>
+                    <td class="p-2 text-red-300">${escapePublishingHtml(item.error_code || "-")}</td>
+                    <td class="p-2 text-gray-500">${escapePublishingHtml(item.recorded_at || "-")}</td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="6" class="p-4 text-center text-gray-600">No receipts.</td></tr>`;
+    }
+
+    const recoveryBody = document.getElementById("publishing-recovery-history-body");
+    const recoveries = data.recoveries || [];
+    if (recoveryBody) {
+        recoveryBody.innerHTML = recoveries.length
+            ? recoveries.map(item => `
+                <tr>
+                    <td class="p-2 font-mono">${escapePublishingHtml(item.recovery_id)}</td>
+                    <td class="p-2 font-mono">${escapePublishingHtml(item.entity_id)}</td>
+                    <td class="p-2">${escapePublishingHtml(item.status || "-")}</td>
+                    <td class="p-2">${escapePublishingHtml(item.actor || "-")}</td>
+                    <td class="p-2 max-w-[220px] truncate" title="${escapePublishingHtml(item.reason || "")}">${escapePublishingHtml(item.reason || "-")}</td>
+                    <td class="p-2 text-gray-500">${escapePublishingHtml(item.created_at || "-")}</td>
+                </tr>
+            `).join("")
+            : `<tr><td colspan="6" class="p-4 text-center text-gray-600">No recovery history.</td></tr>`;
+    }
+
+    setPublishingRecoveryButtonsDisabled(!publishingDashboardFresh);
+}
+
+async function refreshPublishingDashboard() {
+    if (publishingDashboardLoading) return;
+    publishingDashboardLoading = true;
+    publishingDashboardFresh = false;
+    setPublishingRecoveryButtonsDisabled(true);
+
+    const status = document.getElementById("publishing-refresh-status");
+    const errorBox = document.getElementById("publishing-dashboard-error");
+    if (status) status.textContent = "Refreshing...";
+    if (errorBox) errorBox.classList.add("hidden");
+
+    try {
+        const response = await fetch("/api/publishing/dashboard", {
+            method: "GET",
+            headers: { "Accept": "application/json" },
+        });
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) {
+            throw new Error(data.error || "PUBLISHING_DASHBOARD_REFRESH_FAILED");
+        }
+
+        publishingDashboardFresh = true;
+        renderPublishingDashboard(data);
+        if (status) status.textContent = "Fresh";
+    } catch (err) {
+        publishingDashboardFresh = false;
+        setPublishingRecoveryButtonsDisabled(true);
+        if (status) status.textContent = "Refresh failed · stale";
+        if (errorBox) {
+            errorBox.textContent = `Dashboard refresh failed: ${String(err.message || err)}`;
+            errorBox.classList.remove("hidden");
+        }
+        // Deliberately keep the last successful DOM/data render.
+    } finally {
+        publishingDashboardLoading = false;
+    }
+}
+
+function openPublishingRecoveryModal(queueId) {
+    if (!publishingDashboardFresh || publishingRecoverySubmitting) return;
+    const row = (publishingDashboardData?.queue || [])
+        .find(item => item.queue_id === queueId);
+    if (!row || row.recovery_eligible !== true || row.status !== "FAILED") {
+        return;
+    }
+
+    publishingRecoveryTarget = row;
+    document.getElementById("publishing-recovery-queue-id").textContent = row.queue_id || "";
+    document.getElementById("publishing-recovery-channel").textContent = row.channel || "-";
+    document.getElementById("publishing-recovery-attempt").textContent = `${row.attempt_count ?? 0}/${row.max_attempts ?? 0}`;
+    document.getElementById("publishing-recovery-state").textContent = row.publish_state || "-";
+    document.getElementById("publishing-recovery-last-error").textContent = row.last_error || "-";
+
+    const errorBox = document.getElementById("publishing-recovery-error");
+    if (errorBox) errorBox.classList.add("hidden");
+    const modal = document.getElementById("publishing-recovery-modal");
+    if (modal) modal.classList.remove("hidden");
+}
+
+function closePublishingRecoveryModal() {
+    if (publishingRecoverySubmitting) return;
+    const modal = document.getElementById("publishing-recovery-modal");
+    if (modal) modal.classList.add("hidden");
+    publishingRecoveryTarget = null;
+}
+
+async function submitPublishingRecovery() {
+    if (publishingRecoverySubmitting || !publishingDashboardFresh || !publishingRecoveryTarget) {
+        return;
+    }
+
+    const approvedByEl = document.getElementById("publishing-recovery-approved-by");
+    const noteEl = document.getElementById("publishing-recovery-note");
+    const errorBox = document.getElementById("publishing-recovery-error");
+    const submitButton = document.getElementById("publishing-recovery-submit");
+    const approved_by = String(approvedByEl?.value || "").trim();
+    const approval_note = String(noteEl?.value || "").trim();
+
+    if (!approved_by || !approval_note) {
+        if (errorBox) {
+            errorBox.textContent = !approved_by
+                ? "PUBLISH_RECOVERY_APPROVED_BY_REQUIRED"
+                : "PUBLISH_RECOVERY_APPROVAL_NOTE_REQUIRED";
+            errorBox.classList.remove("hidden");
+        }
+        return;
+    }
+
+    publishingRecoverySubmitting = true;
+    if (submitButton) submitButton.disabled = true;
+
+    try {
+        const response = await fetch(
+            `/api/publishing/queue/${encodeURIComponent(publishingRecoveryTarget.queue_id)}/recover`,
+            {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                    approved_by,
+                    approval_note,
+                }),
+            }
+        );
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) {
+            throw new Error(data.error || "PUBLISH_RECOVERY_FAILED");
+        }
+
+        const modal = document.getElementById("publishing-recovery-modal");
+        if (modal) modal.classList.add("hidden");
+        publishingRecoveryTarget = null;
+        if (approvedByEl) approvedByEl.value = "";
+        if (noteEl) noteEl.value = "";
+
+        await refreshPublishingDashboard();
+    } catch (err) {
+        if (errorBox) {
+            errorBox.textContent = String(err.message || err);
+            errorBox.classList.remove("hidden");
+        }
+        // Keep modal and form values intact on failure.
+    } finally {
+        publishingRecoverySubmitting = false;
+        if (submitButton) submitButton.disabled = false;
+    }
+}
+
+
 function openCampaignDashboard() {
             const overlay = document.getElementById("campaign-dashboard-overlay");
             if (overlay) overlay.classList.remove("hidden");
