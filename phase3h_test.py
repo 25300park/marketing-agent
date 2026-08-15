@@ -382,23 +382,25 @@ def run_worker(db_path):
         "PHASE3H_TERMINAL_FAILURE_PASS",
     )
 
-    # No Phase 3-I delivery receipt/state table introduced.
-    with store._connect() as conn:
-        names = {
-            str(row["name"])
-            for row in conn.execute(
-                """
-                SELECT name
-                FROM sqlite_master
-                WHERE type = 'table'
-                """
-            ).fetchall()
-        }
+    # Phase 3-H must remain independent from Phase 3-I delivery services.
+    # Later phases may legitimately add delivery tables to MemoryStore.
+    engine_source = Path(
+        __file__
+    ).with_name(
+        "publisher_execution_engine.py"
+    ).read_text(
+        encoding="utf-8",
+        errors="replace",
+    )
     require(
-        "marketing_delivery_receipts"
-            not in names
-        and "marketing_publish_delivery_state"
-            not in names,
+        "DeliveryReceiptService"
+            not in engine_source
+        and "PublishStateService"
+            not in engine_source
+        and "marketing_delivery_receipts"
+            not in engine_source
+        and "marketing_publish_states"
+            not in engine_source,
         "PHASE3H_NO_DELIVERY_STATE_PASS",
     )
 

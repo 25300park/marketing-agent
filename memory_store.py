@@ -1262,6 +1262,119 @@ class MemoryStore:
             )
 
             # =================================================
+            # Phase 3-I Delivery Receipt / Publish State
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_delivery_receipts (
+                    receipt_id TEXT PRIMARY KEY,
+                    queue_id TEXT NOT NULL,
+                    job_id TEXT NOT NULL,
+                    request_id TEXT NOT NULL,
+                    channel TEXT NOT NULL,
+                    adapter_id TEXT NOT NULL,
+                    idempotency_key TEXT NOT NULL UNIQUE,
+                    provider_reference TEXT NOT NULL,
+                    execution_status TEXT NOT NULL,
+                    delivery_status TEXT NOT NULL,
+                    network_used INTEGER NOT NULL DEFAULT 0,
+                    error_code TEXT NOT NULL DEFAULT '',
+                    retryable INTEGER NOT NULL DEFAULT 0,
+                    executed_at TEXT NOT NULL,
+                    recorded_at TEXT NOT NULL,
+                    receipt_hash TEXT NOT NULL,
+                    FOREIGN KEY(queue_id)
+                        REFERENCES marketing_publish_queue(queue_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(job_id)
+                        REFERENCES marketing_publisher_jobs(job_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_delivery_receipts_queue
+                ON marketing_delivery_receipts(
+                    queue_id,
+                    recorded_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_delivery_receipts_job
+                ON marketing_delivery_receipts(
+                    job_id,
+                    recorded_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_delivery_receipts_channel
+                ON marketing_delivery_receipts(
+                    channel,
+                    recorded_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_publish_states (
+                    state_id TEXT PRIMARY KEY,
+                    queue_id TEXT NOT NULL UNIQUE,
+                    job_id TEXT NOT NULL,
+                    channel TEXT NOT NULL,
+                    current_state TEXT NOT NULL DEFAULT 'PENDING',
+                    last_receipt_id TEXT NOT NULL,
+                    last_error_code TEXT NOT NULL DEFAULT '',
+                    retryable INTEGER NOT NULL DEFAULT 0,
+                    updated_at TEXT NOT NULL,
+                    FOREIGN KEY(queue_id)
+                        REFERENCES marketing_publish_queue(queue_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(job_id)
+                        REFERENCES marketing_publisher_jobs(job_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(last_receipt_id)
+                        REFERENCES marketing_delivery_receipts(receipt_id)
+                        ON DELETE RESTRICT
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_publish_states_job
+                ON marketing_publish_states(
+                    job_id,
+                    updated_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_publish_states_channel
+                ON marketing_publish_states(
+                    channel,
+                    updated_at
+                )
+                """
+            )
+
+            # =================================================
             # Phase 2-L Audit / Recovery
             # =================================================
 
