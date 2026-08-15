@@ -13,6 +13,9 @@ from publishing_contracts import (
     validate_publish_request,
     validate_publish_result,
 )
+from credential_security_service import (
+    CredentialSecurityService,
+)
 
 
 class PublishingExecutionService:
@@ -69,6 +72,7 @@ class PublishingExecutionService:
         job_id,
         metadata=None,
         credential_ref="",
+        credential_metadata=None,
     ):
         job = self._validated_job(
             job_id
@@ -76,6 +80,57 @@ class PublishingExecutionService:
         key = derive_idempotency_key(
             job
         )
+
+        credential_ref = str(
+            credential_ref or ""
+        ).strip()
+        credential_context = {}
+
+        if credential_ref:
+            legacy_ref = (
+                "credential-ref://mock/"
+                + str(
+                    job["channel"]
+                ).strip().lower()
+            )
+            if (
+                credential_metadata is None
+                and credential_ref == legacy_ref
+            ):
+                # Phase 3-A compatibility seam.
+                # Still NO_NETWORK and never resolves a secret.
+                credential_context = {
+                    "valid": True,
+                    "channel": job["channel"],
+                    "legacy_phase3a": True,
+                    "secret_resolved": False,
+                    "network_used": False,
+                }
+                safe_credential_ref = (
+                    credential_ref
+                )
+            else:
+                credential_context = (
+                    CredentialSecurityService()
+                    .validate(
+                        channel=job["channel"],
+                        credential_ref=
+                            credential_ref,
+                        credential_metadata=
+                            credential_metadata,
+                    )
+                )
+                safe_credential_ref = (
+                    credential_context[
+                        "credential_ref_redacted"
+                    ]
+                )
+        else:
+            if credential_metadata:
+                raise ValueError(
+                    "CREDENTIAL_REFERENCE_REQUIRED"
+                )
+            safe_credential_ref = ""
 
         request = {
             "request_id":
@@ -121,9 +176,9 @@ class PublishingExecutionService:
                     [],
                 ),
             "credential_ref":
-                str(
-                    credential_ref or ""
-                ).strip(),
+                safe_credential_ref,
+            "credential_context":
+                credential_context,
             "metadata":
                 dict(
                     metadata or {}
@@ -138,11 +193,14 @@ class PublishingExecutionService:
         job_id,
         metadata=None,
         credential_ref="",
+        credential_metadata=None,
     ):
         request = self.build_request(
             job_id,
             metadata=metadata,
             credential_ref=credential_ref,
+            credential_metadata=
+                credential_metadata,
         )
         adapter = self.registry.resolve(
             request["channel"]

@@ -243,6 +243,21 @@ def validate_publish_request(payload):
         item.get("credential_ref", "")
     ).strip()
 
+    credential_context = item.get(
+        "credential_context",
+        {},
+    )
+    if not isinstance(
+        credential_context,
+        dict,
+    ):
+        raise ValueError(
+            "REQUEST_INVALID"
+        )
+    item[
+        "credential_context"
+    ] = credential_context
+
     if not all((
         item["request_id"],
         item["job_id"],
