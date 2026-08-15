@@ -20,6 +20,14 @@
         <div class="flex items-center gap-4">
 
             <button
+                onclick="openCampaignDashboard()"
+                class="text-xs bg-violet-600/10 text-violet-400 px-3 py-1.5 rounded-lg border border-violet-500/30 hover:bg-violet-600/20 transition flex items-center gap-2"
+            >
+                <i class="fa-solid fa-diagram-project"></i>
+                Campaign
+            </button>
+
+            <button
                 id="dashboard-open-btn"
                 onclick="openSystemDashboard()"
                 class="text-xs bg-blue-600/10 text-blue-400 px-3 py-1.5 rounded-lg border border-blue-500/30 hover:bg-blue-600/20 transition flex items-center gap-2"
@@ -738,7 +746,154 @@
         </section>
     </div>
 
-    <script>
+        <!-- =====================================================
+         Phase 2-K Campaign Dashboard
+         ===================================================== -->
+    <div id="campaign-dashboard-overlay" class="fixed inset-0 z-[60] hidden">
+        <div class="absolute inset-0 bg-black/70 backdrop-blur-sm" onclick="closeCampaignDashboard()"></div>
+        <section class="absolute inset-x-8 top-8 bottom-8 bg-gray-950 border border-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden">
+            <div class="px-5 py-4 border-b border-gray-800 bg-gray-900 flex justify-between items-center">
+                <div>
+                    <h2 class="font-bold text-white text-base flex items-center gap-2">
+                        <i class="fa-solid fa-diagram-project text-violet-400"></i>
+                        Campaign Operations Dashboard
+                    </h2>
+                    <p class="text-[11px] text-gray-500 mt-1">
+                        Campaign → Brief → Content → Fact → QA → CEO → Publisher → Queue
+                    </p>
+                </div>
+                <div class="flex items-center gap-2">
+                    <button onclick="refreshCampaignDashboard()" class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800">
+                        <i class="fa-solid fa-rotate"></i>
+                    </button>
+                    <button onclick="closeCampaignDashboard()" class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800">
+                        <i class="fa-solid fa-xmark"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-5 gap-3 p-4 border-b border-gray-800 bg-gray-950">
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Campaigns</p><p id="campaign-kpi-total" class="text-xl font-bold mt-1">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Needs Attention</p><p id="campaign-kpi-attention" class="text-xl font-bold mt-1 text-amber-400">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Awaiting QA</p><p id="campaign-kpi-qa" class="text-xl font-bold mt-1 text-blue-400">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Awaiting CEO</p><p id="campaign-kpi-ceo" class="text-xl font-bold mt-1 text-violet-400">-</p></div>
+                <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Queue Failed</p><p id="campaign-kpi-failed" class="text-xl font-bold mt-1 text-red-400">-</p></div>
+            </div>
+
+            <div class="flex-1 overflow-auto p-4">
+                <div id="campaign-dashboard-loading" class="text-xs text-gray-500">Loading campaign operations…</div>
+                <div id="campaign-dashboard-list" class="space-y-3"></div>
+            </div>
+        </section>
+    </div>
+
+<script>
+function openCampaignDashboard() {
+            const overlay = document.getElementById("campaign-dashboard-overlay");
+            if (overlay) overlay.classList.remove("hidden");
+            refreshCampaignDashboard();
+        }
+
+        function closeCampaignDashboard() {
+            const overlay = document.getElementById("campaign-dashboard-overlay");
+            if (overlay) overlay.classList.add("hidden");
+        }
+
+        function campaignStatusBadge(value) {
+            const v = String(value || "UNKNOWN");
+            const tone =
+                (v === "BLOCKED" || v === "FAILED" || v === "ATTENTION")
+                    ? "text-red-300 border-red-800 bg-red-950/30"
+                    : (v === "NORMAL" || v === "PASS" || v === "APPROVED" || v === "DISPATCHED")
+                    ? "text-emerald-300 border-emerald-800 bg-emerald-950/30"
+                    : "text-amber-300 border-amber-800 bg-amber-950/30";
+            return `<span class="text-[10px] px-2 py-1 rounded border ${tone}">${v}</span>`;
+        }
+
+        async function refreshCampaignDashboard() {
+            const loading = document.getElementById("campaign-dashboard-loading");
+            const list = document.getElementById("campaign-dashboard-list");
+            if (loading) loading.classList.remove("hidden");
+
+            try {
+                const response = await fetch("/api/campaign-dashboard");
+                const data = await response.json();
+                if (!response.ok || !data.ok) {
+                    throw new Error(data.error || "CAMPAIGN_DASHBOARD_LOAD_FAILED");
+                }
+
+                document.getElementById("campaign-kpi-total").textContent = data.campaign_count ?? 0;
+                document.getElementById("campaign-kpi-attention").textContent = data.attention_count ?? 0;
+                document.getElementById("campaign-kpi-qa").textContent = data.awaiting_qa ?? 0;
+                document.getElementById("campaign-kpi-ceo").textContent = data.awaiting_ceo ?? 0;
+                document.getElementById("campaign-kpi-failed").textContent = data.queue_failed ?? 0;
+
+                const rows = data.campaigns || [];
+                list.innerHTML = rows.length ? rows.map(item => {
+                    const c = item.campaign || {};
+                    const s = item.summary || {};
+                    const n = item.counts || {};
+                    return `
+                        <article class="bg-gray-900 border border-gray-800 rounded-xl p-4">
+                            <div class="flex items-start justify-between gap-4">
+                                <div>
+                                    <div class="flex items-center gap-2">
+                                        <h3 class="text-sm font-bold text-white">${c.name || c.title || c.campaign_id}</h3>
+                                        ${campaignStatusBadge(s.health)}
+                                    </div>
+                                    <p class="text-[10px] text-gray-500 font-mono mt-1">${c.campaign_id}</p>
+                                </div>
+                                <div class="text-right">
+                                    <p class="text-[10px] text-gray-500">Current Stage</p>
+                                    <p class="text-xs font-bold text-violet-300 mt-1">${s.current_stage || "-"}</p>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-9 gap-2 mt-4 text-center">
+                                ${[
+                                    ["Brief", n.briefs],
+                                    ["Content", n.contents],
+                                    ["Creative", n.creative_briefs],
+                                    ["Asset", n.assets],
+                                    ["Claim", n.claims],
+                                    ["QA", n.qa_reviews],
+                                    ["CEO", n.ceo_approvals],
+                                    ["Publisher", n.publisher_jobs],
+                                    ["Queue", n.queue_items],
+                                ].map(([label, value]) => `
+                                    <div class="rounded-lg bg-gray-950 border border-gray-800 px-2 py-2">
+                                        <p class="text-[9px] text-gray-500">${label}</p>
+                                        <p class="text-sm font-bold text-gray-200 mt-1">${value ?? 0}</p>
+                                    </div>
+                                `).join("")}
+                            </div>
+
+                            <div class="flex flex-wrap gap-2 mt-3 text-[10px] text-gray-400">
+                                <span>QA 대기 <b class="text-blue-300">${s.awaiting_qa ?? 0}</b></span>
+                                <span>CEO 대기 <b class="text-violet-300">${s.awaiting_ceo ?? 0}</b></span>
+                                <span>게시 대기 <b class="text-amber-300">${s.publish_waiting ?? 0}</b></span>
+                                <span>Queue 실패 <b class="text-red-300">${s.queue_failed ?? 0}</b></span>
+                            </div>
+                        </article>
+                    `;
+                }).join("") : `
+                    <div class="text-xs text-gray-500 border border-dashed border-gray-800 rounded-xl p-6 text-center">
+                        등록된 Campaign이 없습니다.
+                    </div>
+                `;
+            } catch (err) {
+                list.innerHTML = `
+                    <div class="text-xs text-red-400 border border-red-900/50 bg-red-950/20 rounded-xl p-4">
+                        Campaign Dashboard 데이터를 불러오지 못했습니다: ${String(err.message || err)}
+                    </div>
+                `;
+            } finally {
+                if (loading) loading.classList.add("hidden");
+            }
+        }
+
+
+        
         const agents = [
             { id: "01", name: "01번 총괄 이사 (CMO)", role: "주간 마케팅 전략 수립 및 이사회 총괄" },
             { id: "02", name: "02번 콘텐츠 기획 전략가", role: "주간 매체별 발행 캘린더 기획" },

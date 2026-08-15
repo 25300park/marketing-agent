@@ -2045,6 +2045,71 @@ def prepare_content_evidence_api(content_id):
 
 
 # =========================================================
+# Phase 2-K Campaign Dashboard API
+# =========================================================
+
+def _campaign_dashboard_service():
+    from campaign_dashboard_service import (
+        CampaignDashboardService,
+    )
+    return CampaignDashboardService(
+        memory_store
+    )
+
+
+@app.route(
+    '/api/campaign-dashboard',
+    methods=['GET'],
+)
+def campaign_dashboard_overview_api():
+    try:
+        result = (
+            _campaign_dashboard_service()
+            .build_overview(
+                limit=request.args.get(
+                    "limit",
+                    100,
+                )
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/campaign-dashboard/<campaign_id>',
+    methods=['GET'],
+)
+def campaign_dashboard_detail_api(campaign_id):
+    try:
+        result = (
+            _campaign_dashboard_service()
+            .build_campaign_snapshot(
+                campaign_id
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CAMPAIGN_NOT_FOUND"
+            else 400,
+        )
+
+
+# =========================================================
 # Phase 2-J Scheduling / Queue API
 # =========================================================
 
