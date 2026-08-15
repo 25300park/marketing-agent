@@ -2045,6 +2045,238 @@ def prepare_content_evidence_api(content_id):
 
 
 # =========================================================
+# Phase 2-H CEO Approval Workflow API
+# =========================================================
+
+def _ceo_approval_service():
+    from ceo_approval_service import (
+        CEOApprovalService,
+    )
+    return CEOApprovalService(
+        memory_store
+    )
+
+
+@app.route(
+    '/api/qa-reviews/<review_id>/ceo-approvals',
+    methods=['POST'],
+)
+def create_ceo_approval_api(review_id):
+    try:
+        approval = (
+            _ceo_approval_service()
+            .create_approval(
+                review_id,
+                request.json or {},
+            )
+        )
+        return json_utf8_response(
+            {"ok": True, "approval": approval},
+            201,
+        )
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "QA_REVIEW_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/ceo-approvals/<approval_id>',
+    methods=['GET'],
+)
+def get_ceo_approval_api(approval_id):
+    approval = (
+        _ceo_approval_service()
+        .get_approval(approval_id)
+    )
+    if approval is None:
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": "CEO_APPROVAL_NOT_FOUND",
+            },
+            404,
+        )
+    return json_utf8_response(
+        {"ok": True, "approval": approval}
+    )
+
+
+@app.route(
+    '/api/ceo-approvals/<approval_id>/approve',
+    methods=['POST'],
+)
+def approve_ceo_approval_api(approval_id):
+    payload = request.json or {}
+    try:
+        approval = (
+            _ceo_approval_service()
+            .decide(
+                approval_id,
+                approved=True,
+                note=payload.get("note", ""),
+                actor=payload.get("actor", "CEO"),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "approval": approval,
+        })
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CEO_APPROVAL_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/ceo-approvals/<approval_id>/reject',
+    methods=['POST'],
+)
+def reject_ceo_approval_api(approval_id):
+    payload = request.json or {}
+    try:
+        approval = (
+            _ceo_approval_service()
+            .decide(
+                approval_id,
+                approved=False,
+                note=payload.get("note", ""),
+                actor=payload.get("actor", "CEO"),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "approval": approval,
+        })
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CEO_APPROVAL_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/ceo-approvals/<approval_id>/revoke',
+    methods=['POST'],
+)
+def revoke_ceo_approval_api(approval_id):
+    payload = request.json or {}
+    try:
+        approval = (
+            _ceo_approval_service()
+            .revoke(
+                approval_id,
+                note=payload.get("note", ""),
+                actor=payload.get("actor", "CEO"),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "approval": approval,
+        })
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CEO_APPROVAL_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/ceo-approvals',
+    methods=['GET'],
+)
+def list_ceo_approvals_api(content_id):
+    try:
+        version = request.args.get("version")
+        items = (
+            _ceo_approval_service()
+            .list_approvals(
+                content_id,
+                int(version)
+                if version is not None
+                else None,
+                request.args.get("status"),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "approvals": items,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/ceo-approvals/latest',
+    methods=['GET'],
+)
+def latest_ceo_approval_api(content_id):
+    approval = (
+        _ceo_approval_service()
+        .latest_approval(content_id)
+    )
+    if approval is None:
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": "CEO_APPROVAL_NOT_FOUND",
+            },
+            404,
+        )
+    return json_utf8_response(
+        {"ok": True, "approval": approval}
+    )
+
+
+@app.route(
+    '/api/content-workflows/<content_id>/publish-authorization',
+    methods=['GET'],
+)
+def get_publish_authorization_api(content_id):
+    try:
+        version = request.args.get("version")
+        result = (
+            _ceo_approval_service()
+            .get_publish_authorization(
+                content_id,
+                int(version)
+                if version is not None
+                else None,
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except (ValueError, TypeError) as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CONTENT_WORKFLOW_NOT_FOUND"
+            else 400,
+        )
+
+
+# =========================================================
 # Phase 2-G QA Production Workflow API
 # =========================================================
 

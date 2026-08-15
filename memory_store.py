@@ -1082,6 +1082,60 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-H CEO Approval Workflow
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_ceo_approvals (
+                    approval_id TEXT PRIMARY KEY,
+                    review_id TEXT NOT NULL UNIQUE,
+                    content_id TEXT NOT NULL,
+                    campaign_id TEXT NOT NULL,
+                    content_version INTEGER NOT NULL,
+                    content_hash TEXT NOT NULL,
+                    evidence_hash TEXT NOT NULL,
+                    qa_decision_hash TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'PENDING',
+                    note TEXT NOT NULL DEFAULT '',
+                    actor TEXT NOT NULL DEFAULT 'CEO',
+                    created_at TEXT NOT NULL,
+                    decided_at TEXT,
+                    revoked_at TEXT,
+                    FOREIGN KEY(review_id)
+                        REFERENCES marketing_qa_reviews(review_id)
+                        ON DELETE RESTRICT,
+                    FOREIGN KEY(content_id)
+                        REFERENCES marketing_content_workflows(content_id)
+                        ON DELETE CASCADE,
+                    FOREIGN KEY(campaign_id)
+                        REFERENCES marketing_campaigns(campaign_id)
+                        ON DELETE CASCADE
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_ceo_approvals_content
+                ON marketing_ceo_approvals(
+                    content_id,
+                    content_version,
+                    created_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_ceo_approvals_status
+                ON marketing_ceo_approvals(status)
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -4845,6 +4899,7 @@ class MemoryStore:
             "claim_fact_bindings": "marketing_claim_fact_bindings",
             "qa_reviews": "marketing_qa_reviews",
             "revision_requests": "marketing_revision_requests",
+            "ceo_approvals": "marketing_ceo_approvals",
             "runtime_state": "runtime_state"
         }
 
