@@ -6,6 +6,9 @@ from __future__ import annotations
 from publisher_job_service import PublisherJobService
 from publisher_adapter_registry import PublisherAdapterRegistry
 from mock_publisher_adapter import MockPublisherAdapter
+from wordpress_mock_publisher_adapter import (
+    WordPressMockPublisherAdapter,
+)
 from publishing_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     SUPPORTED_CHANNELS,
@@ -35,11 +38,16 @@ class PublishingExecutionService:
             for channel in sorted(
                 SUPPORTED_CHANNELS
             ):
-                registry.register(
-                    MockPublisherAdapter(
-                        channel
+                if channel == "WORDPRESS":
+                    registry.register(
+                        WordPressMockPublisherAdapter()
                     )
-                )
+                else:
+                    registry.register(
+                        MockPublisherAdapter(
+                            channel
+                        )
+                    )
         self.registry = registry
 
     def _validated_job(self, job_id):
