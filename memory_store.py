@@ -22,6 +22,7 @@ class MemoryStore:
 
     def __init__(self, db_path=None):
         self.db_path = Path(db_path) if db_path else DB_PATH
+        self._migrate_delivery_receipts_schema_if_needed()
         self._initialize()
 
     # =====================================================
@@ -45,6 +46,243 @@ class MemoryStore:
 
     def _now(self):
         return datetime.now(timezone.utc).isoformat()
+
+    @staticmethod
+    def _has_single_column_unique_index(
+        conn,
+        table_name,
+        column_name,
+    ):
+        for index_row in conn.execute(
+            f"PRAGMA index_list({table_name})"
+        ).fetchall():
+            if not bool(index_row[2]):
+                continue
+            index_name = index_row[1]
+            columns = [
+                row[2]
+                for row in conn.execute(
+                    f"PRAGMA index_info({index_name})"
+                ).fetchall()
+            ]
+            if columns == [column_name]:
+                return True
+        return False
+
+    def _migrate_delivery_receipts_schema_if_needed(self):
+        """Atomically upgrade legacy Phase 3-I receipt identity.
+
+        The legacy table used Job-level idempotency_key as UNIQUE. Phase
+        3-L.1 preserves that value as a repeatable trace and moves immutable
+        receipt uniqueness to execution_attempt_key.
+        """
+        if not self.db_path.exists():
+            return
+
+        conn = sqlite3.connect(
+            str(self.db_path),
+            timeout=10,
+        )
+        try:
+            conn.execute("PRAGMA journal_mode=WAL")
+            table = conn.execute(
+                """
+                SELECT name
+                FROM sqlite_master
+                WHERE type = 'table'
+                  AND name = 'marketing_delivery_receipts'
+                LIMIT 1
+                """
+            ).fetchone()
+            if table is None:
+                return
+
+            columns = {
+                row[1]
+                for row in conn.execute(
+                    "PRAGMA table_info(marketing_delivery_receipts)"
+                ).fetchall()
+            }
+            has_attempt_key = (
+                "execution_attempt_key" in columns
+            )
+            idempotency_is_unique = (
+                self._has_single_column_unique_index(
+                    conn,
+                    "marketing_delivery_receipts",
+                    "idempotency_key",
+                )
+            )
+            attempt_is_unique = (
+                self._has_single_column_unique_index(
+                    conn,
+                    "marketing_delivery_receipts",
+                    "execution_attempt_key",
+                )
+                if has_attempt_key
+                else False
+            )
+
+            if has_attempt_key:
+                if idempotency_is_unique or not attempt_is_unique:
+                    raise RuntimeError(
+                        "DELIVERY_RECEIPT_SCHEMA_INCONSISTENT"
+                    )
+                return
+
+            conn.execute("PRAGMA foreign_keys=OFF")
+            conn.execute("BEGIN IMMEDIATE")
+            try:
+                conn.execute(
+                    """
+                    CREATE TABLE marketing_delivery_receipts_phase3l1 (
+                        receipt_id TEXT PRIMARY KEY,
+                        queue_id TEXT NOT NULL,
+                        job_id TEXT NOT NULL,
+                        request_id TEXT NOT NULL,
+                        channel TEXT NOT NULL,
+                        adapter_id TEXT NOT NULL,
+                        idempotency_key TEXT NOT NULL,
+                        execution_attempt_key TEXT NOT NULL UNIQUE,
+                        provider_reference TEXT NOT NULL,
+                        execution_status TEXT NOT NULL,
+                        delivery_status TEXT NOT NULL,
+                        network_used INTEGER NOT NULL DEFAULT 0,
+                        error_code TEXT NOT NULL DEFAULT '',
+                        retryable INTEGER NOT NULL DEFAULT 0,
+                        executed_at TEXT NOT NULL,
+                        recorded_at TEXT NOT NULL,
+                        receipt_hash TEXT NOT NULL,
+                        FOREIGN KEY(queue_id)
+                            REFERENCES marketing_publish_queue(queue_id)
+                            ON DELETE CASCADE,
+                        FOREIGN KEY(job_id)
+                            REFERENCES marketing_publisher_jobs(job_id)
+                            ON DELETE CASCADE
+                    )
+                    """
+                )
+
+                before_count = conn.execute(
+                    "SELECT COUNT(*) FROM marketing_delivery_receipts"
+                ).fetchone()[0]
+
+                conn.execute(
+                    """
+                    INSERT INTO marketing_delivery_receipts_phase3l1 (
+                        receipt_id,
+                        queue_id,
+                        job_id,
+                        request_id,
+                        channel,
+                        adapter_id,
+                        idempotency_key,
+                        execution_attempt_key,
+                        provider_reference,
+                        execution_status,
+                        delivery_status,
+                        network_used,
+                        error_code,
+                        retryable,
+                        executed_at,
+                        recorded_at,
+                        receipt_hash
+                    )
+                    SELECT
+                        receipt_id,
+                        queue_id,
+                        job_id,
+                        request_id,
+                        channel,
+                        adapter_id,
+                        idempotency_key,
+                        'LEGACY:' || receipt_id,
+                        provider_reference,
+                        execution_status,
+                        delivery_status,
+                        network_used,
+                        error_code,
+                        retryable,
+                        executed_at,
+                        recorded_at,
+                        receipt_hash
+                    FROM marketing_delivery_receipts
+                    """
+                )
+
+                after_count = conn.execute(
+                    "SELECT COUNT(*) FROM marketing_delivery_receipts_phase3l1"
+                ).fetchone()[0]
+                invalid_keys = conn.execute(
+                    """
+                    SELECT COUNT(*)
+                    FROM marketing_delivery_receipts_phase3l1
+                    WHERE execution_attempt_key IS NULL
+                       OR TRIM(execution_attempt_key) = ''
+                    """
+                ).fetchone()[0]
+                duplicate_keys = conn.execute(
+                    """
+                    SELECT COUNT(*)
+                    FROM (
+                        SELECT execution_attempt_key
+                        FROM marketing_delivery_receipts_phase3l1
+                        GROUP BY execution_attempt_key
+                        HAVING COUNT(*) > 1
+                    )
+                    """
+                ).fetchone()[0]
+
+                if (
+                    before_count != after_count
+                    or invalid_keys != 0
+                    or duplicate_keys != 0
+                ):
+                    raise RuntimeError(
+                        "DELIVERY_RECEIPT_MIGRATION_VALIDATION_FAILED"
+                    )
+
+                conn.execute(
+                    "DROP TABLE marketing_delivery_receipts"
+                )
+                conn.execute(
+                    """
+                    ALTER TABLE marketing_delivery_receipts_phase3l1
+                    RENAME TO marketing_delivery_receipts
+                    """
+                )
+
+                fk_issues = list(
+                    conn.execute(
+                        "PRAGMA foreign_key_check(marketing_delivery_receipts)"
+                    ).fetchall()
+                )
+                state_table = conn.execute(
+                    """
+                    SELECT name
+                    FROM sqlite_master
+                    WHERE type = 'table'
+                      AND name = 'marketing_publish_states'
+                    LIMIT 1
+                    """
+                ).fetchone()
+                if state_table is not None:
+                    fk_issues.extend(
+                        conn.execute(
+                            "PRAGMA foreign_key_check(marketing_publish_states)"
+                        ).fetchall()
+                    )
+                if fk_issues:
+                    raise RuntimeError(
+                        "DELIVERY_RECEIPT_MIGRATION_FOREIGN_KEY_FAILED"
+                    )
+
+                conn.commit()
+            except Exception:
+                conn.rollback()
+                raise
+        finally:
+            conn.close()
 
     # =====================================================
     # Schema
@@ -1274,7 +1512,8 @@ class MemoryStore:
                     request_id TEXT NOT NULL,
                     channel TEXT NOT NULL,
                     adapter_id TEXT NOT NULL,
-                    idempotency_key TEXT NOT NULL UNIQUE,
+                    idempotency_key TEXT NOT NULL,
+                    execution_attempt_key TEXT NOT NULL UNIQUE,
                     provider_reference TEXT NOT NULL,
                     execution_status TEXT NOT NULL,
                     delivery_status TEXT NOT NULL,

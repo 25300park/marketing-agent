@@ -10,6 +10,7 @@ External delivery state belongs to Phase 3-I and later.
 from __future__ import annotations
 
 from datetime import datetime, timezone
+import hashlib
 
 from publish_queue_service import PublishQueueService
 from publisher_job_service import PublisherJobService
@@ -149,6 +150,47 @@ class PublisherExecutionEngine:
 
         return item
 
+    @staticmethod
+    def _derive_execution_attempt_key(
+        queue_item,
+        execution,
+    ):
+        request = (
+            execution.get("request", {})
+            if isinstance(execution, dict)
+            else {}
+        )
+        publishing_key = str(
+            request.get("idempotency_key", "")
+            or ""
+        ).strip().lower()
+        queue_id = str(
+            queue_item.get("queue_id", "")
+            or ""
+        ).strip()
+        attempt_count = int(
+            queue_item.get("attempt_count", 0)
+            or 0
+        )
+        if (
+            not publishing_key
+            or not queue_id
+            or attempt_count < 1
+        ):
+            raise ValueError(
+                "PUBLISH_EXECUTION_ATTEMPT_IDENTITY_INVALID"
+            )
+        raw = (
+            publishing_key
+            + "\n"
+            + queue_id
+            + "\n"
+            + str(attempt_count)
+        )
+        return hashlib.sha256(
+            raw.encode("utf-8")
+        ).hexdigest()
+
     def _validate_publisher_job(
         self,
         queue_item,
@@ -200,6 +242,7 @@ class PublisherExecutionEngine:
         retry_delay_seconds=300,
         now=None,
         execution=None,
+        execution_attempt_key="",
     ):
         safe_error = str(
             error_code
@@ -232,6 +275,9 @@ class PublisherExecutionEngine:
         }
         if execution is not None:
             result["execution"] = execution
+            result["execution_attempt_key"] = str(
+                execution_attempt_key or ""
+            ).strip().lower()
         return result
 
     def execute_claimed(
@@ -265,6 +311,12 @@ class PublisherExecutionEngine:
                     credential_ref,
                 credential_metadata=
                     credential_metadata,
+            )
+            execution_attempt_key = (
+                self._derive_execution_attempt_key(
+                    item,
+                    execution,
+                )
             )
 
             result = execution.get(
@@ -310,6 +362,8 @@ class PublisherExecutionEngine:
                         retry_delay_seconds,
                     now=now,
                     execution=execution,
+                    execution_attempt_key=
+                        execution_attempt_key,
                 )
 
             updated = (
@@ -332,6 +386,8 @@ class PublisherExecutionEngine:
                 "ok": True,
                 "queue": updated,
                 "execution": execution,
+                "execution_attempt_key":
+                    execution_attempt_key,
                 "final_queue_status":
                     "DISPATCHED",
                 "network_used": False,

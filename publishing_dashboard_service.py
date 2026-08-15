@@ -141,17 +141,9 @@ class PublishingDashboardService:
         if publish_state == "MOCK_CONFIRMED":
             return False, "PUBLISH_STATE_MOCK_CONFIRMED"
 
-        attempt_count = int(
-            item.get("attempt_count", 0)
-            or 0
-        )
-        max_attempts = int(
-            item.get("max_attempts", 0)
-            or 0
-        )
-        if attempt_count >= max_attempts:
-            return False, "ATTEMPT_BUDGET_EXHAUSTED"
-
+        # Exhausted automatic retry budget is the normal terminal FAILED
+        # condition. Phase 3-L.1 Manual Recovery explicitly grants one new
+        # attempt, so budget exhaustion is not a display-level block.
         return True, ""
 
     def build_dashboard(

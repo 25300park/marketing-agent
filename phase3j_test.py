@@ -413,7 +413,7 @@ def run_worker(db_path):
         and recovered["queue"]["attempt_count"]
             == queue_before["attempt_count"]
         and recovered["queue"]["max_attempts"]
-            == queue_before["max_attempts"]
+            == queue_before["max_attempts"] + 1
         and len(receipts_after) == len(receipts_before)
         and recovered["audit"]["event_type"]
             == "PUBLISH_RECOVERY_APPROVED",
@@ -596,18 +596,26 @@ def run_worker(db_path):
         "PHASE3J_ASSET_DRIFT_BLOCK_PASS",
     )
 
-    # 11) Exhausted retry budget is not reopened by manual recovery.
+    # 11) Exhausted automatic retry budget is exactly the terminal FAILED
+    # condition Manual Recovery may override by one explicit human-approved
+    # attempt while preserving attempt_count.
+    exhausted_before = recovery4.queue.get(
+        s4["item"]["queue_id"]
+    )
+    exhausted_recovered = recovery4.recover_failed(
+        s4["item"]["queue_id"],
+        approved_by="CEO",
+        approval_note="One additional attempt approved after exhausted budget.",
+        now=BASE_NOW,
+        retry_delay_seconds=1,
+    )
     require(
-        expect_error(
-            lambda: recovery4.recover_failed(
-                s4["item"]["queue_id"],
-                approved_by="CEO",
-                approval_note="Retry after exhausted budget.",
-                now=BASE_NOW,
-            ),
-            "PUBLISH_RECOVERY_ATTEMPT_BUDGET_EXHAUSTED",
-        ),
-        "PHASE3J_EXHAUSTED_BUDGET_RECOVERY_BLOCK_PASS",
+        exhausted_recovered["queue"]["status"] == "RETRY_WAIT"
+        and exhausted_recovered["queue"]["attempt_count"]
+            == exhausted_before["attempt_count"]
+        and exhausted_recovered["queue"]["max_attempts"]
+            == exhausted_before["max_attempts"] + 1,
+        "PHASE3J_EXHAUSTED_BUDGET_MANUAL_EXTENSION_PASS",
     )
 
     # 12) Evidence-layer failure must not re-execute adapter.

@@ -197,7 +197,10 @@ def run_worker(db_path):
         and receipt["network_used"] is False
         and receipt["queue_id"] == before_queue["queue_id"]
         and receipt["job_id"] == seeded["job"]["job_id"]
-        and bool(receipt["receipt_hash"]),
+        and bool(receipt["receipt_hash"])
+        and len(receipt["execution_attempt_key"]) == 64
+        and receipt["execution_attempt_key"]
+            == success_engine["execution_attempt_key"],
         "PHASE3I_SUCCESS_RECEIPT_PASS",
     )
     require(
@@ -268,9 +271,9 @@ def run_worker(db_path):
             lambda: receipt_service.record_from_engine_result(
                 conflict
             ),
-            "DELIVERY_RECEIPT_IDEMPOTENCY_CONFLICT",
+            "DELIVERY_RECEIPT_ATTEMPT_IDEMPOTENCY_CONFLICT",
         ),
-        "PHASE3I_IDEMPOTENCY_CONFLICT_FAIL_CLOSED_PASS",
+        "PHASE3I_ATTEMPT_IDEMPOTENCY_CONFLICT_FAIL_CLOSED_PASS",
     )
 
     # Channel mismatch.

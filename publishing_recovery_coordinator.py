@@ -237,11 +237,6 @@ class PublishingRecoveryCoordinator:
             )
             or 0
         )
-        if attempt_count >= max_attempts:
-            raise ValueError(
-                "PUBLISH_RECOVERY_ATTEMPT_BUDGET_EXHAUSTED"
-            )
-
         retry_delay_seconds = int(
             retry_delay_seconds
         )
@@ -281,6 +276,7 @@ class PublishingRecoveryCoordinator:
                 """
                 UPDATE marketing_publish_queue
                 SET status = 'RETRY_WAIT',
+                    max_attempts = max_attempts + 1,
                     next_attempt_at = ?,
                     claim_token = '',
                     claimed_by = '',
@@ -329,7 +325,7 @@ class PublishingRecoveryCoordinator:
                     -1,
                 )
             )
-            != max_attempts
+            != max_attempts + 1
         ):
             raise ValueError(
                 "PUBLISH_RECOVERY_STATE_INVALID"

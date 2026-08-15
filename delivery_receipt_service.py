@@ -267,6 +267,18 @@ class DeliveryReceiptService:
             )
         idempotency_key = request_key.lower()
 
+        execution_attempt_key = self._required_text(
+            engine_result.get("execution_attempt_key"),
+            "DELIVERY_RECEIPT_EXECUTION_ATTEMPT_KEY_REQUIRED",
+        ).lower()
+        if not re.fullmatch(
+            r"[0-9a-f]{64}",
+            execution_attempt_key,
+        ):
+            raise ValueError(
+                "DELIVERY_RECEIPT_EXECUTION_ATTEMPT_KEY_INVALID"
+            )
+
         provider_reference = self._required_text(
             result.get("provider_reference"),
             "DELIVERY_RECEIPT_PROVIDER_REFERENCE_REQUIRED",
@@ -355,6 +367,8 @@ class DeliveryReceiptService:
             "channel": channel,
             "adapter_id": adapter_id,
             "idempotency_key": idempotency_key,
+            "execution_attempt_key":
+                execution_attempt_key,
             "provider_reference":
                 provider_reference,
             "execution_status": status,
@@ -387,9 +401,9 @@ class DeliveryReceiptService:
         )
 
         existing = (
-            self.get_by_idempotency_key(
+            self.get_by_execution_attempt_key(
                 normalized[
-                    "idempotency_key"
+                    "execution_attempt_key"
                 ]
             )
         )
@@ -402,7 +416,7 @@ class DeliveryReceiptService:
             ):
                 return existing
             raise ValueError(
-                "DELIVERY_RECEIPT_IDEMPOTENCY_CONFLICT"
+                "DELIVERY_RECEIPT_ATTEMPT_IDEMPOTENCY_CONFLICT"
             )
 
         receipt_id = (
@@ -425,6 +439,7 @@ class DeliveryReceiptService:
                         channel,
                         adapter_id,
                         idempotency_key,
+                        execution_attempt_key,
                         provider_reference,
                         execution_status,
                         delivery_status,
@@ -435,7 +450,7 @@ class DeliveryReceiptService:
                         recorded_at,
                         receipt_hash
                     ) VALUES (
-                        ?, ?, ?, ?, ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?,
                         ?, ?, ?, ?, ?, ?, ?, ?
                     )
                     """,
@@ -447,6 +462,7 @@ class DeliveryReceiptService:
                         normalized["channel"],
                         normalized["adapter_id"],
                         normalized["idempotency_key"],
+                        normalized["execution_attempt_key"],
                         normalized["provider_reference"],
                         normalized["execution_status"],
                         normalized["delivery_status"],
@@ -460,9 +476,9 @@ class DeliveryReceiptService:
                 )
                 conn.commit()
             except Exception:
-                # Re-check unique idempotency identity under a race.
-                concurrent = self.get_by_idempotency_key(
-                    normalized["idempotency_key"]
+                # Re-check unique attempt identity under a race.
+                concurrent = self.get_by_execution_attempt_key(
+                    normalized["execution_attempt_key"]
                 )
                 if (
                     concurrent is not None
@@ -489,6 +505,26 @@ class DeliveryReceiptService:
             ).fetchone()
         return self._row(row)
 
+    def get_by_execution_attempt_key(
+        self,
+        execution_attempt_key,
+    ):
+        with self.store._connect() as conn:
+            row = conn.execute(
+                """
+                SELECT *
+                FROM marketing_delivery_receipts
+                WHERE execution_attempt_key = ?
+                LIMIT 1
+                """,
+                (
+                    str(
+                        execution_attempt_key
+                    ).strip(),
+                ),
+            ).fetchone()
+        return self._row(row)
+
     def get_by_idempotency_key(
         self,
         idempotency_key,
@@ -499,6 +535,8 @@ class DeliveryReceiptService:
                 SELECT *
                 FROM marketing_delivery_receipts
                 WHERE idempotency_key = ?
+                ORDER BY recorded_at DESC,
+                         rowid DESC
                 LIMIT 1
                 """,
                 (
