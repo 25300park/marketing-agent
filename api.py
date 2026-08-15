@@ -2045,8 +2045,174 @@ def prepare_content_evidence_api(content_id):
 
 
 # =========================================================
-# Phase 2-K Campaign Dashboard API
+# Phase 2-L Audit / Recovery API
 # =========================================================
+
+def _workflow_audit_recovery_service():
+    from workflow_audit_recovery_service import (
+        WorkflowAuditRecoveryService,
+    )
+    return WorkflowAuditRecoveryService(
+        memory_store
+    )
+
+
+@app.route(
+    '/api/workflow-audit',
+    methods=['GET'],
+)
+def list_workflow_audit_api():
+    try:
+        items = (
+            _workflow_audit_recovery_service()
+            .list_audits(
+                campaign_id=request.args.get(
+                    "campaign_id"
+                ),
+                entity_type=request.args.get(
+                    "entity_type"
+                ),
+                entity_id=request.args.get(
+                    "entity_id"
+                ),
+                severity=request.args.get(
+                    "severity"
+                ),
+                limit=request.args.get(
+                    "limit",
+                    200,
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            "count": len(items),
+            "events": items,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/integrity-scan',
+    methods=['POST'],
+)
+def campaign_integrity_scan_api(campaign_id):
+    try:
+        result = (
+            _workflow_audit_recovery_service()
+            .scan_campaign_integrity(
+                campaign_id
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CAMPAIGN_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/campaigns/<campaign_id>/operational-history',
+    methods=['GET'],
+)
+def campaign_operational_history_api(campaign_id):
+    try:
+        result = (
+            _workflow_audit_recovery_service()
+            .build_operational_history(
+                campaign_id
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "CAMPAIGN_NOT_FOUND"
+            else 400,
+        )
+
+
+@app.route(
+    '/api/recovery/expired-claims',
+    methods=['POST'],
+)
+def recover_expired_claims_api():
+    payload = request.json or {}
+    try:
+        result = (
+            _workflow_audit_recovery_service()
+            .recover_expired_claims(
+                now=payload.get("now"),
+                actor=payload.get(
+                    "actor",
+                    "SYSTEM",
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except (ValueError, TypeError) as exc:
+        return json_utf8_response(
+            {"ok": False, "error": str(exc)},
+            400,
+        )
+
+
+@app.route(
+    '/api/publish-queue/<queue_id>/recover',
+    methods=['POST'],
+)
+def recover_failed_publish_queue_api(queue_id):
+    payload = request.json or {}
+    try:
+        result = (
+            _workflow_audit_recovery_service()
+            .recover_failed_queue(
+                queue_id,
+                actor=payload.get(
+                    "actor",
+                    "SYSTEM",
+                ),
+                next_attempt_at=payload.get(
+                    "next_attempt_at"
+                ),
+            )
+        )
+        return json_utf8_response({
+            "ok": True,
+            **result,
+        })
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response(
+            {"ok": False, "error": code},
+            404
+            if code == "PUBLISH_QUEUE_NOT_FOUND"
+            else 400,
+        )
+
+
+# =========================================================
+# Phase 2-K Campaign Dashboard API
+# =========================================================
 
 def _campaign_dashboard_service():
     from campaign_dashboard_service import (

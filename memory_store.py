@@ -1261,6 +1261,81 @@ class MemoryStore:
                 """
             )
 
+            # =================================================
+            # Phase 2-L Audit / Recovery
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_workflow_audit_events (
+                    audit_id TEXT PRIMARY KEY,
+                    campaign_id TEXT NOT NULL DEFAULT '',
+                    entity_type TEXT NOT NULL,
+                    entity_id TEXT NOT NULL,
+                    event_type TEXT NOT NULL,
+                    severity TEXT NOT NULL DEFAULT 'INFO',
+                    actor TEXT NOT NULL DEFAULT 'SYSTEM',
+                    message TEXT NOT NULL DEFAULT '',
+                    snapshot_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_workflow_audit_entity
+                ON marketing_workflow_audit_events(
+                    entity_type,
+                    entity_id,
+                    created_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_workflow_audit_campaign
+                ON marketing_workflow_audit_events(
+                    campaign_id,
+                    created_at
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_recovery_actions (
+                    recovery_id TEXT PRIMARY KEY,
+                    campaign_id TEXT NOT NULL DEFAULT '',
+                    entity_type TEXT NOT NULL,
+                    entity_id TEXT NOT NULL,
+                    action_type TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'PENDING',
+                    reason TEXT NOT NULL DEFAULT '',
+                    actor TEXT NOT NULL DEFAULT 'SYSTEM',
+                    before_snapshot_json TEXT NOT NULL DEFAULT '{}',
+                    after_snapshot_json TEXT NOT NULL DEFAULT '{}',
+                    created_at TEXT NOT NULL,
+                    completed_at TEXT
+                )
+                """
+            )
+
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS
+                idx_marketing_recovery_actions_entity
+                ON marketing_recovery_actions(
+                    entity_type,
+                    entity_id,
+                    created_at
+                )
+                """
+            )
+
             conn.execute(
                 """
                 CREATE INDEX IF NOT EXISTS
@@ -5027,6 +5102,8 @@ class MemoryStore:
             "ceo_approvals": "marketing_ceo_approvals",
             "publisher_jobs": "marketing_publisher_jobs",
             "publish_queue": "marketing_publish_queue",
+            "workflow_audit_events": "marketing_workflow_audit_events",
+            "recovery_actions": "marketing_recovery_actions",
             "runtime_state": "runtime_state"
         }
 
