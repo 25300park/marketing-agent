@@ -9,6 +9,9 @@ from mock_publisher_adapter import MockPublisherAdapter
 from wordpress_mock_publisher_adapter import (
     WordPressMockPublisherAdapter,
 )
+from facebook_mock_publisher_adapter import (
+    FacebookMockPublisherAdapter,
+)
 from publishing_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     SUPPORTED_CHANNELS,
@@ -41,6 +44,10 @@ class PublishingExecutionService:
                 if channel == "WORDPRESS":
                     registry.register(
                         WordPressMockPublisherAdapter()
+                    )
+                elif channel == "FACEBOOK":
+                    registry.register(
+                        FacebookMockPublisherAdapter()
                     )
                 else:
                     registry.register(
