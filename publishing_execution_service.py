@@ -15,6 +15,9 @@ from facebook_mock_publisher_adapter import (
 from instagram_mock_publisher_adapter import (
     InstagramMockPublisherAdapter,
 )
+from telegram_mock_publisher_adapter import (
+    TelegramMockPublisherAdapter,
+)
 from publishing_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     SUPPORTED_CHANNELS,
@@ -55,6 +58,10 @@ class PublishingExecutionService:
                 elif channel == "INSTAGRAM":
                     registry.register(
                         InstagramMockPublisherAdapter()
+                    )
+                elif channel == "TELEGRAM":
+                    registry.register(
+                        TelegramMockPublisherAdapter()
                     )
                 else:
                     registry.register(
