@@ -90,6 +90,11 @@ class PublishingRetryCoordinator:
             worker_id=worker_id,
             now=now,
             lease_seconds=lease_seconds,
+            exclude_publish_states={
+                "LIVE_CONFIRMED",
+                "LIVE_FAILED",
+                "UNKNOWN_DELIVERY",
+            },
         )
         if claimed is None:
             return None

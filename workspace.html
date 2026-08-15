@@ -862,6 +862,36 @@
                     </div>
                 </section>
 
+                <section class="border border-cyan-900/40 rounded-xl bg-cyan-950/10 p-3">
+                    <div class="flex items-center justify-between mb-3">
+                        <div>
+                            <h3 class="text-xs font-bold text-cyan-300 uppercase tracking-wider">LIVE Publishing Safety</h3>
+                            <p class="text-[10px] text-gray-500 mt-1">LIVE requires CEO confirmation, active provider gates, healthy credentials, preflight, and Agent 10 queue execution. No direct publish control exists here.</p>
+                        </div>
+                    </div>
+                    <div class="grid grid-cols-1 xl:grid-cols-2 gap-3">
+                        <div class="overflow-x-auto border border-gray-800 rounded-lg">
+                            <table class="w-full text-[10px]">
+                                <thead class="bg-gray-900 text-gray-500"><tr><th class="p-2 text-left">Provider</th><th class="p-2 text-left">Activation</th><th class="p-2 text-left">Canary Targets</th><th class="p-2 text-left">Action</th></tr></thead>
+                                <tbody id="publishing-live-provider-body"><tr><td colspan="4" class="p-3 text-center text-gray-600">No provider state.</td></tr></tbody>
+                            </table>
+                        </div>
+                        <div class="overflow-x-auto border border-gray-800 rounded-lg">
+                            <table class="w-full text-[10px]">
+                                <thead class="bg-gray-900 text-gray-500"><tr><th class="p-2 text-left">Credential Ref</th><th class="p-2 text-left">Channel</th><th class="p-2 text-left">Health</th><th class="p-2 text-left">Expires</th></tr></thead>
+                                <tbody id="publishing-live-health-body"><tr><td colspan="4" class="p-3 text-center text-gray-600">No credential health.</td></tr></tbody>
+                            </table>
+                        </div>
+                    </div>
+                    <div class="mt-3 overflow-x-auto border border-gray-800 rounded-lg">
+                        <table class="w-full text-[10px]">
+                            <thead class="bg-gray-900 text-gray-500"><tr><th class="p-2 text-left">Confirm</th><th class="p-2 text-left">Queue</th><th class="p-2 text-left">Attempt</th><th class="p-2 text-left">Status</th><th class="p-2 text-left">Expires</th></tr></thead>
+                            <tbody id="publishing-live-confirm-body"><tr><td colspan="5" class="p-3 text-center text-gray-600">No LIVE confirms.</td></tr></tbody>
+                        </table>
+                    </div>
+                    <div id="publishing-live-action-error" class="hidden mt-3 text-xs text-red-300 bg-red-950/30 border border-red-900/50 rounded-lg px-3 py-2"></div>
+                </section>
+
                 <section class="grid grid-cols-1 xl:grid-cols-2 gap-4">
                     <div>
                         <h3 class="text-xs font-bold text-gray-300 uppercase tracking-wider mb-2">Delivery Receipt / History</h3>
@@ -1011,13 +1041,21 @@ function renderPublishingDashboard(data) {
         queueBody.innerHTML = rows.length
             ? rows.map(item => {
                 const eligible = item.recovery_eligible === true;
-                const action = eligible
+                let action = eligible
                     ? `<button
                         data-publishing-recover="${escapePublishingHtml(item.queue_id)}"
                         onclick="openPublishingRecoveryModal('${escapePublishingHtml(item.queue_id)}')"
                         class="text-[10px] px-2 py-1 rounded border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10"
                        >Manual Recovery</button>`
                     : `<span class="text-[10px] text-gray-600">${escapePublishingHtml(item.recovery_block_reason || "-")}</span>`;
+                if (item.publish_state === "UNKNOWN_DELIVERY") {
+                    action = `<div class="flex flex-wrap gap-1">
+                        <button onclick="reconcilePublishingUnknown('${escapePublishingHtml(item.queue_id)}', true)" class="text-[10px] px-2 py-1 rounded border border-emerald-500/40 text-emerald-300">Reconcile Delivered</button>
+                        <button onclick="reconcilePublishingUnknown('${escapePublishingHtml(item.queue_id)}', false)" class="text-[10px] px-2 py-1 rounded border border-amber-500/40 text-amber-300">Reconcile Not Delivered</button>
+                    </div>`;
+                } else if (["SCHEDULED", "RETRY_WAIT"].includes(item.status)) {
+                    action += `<button onclick="createPublishingLiveConfirm('${escapePublishingHtml(item.queue_id)}')" class="ml-1 text-[10px] px-2 py-1 rounded border border-violet-500/40 text-violet-300">Create LIVE Confirm</button>`;
+                }
                 return `
                     <tr class="bg-gray-950">
                         <td class="p-2 font-mono text-gray-300">${escapePublishingHtml(item.queue_id)}</td>
@@ -1066,6 +1104,30 @@ function renderPublishingDashboard(data) {
                 </tr>
             `).join("")
             : `<tr><td colspan="6" class="p-4 text-center text-gray-600">No recovery history.</td></tr>`;
+    }
+
+    const providerBody = document.getElementById("publishing-live-provider-body");
+    const providers = data.providers || [];
+    if (providerBody) {
+        providerBody.innerHTML = providers.length ? providers.map(item => `
+            <tr><td class="p-2">${escapePublishingHtml(item.channel)}</td><td class="p-2">${escapePublishingHtml(item.activation_state)}</td><td class="p-2 max-w-[220px] truncate">${escapePublishingHtml((item.canary_targets || []).join(", ") || "-")}</td><td class="p-2"><button onclick="promotePublishingProvider('${escapePublishingHtml(item.channel)}')" class="text-[10px] px-2 py-1 rounded border border-violet-500/40 text-violet-300">Provider Promotion</button></td></tr>
+        `).join("") : `<tr><td colspan="4" class="p-3 text-center text-gray-600">No provider state.</td></tr>`;
+    }
+
+    const healthBody = document.getElementById("publishing-live-health-body");
+    const health = data.credential_health || [];
+    if (healthBody) {
+        healthBody.innerHTML = health.length ? health.map(item => `
+            <tr><td class="p-2 font-mono">${escapePublishingHtml(item.credential_ref)}</td><td class="p-2">${escapePublishingHtml(item.channel)}</td><td class="p-2">${escapePublishingHtml(item.status)}</td><td class="p-2 text-gray-500">${escapePublishingHtml(item.expires_at || "-")}</td></tr>
+        `).join("") : `<tr><td colspan="4" class="p-3 text-center text-gray-600">No credential health.</td></tr>`;
+    }
+
+    const confirmBody = document.getElementById("publishing-live-confirm-body");
+    const confirms = data.live_confirms || [];
+    if (confirmBody) {
+        confirmBody.innerHTML = confirms.length ? confirms.map(item => `
+            <tr><td class="p-2 font-mono">${escapePublishingHtml(item.confirm_id)}</td><td class="p-2 font-mono">${escapePublishingHtml(item.queue_id)}</td><td class="p-2">${escapePublishingHtml(item.attempt_ordinal)}</td><td class="p-2">${escapePublishingHtml(item.status)}</td><td class="p-2 text-gray-500">${escapePublishingHtml(item.expires_at || "-")}</td></tr>
+        `).join("") : `<tr><td colspan="5" class="p-3 text-center text-gray-600">No LIVE confirms.</td></tr>`;
     }
 
     setPublishingRecoveryButtonsDisabled(!publishingDashboardFresh);
@@ -1195,6 +1257,89 @@ async function submitPublishingRecovery() {
     } finally {
         publishingRecoverySubmitting = false;
         if (submitButton) submitButton.disabled = false;
+    }
+}
+
+
+function showPublishingLiveActionError(message) {
+    const box = document.getElementById("publishing-live-action-error");
+    if (!box) return;
+    if (!message) {
+        box.classList.add("hidden");
+        box.textContent = "";
+        return;
+    }
+    box.textContent = String(message);
+    box.classList.remove("hidden");
+}
+
+async function createPublishingLiveConfirm(queueId) {
+    if (!publishingDashboardFresh) return;
+    const approved_by = String(window.prompt("CEO authority required. Enter approved_by exactly as CEO:", "CEO") || "").trim();
+    if (!approved_by) return;
+    showPublishingLiveActionError("");
+    try {
+        const response = await fetch("/api/publishing/live-confirms", {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({queue_id: queueId, approved_by}),
+        });
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) throw new Error(data.error || "LIVE_CONFIRM_FAILED");
+        await refreshPublishingDashboard();
+    } catch (err) {
+        showPublishingLiveActionError(err.message || err);
+    }
+}
+
+async function promotePublishingProvider(channel) {
+    if (!publishingDashboardFresh) return;
+    const activation_state = String(window.prompt("Activation state: DISABLED, CANARY, or PRODUCTION", "CANARY") || "").trim().toUpperCase();
+    if (!activation_state) return;
+    const promoted_by = String(window.prompt("CEO authority required. Enter promoted_by:", "CEO") || "").trim();
+    if (!promoted_by) return;
+    const rawTargets = String(window.prompt("CANARY targets, comma-separated (leave blank for non-CANARY)", "") || "");
+    const canary_targets = rawTargets.split(",").map(x => x.trim()).filter(Boolean);
+    showPublishingLiveActionError("");
+    try {
+        const response = await fetch(`/api/publishing/providers/${encodeURIComponent(channel)}/promotion`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify({activation_state, promoted_by, canary_targets, promotion_note: "Publishing Dashboard controlled promotion"}),
+        });
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) throw new Error(data.error || "PROVIDER_PROMOTION_FAILED");
+        await refreshPublishingDashboard();
+    } catch (err) {
+        showPublishingLiveActionError(err.message || err);
+    }
+}
+
+async function reconcilePublishingUnknown(queueId, delivered) {
+    if (!publishingDashboardFresh) return;
+    const resolved_by = String(window.prompt("Resolved by: CEO or Authorized Publishing Operator", "Publishing Operator") || "").trim();
+    if (!resolved_by) return;
+    const resolution_note = String(window.prompt("Provider verification note is required:", "") || "").trim();
+    if (!resolution_note) return;
+    const payload = {resolved_by, resolution_note};
+    if (delivered) {
+        const provider_reference = String(window.prompt("Provider reference is required for DELIVERED:", "") || "").trim();
+        if (!provider_reference) return;
+        payload.provider_reference = provider_reference;
+    }
+    const suffix = delivered ? "reconcile-delivered" : "reconcile-not-delivered";
+    showPublishingLiveActionError("");
+    try {
+        const response = await fetch(`/api/publishing/queue/${encodeURIComponent(queueId)}/${suffix}`, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(payload),
+        });
+        const data = await response.json();
+        if (!response.ok || data.ok !== true) throw new Error(data.error || "RECONCILIATION_FAILED");
+        await refreshPublishingDashboard();
+    } catch (err) {
+        showPublishingLiveActionError(err.message || err);
     }
 }
 

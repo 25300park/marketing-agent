@@ -38,3 +38,6 @@ async function sendMessage() {
         console.error("Chat API Error:", err);
     }
 }
+
+// Phase 3-FINAL-A: LIVE Publishing Safety UI is implemented in workspace.html.
+// This file intentionally contains no direct publish / force-execution command.

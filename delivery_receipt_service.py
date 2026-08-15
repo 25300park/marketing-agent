@@ -21,6 +21,9 @@ from publishing_contracts import (
 _ALLOWED_DELIVERY_STATUSES = frozenset({
     "MOCK_CONFIRMED",
     "MOCK_FAILED",
+    "LIVE_CONFIRMED",
+    "LIVE_FAILED",
+    "UNKNOWN_DELIVERY",
 })
 
 _SECRET_KEYS = frozenset({
@@ -35,6 +38,16 @@ _SECRET_KEYS = frozenset({
     "api_key",
     "password",
     "secret",
+})
+
+_RAW_PROVIDER_KEYS = frozenset({
+    "raw_response",
+    "response_body",
+    "raw_body",
+    "headers",
+    "response_headers",
+    "authorization",
+    "cookie",
 })
 
 _SECRET_VALUE_PATTERNS = (
@@ -91,6 +104,10 @@ class DeliveryReceiptService:
                             raise ValueError(
                                 "DELIVERY_RECEIPT_SECRET_MATERIAL_FORBIDDEN"
                             )
+                    if normalized_key in _RAW_PROVIDER_KEYS:
+                        raise ValueError(
+                            "DELIVERY_RECEIPT_RAW_EVIDENCE_FORBIDDEN"
+                        )
                     walk(child)
                 return
             if isinstance(node, (list, tuple)):
@@ -107,11 +124,23 @@ class DeliveryReceiptService:
         walk(value)
 
     @staticmethod
-    def _delivery_status(status):
-        if status == "SUCCESS":
-            return "MOCK_CONFIRMED"
-        if status in {"FAILED", "BLOCKED"}:
-            return "MOCK_FAILED"
+    def _delivery_status(status, execution_mode, failure_class="", provider_reference=""):
+        mode = str(execution_mode or "").strip().upper()
+        failure = str(failure_class or "").strip().upper()
+        if mode == "NO_NETWORK":
+            if status == "SUCCESS":
+                return "MOCK_CONFIRMED"
+            if status in {"FAILED", "BLOCKED"}:
+                return "MOCK_FAILED"
+        elif mode == "LIVE":
+            if status == "SUCCESS":
+                if not str(provider_reference or "").strip():
+                    raise ValueError("DELIVERY_RECEIPT_PROVIDER_REFERENCE_REQUIRED")
+                return "LIVE_CONFIRMED"
+            if status in {"FAILED", "BLOCKED"}:
+                if failure == "AMBIGUOUS_NETWORK":
+                    return "UNKNOWN_DELIVERY"
+                return "LIVE_FAILED"
         raise ValueError(
             "DELIVERY_RECEIPT_EXECUTION_STATUS_INVALID"
         )
@@ -279,10 +308,9 @@ class DeliveryReceiptService:
                 "DELIVERY_RECEIPT_EXECUTION_ATTEMPT_KEY_INVALID"
             )
 
-        provider_reference = self._required_text(
-            result.get("provider_reference"),
-            "DELIVERY_RECEIPT_PROVIDER_REFERENCE_REQUIRED",
-        )
+        provider_reference = str(
+            result.get("provider_reference", "") or ""
+        ).strip()
 
         status = str(
             result.get("status", "")
@@ -292,14 +320,22 @@ class DeliveryReceiptService:
                 "DELIVERY_RECEIPT_EXECUTION_STATUS_INVALID"
             )
 
-        if result.get("network_used") is not False:
-            raise ValueError(
-                "DELIVERY_RECEIPT_NETWORK_FORBIDDEN"
-            )
-        if engine_result.get("network_used") is not False:
-            raise ValueError(
-                "DELIVERY_RECEIPT_NETWORK_FORBIDDEN"
-            )
+        request_mode = str(request.get("execution_mode", "")).strip().upper()
+        adapter_mode = str(adapter.get("execution_mode", "")).strip().upper()
+        result_mode = str(result.get("execution_mode", "")).strip().upper()
+        if not request_mode or not (request_mode == adapter_mode == result_mode):
+            raise ValueError("DELIVERY_RECEIPT_EXECUTION_MODE_MISMATCH")
+        if request_mode not in {"NO_NETWORK", "LIVE"}:
+            raise ValueError("DELIVERY_RECEIPT_EXECUTION_MODE_INVALID")
+        expected_network = (request_mode == "LIVE")
+        if result.get("network_used") is not expected_network or engine_result.get("network_used") is not expected_network:
+            if request_mode == "NO_NETWORK":
+                raise ValueError("DELIVERY_RECEIPT_NETWORK_FORBIDDEN")
+            raise ValueError("DELIVERY_RECEIPT_NETWORK_EVIDENCE_INVALID")
+        execution_mode = request_mode
+        network_used = expected_network
+        if execution_mode == "NO_NETWORK" and not provider_reference:
+            raise ValueError("DELIVERY_RECEIPT_PROVIDER_REFERENCE_REQUIRED")
 
         queue_status = str(
             queue.get("status", "")
@@ -356,8 +392,24 @@ class DeliveryReceiptService:
             result.get("executed_at"),
             "DELIVERY_RECEIPT_EXECUTED_AT_REQUIRED",
         )
+        failure_class = str(result.get("failure_class", "") or "").strip().upper()
+        if failure_class and failure_class not in {"AUTH_FAILURE", "RATE_LIMITED", "PROVIDER_REJECTED", "AMBIGUOUS_NETWORK"}:
+            raise ValueError("DELIVERY_RECEIPT_FAILURE_CLASS_INVALID")
+        provider_request_id = str(result.get("provider_request_id", "") or "").strip()
+        provider_http_status = result.get("provider_http_status")
+        if provider_http_status not in (None, ""):
+            try:
+                provider_http_status = int(provider_http_status)
+            except Exception as exc:
+                raise ValueError("DELIVERY_RECEIPT_PROVIDER_HTTP_STATUS_INVALID") from exc
+        else:
+            provider_http_status = None
+        published_at = str(result.get("published_at", "") or "").strip()
+        permalink = str(result.get("permalink", "") or "").strip()
+        safe_error_code = str(result.get("safe_error_code", error_code) or "").strip().upper()
+        safe_error_message = str(result.get("safe_error_message", result.get("message", "")) or "").strip()
         delivery_status = self._delivery_status(
-            status
+            status, execution_mode, failure_class, provider_reference
         )
 
         canonical = {
@@ -371,10 +423,18 @@ class DeliveryReceiptService:
                 execution_attempt_key,
             "provider_reference":
                 provider_reference,
+            "execution_mode": execution_mode,
+            "provider_request_id": provider_request_id,
+            "provider_http_status": provider_http_status,
+            "published_at": published_at,
+            "permalink": permalink,
+            "failure_class": failure_class,
+            "safe_error_code": safe_error_code,
+            "safe_error_message": safe_error_message,
             "execution_status": status,
             "delivery_status":
                 delivery_status,
-            "network_used": False,
+            "network_used": network_used,
             "error_code": error_code,
             "retryable": retryable,
             "executed_at": executed_at,
@@ -441,6 +501,14 @@ class DeliveryReceiptService:
                         idempotency_key,
                         execution_attempt_key,
                         provider_reference,
+                        execution_mode,
+                        provider_request_id,
+                        provider_http_status,
+                        published_at,
+                        permalink,
+                        failure_class,
+                        safe_error_code,
+                        safe_error_message,
                         execution_status,
                         delivery_status,
                         network_used,
@@ -450,8 +518,9 @@ class DeliveryReceiptService:
                         recorded_at,
                         receipt_hash
                     ) VALUES (
-                        ?, ?, ?, ?, ?, ?, ?, ?, ?,
-                        ?, ?, ?, ?, ?, ?, ?, ?
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?, ?, ?, ?, ?, ?,
+                        ?, ?, ?, ?, ?
                     )
                     """,
                     (
@@ -464,9 +533,17 @@ class DeliveryReceiptService:
                         normalized["idempotency_key"],
                         normalized["execution_attempt_key"],
                         normalized["provider_reference"],
+                        normalized["execution_mode"],
+                        normalized["provider_request_id"],
+                        normalized["provider_http_status"],
+                        normalized["published_at"],
+                        normalized["permalink"],
+                        normalized["failure_class"],
+                        normalized["safe_error_code"],
+                        normalized["safe_error_message"],
                         normalized["execution_status"],
                         normalized["delivery_status"],
-                        0,
+                        1 if normalized["network_used"] else 0,
                         normalized["error_code"],
                         1 if normalized["retryable"] else 0,
                         normalized["executed_at"],

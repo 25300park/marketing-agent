@@ -20,6 +20,7 @@ from telegram_mock_publisher_adapter import (
 )
 from publishing_contracts import (
     EXECUTION_MODE_NO_NETWORK,
+    EXECUTION_MODE_LIVE,
     SUPPORTED_CHANNELS,
     derive_idempotency_key,
     validate_publish_request,
@@ -102,6 +103,7 @@ class PublishingExecutionService:
         metadata=None,
         credential_ref="",
         credential_metadata=None,
+        execution_mode=EXECUTION_MODE_NO_NETWORK,
     ):
         job = self._validated_job(
             job_id
@@ -165,7 +167,7 @@ class PublishingExecutionService:
             "request_id":
                 f"EXEC-{key}",
             "execution_mode":
-                EXECUTION_MODE_NO_NETWORK,
+                str(execution_mode or EXECUTION_MODE_NO_NETWORK).strip().upper(),
             "channel":
                 job["channel"],
             "job_id":
@@ -223,6 +225,7 @@ class PublishingExecutionService:
         metadata=None,
         credential_ref="",
         credential_metadata=None,
+        execution_mode=EXECUTION_MODE_NO_NETWORK,
     ):
         request = self.build_request(
             job_id,
@@ -230,18 +233,15 @@ class PublishingExecutionService:
             credential_ref=credential_ref,
             credential_metadata=
                 credential_metadata,
+            execution_mode=execution_mode,
         )
         adapter = self.registry.resolve(
-            request["channel"]
+            request["channel"],
+            request["execution_mode"],
         )
 
-        if (
-            str(adapter.execution_mode)
-            != EXECUTION_MODE_NO_NETWORK
-        ):
-            raise ValueError(
-                "NETWORK_MODE_FORBIDDEN"
-            )
+        if str(adapter.execution_mode).strip().upper() != request["execution_mode"]:
+            raise ValueError("NETWORK_MODE_FORBIDDEN")
 
         try:
             raw_result = adapter.execute(

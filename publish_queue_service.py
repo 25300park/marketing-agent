@@ -432,6 +432,7 @@ class PublishQueueService:
         worker_id="10",
         now=None,
         lease_seconds=300,
+        exclude_publish_states=None,
     ):
         worker_id = str(
             worker_id or ""
@@ -467,6 +468,24 @@ class PublishQueueService:
             now_iso
         )
 
+        excluded_states = tuple(sorted({
+            str(value or "").strip().upper()
+            for value in (exclude_publish_states or [])
+            if str(value or "").strip()
+        }))
+        exclusion_sql = ""
+        exclusion_params = ()
+        if excluded_states:
+            placeholders = ",".join("?" for _ in excluded_states)
+            exclusion_sql = (
+                " AND NOT EXISTS ("
+                "SELECT 1 FROM marketing_publish_states ps "
+                "WHERE ps.queue_id = marketing_publish_queue.queue_id "
+                f"AND ps.current_state IN ({placeholders})"
+                ")"
+            )
+            exclusion_params = excluded_states
+
         for _ in range(5):
             with self.store._connect() as conn:
                 conn.execute(
@@ -474,7 +493,7 @@ class PublishQueueService:
                 )
 
                 row = conn.execute(
-                    """
+                    f"""
                     SELECT *
                     FROM marketing_publish_queue
                     WHERE status IN (
@@ -483,13 +502,14 @@ class PublishQueueService:
                     )
                       AND next_attempt_at <= ?
                       AND attempt_count < max_attempts
+                      {exclusion_sql}
                     ORDER BY priority DESC,
                              next_attempt_at ASC,
                              created_at ASC,
                              queue_id ASC
                     LIMIT 1
                     """,
-                    (now_iso,),
+                    (now_iso, *exclusion_params),
                 ).fetchone()
 
                 if row is None:

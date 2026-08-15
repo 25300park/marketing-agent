@@ -29,6 +29,9 @@ _QUEUE_STATUSES = (
 _DELIVERY_STATES = (
     "MOCK_CONFIRMED",
     "MOCK_FAILED",
+    "LIVE_CONFIRMED",
+    "LIVE_FAILED",
+    "UNKNOWN_DELIVERY",
 )
 
 
@@ -100,6 +103,15 @@ class PublishingDashboardService:
                 "provider_reference",
                 "",
             ),
+            "execution_mode": row.get("execution_mode", "NO_NETWORK"),
+            "provider_request_id": row.get("provider_request_id", ""),
+            "provider_http_status": row.get("provider_http_status"),
+            "published_at": row.get("published_at", ""),
+            "permalink": row.get("permalink", ""),
+            "failure_class": row.get("failure_class", ""),
+            "safe_error_code": row.get("safe_error_code", ""),
+            "safe_error_message": row.get("safe_error_message", ""),
+            "network_used": bool(row.get("network_used", False)),
             "execution_status": row.get(
                 "execution_status",
                 "",
@@ -140,6 +152,10 @@ class PublishingDashboardService:
 
         if publish_state == "MOCK_CONFIRMED":
             return False, "PUBLISH_STATE_MOCK_CONFIRMED"
+        if publish_state == "LIVE_CONFIRMED":
+            return False, "PUBLISH_STATE_LIVE_CONFIRMED"
+        if publish_state == "UNKNOWN_DELIVERY":
+            return False, "PUBLISH_STATE_UNKNOWN_DELIVERY"
 
         # Exhausted automatic retry budget is the normal terminal FAILED
         # condition. Phase 3-L.1 Manual Recovery explicitly grants one new
@@ -289,9 +305,78 @@ class PublishingDashboardService:
             )
         ]
 
+        import json
+        with self.store._connect() as conn:
+            provider_rows = conn.execute(
+                "SELECT * FROM marketing_provider_activation ORDER BY channel"
+            ).fetchall()
+            health_rows = conn.execute(
+                "SELECT * FROM marketing_credential_health ORDER BY channel, credential_ref"
+            ).fetchall()
+            confirm_rows = conn.execute(
+                "SELECT * FROM marketing_live_publish_confirms ORDER BY created_at DESC, confirm_id DESC LIMIT 200"
+            ).fetchall()
+            reconciliation_rows = conn.execute(
+                "SELECT * FROM marketing_publish_reconciliations ORDER BY resolved_at DESC, reconciliation_id DESC LIMIT 200"
+            ).fetchall()
+
+        providers = []
+        for row in provider_rows:
+            item = dict(row)
+            try:
+                targets = json.loads(item.pop("canary_targets_json", "[]") or "[]")
+            except Exception:
+                targets = []
+            providers.append({
+                "channel": item.get("channel", ""),
+                "activation_state": item.get("activation_state", "DISABLED"),
+                "canary_targets": targets,
+                "promoted_by": item.get("promoted_by", ""),
+                "promotion_note": item.get("promotion_note", ""),
+                "updated_at": item.get("updated_at"),
+            })
+
+        credential_health = []
+        for row in health_rows:
+            item = dict(row)
+            try:
+                safe_metadata = json.loads(item.pop("safe_metadata_json", "{}") or "{}")
+            except Exception:
+                safe_metadata = {}
+            credential_health.append({
+                "credential_ref": item.get("credential_ref", ""),
+                "channel": item.get("channel", ""),
+                "status": item.get("status", ""),
+                "checked_at": item.get("checked_at"),
+                "expires_at": item.get("expires_at"),
+                "safe_metadata": safe_metadata,
+                "evidence_hash": item.get("evidence_hash", ""),
+            })
+
+        live_confirms = [{
+            "confirm_id": row["confirm_id"],
+            "queue_id": row["queue_id"],
+            "job_id": row["job_id"],
+            "attempt_ordinal": int(row["attempt_ordinal"]),
+            "channel": row["channel"],
+            "target_ref": row["target_ref"],
+            "approved_by": row["approved_by"],
+            "approved_at": row["approved_at"],
+            "expires_at": row["expires_at"],
+            "status": row["status"],
+            "consumed_at": row["consumed_at"],
+            "evidence_hash": row["evidence_hash"],
+        } for row in confirm_rows]
+
+        reconciliations = [dict(row) for row in reconciliation_rows]
+
         return {
             "overview": overview,
             "queue": queue_rows,
             "receipts": receipts,
             "recoveries": recoveries,
+            "providers": providers,
+            "credential_health": credential_health,
+            "live_confirms": live_confirms,
+            "reconciliations": reconciliations,
         }

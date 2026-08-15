@@ -2379,6 +2379,90 @@ def publishing_manual_recovery_api(queue_id):
 
 
 # =========================================================
+# Phase 3-FINAL-A LIVE Publishing Safety Commands
+# =========================================================
+
+def _live_publish_confirm_service():
+    import os
+    from live_publish_confirm_service import LivePublishConfirmService
+    return LivePublishConfirmService(
+        memory_store,
+        ttl_seconds=int(os.environ.get("LIVE_CONFIRM_TTL_SECONDS", "600") or 600),
+    )
+
+
+def _live_publishing_safety_service():
+    from live_publishing_safety_service import LivePublishingSafetyService
+    return LivePublishingSafetyService(memory_store)
+
+
+def _publishing_reconciliation_service():
+    from publishing_reconciliation_service import PublishingReconciliationService
+    return PublishingReconciliationService(memory_store)
+
+
+@app.route('/api/publishing/live-confirms', methods=['POST'])
+def publishing_live_confirm_api():
+    payload = request.json or {}
+    try:
+        confirm = _live_publish_confirm_service().create(
+            queue_id=payload.get("queue_id"),
+            approved_by=payload.get("approved_by"),
+        )
+        return json_utf8_response({"ok": True, "confirm": confirm}, 201)
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response({"ok": False, "error": code}, 404 if code == "PUBLISH_QUEUE_NOT_FOUND" else 400)
+
+
+@app.route('/api/publishing/providers/<channel>/promotion', methods=['POST'])
+def publishing_provider_promotion_api(channel):
+    payload = request.json or {}
+    try:
+        provider = _live_publishing_safety_service().set_activation(
+            channel,
+            payload.get("activation_state"),
+            promoted_by=payload.get("promoted_by"),
+            promotion_note=payload.get("promotion_note", ""),
+            canary_targets=payload.get("canary_targets") or [],
+        )
+        return json_utf8_response({"ok": True, "provider": provider})
+    except ValueError as exc:
+        return json_utf8_response({"ok": False, "error": str(exc)}, 400)
+
+
+@app.route('/api/publishing/queue/<queue_id>/reconcile-delivered', methods=['POST'])
+def publishing_reconcile_delivered_api(queue_id):
+    payload = request.json or {}
+    try:
+        result = _publishing_reconciliation_service().resolve_delivered(
+            queue_id,
+            resolved_by=payload.get("resolved_by"),
+            resolution_note=payload.get("resolution_note"),
+            provider_reference=payload.get("provider_reference"),
+        )
+        return json_utf8_response({"ok": True, **result})
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response({"ok": False, "error": code}, 404 if code == "PUBLISH_QUEUE_NOT_FOUND" else 400)
+
+
+@app.route('/api/publishing/queue/<queue_id>/reconcile-not-delivered', methods=['POST'])
+def publishing_reconcile_not_delivered_api(queue_id):
+    payload = request.json or {}
+    try:
+        result = _publishing_reconciliation_service().resolve_not_delivered(
+            queue_id,
+            resolved_by=payload.get("resolved_by"),
+            resolution_note=payload.get("resolution_note"),
+        )
+        return json_utf8_response({"ok": True, **result})
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response({"ok": False, "error": code}, 404 if code == "PUBLISH_QUEUE_NOT_FOUND" else 400)
+
+
+# =========================================================
 # Phase 2-J Scheduling / Queue API
 # =========================================================
 

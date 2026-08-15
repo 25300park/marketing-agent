@@ -10,6 +10,9 @@ from __future__ import annotations
 _ALLOWED_STATES = frozenset({
     "MOCK_CONFIRMED",
     "MOCK_FAILED",
+    "LIVE_CONFIRMED",
+    "LIVE_FAILED",
+    "UNKNOWN_DELIVERY",
 })
 
 

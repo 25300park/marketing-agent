@@ -2,6 +2,17 @@
 
 import json
 import sqlite3
+
+
+class _AutoClosingConnection(sqlite3.Connection):
+    """SQLite connection that closes itself when used as a context manager."""
+
+    def __exit__(self, exc_type, exc_value, traceback):
+        try:
+            return super().__exit__(exc_type, exc_value, traceback)
+        finally:
+            self.close()
+from contextlib import closing
 from pathlib import Path
 from datetime import datetime, timezone
 
@@ -24,6 +35,35 @@ class MemoryStore:
         self.db_path = Path(db_path) if db_path else DB_PATH
         self._migrate_delivery_receipts_schema_if_needed()
         self._initialize()
+        self._migrate_phase3finala_schema_if_needed()
+
+    def _migrate_phase3finala_schema_if_needed(self):
+        """Idempotently add Phase 3-FINAL-A LIVE safety schema."""
+        conn = self._connect()
+        try:
+            columns = {
+                row[1] for row in conn.execute(
+                    "PRAGMA table_info(marketing_delivery_receipts)"
+                ).fetchall()
+            }
+            additions = (
+                ("execution_mode", "TEXT NOT NULL DEFAULT 'NO_NETWORK'"),
+                ("provider_request_id", "TEXT NOT NULL DEFAULT ''"),
+                ("provider_http_status", "INTEGER"),
+                ("published_at", "TEXT NOT NULL DEFAULT ''"),
+                ("permalink", "TEXT NOT NULL DEFAULT ''"),
+                ("failure_class", "TEXT NOT NULL DEFAULT ''"),
+                ("safe_error_code", "TEXT NOT NULL DEFAULT ''"),
+                ("safe_error_message", "TEXT NOT NULL DEFAULT ''"),
+            )
+            for name, declaration in additions:
+                if name not in columns:
+                    conn.execute(
+                        f"ALTER TABLE marketing_delivery_receipts ADD COLUMN {name} {declaration}"
+                    )
+            conn.commit()
+        finally:
+            conn.close()
 
     # =====================================================
     # Connection
@@ -32,7 +72,8 @@ class MemoryStore:
     def _connect(self):
         conn = sqlite3.connect(
             str(self.db_path),
-            timeout=10
+            timeout=10,
+            factory=_AutoClosingConnection,
         )
 
         conn.row_factory = sqlite3.Row
@@ -289,7 +330,7 @@ class MemoryStore:
     # =====================================================
 
     def _initialize(self):
-        with self._connect() as conn:
+        with closing(self._connect()) as conn, conn:
 
             conn.execute(
                 """
@@ -1609,6 +1650,82 @@ class MemoryStore:
                 ON marketing_publish_states(
                     channel,
                     updated_at
+                )
+                """
+            )
+
+            # =================================================
+            # Phase 3-FINAL-A LIVE Publishing Safety
+            # =================================================
+
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_live_publish_confirms (
+                    confirm_id TEXT PRIMARY KEY,
+                    queue_id TEXT NOT NULL,
+                    job_id TEXT NOT NULL,
+                    attempt_ordinal INTEGER NOT NULL,
+                    channel TEXT NOT NULL,
+                    target_ref TEXT NOT NULL DEFAULT '',
+                    content_hash TEXT NOT NULL,
+                    asset_snapshot_hash TEXT NOT NULL,
+                    approved_by TEXT NOT NULL,
+                    approved_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    status TEXT NOT NULL DEFAULT 'ACTIVE',
+                    consumed_at TEXT,
+                    evidence_hash TEXT NOT NULL,
+                    created_at TEXT NOT NULL,
+                    FOREIGN KEY(queue_id) REFERENCES marketing_publish_queue(queue_id) ON DELETE CASCADE,
+                    FOREIGN KEY(job_id) REFERENCES marketing_publisher_jobs(job_id) ON DELETE CASCADE
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE INDEX IF NOT EXISTS idx_marketing_live_confirm_queue
+                ON marketing_live_publish_confirms(queue_id, attempt_ordinal, status)
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_provider_activation (
+                    channel TEXT PRIMARY KEY,
+                    activation_state TEXT NOT NULL DEFAULT 'DISABLED',
+                    canary_targets_json TEXT NOT NULL DEFAULT '[]',
+                    promoted_by TEXT NOT NULL DEFAULT '',
+                    promotion_note TEXT NOT NULL DEFAULT '',
+                    updated_at TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_credential_health (
+                    credential_ref TEXT PRIMARY KEY,
+                    channel TEXT NOT NULL,
+                    status TEXT NOT NULL,
+                    checked_at TEXT NOT NULL,
+                    expires_at TEXT NOT NULL,
+                    safe_metadata_json TEXT NOT NULL DEFAULT '{}',
+                    evidence_hash TEXT NOT NULL
+                )
+                """
+            )
+            conn.execute(
+                """
+                CREATE TABLE IF NOT EXISTS marketing_publish_reconciliations (
+                    reconciliation_id TEXT PRIMARY KEY,
+                    queue_id TEXT NOT NULL,
+                    job_id TEXT NOT NULL,
+                    decision TEXT NOT NULL,
+                    resolved_by TEXT NOT NULL,
+                    resolution_note TEXT NOT NULL,
+                    provider_reference TEXT NOT NULL DEFAULT '',
+                    resolved_at TEXT NOT NULL,
+                    evidence_hash TEXT NOT NULL,
+                    FOREIGN KEY(queue_id) REFERENCES marketing_publish_queue(queue_id) ON DELETE CASCADE,
+                    FOREIGN KEY(job_id) REFERENCES marketing_publisher_jobs(job_id) ON DELETE CASCADE
                 )
                 """
             )

@@ -207,6 +207,13 @@ class PublishingRecoveryCoordinator:
             raise ValueError(
                 "PUBLISH_RECOVERY_MOCK_CONFIRMED_BLOCKED"
             )
+        if (
+            state is not None
+            and state.get("current_state") == "UNKNOWN_DELIVERY"
+        ):
+            raise ValueError(
+                "PUBLISH_RECOVERY_UNKNOWN_DELIVERY_BLOCKED"
+            )
 
         validation = (
             self.publisher.validate_job(

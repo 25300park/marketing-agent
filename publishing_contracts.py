@@ -9,6 +9,7 @@ import json
 
 
 EXECUTION_MODE_NO_NETWORK = "NO_NETWORK"
+EXECUTION_MODE_LIVE = "LIVE"
 
 SUPPORTED_CHANNELS = frozenset({
     "WORDPRESS",
@@ -159,13 +160,10 @@ def validate_publish_request(payload):
     ):
         raise ValueError("REQUEST_INVALID")
 
-    if (
-        str(item["execution_mode"])
-        != EXECUTION_MODE_NO_NETWORK
-    ):
-        raise ValueError(
-            "NETWORK_MODE_FORBIDDEN"
-        )
+    mode = str(item["execution_mode"]).strip().upper()
+    if mode not in {EXECUTION_MODE_NO_NETWORK, EXECUTION_MODE_LIVE}:
+        raise ValueError("NETWORK_MODE_FORBIDDEN")
+    item["execution_mode"] = mode
 
     item["channel"] = normalize_channel(
         item["channel"]
@@ -312,14 +310,16 @@ def validate_publish_result(payload):
             "ADAPTER_EXECUTION_FAILED"
         )
 
-    if (
-        str(item["execution_mode"])
-        != EXECUTION_MODE_NO_NETWORK
-        or item["network_used"] is not False
-    ):
-        raise ValueError(
-            "NETWORK_MODE_FORBIDDEN"
-        )
+    mode = str(item["execution_mode"]).strip().upper()
+    if mode == EXECUTION_MODE_NO_NETWORK:
+        if item["network_used"] is not False:
+            raise ValueError("NETWORK_MODE_FORBIDDEN")
+    elif mode == EXECUTION_MODE_LIVE:
+        if item["network_used"] is not True:
+            raise ValueError("LIVE_NETWORK_EVIDENCE_REQUIRED")
+    else:
+        raise ValueError("NETWORK_MODE_FORBIDDEN")
+    item["execution_mode"] = mode
 
     item["channel"] = normalize_channel(
         item["channel"]
