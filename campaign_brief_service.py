@@ -165,3 +165,76 @@ class CampaignBriefService:
             campaign_id,
             status="READY",
         )
+
+# Phase 4-A extensions -------------------------------------------------
+import hashlib as _hashlib
+import re as _re
+import unicodedata as _unicodedata
+
+
+def _phase4a_normalize_instruction(text):
+    value = _unicodedata.normalize('NFKC', str(text or ''))
+    value = _re.sub(r'\s+', ' ', value).strip()
+    if not value:
+        raise ValueError('CAMPAIGN_INSTRUCTION_REQUIRED')
+    return value
+
+
+def _phase4a_instruction_hash(text):
+    return _hashlib.sha256(_phase4a_normalize_instruction(text).encode('utf-8')).hexdigest()
+
+
+def _create_from_ceo_instruction(self, instruction, cmo_structurer, *, ops_store):
+    normalized = _phase4a_normalize_instruction(instruction)
+    digest = _phase4a_instruction_hash(normalized)
+    with ops_store._connect() as conn:
+        row = conn.execute(
+            'SELECT campaign_id FROM marketing_campaign_operations WHERE instruction_hash=?',
+            (digest,),
+        ).fetchone()
+    if row:
+        campaign = self.store.get_campaign(row['campaign_id'])
+        brief = self.store.get_latest_campaign_brief(campaign['campaign_id'], status='READY')
+        return {'campaign': campaign, 'brief': brief, 'idempotent': True}
+
+    structured = cmo_structurer(normalized)
+    if not isinstance(structured, dict):
+        raise ValueError('CMO_BRIEF_OUTPUT_INVALID')
+    campaign_id = 'CMP-' + digest[:16].upper()
+    campaign = self.store.create_campaign({
+        'campaign_id': campaign_id,
+        'title': str(structured.get('title') or normalized[:80]),
+        'objective': str(structured.get('objective') or ''),
+        'status': 'DRAFT',
+        'priority': str(structured.get('priority') or 'NORMAL'),
+        'owner_agent_id': '01',
+        'created_by': 'CEO',
+        'metadata': {'phase': '4-A', 'instruction_hash': digest},
+    })
+    ops_store.initialize_campaign(campaign_id, instruction=normalized, instruction_hash=digest)
+    brief_id = f'BRIEF-{campaign_id}-V1'
+    payload = {
+        'brief_id': brief_id,
+        'title': structured.get('title', campaign['title']),
+        'objective': structured.get('objective', ''),
+        'target_audience': structured.get('target_audience', {}),
+        'key_message': structured.get('key_message', ''),
+        'channels': [str(x).upper() for x in structured.get('channels', [])],
+        'constraints': {
+            'recommended_agent_ids': [str(x).zfill(2) for x in structured.get('recommended_agent_ids', [])],
+            'external_delivery': 'NO_EXTERNAL_DELIVERY',
+        },
+        'success_metrics': structured.get('success_metrics', {}),
+        'verification_required': True,
+        'created_by_agent_id': '01',
+        'status': 'DRAFT',
+    }
+    brief = self.create_brief(campaign_id, payload)
+    brief = self.mark_ready(brief['brief_id'])
+    ops_store.append_audit_event(campaign_id, 'CAMPAIGN_CREATED', 'CEO', 'CEO', {'instruction_hash': digest})
+    ops_store.append_audit_event(campaign_id, 'BRIEF_STRUCTURED', 'AGENT', '01', {'brief_id': brief['brief_id']})
+    return {'campaign': campaign, 'brief': brief, 'idempotent': False}
+
+CampaignBriefService.normalize_instruction = staticmethod(_phase4a_normalize_instruction)
+CampaignBriefService.instruction_hash = staticmethod(_phase4a_instruction_hash)
+CampaignBriefService.create_from_ceo_instruction = _create_from_ceo_instruction

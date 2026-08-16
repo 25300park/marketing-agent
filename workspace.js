@@ -41,3 +41,13 @@ async function sendMessage() {
 
 // Phase 3-FINAL-A: LIVE Publishing Safety UI is implemented in workspace.html.
 // This file intentionally contains no direct publish / force-execution command.
+
+// Phase 4-A read-only operations helpers. No force-complete / force-QA / LIVE bypass.
+async function loadPhase4aOperations(campaignId) {
+  const response = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/operations`);
+  return response.json();
+}
+async function loadPhase4aActions() {
+  const response = await fetch('/api/phase4a/action-required');
+  return response.json();
+}

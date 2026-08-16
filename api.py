@@ -3614,3 +3614,158 @@ if __name__ == '__main__':
         ],
         threaded=True,
     )
+
+# =========================================================
+# Phase 4-A Semi-Autonomous Marketing Operation API
+# =========================================================
+def _phase4a_services():
+    from campaign_operations_store import CampaignOperationsStore
+    from campaign_brief_service import CampaignBriefService
+    from campaign_approval_service import CampaignApprovalService
+    from campaign_workflow_orchestrator import CampaignWorkflowOrchestrator
+    from campaign_dashboard_service import CampaignDashboardService
+    ops = CampaignOperationsStore(memory_store)
+    brief = CampaignBriefService(memory_store)
+    approvals = CampaignApprovalService(ops)
+    orch = CampaignWorkflowOrchestrator(memory_store, bridge.chat_with_agent, ops_store=ops)
+    dash = CampaignDashboardService(memory_store)
+    return ops, brief, approvals, orch, dash
+
+
+def _phase4a_cmo_structurer(instruction):
+    prompt = (
+        "Return JSON only with keys title, objective, target_audience, key_message, channels, "
+        "recommended_agent_ids, priority. External channels are MOCK/SIMULATED only.\n"
+        f"CEO instruction: {instruction}"
+    )
+    raw = bridge.chat_with_agent('01', prompt)
+    if isinstance(raw, dict):
+        return raw
+    text = str(raw or '').strip()
+    if text.startswith('```'):
+        text = text.strip('`')
+        if text.lower().startswith('json'):
+            text = text[4:].strip()
+    try:
+        data = json.loads(text)
+    except Exception as exc:
+        raise ValueError('CMO_BRIEF_JSON_REQUIRED') from exc
+    if not isinstance(data, dict):
+        raise ValueError('CMO_BRIEF_OUTPUT_INVALID')
+    return data
+
+
+@app.route('/api/phase4a/campaigns', methods=['POST'])
+def phase4a_create_campaign_api():
+    try:
+        payload = request.get_json(silent=True) or {}
+        instruction = str(payload.get('instruction', '')).strip()
+        ops, brief, _, _, _ = _phase4a_services()
+        result = brief.create_from_ceo_instruction(instruction, _phase4a_cmo_structurer, ops_store=ops)
+        return json_utf8_response({'ok': True, **result})
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/brief-approve', methods=['POST'])
+def phase4a_approve_brief_api(campaign_id):
+    try:
+        _, _, approvals, orch, _ = _phase4a_services()
+        row = approvals.approve_brief(campaign_id, 'CEO', (request.get_json(silent=True) or {}).get('note',''))
+        brief = memory_store.get_latest_campaign_brief(campaign_id, status='READY')
+        tasks = orch.plan_phase4a_tasks(campaign_id, brief)
+        return json_utf8_response({'ok': True, 'approval': row, 'tasks': tasks})
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/start', methods=['POST'])
+def phase4a_start_api(campaign_id):
+    try:
+        *_, orch, _ = _phase4a_services()
+        return json_utf8_response({'ok': True, 'workflow': orch.start_phase4a(campaign_id)})
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/run', methods=['POST'])
+def phase4a_run_api(campaign_id):
+    try:
+        *_, orch, _ = _phase4a_services()
+        return json_utf8_response({'ok': True, 'result': orch.run_phase4a_available(campaign_id)})
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/qa/process', methods=['POST'])
+def phase4a_qa_process_api(campaign_id):
+    try:
+        from campaign_qa_service import CampaignQaService
+        ops, _, _, orch, _ = _phase4a_services()
+        return json_utf8_response({'ok': True, 'qa': CampaignQaService(memory_store, ops, orch).process_latest(campaign_id)})
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/final-approve', methods=['POST'])
+def phase4a_final_approve_api(campaign_id):
+    try:
+        _, _, approvals, _, _ = _phase4a_services()
+        row = approvals.approve_final_publish(campaign_id, 'CEO', (request.get_json(silent=True) or {}).get('note',''))
+        return json_utf8_response({'ok': True, 'approval': row})
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/mock-publish', methods=['POST'])
+def phase4a_mock_publish_api(campaign_id):
+    try:
+        from campaign_mock_publish_service import CampaignMockPublishService
+        ops, _, approvals, _, _ = _phase4a_services()
+        payload=request.get_json(silent=True) or {}
+        receipt=CampaignMockPublishService(memory_store,ops,approvals).publish(campaign_id,channel=payload.get('channel','GENERIC'),execution_mode='NO_NETWORK')
+        return json_utf8_response({'ok':True,'receipt':receipt})
+    except ValueError as exc:
+        return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
+def phase4a_summary_api(campaign_id):
+    try:
+        from campaign_summary_service import CampaignSummaryService
+        ops, _, _, _, _ = _phase4a_services()
+        service=CampaignSummaryService(memory_store,ops)
+        if request.method=='POST':
+            summary=service.generate(campaign_id,(request.get_json(silent=True) or {}).get('final_status','COMPLETED'))
+        else:
+            summary=ops.get_latest_summary(campaign_id)
+        return json_utf8_response({'ok':True,'summary':summary})
+    except ValueError as exc:
+        return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/operations', methods=['GET'])
+def phase4a_operations_api(campaign_id):
+    try:
+        ops, _, _, _, dash = _phase4a_services()
+        return json_utf8_response({'ok':True,'operations':dash.build_phase4a_snapshot(campaign_id,ops_store=ops)})
+    except ValueError as exc:
+        return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+
+@app.route('/api/phase4a/action-required', methods=['GET'])
+def phase4a_action_required_api():
+    ops, _, _, _, _ = _phase4a_services()
+    return json_utf8_response({'ok':True,'items':ops.list_escalations(open_only=True)})
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/<action>', methods=['POST'])
+def phase4a_control_api(campaign_id, action):
+    try:
+        *_, orch, _ = _phase4a_services()
+        actions={'pause':orch.pause_phase4a,'resume':orch.resume_phase4a,'cancel':orch.cancel_phase4a}
+        if action not in actions: raise ValueError('PHASE4A_CONTROL_ACTION_INVALID')
+        row=actions[action](campaign_id,'CEO')
+        return json_utf8_response({'ok':True,'operation':row})
+    except ValueError as exc:
+        return json_utf8_response({'ok':False,'error':str(exc)},400)

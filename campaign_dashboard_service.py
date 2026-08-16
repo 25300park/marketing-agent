@@ -298,3 +298,34 @@ class CampaignDashboardService:
                 for item in snapshots
             ],
         }
+
+# Phase 4-A operations read model -------------------------------------
+def _build_phase4a_snapshot(self,campaign_id,ops_store=None):
+    from campaign_contracts import calculate_campaign_progress
+    if ops_store is None:
+        from campaign_operations_store import CampaignOperationsStore
+        ops_store=CampaignOperationsStore(self.store)
+    campaign=self.store.get_campaign(campaign_id)
+    if campaign is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+    op=ops_store.get_campaign_operation(campaign_id)
+    tasks=self.store.list_campaign_tasks(campaign_id)
+    approvals=ops_store.list_approvals(campaign_id)
+    escalations=ops_store.list_escalations(campaign_id,open_only=True)
+    receipts=ops_store.list_mock_receipts(campaign_id)
+    summary=ops_store.get_latest_summary(campaign_id)
+    done=sum(1 for t in tasks if t.get('status')=='DONE' and str(t.get('assigned_agent_id','')).zfill(2)!='09')
+    prod=sum(1 for t in tasks if str(t.get('assigned_agent_id','')).zfill(2)!='09') or 1
+    has_brief=bool(self.store.get_latest_campaign_brief(campaign_id,status='READY'))
+    qa_done=any(str(t.get('assigned_agent_id','')).zfill(2)=='09' and t.get('status')=='DONE' for t in tasks)
+    final_approved=any(r['approval_type']=='FINAL_PUBLISH_APPROVAL' and r['decision']=='APPROVED' for r in approvals)
+    stages={'brief':1.0 if has_brief and any(r['approval_type']=='BRIEF_APPROVAL' and r['decision']=='APPROVED' for r in approvals) else 0.0,
+            'planning':1.0 if op and op.get('status') not in {'WAITING_APPROVAL','APPROVED'} else 0.0,
+            'production':min(1.0,done/prod),'qa':1.0 if qa_done else 0.0,'final_approval':1.0 if final_approved else 0.0,'mock_publish':1.0 if receipts else 0.0}
+    return {'campaign':campaign,'operation':op,'progress':calculate_campaign_progress(stages),'tasks':tasks,
+            'active_agents':[t.get('assigned_agent_id') for t in tasks if t.get('status')=='IN_PROGRESS'],
+            'qa':{'done':qa_done,'revision_count':int((op or {}).get('revision_count',0))},
+            'retry_count':sum(int((ops_store.get_task_operation(t['task_id']) or {}).get('retry_count',0)) for t in tasks),
+            'approvals':approvals,'escalations':escalations,
+            'mock_publish':receipts[-1] if receipts else {'delivery_status':'NOT_STARTED','external_delivery':'NO_EXTERNAL_DELIVERY','simulated':True},
+            'summary':summary}
+CampaignDashboardService.build_phase4a_snapshot=_build_phase4a_snapshot

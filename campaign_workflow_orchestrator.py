@@ -492,3 +492,162 @@ class CampaignWorkflowOrchestrator:
                     campaign_id
                 ),
         }
+
+# Phase 4-A deterministic orchestration extensions ---------------------
+def _phase4a_plan_tasks(self, campaign_id, brief):
+    if getattr(self, 'ops_store', None) is None:
+        raise ValueError('PHASE4A_OPS_STORE_REQUIRED')
+    op = self.ops_store.get_campaign_operation(campaign_id)
+    if op is None or op.get('status') != 'APPROVED':
+        raise ValueError('PHASE4A_BRIEF_APPROVAL_REQUIRED')
+    constraints = brief.get('constraints') or {}
+    recommended = [str(x).zfill(2) for x in constraints.get('recommended_agent_ids', [])]
+    ordered = []
+    for aid in ['02','03','04','05','06','07','08']:
+        if aid in recommended:
+            ordered.append(aid)
+    if not ordered:
+        ordered = ['02','03','05','06']
+    specs = []
+    # Strategy and data are parallel roots when selected.
+    root_ids = []
+    for aid in ordered:
+        if aid in {'02','03'}:
+            tid=f'{campaign_id}-A{aid}'
+            specs.append((tid,aid,[]))
+            root_ids.append(tid)
+    prior = list(root_ids)
+    for aid in ordered:
+        if aid in {'02','03'}:
+            continue
+        tid=f'{campaign_id}-A{aid}'
+        specs.append((tid,aid,list(prior)))
+        prior=[tid]
+    qa_id=f'{campaign_id}-A09'
+    specs.append((qa_id,'09',list(prior or root_ids)))
+    created=[]
+    for tid,aid,deps in specs:
+        existing=self.store.get_campaign_task(tid)
+        if existing is None:
+            existing=self.store.create_campaign_task({
+                'task_id':tid,'campaign_id':campaign_id,
+                'title':f'Phase4A Agent {aid} Task',
+                'description':'Execute approved Phase 4-A campaign work',
+                'assigned_agent_id':aid,'status':'TODO','priority':self._campaign_or_raise(campaign_id).get('priority','NORMAL'),
+                'depends_on':deps,
+                'input':{'brief_id':brief.get('brief_id'),'phase':'4-A'},
+            })
+        self.ops_store.initialize_task(tid,task_version=1)
+        self.ops_store.append_audit_event(campaign_id,'TASK_PLANNED','SYSTEM','ORCHESTRATOR',{'task_id':tid,'agent_id':aid},task_id=tid)
+        created.append(existing)
+    self.ops_store.update_campaign_operation_status(campaign_id,'PLANNED')
+    return created
+
+_original_campaign_orchestrator_init = CampaignWorkflowOrchestrator.__init__
+def _phase4a_init(self, store, agent_executor, ops_store=None):
+    _original_campaign_orchestrator_init(self, store, agent_executor)
+    self.ops_store = ops_store
+CampaignWorkflowOrchestrator.__init__ = _phase4a_init
+CampaignWorkflowOrchestrator.plan_phase4a_tasks = _phase4a_plan_tasks
+
+def _phase4a_start(self,campaign_id):
+    if getattr(self,'ops_store',None) is None: raise ValueError('PHASE4A_OPS_STORE_REQUIRED')
+    op=self.ops_store.get_campaign_operation(campaign_id)
+    if op is None or op.get('status')!='PLANNED': raise ValueError('PHASE4A_CAMPAIGN_NOT_PLANNED')
+    self.store.update_campaign_status(campaign_id,'ACTIVE')
+    self.ops_store.update_campaign_operation_status(campaign_id,'RUNNING')
+    self.refresh_campaign(campaign_id)
+    self.ops_store.append_audit_event(campaign_id,'CAMPAIGN_STARTED','SYSTEM','ORCHESTRATOR',{})
+    return self.get_snapshot(campaign_id)
+
+
+def _phase4a_run_available(self,campaign_id,max_tasks=3):
+    from campaign_queue_service import CampaignQueueService
+    from campaign_agent_execution_service import CampaignAgentExecutionService
+    if getattr(self,'ops_store',None) is None: raise ValueError('PHASE4A_OPS_STORE_REQUIRED')
+    op=self.ops_store.get_campaign_operation(campaign_id)
+    if op is None or op.get('status') not in {'RUNNING','PLANNED'}: return {'executed':0,'status':op.get('status') if op else None}
+    if self.store.get_campaign(campaign_id).get('status')!='ACTIVE': self.store.update_campaign_status(campaign_id,'ACTIVE')
+    self.refresh_campaign(campaign_id)
+    tasks=self.store.list_campaign_tasks(campaign_id)
+    queue=CampaignQueueService(self.ops_store,max_concurrency=3)
+    # Re-arm a single permitted retry.
+    for task in tasks:
+        top=self.ops_store.get_task_operation(task['task_id'])
+        if top and top['status']=='RETRY_WAIT':
+            self.store.update_campaign_task_status(task['task_id'],'READY')
+            queue.enqueue(task['task_id'])
+        elif task.get('status')=='READY' and top and top['status'] in {'PLANNED','QUEUED','REVISING'}:
+            queue.enqueue(task['task_id'])
+    service=CampaignAgentExecutionService(self.store,self.ops_store,self.agent_executor)
+    executed=0; results=[]
+    while executed < min(int(max_tasks),3):
+        claim=queue.claim_next('PHASE4A-WORKER')
+        if claim is None: break
+        task=self.store.get_campaign_task(claim['task_id'])
+        self.store.update_campaign_task_status(task['task_id'],'IN_PROGRESS')
+        self.ops_store.update_task_operation(task['task_id'],status='RUNNING')
+        self.ops_store.append_audit_event(campaign_id,'TASK_CLAIMED','SYSTEM','ORCHESTRATOR',{'queue_id':claim['queue_id']},task_id=task['task_id'])
+        try:
+            outcome=service.execute(campaign_id,task)
+        except Exception as exc:
+            failed=queue.fail(claim['queue_id'],'AGENT_EXECUTION_FAILED')
+            if failed['status']=='RETRY_WAIT':
+                self.store.update_campaign_task_status(task['task_id'],'READY',output={'workflow_reason':'AGENT_EXECUTION_RETRY_WAIT','error':str(exc)})
+                self.ops_store.append_audit_event(campaign_id,'TASK_RETRIED','SYSTEM','ORCHESTRATOR',{'retry_count':1},task_id=task['task_id'])
+            else:
+                self.store.update_campaign_task_status(task['task_id'],'BLOCKED',output={'workflow_reason':'AGENT_EXECUTION_FAILED','error':str(exc)})
+                self.ops_store.update_campaign_operation_status(campaign_id,'ESCALATED')
+                self.ops_store.add_escalation(campaign_id,'AGENT_RETRY_EXHAUSTED','EXECUTION_FAILURE_REVIEW',task_id=task['task_id'])
+            results.append({'task_id':task['task_id'],'ok':False,'error':str(exc)})
+            executed += 1
+            # Retry is deliberately deferred to a later orchestrator tick.
+            # This preserves asynchronous retry semantics and prevents a
+            # transient failure from consuming the entire worker batch.
+            break
+        self.store.update_campaign_task_status(task['task_id'],'DONE',output={'agent_id':task.get('assigned_agent_id'),'structured_result':outcome['result'],'result_ref':outcome['result_ref']})
+        queue.complete(claim['queue_id'],outcome['result_ref'])
+        self.ops_store.append_audit_event(campaign_id,'TASK_COMPLETED','AGENT',task.get('assigned_agent_id',''),{'result_ref':outcome['result_ref']},task_id=task['task_id'])
+        results.append({'task_id':task['task_id'],'ok':True,'result':outcome['result']})
+        executed += 1
+        self.refresh_campaign(campaign_id)
+    return {'executed':executed,'results':results,'snapshot':self.get_snapshot(campaign_id)}
+
+CampaignWorkflowOrchestrator.start_phase4a = _phase4a_start
+CampaignWorkflowOrchestrator.run_phase4a_available = _phase4a_run_available
+
+def _phase4a_pause(self,campaign_id,actor_id):
+    if str(actor_id).upper()!='CEO': raise ValueError('CAMPAIGN_CONTROL_CEO_REQUIRED')
+    op=self.ops_store.get_campaign_operation(campaign_id)
+    if op is None or op.get('status') not in {'RUNNING','PLANNED'}: raise ValueError('CAMPAIGN_PAUSE_INVALID_STATE')
+    with self.ops_store._connect() as conn:
+        conn.execute("UPDATE marketing_campaign_operations SET status='PAUSED',paused_at=?,updated_at=? WHERE campaign_id=?",(self.ops_store._now(),self.ops_store._now(),campaign_id)); conn.commit()
+    self.store.update_campaign_status(campaign_id,'PAUSED')
+    self.ops_store.append_audit_event(campaign_id,'CAMPAIGN_PAUSED','CEO',actor_id,{})
+    return self.ops_store.get_campaign_operation(campaign_id)
+
+def _phase4a_resume(self,campaign_id,actor_id):
+    if str(actor_id).upper()!='CEO': raise ValueError('CAMPAIGN_CONTROL_CEO_REQUIRED')
+    op=self.ops_store.get_campaign_operation(campaign_id)
+    if op is None or op.get('status')!='PAUSED': raise ValueError('CAMPAIGN_RESUME_INVALID_STATE')
+    with self.ops_store._connect() as conn:
+        conn.execute("UPDATE marketing_campaign_operations SET status='RUNNING',paused_at=NULL,updated_at=? WHERE campaign_id=?",(self.ops_store._now(),campaign_id)); conn.commit()
+    self.store.update_campaign_status(campaign_id,'ACTIVE')
+    self.ops_store.append_audit_event(campaign_id,'CAMPAIGN_RESUMED','CEO',actor_id,{})
+    return self.ops_store.get_campaign_operation(campaign_id)
+
+def _phase4a_cancel(self,campaign_id,actor_id):
+    if str(actor_id).upper()!='CEO': raise ValueError('CAMPAIGN_CONTROL_CEO_REQUIRED')
+    self.ops_store.update_campaign_operation_status(campaign_id,'CANCELLED')
+    self.store.update_campaign_status(campaign_id,'CANCELLED')
+    for task in self.store.list_campaign_tasks(campaign_id):
+        if task.get('status') not in {'DONE','CANCELLED'}:
+            self.store.update_campaign_task_status(task['task_id'],'CANCELLED')
+            top=self.ops_store.get_task_operation(task['task_id'])
+            if top: self.ops_store.update_task_operation(task['task_id'],status='CANCELLED')
+    self.ops_store.append_audit_event(campaign_id,'CAMPAIGN_CANCELLED','CEO',actor_id,{})
+    return self.ops_store.get_campaign_operation(campaign_id)
+
+CampaignWorkflowOrchestrator.pause_phase4a=_phase4a_pause
+CampaignWorkflowOrchestrator.resume_phase4a=_phase4a_resume
+CampaignWorkflowOrchestrator.cancel_phase4a=_phase4a_cancel

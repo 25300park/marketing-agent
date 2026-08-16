@@ -1,0 +1,29 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+
+class CampaignSummaryService:
+    def __init__(self,base_store,ops_store): self.base_store=base_store; self.ops_store=ops_store
+    def generate(self,campaign_id,final_status):
+        if str(final_status) not in {'COMPLETED','CANCELLED','FAILED'}: raise ValueError('CAMPAIGN_SUMMARY_TERMINAL_STATUS_REQUIRED')
+        campaign=self.base_store.get_campaign(campaign_id)
+        tasks=self.base_store.list_campaign_tasks(campaign_id)
+        approvals=self.ops_store.list_approvals(campaign_id)
+        audits=self.ops_store.list_audit_events(campaign_id)
+        escalations=self.ops_store.list_escalations(campaign_id)
+        receipts=self.ops_store.list_mock_receipts(campaign_id)
+        ops=self.ops_store.get_campaign_operation(campaign_id)
+        summary={
+            'campaign_id':campaign_id,'objective':campaign.get('objective',''),'final_status':str(final_status),
+            'participating_agents':sorted({str(t.get('assigned_agent_id','')).zfill(2) for t in tasks if t.get('assigned_agent_id')}),
+            'task_statuses':{t['task_id']:t['status'] for t in tasks},
+            'revision_count':int(ops.get('revision_count',0)),'retry_count':sum(int((self.ops_store.get_task_operation(t['task_id']) or {}).get('retry_count',0)) for t in tasks),
+            'approval_count':len(approvals),'escalation_count':len(escalations),'mock_publish_results':receipts,
+            'audit_event_count':len(audits),'performance_interpretation':None,'next_campaign_recommendation':None,
+        }
+        saved=self.ops_store.add_summary(campaign_id,final_status,summary)
+        self.ops_store.update_campaign_operation_status(campaign_id,final_status)
+        try: self.base_store.update_campaign_status(campaign_id,final_status)
+        except ValueError:
+            if final_status=='FAILED': pass
+        self.ops_store.append_audit_event(campaign_id,'SUMMARY_CREATED','SYSTEM','ORCHESTRATOR',{'summary_id':saved['summary_id'],'final_status':final_status})
+        return saved
