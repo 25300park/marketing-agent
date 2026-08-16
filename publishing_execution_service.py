@@ -18,6 +18,11 @@ from instagram_mock_publisher_adapter import (
 from telegram_mock_publisher_adapter import (
     TelegramMockPublisherAdapter,
 )
+from wordpress_real_adapter import WordPressRealAdapter, wordpress_urllib_sender
+from credential_resolver import CredentialResolver
+from runtime_secret_provider import EnvSecretProvider
+from live_http_transport import LiveHttpTransport
+from live_publishing_safety_service import LivePublishingSafetyService
 from publishing_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     EXECUTION_MODE_LIVE,
@@ -70,6 +75,15 @@ class PublishingExecutionService:
                             channel
                         )
                     )
+            import os
+            registry.register(
+                WordPressRealAdapter(
+                    credential_resolver=CredentialResolver(secret_provider=EnvSecretProvider()),
+                    transport=LiveHttpTransport(sender=wordpress_urllib_sender),
+                    base_url=os.environ.get("WORDPRESS_BASE_URL", ""),
+                    safety_service=LivePublishingSafetyService(store),
+                )
+            )
         self.registry = registry
 
     def _validated_job(self, job_id):
@@ -219,6 +233,22 @@ class PublishingExecutionService:
             request
         )
 
+    def check_live_credential_health(
+        self,
+        channel,
+        *,
+        credential_ref,
+        credential_metadata,
+    ):
+        adapter = self.registry.resolve(channel, EXECUTION_MODE_LIVE)
+        checker = getattr(adapter, "health_check", None)
+        if not callable(checker):
+            raise ValueError("LIVE_CREDENTIAL_HEALTH_UNSUPPORTED")
+        validate_configuration = getattr(adapter, "validate_configuration", None)
+        if callable(validate_configuration):
+            validate_configuration()
+        return checker(credential_ref, credential_metadata)
+
     def execute(
         self,
         job_id,
@@ -244,9 +274,16 @@ class PublishingExecutionService:
             raise ValueError("NETWORK_MODE_FORBIDDEN")
 
         try:
-            raw_result = adapter.execute(
-                request
-            )
+            if request["execution_mode"] == EXECUTION_MODE_LIVE and hasattr(adapter, "execute_live"):
+                raw_result = adapter.execute_live(
+                    request,
+                    credential_ref=credential_ref,
+                    credential_metadata=credential_metadata,
+                )
+            else:
+                raw_result = adapter.execute(
+                    request
+                )
         except ValueError:
             raise
         except Exception as exc:

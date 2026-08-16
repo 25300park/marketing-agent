@@ -28,6 +28,9 @@ class LivePreflightService:
             adapter=self.execution.registry.resolve(job["channel"],"LIVE")
             caps=adapter.capabilities()
             if str(caps.get("execution_mode","")).upper()!="LIVE": raise ValueError("LIVE_ADAPTER_CONTRACT_INVALID")
+            validate_configuration = getattr(adapter, "validate_configuration", None)
+            if callable(validate_configuration):
+                validate_configuration()
             self.audit.record_audit(entity_type="PUBLISH_QUEUE",entity_id=str(queue_id),event_type="LIVE_PREFLIGHT_PASSED",actor="SYSTEM",snapshot={"job_id":job["job_id"],"channel":job["channel"],"attempt_ordinal":int(attempt_ordinal),"confirm_id":str(confirm_id),"credential":resolved["safe_context"]})
             return {"valid":True,"queue":item,"job":job,"confirm":confirm,"credential_safe_context":resolved["safe_context"],"_runtime_secret":resolved["secret"]}
         except ValueError as exc:

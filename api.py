@@ -2415,6 +2415,45 @@ def publishing_live_confirm_api():
         return json_utf8_response({"ok": False, "error": code}, 404 if code == "PUBLISH_QUEUE_NOT_FOUND" else 400)
 
 
+@app.route('/api/publishing/providers/<channel>/credential-health', methods=['POST'])
+def publishing_provider_credential_health_api(channel):
+    payload = request.json or {}
+    try:
+        from publishing_execution_service import PublishingExecutionService
+        from credential_health_service import CredentialHealthService
+        import os
+
+        channel_name = str(channel or "").strip().upper()
+        result = PublishingExecutionService(memory_store).check_live_credential_health(
+            channel_name,
+            credential_ref=payload.get("credential_ref"),
+            credential_metadata=payload.get("credential_metadata") or {},
+        )
+        if result.get("healthy") is True:
+            status = "HEALTHY"
+        elif str(result.get("failure_class", "")).upper() == "AUTH_FAILURE":
+            status = "INVALID"
+        else:
+            status = "DEGRADED"
+        safe_metadata = {
+            key: result.get(key)
+            for key in ("http_status", "provider_user_id", "failure_class", "safe_error_code")
+            if result.get(key) not in (None, "")
+        }
+        health = CredentialHealthService(
+            memory_store,
+            ttl_seconds=int(os.environ.get("CREDENTIAL_HEALTH_TTL_SECONDS", "900") or 900),
+        ).record_health(
+            payload.get("credential_ref"),
+            channel_name,
+            status,
+            safe_metadata=safe_metadata,
+        )
+        return json_utf8_response({"ok": True, "result": result, "health": health})
+    except ValueError as exc:
+        return json_utf8_response({"ok": False, "error": str(exc)}, 400)
+
+
 @app.route('/api/publishing/providers/<channel>/promotion', methods=['POST'])
 def publishing_provider_promotion_api(channel):
     payload = request.json or {}

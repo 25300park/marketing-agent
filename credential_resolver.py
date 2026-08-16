@@ -18,5 +18,21 @@ class CredentialResolver:
     def resolve(self, channel, credential_ref, credential_metadata):
         safe = self.security.validate(channel=channel, credential_ref=credential_ref, credential_metadata=credential_metadata)
         parsed = parse_credential_ref(credential_ref)
-        secret = self.secret_provider.resolve(self._secret_name(parsed))
+        try:
+            secret = self.secret_provider.resolve(self._secret_name(parsed))
+        except ValueError as exc:
+            if (str(exc) == "RUNTIME_SECRET_NOT_FOUND" and parsed["channel"] == "WORDPRESS" and
+                    str((credential_metadata or {}).get("credential_type", "")).upper() == "APP_PASSWORD_REF"):
+                secret = self.secret_provider.resolve("WORDPRESS_APPLICATION_PASSWORD")
+            else:
+                raise
         return {"secret": secret, "safe_context": {**safe, "credential_ref_redacted": redact_credential_ref(credential_ref), "secret_resolved": True, "network_used": False}}
+
+    def resolve_wordpress(self, *, credential_ref, credential_metadata):
+        resolved = self.resolve("WORDPRESS", credential_ref, credential_metadata)
+        username = self.secret_provider.resolve("WORDPRESS_USERNAME")
+        return {
+            "username": username,
+            "application_password": resolved["secret"],
+            "safe_context": dict(resolved["safe_context"]),
+        }

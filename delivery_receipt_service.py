@@ -393,7 +393,7 @@ class DeliveryReceiptService:
             "DELIVERY_RECEIPT_EXECUTED_AT_REQUIRED",
         )
         failure_class = str(result.get("failure_class", "") or "").strip().upper()
-        if failure_class and failure_class not in {"AUTH_FAILURE", "RATE_LIMITED", "PROVIDER_REJECTED", "AMBIGUOUS_NETWORK"}:
+        if failure_class and failure_class not in {"AUTH_FAILURE", "RATE_LIMITED", "PROVIDER_REJECTED", "PROVIDER_FAILURE", "AMBIGUOUS_NETWORK"}:
             raise ValueError("DELIVERY_RECEIPT_FAILURE_CLASS_INVALID")
         provider_request_id = str(result.get("provider_request_id", "") or "").strip()
         provider_http_status = result.get("provider_http_status")
