@@ -37,7 +37,13 @@ def _loop():
     )
     while not _STOP.is_set():
         try:
-            _LAST_RESULT = runtime.tick()
+            operation_result = runtime.tick()
+            intelligence_result = runtime.intelligence_tick()
+            _LAST_RESULT = {
+                'ok': bool(operation_result.get('ok')) and bool(intelligence_result.get('ok')),
+                'phase4b_operation': operation_result,
+                'phase5_1_intelligence': intelligence_result,
+            }
         except Exception as exc:
             _LAST_RESULT = {'ok': False, 'error': type(exc).__name__}
         _STOP.wait(_interval_seconds())

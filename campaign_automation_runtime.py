@@ -115,3 +115,44 @@ class CampaignAutomationRuntime:
             'completed_campaigns': completed_campaigns,
             'external_delivery': 'NO_EXTERNAL_DELIVERY',
         }
+    def intelligence_tick(self):
+        """Build Phase 5-1 simulated intelligence for newly completed campaigns.
+
+        This is analysis-only and never mutates Phase 4 campaign authority.
+        FAILED intelligence is not auto-retried; explicit reaggregation/simulation
+        remains available through the Phase 5-1 service/API.
+        """
+        from marketing_metric_store import MarketingMetricStore
+        from marketing_intelligence_service import MarketingIntelligenceService
+        metric_store = MarketingMetricStore(self.base_store)
+        service = MarketingIntelligenceService(
+            self.base_store, metric_store, self.ops_store
+        )
+        with self.ops_store._connect() as conn:
+            rows = conn.execute(
+                "SELECT DISTINCT o.campaign_id FROM marketing_campaign_operations o "
+                "JOIN marketing_campaign_channel_plans p ON p.campaign_id=o.campaign_id "
+                "WHERE o.status='COMPLETED' AND p.approved_snapshot=1 ORDER BY o.created_at"
+            ).fetchall()
+        processed=[]
+        skipped=[]
+        failed=[]
+        for row in rows:
+            campaign_id=row['campaign_id']
+            state=metric_store.get_state(campaign_id).get('state','NOT_READY')
+            if state in {'AVAILABLE','FAILED'}:
+                skipped.append(campaign_id)
+                continue
+            try:
+                service.simulate_and_build(campaign_id)
+                processed.append(campaign_id)
+            except Exception as exc:
+                failed.append({'campaign_id':campaign_id,'error':type(exc).__name__})
+        return {
+            'ok': not failed,
+            'processed_campaigns': processed,
+            'skipped_campaigns': skipped,
+            'failed_campaigns': failed,
+            'performance_mode': 'SIMULATED',
+            'external_delivery': 'NO_EXTERNAL_DELIVERY',
+        }

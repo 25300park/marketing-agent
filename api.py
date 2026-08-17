@@ -4058,3 +4058,55 @@ def phase4b_action_required_api():
         try: items.extend(dash.phase4b_action_required(r['campaign_id']))
         except ValueError: pass
     return json_utf8_response({'ok':True,'items':items})
+
+# Phase 5-1 Marketing Intelligence Foundation
+
+def _phase5_1_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from marketing_intelligence_service import MarketingIntelligenceService
+    ops=CampaignOperationsStore(memory_store)
+    metrics=MarketingMetricStore(memory_store)
+    return MarketingIntelligenceService(memory_store,metrics,ops)
+
+@app.route('/api/marketing-intelligence/metrics', methods=['GET'])
+def phase5_1_metrics_overview_api():
+    return json_utf8_response({'ok':True,'intelligence':_phase5_1_service().list_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/metrics', methods=['GET'])
+def phase5_1_campaign_metrics_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'metrics':_phase5_1_service().get_campaign_metrics(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/kpis', methods=['GET'])
+def phase5_1_campaign_kpis_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'kpis':_phase5_1_service().get_campaign_kpis(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/channels/<channel>/metrics', methods=['GET'])
+def phase5_1_channel_metrics_api(channel):
+    try:
+        from campaign_contracts import validate_channel
+        channel=validate_channel(channel)
+        return json_utf8_response({'ok':True,'metrics':_phase5_1_service().get_channel_metrics(channel)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/simulations', methods=['GET'])
+def phase5_1_simulations_api():
+    return json_utf8_response({'ok':True,'simulations':_phase5_1_service().list_simulation_runs(request.args.get('campaign_id'))})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/simulate', methods=['POST'])
+def phase5_1_simulate_api(campaign_id):
+    try:
+        payload=request.get_json(silent=True) or {}
+        return json_utf8_response({'ok':True,'result':_phase5_1_service().simulate_and_build(campaign_id,seed_hint=str(payload.get('seed_hint','')))})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/reaggregate', methods=['POST'])
+def phase5_1_reaggregate_api(campaign_id):
+    try: return json_utf8_response({'ok':True,'result':_phase5_1_service().reaggregate(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)

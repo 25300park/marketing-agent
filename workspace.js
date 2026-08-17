@@ -65,3 +65,19 @@ async function loadPhase4bCampaignActions(campaignId) {
   const response = await fetch(`/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/actions`);
   return response.json();
 }
+
+// Phase 5-1 Marketing Intelligence: read-only/simulation UI. No live delivery.
+async function loadMarketingIntelligenceOverview() {
+  const target = document.getElementById('intelligence-overview');
+  if (!target) return;
+  try {
+    const response = await fetch('/api/marketing-intelligence/metrics');
+    const data = await response.json();
+    const item = data.intelligence || {};
+    target.textContent = `Campaigns: ${item.campaigns_with_metrics || 0} | Metric events: ${item.metric_events || 0} | SIMULATED`;
+  } catch (error) {
+    target.textContent = 'Marketing Intelligence unavailable';
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMarketingIntelligenceOverview);
+else loadMarketingIntelligenceOverview();
