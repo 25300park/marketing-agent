@@ -156,3 +156,22 @@ class CampaignAutomationRuntime:
             'performance_mode': 'SIMULATED',
             'external_delivery': 'NO_EXTERNAL_DELIVERY',
         }
+
+
+    def performance_tick(self):
+        """Build Phase 5-2 analysis for Phase 5-1 AVAILABLE campaigns only."""
+        from marketing_metric_store import MarketingMetricStore
+        from campaign_performance_store import CampaignPerformanceStore
+        from campaign_performance_service import CampaignPerformanceService
+        metrics=MarketingMetricStore(self.base_store)
+        performance=CampaignPerformanceStore(self.base_store)
+        service=CampaignPerformanceService(self.base_store,metrics,performance,self.ops_store)
+        with metrics._connect() as conn:
+            rows=conn.execute("SELECT campaign_id FROM marketing_intelligence_state WHERE state='AVAILABLE' ORDER BY updated_at,campaign_id").fetchall()
+        processed=[]; skipped=[]; failed=[]
+        for row in rows:
+            campaign_id=row['campaign_id']; state=performance.get_state(campaign_id).get('state','NOT_READY')
+            if state in {'AVAILABLE','FAILED'}: skipped.append(campaign_id); continue
+            try: service.analyze_campaign(campaign_id); processed.append(campaign_id)
+            except Exception as exc: failed.append({'campaign_id':campaign_id,'error':type(exc).__name__})
+        return {'ok':not failed,'processed_campaigns':processed,'skipped_campaigns':skipped,'failed_campaigns':failed,'performance_mode':'SIMULATED','external_delivery':'NO_EXTERNAL_DELIVERY'}

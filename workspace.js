@@ -81,3 +81,18 @@ async function loadMarketingIntelligenceOverview() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMarketingIntelligenceOverview);
 else loadMarketingIntelligenceOverview();
+
+// Phase 5-2 Campaign Performance Analytics — analysis only.
+async function loadCampaignPerformanceOverview() {
+  const target = document.getElementById('performance-overview');
+  if (!target) return;
+  try {
+    const response = await fetch('/api/marketing-intelligence/performance/overview');
+    const data = await response.json();
+    const item = data.performance || {};
+    const counts = item.classification_counts || {};
+    target.textContent = `Analyzed: ${item.total_analyzed_campaigns || 0} | EXCEEDING ${counts.EXCEEDING || 0} | ON_TRACK ${counts.ON_TRACK || 0} | WATCH ${counts.WATCH || 0} | UNDERPERFORMING ${counts.UNDERPERFORMING || 0} | SIMULATED`;
+  } catch (error) { target.textContent = 'Campaign Performance unavailable'; }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadCampaignPerformanceOverview);
+else loadCampaignPerformanceOverview();

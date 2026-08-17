@@ -4110,3 +4110,50 @@ def phase5_1_simulate_api(campaign_id):
 def phase5_1_reaggregate_api(campaign_id):
     try: return json_utf8_response({'ok':True,'result':_phase5_1_service().reaggregate(campaign_id)})
     except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-2 Campaign Performance Analytics
+
+def _phase5_2_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from campaign_performance_service import CampaignPerformanceService
+    ops=CampaignOperationsStore(memory_store)
+    metrics=MarketingMetricStore(memory_store)
+    performance=CampaignPerformanceStore(memory_store)
+    return CampaignPerformanceService(memory_store,metrics,performance,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/performance', methods=['GET'])
+def phase5_2_campaign_performance_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'performance':_phase5_2_service().get_campaign_performance(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/trend', methods=['GET'])
+def phase5_2_campaign_trend_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'trend':_phase5_2_service().get_campaign_trend(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/comparison', methods=['GET'])
+def phase5_2_campaign_comparison_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'comparison':_phase5_2_service().get_campaign_comparison(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/performance/overview', methods=['GET'])
+def phase5_2_performance_overview_api():
+    return json_utf8_response({'ok':True,'performance':_phase5_2_service().get_performance_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/analyze', methods=['POST'])
+def phase5_2_analyze_api(campaign_id):
+    try: return json_utf8_response({'ok':True,'performance':_phase5_2_service().analyze_campaign(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/reanalyze', methods=['POST'])
+def phase5_2_reanalyze_api(campaign_id):
+    try: return json_utf8_response({'ok':True,'performance':_phase5_2_service().reanalyze_campaign(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
