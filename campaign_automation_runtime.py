@@ -175,3 +175,31 @@ class CampaignAutomationRuntime:
             try: service.analyze_campaign(campaign_id); processed.append(campaign_id)
             except Exception as exc: failed.append({'campaign_id':campaign_id,'error':type(exc).__name__})
         return {'ok':not failed,'processed_campaigns':processed,'skipped_campaigns':skipped,'failed_campaigns':failed,'performance_mode':'SIMULATED','external_delivery':'NO_EXTERNAL_DELIVERY'}
+
+
+    def channel_intelligence_tick(self):
+        """Build Phase 5-3 Channel Intelligence for Phase 5-2 AVAILABLE campaigns."""
+        from marketing_metric_store import MarketingMetricStore
+        from campaign_performance_store import CampaignPerformanceStore
+        from channel_intelligence_store import ChannelIntelligenceStore
+        from channel_intelligence_service import ChannelIntelligenceService, derive_channel_aggregate_state
+        metrics=MarketingMetricStore(self.base_store)
+        performance=CampaignPerformanceStore(self.base_store)
+        channels=ChannelIntelligenceStore(self.base_store)
+        service=ChannelIntelligenceService(self.base_store,metrics,performance,channels,self.ops_store)
+        with performance._connect() as conn:
+            rows=conn.execute("SELECT campaign_id FROM campaign_performance_state WHERE state='AVAILABLE' ORDER BY updated_at,campaign_id").fetchall()
+        processed=[]; skipped=[]; failed=[]; partial=[]
+        for row in rows:
+            campaign_id=row['campaign_id']
+            existing=derive_channel_aggregate_state(channels.list_channel_states(campaign_id))
+            if existing in {'AVAILABLE','PARTIAL','FAILED'}:
+                skipped.append(campaign_id); continue
+            try:
+                result=service.analyze_campaign_channels(campaign_id)
+                if result.get('state')=='PARTIAL': partial.append(campaign_id)
+                elif result.get('state')=='FAILED': failed.append({'campaign_id':campaign_id,'error':'CHANNEL_ANALYSIS_FAILED'})
+                else: processed.append(campaign_id)
+            except Exception as exc:
+                failed.append({'campaign_id':campaign_id,'error':type(exc).__name__})
+        return {'ok':not failed,'processed_campaigns':processed,'partial_campaigns':partial,'skipped_campaigns':skipped,'failed_campaigns':failed,'performance_mode':'SIMULATED','external_delivery':'NO_EXTERNAL_DELIVERY'}

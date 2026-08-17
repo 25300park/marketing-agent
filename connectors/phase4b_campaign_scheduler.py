@@ -40,11 +40,13 @@ def _loop():
             operation_result = runtime.tick()
             intelligence_result = runtime.intelligence_tick()
             performance_result = runtime.performance_tick()
+            channel_intelligence_result = runtime.channel_intelligence_tick()
             _LAST_RESULT = {
-                'ok': bool(operation_result.get('ok')) and bool(intelligence_result.get('ok')) and bool(performance_result.get('ok')),
+                'ok': bool(operation_result.get('ok')) and bool(intelligence_result.get('ok')) and bool(performance_result.get('ok')) and bool(channel_intelligence_result.get('ok')),
                 'phase4b_operation': operation_result,
                 'phase5_1_intelligence': intelligence_result,
                 'phase5_2_performance': performance_result,
+                'phase5_3_channels': channel_intelligence_result,
             }
         except Exception as exc:
             _LAST_RESULT = {'ok': False, 'error': type(exc).__name__}

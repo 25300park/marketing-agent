@@ -96,3 +96,14 @@ async function loadCampaignPerformanceOverview() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadCampaignPerformanceOverview);
 else loadCampaignPerformanceOverview();
+
+
+// Phase 5-3 Channel Intelligence — analysis only, no optimization authority.
+async function loadChannelIntelligenceOverview() {
+  const body = document.getElementById('channel-intelligence-matrix-body');
+  if (!body) return;
+  const channels = ['WORDPRESS','FACEBOOK','INSTAGRAM','TELEGRAM','YOUTUBE','TIKTOK'];
+  body.innerHTML = channels.map((channel) => `<tr><td>${channel}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>SIMULATED INTERNAL CHANNEL BASELINE</td><td>—</td></tr>`).join('');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadChannelIntelligenceOverview);
+else loadChannelIntelligenceOverview();
