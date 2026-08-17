@@ -51,3 +51,17 @@ async function loadPhase4aActions() {
   const response = await fetch('/api/phase4a/action-required');
   return response.json();
 }
+
+// Phase 4-B CEO operations helpers. All channel delivery remains MOCK/SIMULATED/NO_EXTERNAL_DELIVERY.
+async function loadPhase4bTemplates() {
+  const response = await fetch('/api/phase4b/templates');
+  return response.json();
+}
+async function loadPhase4bActions() {
+  const response = await fetch('/api/phase4b/action-required');
+  return response.json();
+}
+async function loadPhase4bCampaignActions(campaignId) {
+  const response = await fetch(`/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/actions`);
+  return response.json();
+}

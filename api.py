@@ -3769,3 +3769,292 @@ def phase4a_control_api(campaign_id, action):
         return json_utf8_response({'ok':True,'operation':row})
     except ValueError as exc:
         return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# =========================================================
+# Phase 4-B Automated Campaign Operation API
+# MOCK / SIMULATED / NO_EXTERNAL_DELIVERY
+# =========================================================
+def _phase4b_services():
+    from campaign_template_service import CampaignTemplateService
+    from campaign_template_selector import CampaignTemplateSelector
+    ops, brief, approvals, orch, dash = _phase4a_services()
+    dash.ops_store = ops
+    templates = CampaignTemplateService(ops)
+    selector = CampaignTemplateSelector(ops)
+    return ops, brief, approvals, orch, dash, templates, selector
+
+
+def _phase4b_cmo_structurer(instruction):
+    prompt = (
+        "Return JSON only with keys title, objective, target_audience, region, product, key_message, channels, "
+        "channel_plans, recommended_agent_ids, priority, duration_days. channel_plans must map each "
+        "channel to {frequency:{per_week:int}, windows:[[HH:MM,HH:MM]]}. Supported channels are "
+        "WORDPRESS, FACEBOOK, INSTAGRAM, TELEGRAM, YOUTUBE, TIKTOK. All publishing is MOCK/SIMULATED/NO_EXTERNAL_DELIVERY.\n"
+        f"CEO instruction: {instruction}"
+    )
+    raw = bridge.chat_with_agent('01', prompt)
+    if isinstance(raw, dict): return raw
+    text = str(raw or '').strip()
+    if text.startswith('```'):
+        text = text.strip('`')
+        if text.lower().startswith('json'): text = text[4:].strip()
+    try: data = json.loads(text)
+    except Exception as exc: raise ValueError('CMO_BRIEF_JSON_REQUIRED') from exc
+    if not isinstance(data, dict): raise ValueError('CMO_BRIEF_OUTPUT_INVALID')
+    return data
+
+
+@app.route('/api/phase4b/templates', methods=['GET'])
+def phase4b_templates_api():
+    _, _, _, _, _, templates, _ = _phase4b_services()
+    templates.seed_default_templates()
+    return json_utf8_response({'ok': True, 'templates': templates.list_templates(request.args.get('status'))})
+
+
+@app.route('/api/phase4b/templates/<template_id>/<action>', methods=['POST'])
+def phase4b_template_action_api(template_id, action):
+    try:
+        _, _, _, _, _, templates, _ = _phase4b_services()
+        payload=request.get_json(silent=True) or {}; note=str(payload.get('note',''))
+        if action=='activate': row=templates.activate(template_id,actor_id='CEO',note=note)
+        elif action=='inactivate': row=templates.inactivate(template_id,actor_id='CEO',note=note)
+        else: raise ValueError('PHASE4B_TEMPLATE_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'template':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+
+@app.route('/api/phase4b/templates/<template_id>/versions', methods=['POST'])
+def phase4b_template_version_api(template_id):
+    try:
+        ops, templates, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        changes=payload.get('changes') or {}
+        row=templates.update_marketing_defaults(template_id,changes=changes,actor_id='CEO')
+        return json_utf8_response({'ok':True,'template_version':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/phase4b/campaigns', methods=['POST'])
+def phase4b_create_campaign_api():
+    try:
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        payload=request.get_json(silent=True) or {}; instruction=str(payload.get('instruction','')).strip()
+        ops, brief, _, _, _, templates, selector = _phase4b_services(); templates.seed_default_templates()
+        recommendation=selector.recommend(ceo_goal=instruction)
+        if recommendation.get('status')!='RECOMMENDED':
+            return json_utf8_response({'ok':False,'error':'TEMPLATE_REQUIRED','recommendation':recommendation},409)
+        structured=_phase4b_cmo_structurer(instruction)
+        tz=ZoneInfo('Asia/Manila'); start_at=datetime.now(tz).replace(microsecond=0); days=max(1,int(structured.get('duration_days') or 14)); due_at=start_at+timedelta(days=days)
+        audience=structured.get('target_audience',{})
+        signature={
+            'goal':str(structured.get('objective') or ''),
+            'region':str(structured.get('region') or ''),
+            'audience':json.dumps(audience,ensure_ascii=False,sort_keys=True) if isinstance(audience,(dict,list)) else str(audience),
+            'product':str(structured.get('product') or ''),
+            'start':start_at.date().isoformat(),
+            'end':due_at.date().isoformat(),
+        }
+        duplicate=brief.phase4b_duplicate_check(signature,ops_store=ops)
+        if duplicate.get('kind')=='EXACT':
+            return json_utf8_response({'ok':False,'error':'CAMPAIGN_EXACT_DUPLICATE','duplicate':duplicate},409)
+        result=brief.create_from_ceo_instruction(instruction,lambda _x:structured,ops_store=ops)
+        cid=result['campaign']['campaign_id']
+        ops.set_campaign_template_pin(cid,recommendation['template_id'],recommendation['template_version_id'])
+        ops.register_campaign_signature(cid,duplicate.get('idempotency_key') or brief.phase4b_idempotency_key(signature),signature)
+        proposed=structured.get('channel_plans') or {}
+        for ch in structured.get('channels',[]):
+            ch=str(ch).upper(); cfg=proposed.get(ch) or proposed.get(ch.lower()) or {}
+            ops.upsert_channel_plan(cid,ch,cfg.get('frequency') or {'per_week':1},cfg.get('windows') or [['09:00','18:00']],approved_snapshot=False)
+        with memory_store._connect() as conn:
+            conn.execute('UPDATE marketing_campaigns SET start_at=?,due_at=?,updated_at=? WHERE campaign_id=?',(start_at.isoformat(),due_at.isoformat(),memory_store._now(),cid)); conn.commit()
+        similar_confirmation=None
+        if duplicate.get('kind')=='SIMILAR':
+            similar_confirmation=ops.create_similarity_confirmation(cid,duplicate['campaign_id'],duplicate['score'])
+            ops.add_escalation(cid,'SIMILAR_ACTIVE_CAMPAIGN','SIMILAR_CAMPAIGN_CONFIRMATION',recommended_action='CEO confirm intentional duplicate-like campaign')
+        status_code=202 if similar_confirmation else 200
+        return json_utf8_response({'ok':True,**result,'template_recommendation':recommendation,'channel_plans':ops.list_channel_plans(cid),'similar_campaign_confirmation':similar_confirmation},status_code)
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/brief-approve', methods=['POST'])
+def phase4b_approve_brief_api(campaign_id):
+    try:
+        from campaign_schedule_service import CampaignScheduleService
+        ops, _, approvals, orch, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        pending=ops.get_pending_similarity_confirmation(campaign_id)
+        if pending: raise ValueError('SIMILAR_CAMPAIGN_CONFIRMATION_REQUIRED')
+        approval=approvals.approve_brief(campaign_id,'CEO',str(payload.get('note','')))
+        plans=ops.list_channel_plans(campaign_id)
+        for p in plans: ops.upsert_channel_plan(campaign_id,p['channel'],p['frequency'],p['windows'],approved_snapshot=True)
+        brief=memory_store.get_latest_campaign_brief(campaign_id,status='READY')
+        tasks=orch.plan_phase4b_content_tasks(campaign_id,brief)
+        campaign=memory_store.get_campaign(campaign_id); schedules=CampaignScheduleService().build_schedule(campaign=campaign,channel_plans=ops.list_channel_plans(campaign_id))
+        for s in schedules: ops.insert_schedule(campaign_id,s['channel'],None,s['scheduled_at'],s['window'])
+        return json_utf8_response({'ok':True,'approval':approval,'tasks':tasks,'schedules':ops.list_schedules(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/similar-confirmation/<int:confirmation_id>/<action>', methods=['POST'])
+def phase4b_similar_confirmation_api(campaign_id,confirmation_id,action):
+    try:
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        decision={'confirm':'APPROVED','reject':'REJECTED'}.get(action)
+        if decision is None: raise ValueError('SIMILAR_CAMPAIGN_CONFIRMATION_ACTION_INVALID')
+        current=ops.get_similarity_confirmation(confirmation_id)
+        if not current or current['campaign_id']!=campaign_id: raise ValueError('SIMILAR_CAMPAIGN_CONFIRMATION_NOT_FOUND')
+        row=ops.decide_similarity_confirmation(confirmation_id,decision,'CEO',str(payload.get('note','')))
+        ops.resolve_escalations(campaign_id,'SIMILAR_CAMPAIGN_CONFIRMATION','CEO',decision)
+        if decision=='REJECTED':
+            ops.update_campaign_operation_status(campaign_id,'CANCELLED')
+            try: memory_store.update_campaign_status(campaign_id,'CANCELLED')
+            except ValueError: pass
+        return json_utf8_response({'ok':True,'confirmation':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/final-approve', methods=['POST'])
+def phase4b_final_approve_api(campaign_id):
+    try:
+        _, _, approvals, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        row=approvals.final_approve_campaign(campaign_id,'CEO',hold_channels=payload.get('hold_channels') or [],note=str(payload.get('note','')))
+        return json_utf8_response({'ok':True,'approval':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/channel/<channel>/<action>', methods=['POST'])
+def phase4b_channel_action_api(campaign_id,channel,action):
+    try:
+        ops, _, approvals, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; note=str(payload.get('note',''))
+        if action=='hold': row=ops.record_channel_approval(campaign_id,channel,'HOLD','CEO',note)
+        elif action in {'release','approve'}: row=approvals.release_channel_hold(campaign_id,channel,'CEO',approve=True,note=note)
+        else: raise ValueError('PHASE4B_CHANNEL_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'channel_approval':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/actions', methods=['GET'])
+def phase4b_campaign_actions_api(campaign_id):
+    try:
+        _, _, _, _, dash, _, _ = _phase4b_services()
+        return json_utf8_response({'ok':True,'items':dash.phase4b_action_required(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/operations', methods=['GET'])
+def phase4b_operations_api(campaign_id):
+    try:
+        _, _, _, _, dash, _, _ = _phase4b_services()
+        return json_utf8_response({'ok':True,'operations':dash.build_phase4b_snapshot(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/summary', methods=['GET','POST'])
+def phase4b_summary_api(campaign_id):
+    try:
+        from campaign_summary_service import CampaignSummaryService
+        ops, _, _, _, _, _, _ = _phase4b_services(); service=CampaignSummaryService(memory_store,ops)
+        if request.method=='POST':
+            payload=request.get_json(silent=True) or {}; summary=service.generate(campaign_id,str(payload.get('final_status') or 'COMPLETED'))
+        else: summary=ops.get_latest_summary(campaign_id)
+        return json_utf8_response({'ok':True,'summary':summary})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/control/<action>', methods=['POST'])
+def phase4b_control_api(campaign_id,action):
+    try:
+        _, _, _, orch, _, _, _ = _phase4b_services()
+        if action=='pause': row=orch.pause_phase4b(campaign_id,'CEO')
+        elif action=='resume': row=orch.resume_phase4b(campaign_id,'CEO')
+        elif action=='cancel': row=orch.cancel_phase4a(campaign_id,'CEO')
+        else: raise ValueError('PHASE4B_CONTROL_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'operation':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/priority', methods=['POST'])
+def phase4b_priority_api(campaign_id):
+    try:
+        from campaign_contracts import validate_campaign_priority
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; priority=validate_campaign_priority(payload.get('priority'))
+        with memory_store._connect() as conn:
+            cur=conn.execute('UPDATE marketing_campaigns SET priority=?,updated_at=? WHERE campaign_id=?',(priority,memory_store._now(),campaign_id));
+            conn.execute("UPDATE marketing_tasks SET priority=?,updated_at=? WHERE campaign_id=? AND status NOT IN ('DONE','CANCELLED','BLOCKED')",(priority,memory_store._now(),campaign_id)); conn.commit()
+        if cur.rowcount==0: raise ValueError('CAMPAIGN_NOT_FOUND')
+        ops.append_audit_event(campaign_id,'CAMPAIGN_PRIORITY_CHANGED','CEO','CEO',{'priority':priority})
+        return json_utf8_response({'ok':True,'campaign':memory_store.get_campaign(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/amendments', methods=['POST'])
+def phase4b_create_amendment_api(campaign_id):
+    try:
+        from campaign_amendment_service import CampaignAmendmentService
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        service=CampaignAmendmentService(memory_store,ops)
+        amendment=service.create(campaign_id=campaign_id,requested_by='CEO',changes=payload.get('changes') or {},reason=str(payload.get('reason') or ''))
+        def cmo_analyzer(changes):
+            prompt='Return JSON only describing strategic impact of this approved-campaign amendment. Changes: '+json.dumps(changes,ensure_ascii=False,sort_keys=True)
+            raw=bridge.chat_with_agent('01',prompt)
+            if isinstance(raw,dict): return raw
+            text=str(raw or '').strip()
+            if text.startswith('```'):
+                text=text.strip('`')
+                if text.lower().startswith('json'): text=text[4:].strip()
+            try: result=json.loads(text)
+            except Exception as exc: raise ValueError('AMENDMENT_CMO_IMPACT_JSON_REQUIRED') from exc
+            if not isinstance(result,dict): raise ValueError('AMENDMENT_CMO_IMPACT_INVALID')
+            return result
+        strategic=service.analyze_strategic_impact(amendment['amendment_id'],analyzer=cmo_analyzer)
+        execution=service.analyze_execution_impact(amendment['amendment_id'])
+        ops.add_escalation(campaign_id,'AMENDMENT_REQUIRES_CEO_APPROVAL','AMENDMENT_APPROVAL_REQUIRED',recommended_action='Review strategic and execution impact')
+        return json_utf8_response({'ok':True,'amendment':amendment,'strategic_impact':strategic,'execution_impact':execution})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/amendments/<int:amendment_id>/<action>', methods=['POST'])
+def phase4b_amendment_decision_api(campaign_id,amendment_id,action):
+    try:
+        from campaign_amendment_service import CampaignAmendmentService
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; service=CampaignAmendmentService(memory_store,ops)
+        current=ops.get_amendment(amendment_id)
+        if not current or current['campaign_id']!=campaign_id: raise ValueError('AMENDMENT_NOT_FOUND')
+        if action=='approve': row=service.approve_and_apply(amendment_id,approver_id='CEO',note=str(payload.get('note','')))
+        elif action=='reject': row=service.reject(amendment_id,approver_id='CEO',note=str(payload.get('note','')))
+        else: raise ValueError('PHASE4B_AMENDMENT_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'result':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/deadline-extension', methods=['POST'])
+def phase4b_deadline_proposal_api(campaign_id):
+    try:
+        from campaign_deadline_service import CampaignDeadlineService
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        row=CampaignDeadlineService(memory_store,ops).create_proposal(campaign_id,proposed_end_at=payload.get('proposed_end_at'),reason=payload.get('reason') or {})
+        return json_utf8_response({'ok':True,'extension':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/deadline-extension/<int:extension_id>/<action>', methods=['POST'])
+def phase4b_deadline_decision_api(campaign_id,extension_id,action):
+    try:
+        from campaign_deadline_service import CampaignDeadlineService
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; service=CampaignDeadlineService(memory_store,ops)
+        current=ops.get_deadline_extension(extension_id)
+        if not current or current['campaign_id']!=campaign_id: raise ValueError('DEADLINE_EXTENSION_NOT_FOUND')
+        if action=='approve': row=service.approve_extension(extension_id,approver_id='CEO',note=str(payload.get('note','')))
+        elif action=='reject': row=service.reject_extension(extension_id,approver_id='CEO',note=str(payload.get('note','')))
+        else: raise ValueError('PHASE4B_DEADLINE_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'extension':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/action-required', methods=['GET'])
+def phase4b_action_required_api():
+    ops, _, _, _, dash, _, _ = _phase4b_services(); items=[]
+    with ops._connect() as conn: rows=conn.execute("SELECT campaign_id FROM marketing_campaign_operations WHERE status NOT IN ('COMPLETED','CANCELLED','FAILED') ORDER BY created_at").fetchall()
+    for r in rows:
+        try: items.extend(dash.phase4b_action_required(r['campaign_id']))
+        except ValueError: pass
+    return json_utf8_response({'ok':True,'items':items})

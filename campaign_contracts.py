@@ -74,3 +74,33 @@ def calculate_campaign_progress(stage_progress):
         value = max(0.0, min(1.0, value))
         total += weight * value
     return round(total, 2)
+
+# Phase 4-B automated campaign contracts --------------------------------------
+PHASE4B_CHANNELS = ('WORDPRESS', 'FACEBOOK', 'INSTAGRAM', 'TELEGRAM', 'YOUTUBE', 'TIKTOK')
+CAMPAIGN_PRIORITIES = ('HIGH', 'NORMAL', 'LOW')
+CHANNEL_STATES = (
+    'PLANNED', 'CONTENT_READY', 'QA_PASS', 'WAITING_APPROVAL',
+    'WAITING_CHANNEL_APPROVAL', 'APPROVED', 'HOLD', 'MOCK_PUBLISHED',
+    'BLOCKED', 'CANCELLED', 'SUPERSEDED',
+)
+
+
+def validate_campaign_priority(value):
+    normalized = str(value or '').strip().upper()
+    if normalized not in CAMPAIGN_PRIORITIES:
+        raise ValueError('CAMPAIGN_PRIORITY_INVALID')
+    return normalized
+
+
+def validate_channel(value):
+    normalized = str(value or '').strip().upper()
+    if normalized not in PHASE4B_CHANNELS:
+        raise ValueError('CAMPAIGN_CHANNEL_INVALID')
+    return normalized
+
+
+def validate_channel_state(value):
+    normalized = str(value or '').strip().upper()
+    if normalized not in CHANNEL_STATES:
+        raise ValueError('CAMPAIGN_CHANNEL_STATE_INVALID')
+    return normalized

@@ -1,0 +1,78 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+import os
+import threading
+import time
+
+_LOCK = threading.RLock()
+_STOP = threading.Event()
+_THREAD = None
+_LAST_RESULT = None
+
+
+def _interval_seconds():
+    raw = str(os.getenv('PHASE4B_AUTOMATION_INTERVAL_SECONDS', '60')).strip()
+    try:
+        value = int(raw)
+    except ValueError:
+        value = 60
+    return max(5, min(value, 3600))
+
+
+def _enabled():
+    raw = str(os.getenv('PHASE4B_AUTOMATION_ENABLED', '1')).strip().lower()
+    return raw not in {'0','false','no','off'}
+
+
+def _loop():
+    global _LAST_RESULT
+    from memory_store import memory_store
+    from campaign_operations_store import CampaignOperationsStore
+    from campaign_automation_runtime import CampaignAutomationRuntime
+    from api import bridge
+    runtime = CampaignAutomationRuntime(
+        memory_store,
+        CampaignOperationsStore(memory_store),
+        agent_executor=bridge.chat_with_agent,
+    )
+    while not _STOP.is_set():
+        try:
+            _LAST_RESULT = runtime.tick()
+        except Exception as exc:
+            _LAST_RESULT = {'ok': False, 'error': type(exc).__name__}
+        _STOP.wait(_interval_seconds())
+
+
+def start_phase4b_campaign_scheduler():
+    global _THREAD
+    with _LOCK:
+        if not _enabled():
+            return {'ok': True, 'started': False, 'enabled': False}
+        if _THREAD is not None and _THREAD.is_alive():
+            return {'ok': True, 'started': False, 'already_started': True}
+        _STOP.clear()
+        _THREAD = threading.Thread(target=_loop, name='phase4b-campaign-scheduler', daemon=True)
+        _THREAD.start()
+        return {'ok': True, 'started': True, 'enabled': True, 'interval_seconds': _interval_seconds()}
+
+
+def stop_phase4b_campaign_scheduler():
+    global _THREAD
+    with _LOCK:
+        thread = _THREAD
+        if thread is None:
+            return {'ok': True, 'stopped': False, 'already_stopped': True}
+        _STOP.set()
+        thread.join(timeout=10)
+        alive = thread.is_alive()
+        if not alive:
+            _THREAD = None
+        return {'ok': not alive, 'stopped': not alive}
+
+
+def get_phase4b_campaign_scheduler_state():
+    return {
+        'enabled': _enabled(),
+        'running': bool(_THREAD is not None and _THREAD.is_alive()),
+        'last_result': _LAST_RESULT,
+    }

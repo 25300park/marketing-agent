@@ -1,0 +1,117 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+from datetime import datetime, timezone
+
+from campaign_approval_service import CampaignApprovalService
+from campaign_mock_publish_service import CampaignMockPublishService
+from campaign_queue_service import CampaignQueueService
+
+
+class CampaignAutomationRuntime:
+    """One deterministic Phase 4-B automation tick.
+
+    External channel delivery remains disabled: publishing is delegated only to
+    CampaignMockPublishService, which produces NO_EXTERNAL_DELIVERY receipts.
+    """
+
+    def __init__(self, base_store, ops_store, agent_executor=None):
+        self.base_store = base_store
+        self.ops_store = ops_store
+        self.agent_executor = agent_executor
+
+    @staticmethod
+    def _dt(value):
+        dt = datetime.fromisoformat(str(value))
+        if dt.tzinfo is None:
+            dt = dt.replace(tzinfo=timezone.utc)
+        return dt
+
+    def tick(self, now=None):
+        now = now or datetime.now(timezone.utc)
+        queue = CampaignQueueService(self.ops_store, max_concurrency=3)
+        recovered = queue.recover_expired(now=now)
+
+        executed = 0
+        if self.agent_executor is not None:
+            from campaign_workflow_orchestrator import CampaignWorkflowOrchestrator
+            orch = CampaignWorkflowOrchestrator(
+                self.base_store,
+                self.agent_executor,
+                ops_store=self.ops_store,
+            )
+            with self.ops_store._connect() as conn:
+                rows = conn.execute(
+                    "SELECT campaign_id,status FROM marketing_campaign_operations "
+                    "WHERE status IN ('PLANNED','RUNNING') ORDER BY created_at"
+                ).fetchall()
+            for row in rows:
+                campaign_id = row['campaign_id']
+                if row['status'] == 'PLANNED':
+                    try:
+                        orch.start_phase4a(campaign_id)
+                    except ValueError:
+                        continue
+                result = orch.run_phase4a_available(campaign_id, max_tasks=3)
+                executed += int(result.get('executed', 0))
+
+        approvals = CampaignApprovalService(self.ops_store)
+        publisher = CampaignMockPublishService(
+            self.base_store,
+            self.ops_store,
+            approvals,
+        )
+        mock_published = 0
+        with self.ops_store._connect() as conn:
+            schedules = conn.execute(
+                "SELECT * FROM marketing_campaign_schedules "
+                "WHERE status='SCHEDULED' ORDER BY scheduled_at,schedule_id"
+            ).fetchall()
+        for row in schedules:
+            scheduled_at = self._dt(row['scheduled_at'])
+            compare_now = now
+            if compare_now.tzinfo is None:
+                compare_now = compare_now.replace(tzinfo=timezone.utc)
+            if scheduled_at > compare_now.astimezone(scheduled_at.tzinfo):
+                continue
+            campaign_id = row['campaign_id']
+            channel = row['channel']
+            latest = self.ops_store.get_latest_channel_approval(campaign_id, channel)
+            if not latest or latest.get('decision') != 'APPROVED':
+                continue
+            if not approvals.has_current_approval(campaign_id, 'FINAL_PUBLISH_APPROVAL'):
+                continue
+            op = self.ops_store.get_campaign_operation(campaign_id)
+            if not op or op.get('status') not in {'WAITING_FINAL_APPROVAL', 'PUBLISHING'}:
+                continue
+            receipt = publisher.publish(campaign_id, channel=channel, execution_mode='NO_NETWORK')
+            with self.ops_store._connect() as conn:
+                conn.execute(
+                    "UPDATE marketing_campaign_schedules SET status='MOCK_PUBLISHED',reason=?,updated_at=? WHERE schedule_id=?",
+                    (str(receipt.get('provider_reference','')), self.ops_store._now(), row['schedule_id']),
+                )
+                conn.commit()
+            mock_published += 1
+
+        completed_campaigns=[]
+        with self.ops_store._connect() as conn:
+            campaign_rows=conn.execute("SELECT DISTINCT campaign_id FROM marketing_campaign_schedules").fetchall()
+        for cr in campaign_rows:
+            cid=cr['campaign_id']
+            op=self.ops_store.get_campaign_operation(cid)
+            if not op or op.get('status')!='PUBLISHING':
+                continue
+            schedules=self.ops_store.list_schedules(cid)
+            if schedules and all(s.get('status')=='MOCK_PUBLISHED' for s in schedules):
+                from campaign_summary_service import CampaignSummaryService
+                if self.ops_store.get_latest_summary(cid) is None:
+                    CampaignSummaryService(self.base_store,self.ops_store).generate(cid,'COMPLETED')
+                completed_campaigns.append(cid)
+
+        return {
+            'ok': True,
+            'recovered': len(recovered),
+            'agent_tasks_executed': executed,
+            'mock_published': mock_published,
+            'completed_campaigns': completed_campaigns,
+            'external_delivery': 'NO_EXTERNAL_DELIVERY',
+        }

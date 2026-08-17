@@ -38,3 +38,29 @@ class CampaignMockPublishService:
         saved=self.ops_store.add_mock_receipt(campaign_id,receipt)
         self.ops_store.append_audit_event(campaign_id,'MOCK_PUBLISH_CONFIRMED','AGENT','10',{'mock_receipt_id':saved['mock_receipt_id'],'channel':saved['channel']})
         return saved
+
+# Phase 4-B channel approval guard -------------------------------------------
+_phase4a_publish = CampaignMockPublishService.publish
+def _phase4b_publish(self,campaign_id,*,channel,execution_mode='NO_NETWORK'):
+    # Phase 4-A campaigns have no channel-level plans. Preserve their legacy
+    # mock channel contract (including GENERIC) before applying Phase 4-B validation.
+    if not self.ops_store.list_channel_plans(campaign_id):
+        return _phase4a_publish(self,campaign_id,channel=channel,execution_mode=execution_mode)
+    from campaign_contracts import validate_channel
+    ch=validate_channel(channel)
+    latest=self.ops_store.get_latest_channel_approval(campaign_id,ch)
+    if not latest or latest.get('decision')!='APPROVED':
+        raise ValueError('PHASE4B_CHANNEL_NOT_APPROVED')
+    if ch in {'YOUTUBE','TIKTOK'}:
+        if str(execution_mode).upper()!='NO_NETWORK': raise ValueError('PHASE4A_LIVE_PUBLISH_DISABLED')
+        if not self.approvals.has_current_approval(campaign_id,ApprovalType.FINAL_PUBLISH_APPROVAL): raise ValueError('PHASE4A_FINAL_APPROVAL_REQUIRED')
+        op=self.ops_store.get_campaign_operation(campaign_id)
+        if op is None or op.get('status') not in {'WAITING_FINAL_APPROVAL','PUBLISHING'}: raise ValueError('PHASE4A_NOT_READY_FOR_PUBLISH')
+        import hashlib
+        ref='MOCK:'+hashlib.sha256(f'{campaign_id}:{ch}'.encode()).hexdigest()[:24]
+        receipt={'channel':ch,'adapter_id':f'{ch.lower()}_phase4b_virtual_mock','provider_reference':ref,'delivery_status':'MOCK_CONFIRMED','execution_mode':'NO_NETWORK','external_delivery':'NO_EXTERNAL_DELIVERY','network_used':False,'publisher_agent_id':'10','simulated':True}
+        saved=self.ops_store.add_mock_receipt(campaign_id,receipt)
+        self.ops_store.append_audit_event(campaign_id,'MOCK_PUBLISH_CONFIRMED','AGENT','10',{'mock_receipt_id':saved['mock_receipt_id'],'channel':ch})
+        return saved
+    return _phase4a_publish(self,campaign_id,channel=ch,execution_mode=execution_mode)
+CampaignMockPublishService.publish=_phase4b_publish

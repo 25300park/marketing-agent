@@ -85,3 +85,37 @@ def _fail(self, queue_id, error_code):
         conn.execute('UPDATE marketing_campaign_queue SET status=?,error_code=?,updated_at=? WHERE queue_id=?',(queue_status,str(error_code),self._iso(),queue_id)); conn.commit()
     return self.get(queue_id)
 CampaignQueueService.fail = _fail
+
+# Phase 4-B priority-aware Claim ordering ------------------------------------
+_phase4a_claim_next = CampaignQueueService.claim_next
+def _phase4b_claim_next(self,worker_id,now=None,lease_seconds=300):
+    from datetime import timedelta, datetime, timezone
+    from campaign_priority_service import CampaignPriorityService
+    now=now or datetime.now(timezone.utc)
+    if self.active_claim_count() >= self.max_concurrency: return None
+    pri=CampaignPriorityService()
+    with self.store._connect() as conn:
+        conn.execute('BEGIN IMMEDIATE')
+        rows=conn.execute("""SELECT q.*, t.priority AS task_priority, c.status AS campaign_status
+        FROM marketing_campaign_queue q
+        JOIN marketing_tasks t ON t.task_id=q.task_id
+        JOIN marketing_campaign_operations c ON c.campaign_id=t.campaign_id
+        WHERE q.status='QUEUED' AND c.status NOT IN ('PAUSED','CANCELLED','ESCALATED')
+        ORDER BY q.queue_id""").fetchall()
+        if not rows: conn.commit(); return None
+        candidates=[]
+        for row in rows:
+            d=dict(row)
+            try: queued=datetime.fromisoformat(d['created_at'])
+            except Exception: queued=now
+            if queued.tzinfo is None: queued=queued.replace(tzinfo=timezone.utc)
+            d['_key']=pri.sort_key(priority=d.get('task_priority') or 'NORMAL',queued_at=queued,claim_at=now,sequence=int(d['queue_id']))
+            candidates.append(d)
+        candidates.sort(key=lambda x:x['_key'])
+        chosen=candidates[0]
+        lease=(now+timedelta(seconds=lease_seconds)).isoformat()
+        conn.execute("UPDATE marketing_campaign_queue SET status='CLAIMED',claimed_by=?,claimed_at=?,lease_expires_at=?,updated_at=? WHERE queue_id=?",(worker_id,now.isoformat(),lease,now.isoformat(),chosen['queue_id'])); conn.commit()
+        claimed=conn.execute('SELECT * FROM marketing_campaign_queue WHERE queue_id=?',(chosen['queue_id'],)).fetchone()
+    self.store.update_task_operation(claimed['task_id'],status=TaskOperationStatus.CLAIMED)
+    return dict(claimed)
+CampaignQueueService.claim_next=_phase4b_claim_next
