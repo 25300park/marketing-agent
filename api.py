@@ -4211,3 +4211,53 @@ def phase5_3_analyze_channels_api(campaign_id):
 def phase5_3_reanalyze_channel_api(campaign_id,channel):
     try: return json_utf8_response({'ok':True,'channel':_phase5_3_service().reanalyze_channel(campaign_id,channel)})
     except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-4 Content Intelligence
+
+def _phase5_4_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from content_intelligence_store import ContentIntelligenceStore
+    from content_intelligence_service import ContentIntelligenceService
+    ops=CampaignOperationsStore(memory_store); metrics=MarketingMetricStore(memory_store); performance=CampaignPerformanceStore(memory_store); channels=ChannelIntelligenceStore(memory_store); contents=ContentIntelligenceStore(memory_store)
+    return ContentIntelligenceService(memory_store,metrics,performance,channels,contents,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents', methods=['GET'])
+def phase5_4_campaign_contents_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'contents':_phase5_4_service().get_campaign_contents(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>', methods=['GET'])
+def phase5_4_campaign_content_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'content':_phase5_4_service().get_campaign_content(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/trend', methods=['GET'])
+def phase5_4_content_trend_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'trend':_phase5_4_service().get_content_trend(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/comparison', methods=['GET'])
+def phase5_4_content_comparison_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'comparison':_phase5_4_service().get_content_comparison(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/content/overview', methods=['GET'])
+def phase5_4_content_overview_api():return json_utf8_response({'ok':True,'overview':_phase5_4_service().get_content_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/analyze', methods=['POST'])
+def phase5_4_analyze_contents_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'contents':_phase5_4_service().analyze_campaign_contents(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/reanalyze', methods=['POST'])
+def phase5_4_reanalyze_content_api(campaign_id,content_ref):
+    try:
+        payload=request.get_json(silent=True) or {}; channel=str(payload.get('channel') or '').upper(); version=str(payload.get('content_version') or 'v1')
+        if not channel: raise ValueError('CHANNEL_REQUIRED')
+        return json_utf8_response({'ok':True,'content':_phase5_4_service().reanalyze_content(campaign_id,channel,content_ref,version)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)

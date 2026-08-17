@@ -107,3 +107,12 @@ async function loadChannelIntelligenceOverview() {
 }
 if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadChannelIntelligenceOverview);
 else loadChannelIntelligenceOverview();
+
+async function loadContentIntelligenceOverview() {
+  const body=document.getElementById('content-intelligence-body'); if (!body) return;
+  try {
+    const res=await fetch('/api/marketing-intelligence/content/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
+    body.innerHTML=items.length?items.map(x=>`<tr><td>${x.content_ref||'-'}</td><td>${x.channel||'-'}</td><td>${x.channel_contribution==null?'N/A':(x.channel_contribution*100).toFixed(1)+'%'}</td><td>${x.effectiveness_score==null?'N/A':x.effectiveness_score}</td><td>${x.classification||'-'}</td><td>${x.trend||'-'}</td><td>${x.longevity||'-'}</td><td>${x.consistency||'-'}</td><td>${x.data_quality&&x.data_quality.valid_ratio!=null?(x.data_quality.valid_ratio*100).toFixed(0)+'%':'N/A'}</td></tr>`).join(''):'<tr><td colspan="9">No simulated content intelligence yet.</td></tr>';
+  } catch (_) { body.innerHTML='<tr><td colspan="9">Content intelligence unavailable.</td></tr>'; }
+}
+if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadContentIntelligenceOverview); else loadContentIntelligenceOverview();

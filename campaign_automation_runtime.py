@@ -203,3 +203,26 @@ class CampaignAutomationRuntime:
             except Exception as exc:
                 failed.append({'campaign_id':campaign_id,'error':type(exc).__name__})
         return {'ok':not failed,'processed_campaigns':processed,'partial_campaigns':partial,'skipped_campaigns':skipped,'failed_campaigns':failed,'performance_mode':'SIMULATED','external_delivery':'NO_EXTERNAL_DELIVERY'}
+
+    def content_intelligence_tick(self):
+        """Build Phase 5-4 Content Intelligence after eligible Phase 5-3 Channel Intelligence."""
+        from marketing_metric_store import MarketingMetricStore
+        from campaign_performance_store import CampaignPerformanceStore
+        from channel_intelligence_store import ChannelIntelligenceStore
+        from channel_intelligence_service import derive_channel_aggregate_state
+        from content_intelligence_store import ContentIntelligenceStore
+        from content_intelligence_service import ContentIntelligenceService,derive_content_aggregate_state
+        metrics=MarketingMetricStore(self.base_store); performance=CampaignPerformanceStore(self.base_store); channels=ChannelIntelligenceStore(self.base_store); contents=ContentIntelligenceStore(self.base_store)
+        service=ContentIntelligenceService(self.base_store,metrics,performance,channels,contents,self.ops_store)
+        with performance._connect() as conn: rows=conn.execute("SELECT campaign_id FROM campaign_performance_state WHERE state='AVAILABLE' ORDER BY updated_at,campaign_id").fetchall()
+        processed=[]; partial=[]; skipped=[]; failed=[]
+        for row in rows:
+            cid=row['campaign_id']; upstream=derive_channel_aggregate_state(channels.list_channel_states(cid)); existing=derive_content_aggregate_state(contents.list_content_states(cid))
+            if upstream not in {'AVAILABLE','PARTIAL'} or existing in {'AVAILABLE','PARTIAL','FAILED'}: skipped.append(cid); continue
+            try:
+                result=service.analyze_campaign_contents(cid)
+                if result['state']=='PARTIAL':partial.append(cid)
+                elif result['state']=='FAILED':failed.append({'campaign_id':cid,'error':'CONTENT_ANALYSIS_FAILED'})
+                else:processed.append(cid)
+            except Exception as exc:failed.append({'campaign_id':cid,'error':type(exc).__name__})
+        return {'ok':not failed,'processed_campaigns':processed,'partial_campaigns':partial,'skipped_campaigns':skipped,'failed_campaigns':failed,'performance_mode':'SIMULATED','external_delivery':'NO_EXTERNAL_DELIVERY'}
