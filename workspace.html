@@ -2904,6 +2904,17 @@ function openCampaignDashboard() {
     <div id="recommendation-detail">Why this recommendation? · Primary Evidence · Supporting Intelligence · Conflicting Evidence · Priority Score · Confidence Score · Risk · Authority Requirement · Expiry / Supersession State</div>
     <div id="recommendation-review-actions">View Evidence · Acknowledge · Dismiss</div>
   </section>
+  <section id="governed-optimization" class="workspace-section">
+    <h2>Governed Optimization</h2>
+    <p><strong>GOVERNED OPTIMIZATION</strong> · HUMAN APPROVAL REQUIRED · NO UNAPPROVED AUTOMATIC ACTIONS · INTERNAL-ONLY MVP</p>
+    <div id="optimization-governance-summary">Recommendation Evidence · Impact Preview · Required Authority · Approval History · Execution Eligibility · Verification · Rollback</div>
+    <table id="governed-optimization-matrix">
+      <thead><tr><th>Status</th><th>Recommendation</th><th>Action</th><th>Risk</th><th>Authority</th><th>Approval</th><th>Execution</th></tr></thead>
+      <tbody id="governed-optimization-body"><tr><td colspan="7">No governed optimization proposals yet.</td></tr></tbody>
+    </table>
+    <div id="governed-optimization-detail">Recommendation Evidence · Impact Preview · Current State · Proposed State · Changed Fields · Risk · Required Authority · Approval History · Execution Eligibility · Execution Receipt · Verification Result · Rollback Availability · Audit Timeline</div>
+    <div id="governed-optimization-actions">Review · Generate Impact Preview · Approve · Reject · Execute Approved Change · Revoke Approval · Verify · Request Rollback</div>
+  </section>
   <script>
   async function loadCostROIIntelligenceOverview() {
     const body=document.getElementById('cost-roi-scope-body'); if (!body) return;
@@ -2922,6 +2933,16 @@ function openCampaignDashboard() {
     } catch (_) { body.innerHTML='<tr><td colspan="8">Recommendation intelligence unavailable.</td></tr>'; }
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadRecommendationIntelligenceOverview); else loadRecommendationIntelligenceOverview();
+  async function loadGovernedOptimizationOverview() {
+    const body=document.getElementById('governed-optimization-body'); if (!body) return;
+    try {
+      const recRes=await fetch('/api/marketing-intelligence/recommendations/overview'); const recData=await recRes.json(); const recs=(recData.overview&&recData.overview.items)||[];
+      const campaignIds=[...new Set(recs.map(x=>x.campaign_id).filter(Boolean))]; let items=[];
+      for (const cid of campaignIds) { const res=await fetch(`/api/marketing-intelligence/campaigns/${cid}/optimizations`); const data=await res.json(); items=items.concat((data.optimizations&&data.optimizations.items)||[]); }
+      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.status||'-'}</td><td>${x.recommendation_id||'-'}</td><td>${x.action_type||'-'}</td><td>${x.impact_level||'-'}</td><td>${x.required_authority||'-'}</td><td>${x.current_approval_id?'BOUND':'REQUIRED'}</td><td>${x.execution_mode||'INTERNAL_ONLY'}</td></tr>`).join(''):'<tr><td colspan="7">No governed optimization proposals yet.</td></tr>';
+    } catch (_) { body.innerHTML='<tr><td colspan="7">Governed optimization unavailable.</td></tr>'; }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadGovernedOptimizationOverview); else loadGovernedOptimizationOverview();
   </script>
 </section>
 </body>

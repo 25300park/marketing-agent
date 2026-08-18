@@ -297,3 +297,29 @@ class CampaignAutomationRuntime:
             try:service.analyze_campaign_recommendations(cid);processed.append(cid)
             except Exception as exc:failed.append({'campaign_id':cid,'error':type(exc).__name__})
         return {'ok':not failed,'processed_campaigns':processed,'skipped_campaigns':skipped,'failed_campaigns':failed,'performance_mode':'SIMULATED','advisory':'ADVISORY ONLY','optimization':'NO AUTOMATIC OPTIMIZATION','external_delivery':'NO_EXTERNAL_DELIVERY'}
+
+    def governed_optimization_tick(self):
+        """Phase 5-8 may prepare internal proposals/previews only; never approve, execute, verify, or rollback."""
+        from recommendation_store import RecommendationStore
+        from optimization_store import OptimizationStore
+        from optimization_service import OptimizationService
+        recs=RecommendationStore(self.base_store);opts=OptimizationStore(self.base_store);service=OptimizationService(self.base_store,opts,recs)
+        prepared=[];skipped=[];failed=[]
+        with recs._connect() as conn:
+            campaigns=conn.execute("SELECT campaign_id FROM marketing_recommendation_analysis_state WHERE state IN ('AVAILABLE','PARTIAL') ORDER BY updated_at,campaign_id").fetchall()
+        for row in campaigns:
+            cid=row['campaign_id']
+            existing_by_rec={x['recommendation_id'] for x in opts.list_states(cid)}
+            current=recs.list_current(cid)
+            for item in current:
+                rid=item['recommendation_id']
+                if rid in existing_by_rec or item.get('status') not in {'READY_FOR_REVIEW','ACKNOWLEDGED'}:continue
+                try:
+                    proposal=service.create_optimization_proposal(rid,requested_by='SYSTEM',requested_role='SYSTEM')
+                    service.build_impact_preview(proposal['optimization_id'])
+                    prepared.append(proposal['optimization_id'])
+                except ValueError as exc:
+                    if str(exc) in {'UNSUPPORTED_ACTION','RECOMMENDATION_EXPIRED','RECOMMENDATION_SUPERSEDED','RECOMMENDATION_DISMISSED'}:skipped.append(rid)
+                    else:failed.append({'recommendation_id':rid,'error':str(exc)})
+                except Exception as exc:failed.append({'recommendation_id':rid,'error':type(exc).__name__})
+        return {'ok':not failed,'prepared_optimizations':prepared,'skipped_recommendations':skipped,'failed_recommendations':failed,'execution_mode':'INTERNAL_ONLY','human_approval':'REQUIRED','automatic_execution':False,'external_optimization':'BLOCKED','external_delivery':'NO_EXTERNAL_DELIVERY'}

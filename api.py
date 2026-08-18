@@ -4421,3 +4421,86 @@ def phase5_7_dismiss_recommendation_api(recommendation_id):
         payload=request.get_json(silent=True) or {};actor=str(payload.get('actor') or 'MARKETING_MANAGER');note=str(payload.get('note') or '')
         return json_utf8_response({'ok':True,'recommendation':_phase5_7_service().dismiss_recommendation(recommendation_id,actor=actor,note=note)})
     except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-8 Governed Optimization Loop — human approval, internal-only execution.
+def _phase5_8_service():
+    from recommendation_store import RecommendationStore
+    from optimization_store import OptimizationStore
+    from optimization_service import OptimizationService
+    return OptimizationService(memory_store, OptimizationStore(memory_store), RecommendationStore(memory_store))
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/optimizations', methods=['GET'])
+def phase5_8_campaign_optimizations_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'optimizations':_phase5_8_service().get_campaign_optimizations(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>', methods=['GET'])
+def phase5_8_optimization_detail_api(optimization_id):
+    try:return json_utf8_response({'ok':True,'optimization':_phase5_8_service().get_optimization_detail(optimization_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/recommendations/<recommendation_id>/optimizations', methods=['POST'])
+def phase5_8_create_optimization_api(recommendation_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor_id') or '').strip();role=str(payload.get('actor_role') or '').strip();
+        if not actor or not role:raise ValueError('OPTIMIZATION_REQUESTER_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'optimization':_phase5_8_service().create_optimization_proposal(recommendation_id,requested_by=actor,requested_role=role)},201)
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/impact-preview', methods=['POST'])
+def phase5_8_impact_preview_api(optimization_id):
+    try:return json_utf8_response({'ok':True,'impact_preview':_phase5_8_service().build_impact_preview(optimization_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/request-approval', methods=['POST'])
+def phase5_8_request_approval_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor_id') or '').strip();role=str(payload.get('actor_role') or '').strip();
+        if not actor or not role:raise ValueError('OPTIMIZATION_ACTOR_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'optimization':_phase5_8_service().request_optimization_approval(optimization_id,actor_id=actor,actor_role=role)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/approve', methods=['POST'])
+def phase5_8_approve_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};aid=str(payload.get('approver_id') or '').strip();role=str(payload.get('approver_role') or '').strip();
+        if not aid or not role:raise ValueError('OPTIMIZATION_APPROVER_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'approval':_phase5_8_service().approve_optimization(optimization_id,approver_id=aid,approver_role=role,note=str(payload.get('note') or ''))})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/reject', methods=['POST'])
+def phase5_8_reject_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};aid=str(payload.get('approver_id') or '').strip();role=str(payload.get('approver_role') or '').strip();
+        if not aid or not role:raise ValueError('OPTIMIZATION_APPROVER_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'approval':_phase5_8_service().reject_optimization(optimization_id,approver_id=aid,approver_role=role,note=str(payload.get('note') or ''))})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/revoke-approval', methods=['POST'])
+def phase5_8_revoke_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};aid=str(payload.get('approver_id') or '').strip();role=str(payload.get('approver_role') or '').strip();
+        if not aid or not role:raise ValueError('OPTIMIZATION_APPROVER_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'approval':_phase5_8_service().revoke_optimization_approval(optimization_id,approver_id=aid,approver_role=role,note=str(payload.get('note') or ''))})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/execute', methods=['POST'])
+def phase5_8_execute_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor_id') or '').strip();role=str(payload.get('actor_role') or '').strip();
+        if not actor or not role:raise ValueError('OPTIMIZATION_ACTOR_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'execution_receipt':_phase5_8_service().execute_approved_optimization(optimization_id,actor_id=actor,actor_role=role)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},409)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/verify', methods=['POST'])
+def phase5_8_verify_api(optimization_id):
+    try:return json_utf8_response({'ok':True,'verification':_phase5_8_service().verify_optimization_execution(optimization_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},409)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/rollback', methods=['POST'])
+def phase5_8_rollback_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor_id') or '').strip();role=str(payload.get('actor_role') or '').strip();
+        if not actor or not role:raise ValueError('OPTIMIZATION_ACTOR_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'rollback_receipt':_phase5_8_service().rollback_optimization(optimization_id,actor_id=actor,actor_role=role)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},409)
