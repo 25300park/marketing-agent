@@ -116,3 +116,13 @@ async function loadContentIntelligenceOverview() {
   } catch (_) { body.innerHTML='<tr><td colspan="9">Content intelligence unavailable.</td></tr>'; }
 }
 if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadContentIntelligenceOverview); else loadContentIntelligenceOverview();
+
+
+async function loadLeadConversionIntelligenceOverview() {
+  const body=document.getElementById('lead-conversion-scope-body'); if (!body) return;
+  try {
+    const res=await fetch('/api/marketing-intelligence/funnel/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
+    body.innerHTML=items.length?items.map(x=>`<tr><td>${x.scope_type||'-'} ${x.scope_ref||''}</td><td>${x.leads==null?'N/A':x.leads}</td><td>${x.qualified_leads==null?'N/A':x.qualified_leads}</td><td>${x.appointments==null?'N/A':x.appointments}</td><td>${x.conversions==null?'N/A':x.conversions}</td><td>${x.funnel_health_score==null?'N/A':x.funnel_health_score}</td><td>${x.bottleneck_stage||x.bottleneck_state||'-'}</td><td>${x.trend||'-'}</td><td>${x.data_quality&&x.data_quality.valid_ratio!=null?(x.data_quality.valid_ratio*100).toFixed(0)+'%':'N/A'}</td></tr>`).join(''):'<tr><td colspan="9">No simulated funnel intelligence yet.</td></tr>';
+  } catch (_) { body.innerHTML='<tr><td colspan="9">Lead & Conversion intelligence unavailable.</td></tr>'; }
+}
+if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadLeadConversionIntelligenceOverview); else loadLeadConversionIntelligenceOverview();

@@ -4261,3 +4261,56 @@ def phase5_4_reanalyze_content_api(campaign_id,content_ref):
         if not channel: raise ValueError('CHANNEL_REQUIRED')
         return json_utf8_response({'ok':True,'content':_phase5_4_service().reanalyze_content(campaign_id,channel,content_ref,version)})
     except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-5 Lead & Conversion Intelligence
+
+def _phase5_5_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from content_intelligence_store import ContentIntelligenceStore
+    from lead_conversion_store import LeadConversionStore
+    from lead_conversion_service import LeadConversionService
+    ops=CampaignOperationsStore(memory_store); metrics=MarketingMetricStore(memory_store); performance=CampaignPerformanceStore(memory_store); channels=ChannelIntelligenceStore(memory_store); contents=ContentIntelligenceStore(memory_store); funnels=LeadConversionStore(memory_store)
+    return LeadConversionService(memory_store,metrics,performance,channels,contents,funnels,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel', methods=['GET'])
+def phase5_5_campaign_funnel_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'funnel':_phase5_5_service().get_campaign_funnel(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels', methods=['GET'])
+def phase5_5_campaign_funnel_channels_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'channels':_phase5_5_service().get_campaign_funnel_channels(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels/<channel>', methods=['GET'])
+def phase5_5_campaign_channel_funnel_api(campaign_id,channel):
+    try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().get_campaign_channel_funnel(campaign_id,channel)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/contents/<path:content_ref>', methods=['GET'])
+def phase5_5_campaign_content_funnel_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().get_campaign_content_funnel(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/comparison', methods=['GET'])
+def phase5_5_campaign_funnel_comparison_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'comparison':_phase5_5_service().get_campaign_funnel_comparison(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/funnel/overview', methods=['GET'])
+def phase5_5_funnel_overview_api():return json_utf8_response({'ok':True,'overview':_phase5_5_service().get_funnel_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/analyze', methods=['POST'])
+def phase5_5_analyze_funnel_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().analyze_campaign_funnel_scopes(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/reanalyze', methods=['POST'])
+def phase5_5_reanalyze_funnel_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().analyze_campaign_funnel_scopes(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
