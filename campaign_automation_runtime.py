@@ -323,3 +323,14 @@ class CampaignAutomationRuntime:
                     else:failed.append({'recommendation_id':rid,'error':str(exc)})
                 except Exception as exc:failed.append({'recommendation_id':rid,'error':type(exc).__name__})
         return {'ok':not failed,'prepared_optimizations':prepared,'skipped_recommendations':skipped,'failed_recommendations':failed,'execution_mode':'INTERNAL_ONLY','human_approval':'REQUIRED','automatic_execution':False,'external_optimization':'BLOCKED','external_delivery':'NO_EXTERNAL_DELIVERY'}
+
+    def intelligence_dashboard_tick(self):
+        """Phase 5-9 refreshes read-only executive projections; it never approves or executes actions."""
+        from intelligence_dashboard_store import IntelligenceDashboardStore
+        from intelligence_dashboard_service import IntelligenceDashboardService
+        service=IntelligenceDashboardService(self.base_store,IntelligenceDashboardStore(self.base_store))
+        try:
+            dashboard=service.refresh_intelligence_dashboard(actor='SYSTEM')
+            return {'ok':True,'dashboard_state':dashboard['dashboard_state'],'attention_count':len(dashboard['attention_required']),'automatic_actions':'NO AUTOMATIC ACTIONS','external_delivery':'NO_EXTERNAL_DELIVERY'}
+        except Exception as exc:
+            return {'ok':False,'error':type(exc).__name__,'automatic_actions':'NO AUTOMATIC ACTIONS','external_delivery':'NO_EXTERNAL_DELIVERY'}

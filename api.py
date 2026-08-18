@@ -4504,3 +4504,58 @@ def phase5_8_rollback_api(optimization_id):
         if not actor or not role:raise ValueError('OPTIMIZATION_ACTOR_IDENTITY_REQUIRED')
         return json_utf8_response({'ok':True,'rollback_receipt':_phase5_8_service().rollback_optimization(optimization_id,actor_id=actor,actor_role=role)})
     except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},409)
+
+# Phase 5-9 Intelligence Dashboard — deterministic read-only executive projection.
+def _phase5_9_service():
+    from intelligence_dashboard_store import IntelligenceDashboardStore
+    from intelligence_dashboard_service import IntelligenceDashboardService
+    return IntelligenceDashboardService(memory_store, IntelligenceDashboardStore(memory_store))
+
+@app.route('/api/marketing-intelligence/dashboard', methods=['GET'])
+def phase5_9_dashboard_api():
+    return json_utf8_response({'ok':True,'dashboard':_phase5_9_service().build_intelligence_dashboard()})
+
+@app.route('/api/marketing-intelligence/dashboard/executive', methods=['GET'])
+def phase5_9_dashboard_executive_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'executive':d['executive_pulse'],'dashboard_state':d['dashboard_state']})
+
+@app.route('/api/marketing-intelligence/dashboard/attention', methods=['GET'])
+def phase5_9_dashboard_attention_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'attention':d['attention_required']})
+
+@app.route('/api/marketing-intelligence/dashboard/campaigns', methods=['GET'])
+def phase5_9_dashboard_campaigns_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'campaigns':d['campaigns']})
+
+@app.route('/api/marketing-intelligence/dashboard/channels', methods=['GET'])
+def phase5_9_dashboard_channels_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'channels':d['channels']})
+
+@app.route('/api/marketing-intelligence/dashboard/content', methods=['GET'])
+def phase5_9_dashboard_content_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'content':d['contents']})
+
+@app.route('/api/marketing-intelligence/dashboard/funnel', methods=['GET'])
+def phase5_9_dashboard_funnel_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'funnel':d['funnels']})
+
+@app.route('/api/marketing-intelligence/dashboard/cost-roi', methods=['GET'])
+def phase5_9_dashboard_cost_roi_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'cost_roi':d['cost_roi']})
+
+@app.route('/api/marketing-intelligence/dashboard/recommendations', methods=['GET'])
+def phase5_9_dashboard_recommendations_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'recommendations':d['recommendations']})
+
+@app.route('/api/marketing-intelligence/dashboard/optimizations', methods=['GET'])
+def phase5_9_dashboard_optimizations_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'optimizations':d['optimizations']})
+
+@app.route('/api/marketing-intelligence/dashboard/data-quality', methods=['GET'])
+def phase5_9_dashboard_data_quality_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'data_quality':d['data_quality'],'freshness':d['freshness']})
+
+@app.route('/api/marketing-intelligence/dashboard/refresh', methods=['POST'])
+def phase5_9_dashboard_refresh_api():
+    payload=request.get_json(silent=True) or {}
+    return json_utf8_response({'ok':True,'dashboard':_phase5_9_service().refresh_intelligence_dashboard(actor=str(payload.get('actor') or 'SYSTEM'))})

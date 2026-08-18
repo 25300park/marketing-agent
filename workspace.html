@@ -2904,6 +2904,20 @@ function openCampaignDashboard() {
     <div id="recommendation-detail">Why this recommendation? · Primary Evidence · Supporting Intelligence · Conflicting Evidence · Priority Score · Confidence Score · Risk · Authority Requirement · Expiry / Supersession State</div>
     <div id="recommendation-review-actions">View Evidence · Acknowledge · Dismiss</div>
   </section>
+  <section id="marketing-intelligence-dashboard" class="workspace-section">
+    <h2>MARKETING INTELLIGENCE</h2>
+    <p><strong>SIMULATED INTERNAL INTELLIGENCE</strong> · NO AUTOMATIC ACTIONS</p>
+    <div id="dashboard-view-filters">View: CEO / CMO · Campaign · Goal · Channel · Recommendation Priority · Optimization Status</div>
+    <h3>Executive Pulse</h3>
+    <div id="dashboard-executive-pulse">Active Campaigns · Attention Required · Performance Health · Funnel Health · Cost Efficiency · Recommendations · Approvals · Verification · Data Quality</div>
+    <h3>Attention Required</h3>
+    <table id="dashboard-attention-matrix"><thead><tr><th>Severity</th><th>Campaign</th><th>Issue</th><th>Required Role</th><th>Source</th></tr></thead><tbody id="dashboard-attention-body"><tr><td colspan="5">No dashboard attention items yet.</td></tr></tbody></table>
+    <h3>Campaign Portfolio</h3>
+    <table id="dashboard-campaign-portfolio"><thead><tr><th>Campaign</th><th>Goal</th><th>Performance</th><th>Funnel</th><th>Cost</th><th>Recommendations</th><th>Optimization</th><th>Trend</th></tr></thead><tbody id="dashboard-campaign-body"><tr><td colspan="8">No campaign portfolio data yet.</td></tr></tbody></table>
+    <div id="dashboard-intelligence-panels">Channel Intelligence · Content Intelligence · Funnel · SIMULATED COST &amp; ROI · NOT ACCOUNTING PROFIT</div>
+    <div id="dashboard-action-queues">CEO Queue · CMO Queue · Recommendations · Governed Optimization</div>
+    <div id="dashboard-data-quality">Data Quality · Freshness · Provenance</div>
+  </section>
   <section id="governed-optimization" class="workspace-section">
     <h2>Governed Optimization</h2>
     <p><strong>GOVERNED OPTIMIZATION</strong> · HUMAN APPROVAL REQUIRED · NO UNAPPROVED AUTOMATIC ACTIONS · INTERNAL-ONLY MVP</p>
@@ -2916,6 +2930,18 @@ function openCampaignDashboard() {
     <div id="governed-optimization-actions">Review · Generate Impact Preview · Approve · Reject · Execute Approved Change · Revoke Approval · Verify · Request Rollback</div>
   </section>
   <script>
+
+  async function loadMarketingIntelligenceDashboard() {
+    const att=document.getElementById('dashboard-attention-body'); const camp=document.getElementById('dashboard-campaign-body'); const pulse=document.getElementById('dashboard-executive-pulse');
+    if (!att || !camp || !pulse) return;
+    try {
+      const res=await fetch('/api/marketing-intelligence/dashboard'); const data=await res.json(); const d=data.dashboard||{}; const p=d.executive_pulse||{};
+      pulse.textContent=`Active Campaigns ${p.active_campaigns||0} · Attention ${p.campaigns_needing_attention||0} · Performance ${p.overall_performance_health||'N/A'} · Funnel ${p.overall_funnel_health||'N/A'} · Cost ${p.overall_cost_efficiency||'N/A'} · Recommendations ${p.recommendations_ready_for_review||0} · Approvals ${p.optimizations_awaiting_approval||0} · Verification ${p.optimizations_awaiting_verification||0} · Data ${p.data_quality_health||'N/A'}`;
+      const ai=d.attention_required||[]; att.innerHTML=ai.length?ai.map(x=>`<tr><td>${x.severity||'-'}</td><td>${x.campaign_id||'-'}</td><td>${x.title||x.attention_type||'-'}</td><td>${x.required_role||'-'}</td><td>${x.source_phase||'-'}</td></tr>`).join(''):'<tr><td colspan="5">No dashboard attention items yet.</td></tr>';
+      const ci=d.campaigns||[]; camp.innerHTML=ci.length?ci.map(x=>`<tr><td>${x.campaign_id||'-'}</td><td>${x.goal||'-'}</td><td>${x.performance||'-'}</td><td>${x.funnel||'-'}</td><td>${x.cost||'-'}</td><td>${x.recommendation_ready||0}</td><td>${x.optimization_attention||0}</td><td>${x.trend||'-'}</td></tr>`).join(''):'<tr><td colspan="8">No campaign portfolio data yet.</td></tr>';
+    } catch (_) { att.innerHTML='<tr><td colspan="5">Dashboard unavailable.</td></tr>'; }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadMarketingIntelligenceDashboard); else loadMarketingIntelligenceDashboard();
   async function loadCostROIIntelligenceOverview() {
     const body=document.getElementById('cost-roi-scope-body'); if (!body) return;
     try {
