@@ -4559,3 +4559,5 @@ def phase5_9_dashboard_data_quality_api():
 def phase5_9_dashboard_refresh_api():
     payload=request.get_json(silent=True) or {}
     return json_utf8_response({'ok':True,'dashboard':_phase5_9_service().refresh_intelligence_dashboard(actor=str(payload.get('actor') or 'SYSTEM'))})
+from production_activation_api import register_phase6_1_routes
+register_phase6_1_routes(app, request, json_utf8_response, memory_store)

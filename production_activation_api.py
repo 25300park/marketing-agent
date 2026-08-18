@@ -1,0 +1,82 @@
+# -*- coding: utf-8 -*-
+from production_activation_store import ProductionActivationStore
+from production_activation_service import ProductionActivationService
+
+def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
+    def service():
+        return ProductionActivationService(ProductionActivationStore(memory_store))
+
+    def payload():
+        body = request.get_json(silent=True) or {}
+        actor_id = str(body.get('actor_id') or '').strip()
+        actor_role = str(body.get('actor_role') or '').strip()
+        reason = str(body.get('reason') or '').strip()
+        if not actor_id or not actor_role:
+            raise ValueError('PRODUCTION_ACTIVATION_ACTOR_IDENTITY_REQUIRED')
+        return body, actor_id, actor_role, reason
+
+    def safe(fn, status=409):
+        try:
+            return fn()
+        except ValueError as exc:
+            return json_utf8_response({'ok': False, 'error': str(exc)}, status)
+
+    app.add_url_rule('/api/production-activation','phase6_1_activation_read_model_api',lambda: json_utf8_response({'ok':True,'production_activation':service().read_model()}),methods=['GET'])
+    app.add_url_rule('/api/production-activation/providers','phase6_1_providers_api',lambda: json_utf8_response({'ok':True,'providers':service().read_model()['providers']}),methods=['GET'])
+    app.add_url_rule('/api/production-activation/providers/<provider>','phase6_1_provider_api',lambda provider: json_utf8_response({'ok':True,'provider':service().get_provider_activation(provider)}),methods=['GET'])
+
+    def enable_canary():
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'global':service().enable_global_canary(a,r,n)})
+    app.add_url_rule('/api/production-activation/global/enable-canary','phase6_1_enable_canary_api',lambda: safe(enable_canary,403),methods=['POST'])
+
+    def request_global():
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'request':service().request_global_production(a,r,n,p.get('evidence_refs') or [])})
+    app.add_url_rule('/api/production-activation/global/request-production','phase6_1_request_global_production_api',lambda: safe(request_global,403),methods=['POST'])
+
+    def approve_global():
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'global':service().approve_global_production(str(p.get('request_id') or ''),a,r,n)})
+    app.add_url_rule('/api/production-activation/global/approve-production','phase6_1_approve_global_production_api',lambda: safe(approve_global,403),methods=['POST'])
+
+    def request_canary(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'provider':service().request_provider_canary(provider,a,r,n)})
+    app.add_url_rule('/api/production-activation/providers/<provider>/request-canary','phase6_1_request_canary_api',lambda provider: safe(lambda: request_canary(provider)),methods=['POST'])
+
+    def activate_canary(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'provider':service().activate_provider_canary(provider,a,r)})
+    app.add_url_rule('/api/production-activation/providers/<provider>/activate-canary','phase6_1_activate_canary_api',lambda provider: safe(lambda: activate_canary(provider)),methods=['POST'])
+
+    def verify_canary(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'provider':service().verify_provider_canary(provider,p.get('evidence_refs') or [],a,r,n)})
+    app.add_url_rule('/api/production-activation/providers/<provider>/verify-canary','phase6_1_verify_canary_api',lambda provider: safe(lambda: verify_canary(provider)),methods=['POST'])
+
+    def request_provider(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'promotion':service().request_provider_production(provider,a,r,p.get('evidence_refs') or [])})
+    app.add_url_rule('/api/production-activation/providers/<provider>/request-production','phase6_1_request_provider_production_api',lambda provider: safe(lambda: request_provider(provider)),methods=['POST'])
+
+    def approve_provider(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'approval':service().approve_provider_production(str(p.get('promotion_id') or ''),provider,a,r,n,str(p.get('requester_id') or ''))})
+    app.add_url_rule('/api/production-activation/providers/<provider>/approve-production','phase6_1_approve_provider_production_api',lambda provider: safe(lambda: approve_provider(provider)),methods=['POST'])
+
+    def activate_provider(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'provider':service().activate_provider_production(provider,str(p.get('promotion_approval_id') or ''),a,r)})
+    app.add_url_rule('/api/production-activation/providers/<provider>/activate-production','phase6_1_activate_provider_production_api',lambda provider: safe(lambda: activate_provider(provider)),methods=['POST'])
+
+    def suspend_provider(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'provider':service().suspend_provider(provider,a,r,n)})
+    app.add_url_rule('/api/production-activation/providers/<provider>/suspend','phase6_1_suspend_provider_api',lambda provider: safe(lambda: suspend_provider(provider),403),methods=['POST'])
+
+    def revoke_provider(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'provider':service().revoke_provider(provider,a,r,n)})
+    app.add_url_rule('/api/production-activation/providers/<provider>/revoke','phase6_1_revoke_provider_api',lambda provider: safe(lambda: revoke_provider(provider),403),methods=['POST'])
+
+    def emergency_stop():
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'global':service().activate_emergency_stop(a,r,n)})
+    app.add_url_rule('/api/production-activation/emergency-stop','phase6_1_emergency_stop_api',lambda: safe(emergency_stop,403),methods=['POST'])
+
+    def release_emergency():
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'global':service().release_emergency_stop(a,r,n,p.get('evidence_refs') or [])})
+    app.add_url_rule('/api/production-activation/emergency-stop/release','phase6_1_release_emergency_stop_api',lambda: safe(release_emergency,403),methods=['POST'])
+
+    def preflight(provider):
+        p,a,r,n=payload(); return json_utf8_response({'ok':True,'preflight':service().preflight(provider,p.get('context') or {})})
+    app.add_url_rule('/api/production-activation/providers/<provider>/preflight','phase6_1_preflight_api',lambda provider: safe(lambda: preflight(provider)),methods=['POST'])

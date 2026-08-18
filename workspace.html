@@ -2971,5 +2971,18 @@ function openCampaignDashboard() {
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadGovernedOptimizationOverview); else loadGovernedOptimizationOverview();
   </script>
 </section>
+
+<section id="production-activation-control-center" class="panel phase6-production-activation">
+  <h2>PRODUCTION ACTIVATION</h2>
+  <p><strong>LIVE EXTERNAL DELIVERY</strong> · HUMAN AUTHORITY REQUIRED · CANARY-FIRST · FAIL-CLOSED</p>
+  <div class="safety-banner">Phase 6-1 defines activation safety only. No provider is automatically production-enabled.</div>
+  <table aria-label="Production Activation Provider Matrix">
+    <thead><tr><th>Provider</th><th>Configuration</th><th>Credential Health</th><th>Provider Health</th><th>Canary</th><th>Production</th><th>Last Preflight</th><th>Reconciliation</th><th>Authority</th></tr></thead>
+    <tbody id="production-activation-provider-matrix"></tbody>
+  </table>
+  <div class="production-activation-controls">
+    <button type="button">Request Canary</button><button type="button">Verify Canary</button><button type="button">Request Production</button><button type="button">Approve Production</button><button type="button">Suspend Provider</button><button type="button">Emergency Stop</button><button type="button">View Evidence</button><button type="button">View Receipt</button><button type="button">Reconcile</button>
+  </div>
+</section>
 </body>
 </html>
