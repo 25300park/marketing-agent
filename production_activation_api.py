@@ -80,3 +80,7 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     def preflight(provider):
         p,a,r,n=payload(); return json_utf8_response({'ok':True,'preflight':service().preflight(provider,p.get('context') or {})})
     app.add_url_rule('/api/production-activation/providers/<provider>/preflight','phase6_1_preflight_api',lambda provider: safe(lambda: preflight(provider)),methods=['POST'])
+
+    # Phase 6-2 provider-specific routes share the Phase 6-1 authority/store boundary.
+    from wordpress_production_activation_api import register_phase6_2_routes
+    register_phase6_2_routes(app, request, json_utf8_response, memory_store)
