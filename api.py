@@ -4365,3 +4365,59 @@ def phase5_6_analyze_cost_roi_api(campaign_id):
 def phase5_6_reanalyze_cost_roi_api(campaign_id):
     try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().analyze_campaign_cost_roi_scopes(campaign_id)})
     except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-7 Recommendation Engine — deterministic, advisory-only.
+def _phase5_7_service():
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from content_intelligence_store import ContentIntelligenceStore
+    from lead_conversion_store import LeadConversionStore
+    from cost_roi_store import CostROIStore
+    from recommendation_store import RecommendationStore
+    from recommendation_service import RecommendationService
+    return RecommendationService(
+        memory_store,
+        RecommendationStore(memory_store),
+        CampaignPerformanceStore(memory_store),
+        ChannelIntelligenceStore(memory_store),
+        ContentIntelligenceStore(memory_store),
+        LeadConversionStore(memory_store),
+        CostROIStore(memory_store),
+    )
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/recommendations', methods=['GET'])
+def phase5_7_campaign_recommendations_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'recommendations':_phase5_7_service().get_campaign_recommendations(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/<recommendation_id>', methods=['GET'])
+def phase5_7_recommendation_detail_api(campaign_id,recommendation_id):
+    try:return json_utf8_response({'ok':True,'recommendation':_phase5_7_service().get_recommendation_detail(campaign_id,recommendation_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/recommendations/overview', methods=['GET'])
+def phase5_7_recommendation_overview_api():return json_utf8_response({'ok':True,'overview':_phase5_7_service().get_recommendation_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/analyze', methods=['POST'])
+def phase5_7_analyze_recommendations_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'recommendations':_phase5_7_service().analyze_campaign_recommendations(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/reanalyze', methods=['POST'])
+def phase5_7_reanalyze_recommendations_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'recommendations':_phase5_7_service().analyze_campaign_recommendations(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/recommendations/<recommendation_id>/acknowledge', methods=['POST'])
+def phase5_7_acknowledge_recommendation_api(recommendation_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor') or 'MARKETING_MANAGER');note=str(payload.get('note') or '')
+        return json_utf8_response({'ok':True,'recommendation':_phase5_7_service().acknowledge_recommendation(recommendation_id,actor=actor,note=note)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/recommendations/<recommendation_id>/dismiss', methods=['POST'])
+def phase5_7_dismiss_recommendation_api(recommendation_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor') or 'MARKETING_MANAGER');note=str(payload.get('note') or '')
+        return json_utf8_response({'ok':True,'recommendation':_phase5_7_service().dismiss_recommendation(recommendation_id,actor=actor,note=note)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)

@@ -275,3 +275,25 @@ class CampaignAutomationRuntime:
                 else:processed.append(cid)
             except Exception as exc:failed.append({'campaign_id':cid,'error':type(exc).__name__})
         return {'ok':not failed,'processed_campaigns':processed,'partial_campaigns':partial,'skipped_campaigns':skipped,'failed_campaigns':failed,'performance_mode':'SIMULATED','external_delivery':'NO_EXTERNAL_DELIVERY'}
+
+
+    def recommendation_intelligence_tick(self):
+        """Build Phase 5-7 deterministic advisory recommendations. No optimization authority."""
+        from campaign_performance_store import CampaignPerformanceStore
+        from channel_intelligence_store import ChannelIntelligenceStore
+        from content_intelligence_store import ContentIntelligenceStore
+        from lead_conversion_store import LeadConversionStore
+        from cost_roi_store import CostROIStore
+        from recommendation_store import RecommendationStore
+        from recommendation_service import RecommendationService
+        performance=CampaignPerformanceStore(self.base_store);channels=ChannelIntelligenceStore(self.base_store);contents=ContentIntelligenceStore(self.base_store);funnels=LeadConversionStore(self.base_store);costs=CostROIStore(self.base_store);recs=RecommendationStore(self.base_store)
+        service=RecommendationService(self.base_store,recs,performance,channels,contents,funnels,costs)
+        with performance._connect() as conn:
+            rows=conn.execute("SELECT campaign_id FROM campaign_performance_state WHERE state='AVAILABLE' ORDER BY updated_at,campaign_id").fetchall()
+        processed=[];skipped=[];failed=[]
+        for row in rows:
+            cid=row['campaign_id'];state=recs.get_analysis_state(cid).get('state','NOT_READY')
+            if state in {'AVAILABLE','PARTIAL','FAILED'}:skipped.append(cid);continue
+            try:service.analyze_campaign_recommendations(cid);processed.append(cid)
+            except Exception as exc:failed.append({'campaign_id':cid,'error':type(exc).__name__})
+        return {'ok':not failed,'processed_campaigns':processed,'skipped_campaigns':skipped,'failed_campaigns':failed,'performance_mode':'SIMULATED','advisory':'ADVISORY ONLY','optimization':'NO AUTOMATIC OPTIMIZATION','external_delivery':'NO_EXTERNAL_DELIVERY'}

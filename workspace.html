@@ -2893,6 +2893,17 @@ function openCampaignDashboard() {
       <tbody id="cost-roi-scope-body"><tr><td colspan="10">No simulated Cost &amp; ROI intelligence yet.</td></tr></tbody>
     </table>
   </section>
+  <section id="recommendation-intelligence" class="workspace-section">
+    <h2>Recommendation Intelligence</h2>
+    <p><strong>SIMULATED MARKETING RECOMMENDATIONS</strong> · ADVISORY ONLY · NO AUTOMATIC OPTIMIZATION</p>
+    <div id="recommendation-summary">Top Priority Review · Highest Confidence Recommendation · Largest Funnel Opportunity · Largest Cost Efficiency Concern · Data Quality Concern</div>
+    <table id="recommendation-intelligence-matrix">
+      <thead><tr><th>Priority</th><th>Recommendation</th><th>Scope</th><th>Evidence</th><th>Confidence</th><th>Risk</th><th>Authority</th><th>Status</th></tr></thead>
+      <tbody id="recommendation-intelligence-body"><tr><td colspan="8">No simulated marketing recommendations yet.</td></tr></tbody>
+    </table>
+    <div id="recommendation-detail">Why this recommendation? · Primary Evidence · Supporting Intelligence · Conflicting Evidence · Priority Score · Confidence Score · Risk · Authority Requirement · Expiry / Supersession State</div>
+    <div id="recommendation-review-actions">View Evidence · Acknowledge · Dismiss</div>
+  </section>
   <script>
   async function loadCostROIIntelligenceOverview() {
     const body=document.getElementById('cost-roi-scope-body'); if (!body) return;
@@ -2903,6 +2914,14 @@ function openCampaignDashboard() {
     } catch (_) { body.innerHTML='<tr><td colspan="10">Cost & ROI intelligence unavailable.</td></tr>'; }
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadCostROIIntelligenceOverview); else loadCostROIIntelligenceOverview();
+  async function loadRecommendationIntelligenceOverview() {
+    const body=document.getElementById('recommendation-intelligence-body'); if (!body) return;
+    try {
+      const res=await fetch('/api/marketing-intelligence/recommendations/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
+      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.priority_classification||'-'}</td><td>${x.recommendation_type||'-'}</td><td>${x.scope_type||'-'} ${x.scope_ref||''}</td><td>View Evidence</td><td>${x.confidence_classification||'-'}</td><td>${x.risk_level||'-'}</td><td>${x.authority_requirement||'-'}</td><td>${x.status||'-'}</td></tr>`).join(''):'<tr><td colspan="8">No simulated marketing recommendations yet.</td></tr>';
+    } catch (_) { body.innerHTML='<tr><td colspan="8">Recommendation intelligence unavailable.</td></tr>'; }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadRecommendationIntelligenceOverview); else loadRecommendationIntelligenceOverview();
   </script>
 </section>
 </body>
