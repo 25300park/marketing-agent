@@ -4314,3 +4314,54 @@ def phase5_5_analyze_funnel_api(campaign_id):
 def phase5_5_reanalyze_funnel_api(campaign_id):
     try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().analyze_campaign_funnel_scopes(campaign_id)})
     except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-6 Cost & ROI Intelligence — aggregate simulated analysis only.
+def _phase5_6_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from content_intelligence_store import ContentIntelligenceStore
+    from lead_conversion_store import LeadConversionStore
+    from cost_roi_store import CostROIStore
+    from cost_roi_service import CostROIService
+    ops=CampaignOperationsStore(memory_store);metrics=MarketingMetricStore(memory_store);performance=CampaignPerformanceStore(memory_store);channels=ChannelIntelligenceStore(memory_store);contents=ContentIntelligenceStore(memory_store);funnels=LeadConversionStore(memory_store);costs=CostROIStore(memory_store)
+    return CostROIService(memory_store,metrics,performance,channels,contents,funnels,costs,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi', methods=['GET'])
+def phase5_6_campaign_cost_roi_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().get_campaign_cost_roi(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels', methods=['GET'])
+def phase5_6_campaign_cost_roi_channels_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'channels':_phase5_6_service().get_campaign_cost_roi_channels(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels/<channel>', methods=['GET'])
+def phase5_6_campaign_channel_cost_roi_api(campaign_id,channel):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().get_campaign_channel_cost_roi(campaign_id,channel)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/contents/<path:content_ref>', methods=['GET'])
+def phase5_6_campaign_content_cost_roi_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().get_campaign_content_cost_roi(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/comparison', methods=['GET'])
+def phase5_6_campaign_cost_roi_comparison_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'comparison':_phase5_6_service().get_campaign_cost_roi_comparison(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/cost-roi/overview', methods=['GET'])
+def phase5_6_cost_roi_overview_api():return json_utf8_response({'ok':True,'overview':_phase5_6_service().get_cost_roi_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/analyze', methods=['POST'])
+def phase5_6_analyze_cost_roi_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().analyze_campaign_cost_roi_scopes(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/reanalyze', methods=['POST'])
+def phase5_6_reanalyze_cost_roi_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().analyze_campaign_cost_roi_scopes(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)

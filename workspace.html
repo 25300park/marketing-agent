@@ -2883,6 +2883,27 @@ function openCampaignDashboard() {
       <tbody id="lead-conversion-scope-body"><tr><td colspan="9">No simulated funnel intelligence yet.</td></tr></tbody>
     </table>
   </section>
+  <section id="cost-roi-intelligence" class="workspace-section">
+    <h2>Cost &amp; ROI Intelligence</h2>
+    <p><strong>SIMULATED COST &amp; ROI INTELLIGENCE</strong> · NOT REAL ADVERTISING SPEND OR REVENUE</p>
+    <p>Baseline: SIMULATED INTERNAL COST BASELINE</p>
+    <div id="cost-roi-cards">Spend · Revenue · CPL · CPA · ROAS · Marketing ROI · Cost Efficiency Score · Break-even State · Trend · Data Quality</div>
+    <table id="cost-roi-scope-matrix">
+      <thead><tr><th>Scope</th><th>Spend</th><th>Revenue</th><th>CPL</th><th>CPA</th><th>ROAS</th><th>ROI</th><th>Efficiency</th><th>Break-even</th><th>Data Quality</th></tr></thead>
+      <tbody id="cost-roi-scope-body"><tr><td colspan="10">No simulated Cost &amp; ROI intelligence yet.</td></tr></tbody>
+    </table>
+  </section>
+  <script>
+  async function loadCostROIIntelligenceOverview() {
+    const body=document.getElementById('cost-roi-scope-body'); if (!body) return;
+    try {
+      const res=await fetch('/api/marketing-intelligence/cost-roi/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
+      const val=(x,n)=>x&&x.kpis&&x.kpis[n]&&x.kpis[n].value!=null?x.kpis[n].value:'N/A';
+      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.scope_type||'-'} ${x.scope_ref||''}</td><td>${x.spend==null?'N/A':x.spend}</td><td>${x.revenue==null?'N/A':x.revenue}</td><td>${val(x,'cpl')}</td><td>${val(x,'cpa')}</td><td>${val(x,'roas')}</td><td>${val(x,'marketing_roi')}</td><td>${x.cost_efficiency_score==null?'N/A':x.cost_efficiency_score}</td><td>${x.break_even_state||'N/A'}</td><td>${x.data_quality&&x.data_quality.valid_ratio!=null?(x.data_quality.valid_ratio*100).toFixed(0)+'%':'N/A'}</td></tr>`).join(''):'<tr><td colspan="10">No simulated Cost & ROI intelligence yet.</td></tr>';
+    } catch (_) { body.innerHTML='<tr><td colspan="10">Cost & ROI intelligence unavailable.</td></tr>'; }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadCostROIIntelligenceOverview); else loadCostROIIntelligenceOverview();
+  </script>
 </section>
 </body>
 </html>
