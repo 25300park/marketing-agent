@@ -84,3 +84,7 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 6-2 provider-specific routes share the Phase 6-1 authority/store boundary.
     from wordpress_production_activation_api import register_phase6_2_routes
     register_phase6_2_routes(app, request, json_utf8_response, memory_store)
+
+    # Phase 6-3 Facebook routes reuse the same Phase 6-1 authority/store boundary.
+    from facebook_production_activation_api import register_phase6_3_routes
+    register_phase6_3_routes(app, request, json_utf8_response, memory_store)
