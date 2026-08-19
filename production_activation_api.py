@@ -92,3 +92,7 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 6-4 Instagram routes reuse the same Phase 6-1 authority/store boundary.
     from instagram_production_activation_api import register_phase6_4_routes
     register_phase6_4_routes(app, request, json_utf8_response, memory_store)
+
+    # Phase 6-5 Telegram routes reuse the same Phase 6-1 authority/store boundary.
+    from telegram_production_activation_api import register_phase6_5_routes
+    register_phase6_5_routes(app, request, json_utf8_response, memory_store)
