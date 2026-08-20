@@ -124,3 +124,8 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 7-1 reads verified live outcome analytics only; it never publishes or optimizes.
     from live_outcome_api import register_phase7_1_routes
     register_phase7_1_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-2 measures attribution/conversion only; it never optimizes, mutates budgets, activates providers, or publishes.
+def register_phase7_2_attribution_routes(app, request, json_utf8_response, memory_store):
+    from attribution_api import register_phase7_2_routes
+    register_phase7_2_routes(app, request, json_utf8_response, memory_store)
