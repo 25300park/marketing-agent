@@ -134,3 +134,8 @@ def register_phase7_2_attribution_routes(app, request, json_utf8_response, memor
 def register_phase7_3_experiment_routes(app, request, json_utf8_response, memory_store):
     from experiment_api import register_phase7_3_routes
     register_phase7_3_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-4 stores evidence-bound learning only; it has no execution or optimization authority.
+def register_phase7_4_learning_routes(app, request, json_utf8_response, memory_store):
+    from learning_memory_api import register_phase7_4_routes
+    register_phase7_4_routes(app, request, json_utf8_response, memory_store)
