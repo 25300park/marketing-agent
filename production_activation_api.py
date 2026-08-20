@@ -154,3 +154,8 @@ def register_phase7_6_content_learning_routes(app, request, json_utf8_response, 
 def register_phase7_7_lead_quality_routes(app, request, json_utf8_response, memory_store):
     from audience_lead_quality_api import register_phase7_7_routes
     register_phase7_7_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-8 produces budget/resource intelligence and bounded simulations only; it never mutates spend, campaigns, audiences, staff assignments, publishing, or provider activation.
+def register_phase7_8_budget_resource_routes(app, request, json_utf8_response, memory_store):
+    from budget_resource_optimization_api import register_phase7_8_routes
+    register_phase7_8_routes(app, request, json_utf8_response, memory_store)
