@@ -100,3 +100,6 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 6-6 YouTube routes reuse the same Phase 6-1 authority/store boundary.
     from youtube_production_activation_api import register_phase6_6_routes
     register_phase6_6_routes(app, request, json_utf8_response, memory_store)
+    # Phase 6-7 TikTok routes reuse the same Phase 6-1 authority/store boundary.
+    from tiktok_production_activation_api import register_phase6_7_routes
+    register_phase6_7_routes(app, request, json_utf8_response, memory_store)
