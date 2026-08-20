@@ -117,3 +117,6 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 6-11 controlled cross-channel E2E/readiness routes never publish externally.
     from cross_channel_e2e_api import register_phase6_11_routes
     register_phase6_11_routes(app, request, json_utf8_response, memory_store)
+    # Phase 6-12 final technical gate aggregates evidence only; it never activates or publishes.
+    from phase6_final_gate_api import register_phase6_12_routes
+    register_phase6_12_routes(app, request, json_utf8_response, memory_store)
