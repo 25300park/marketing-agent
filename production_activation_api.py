@@ -113,3 +113,7 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 6-10 Canary-to-Production promotion operations preserve Phase 6-1 activation authority.
     from production_promotion_api import register_phase6_10_routes
     register_phase6_10_routes(app, request, json_utf8_response, memory_store)
+
+    # Phase 6-11 controlled cross-channel E2E/readiness routes never publish externally.
+    from cross_channel_e2e_api import register_phase6_11_routes
+    register_phase6_11_routes(app, request, json_utf8_response, memory_store)
