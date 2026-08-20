@@ -144,3 +144,8 @@ def register_phase7_4_learning_routes(app, request, json_utf8_response, memory_s
 def register_phase7_5_intelligence_routes(app, request, json_utf8_response, memory_store):
     from cross_channel_intelligence_api import register_phase7_5_routes
     register_phase7_5_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-6 learns content performance only; it never publishes, boosts, activates providers, mutates budgets, or executes optimization.
+def register_phase7_6_content_learning_routes(app, request, json_utf8_response, memory_store):
+    from content_performance_learning_api import register_phase7_6_routes
+    register_phase7_6_routes(app, request, json_utf8_response, memory_store)
