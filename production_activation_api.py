@@ -109,3 +109,7 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 6-9 live monitoring/receipt/reconciliation share the same evidence boundary.
     from live_monitoring_api import register_phase6_9_routes
     register_phase6_9_routes(app, request, json_utf8_response, memory_store)
+
+    # Phase 6-10 Canary-to-Production promotion operations preserve Phase 6-1 activation authority.
+    from production_promotion_api import register_phase6_10_routes
+    register_phase6_10_routes(app, request, json_utf8_response, memory_store)
