@@ -159,3 +159,8 @@ def register_phase7_7_lead_quality_routes(app, request, json_utf8_response, memo
 def register_phase7_8_budget_resource_routes(app, request, json_utf8_response, memory_store):
     from budget_resource_optimization_api import register_phase7_8_routes
     register_phase7_8_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-9 converts evidence-bound optimization intelligence into governed proposals only; approval remains human-governed and execution is deferred to Phase 7-10.
+def register_phase7_9_optimization_proposal_routes(app, request, json_utf8_response, memory_store):
+    from optimization_proposal_api import register_phase7_9_routes
+    register_phase7_9_routes(app, request, json_utf8_response, memory_store)
