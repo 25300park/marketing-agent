@@ -169,3 +169,8 @@ def register_phase7_9_optimization_proposal_routes(app, request, json_utf8_respo
 def register_phase7_10_controlled_execution_routes(app, request, json_utf8_response, memory_store):
     from controlled_optimization_execution_api import register_phase7_10_routes
     register_phase7_10_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-11 validates the complete continuous-learning closed loop with deterministic fixtures only; it creates no new approval, execution, publishing, budget, or provider authority.
+def register_phase7_11_e2e_routes(app, request, json_utf8_response, memory_store):
+    from phase7_e2e_api import register_phase7_11_routes
+    register_phase7_11_routes(app, request, json_utf8_response, memory_store)
