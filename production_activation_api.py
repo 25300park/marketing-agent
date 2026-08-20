@@ -164,3 +164,8 @@ def register_phase7_8_budget_resource_routes(app, request, json_utf8_response, m
 def register_phase7_9_optimization_proposal_routes(app, request, json_utf8_response, memory_store):
     from optimization_proposal_api import register_phase7_9_routes
     register_phase7_9_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-10 consumes only approved Phase 7-9 handoffs and performs fail-closed controlled execution; it cannot bypass approval, guardrails, emergency stop, provider health, or rollback policy.
+def register_phase7_10_controlled_execution_routes(app, request, json_utf8_response, memory_store):
+    from controlled_optimization_execution_api import register_phase7_10_routes
+    register_phase7_10_routes(app, request, json_utf8_response, memory_store)
