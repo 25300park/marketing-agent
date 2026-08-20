@@ -120,3 +120,7 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 6-12 final technical gate aggregates evidence only; it never activates or publishes.
     from phase6_final_gate_api import register_phase6_12_routes
     register_phase6_12_routes(app, request, json_utf8_response, memory_store)
+
+    # Phase 7-1 reads verified live outcome analytics only; it never publishes or optimizes.
+    from live_outcome_api import register_phase7_1_routes
+    register_phase7_1_routes(app, request, json_utf8_response, memory_store)
