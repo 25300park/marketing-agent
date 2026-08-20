@@ -129,3 +129,8 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
 def register_phase7_2_attribution_routes(app, request, json_utf8_response, memory_store):
     from attribution_api import register_phase7_2_routes
     register_phase7_2_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-3 controls experiment lifecycle/evaluation only; Phase 6 retains execution/publishing authority.
+def register_phase7_3_experiment_routes(app, request, json_utf8_response, memory_store):
+    from experiment_api import register_phase7_3_routes
+    register_phase7_3_routes(app, request, json_utf8_response, memory_store)
