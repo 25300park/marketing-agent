@@ -149,3 +149,8 @@ def register_phase7_5_intelligence_routes(app, request, json_utf8_response, memo
 def register_phase7_6_content_learning_routes(app, request, json_utf8_response, memory_store):
     from content_performance_learning_api import register_phase7_6_routes
     register_phase7_6_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-7 learns audience/source lead quality from aggregated evidence only; it never changes CRM status, sales assignment, targeting, budgets, or publishing.
+def register_phase7_7_lead_quality_routes(app, request, json_utf8_response, memory_store):
+    from audience_lead_quality_api import register_phase7_7_routes
+    register_phase7_7_routes(app, request, json_utf8_response, memory_store)
