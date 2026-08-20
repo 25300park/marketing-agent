@@ -103,3 +103,6 @@ def register_phase6_1_routes(app, request, json_utf8_response, memory_store):
     # Phase 6-7 TikTok routes reuse the same Phase 6-1 authority/store boundary.
     from tiktok_production_activation_api import register_phase6_7_routes
     register_phase6_7_routes(app, request, json_utf8_response, memory_store)
+    # Phase 6-8 credential/provider health operations share the Phase 6-1 authority/store boundary.
+    from production_health_api import register_phase6_8_routes
+    register_phase6_8_routes(app, request, json_utf8_response, memory_store)
