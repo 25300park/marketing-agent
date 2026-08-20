@@ -3040,5 +3040,14 @@ function openCampaignDashboard() {
   <p class="safety-banner">Health operations cannot activate Production or reactivate a suspended provider. Stale, revoked, expired, drifted, invalid, or emergency states fail closed and remain subject to Phase 6-1 authority.</p>
 </section>
 
+<section id="live-monitoring-operations" class="panel phase6-live-monitoring-operations">
+  <h2>Live Monitoring / Receipt / Reconciliation</h2>
+  <p><strong>6-PROVIDER POST-EXECUTION EVIDENCE</strong> · IMMUTABLE RECEIPTS · OBJECT BINDING · UNKNOWN→RECONCILIATION · NO BLIND RETRY</p>
+  <div id="live-monitoring-summary">Active Executions · Processing · Delivered · Published · Verified · Failed · Unknown · Reconciliation Required · Critical Drift · Retry Eligible</div>
+  <div id="live-monitoring-provider-matrix">Provider · Execution · Target · Object ID · Delivery · Processing · Visibility · Receipt Age · Reconciliation · Retry · Drift · Severity</div>
+  <div id="live-monitoring-controls">Check Status · Verify Receipt · Reconcile · View Evidence · View Attempts · Retry Check · Escalate</div>
+  <p class="safety-banner">Unknown, accepted, or processing outcomes are reconciled before retry. Provider object, target, payload, asset, visibility, Phase 6-8 health and Phase 6-1 authority remain evidence-bound; this panel cannot force delivery or publication.</p>
+</section>
+
 </body>
 </html>
