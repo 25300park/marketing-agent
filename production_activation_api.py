@@ -139,3 +139,8 @@ def register_phase7_3_experiment_routes(app, request, json_utf8_response, memory
 def register_phase7_4_learning_routes(app, request, json_utf8_response, memory_store):
     from learning_memory_api import register_phase7_4_routes
     register_phase7_4_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-5 computes cross-channel intelligence only; it never executes optimization, budget, activation, or publishing actions.
+def register_phase7_5_intelligence_routes(app, request, json_utf8_response, memory_store):
+    from cross_channel_intelligence_api import register_phase7_5_routes
+    register_phase7_5_routes(app, request, json_utf8_response, memory_store)
