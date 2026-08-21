@@ -174,3 +174,8 @@ def register_phase7_10_controlled_execution_routes(app, request, json_utf8_respo
 def register_phase7_11_e2e_routes(app, request, json_utf8_response, memory_store):
     from phase7_e2e_api import register_phase7_11_routes
     register_phase7_11_routes(app, request, json_utf8_response, memory_store)
+
+# Phase 7-12 is a read-only final readiness gate. It aggregates and verifies Phase 7 evidence and creates no approval, execution, publishing, budget, or provider activation authority.
+def register_phase7_12_final_gate_routes(app, request, json_utf8_response, memory_store):
+    from phase7_final_gate_api import register_phase7_12_routes
+    register_phase7_12_routes(app, request, json_utf8_response, memory_store)
