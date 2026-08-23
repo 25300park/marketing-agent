@@ -1,0 +1,4 @@
+from runtime_publish_execution_scope import recheck_execution_scope
+r=recheck_execution_scope(authorized={"publish_preparation_id":"pp1","runtime_result_id":"res1","publisher_gate_record_id":"pg1","publish_target":"WORDPRESS","publish_channel":"WEBSITE","payload_fingerprint":"pfp","connector_ref":"conn1","publish_idempotency_key":"ik1"},execution={"publish_preparation_id":"pp1","runtime_result_id":"res1","publisher_gate_record_id":"pg1","publish_target":"WORDPRESS","publish_channel":"WEBSITE","payload_fingerprint":"pfp","connector_ref":"conn1","publish_idempotency_key":"ik1"})
+assert r["scope_integrity_valid"] is True
+print("P1015_TASK_04_SCOPE = PASS")
