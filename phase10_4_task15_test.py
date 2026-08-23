@@ -1,0 +1,4 @@
+from runtime_work_request_record import build_runtime_work_request_record
+r=build_runtime_work_request_record(runtime_request_id="rr1",source_command_id="cmd1",source_authorization_id="a1",source_task_mapping_id="tm1",work_type="PREPARE_CONTENT",target_agent="AGENT.CONTENT",target_service="content_service",parameters_snapshot={"topic":"x"},constraints_snapshot={"mock_only":True},preconditions_snapshot=[{"id":"p1"}],evidence_refs=["e1"],qa_required=True,ceo_approval_required=True,publisher_gate_required=False,priority=50,depends_on=[],idempotency_key="idem1",request_state="READY",created_at="t1")
+assert r["immutable"] is True and r["dispatch_performed"] is False
+print("P104_TASK_15_RECORD = PASS")
