@@ -1,0 +1,4 @@
+from production_runtime_environment_isolation import verify_environment_isolation
+r=verify_environment_isolation(production_db_separate=True,production_secrets_separate=True,debug_disabled=True,test_endpoints_disabled=True,dev_mock_delivery_disabled=False)
+assert r["isolation_state"]=="VALID"
+print("PHASE11_TASK_13_ENVIRONMENT_ISOLATION = PASS")
