@@ -1,0 +1,4 @@
+from runtime_publisher_gate_record import build_publisher_gate_record
+r=build_publisher_gate_record(publisher_gate_record_id="pg1",publisher_review_id="pr1",runtime_result_id="res1",execution_context_id="ec1",runtime_request_id="rr1",qa_gate_record_id="qg1",ceo_approval_record_id="ca1",publisher_gate_required=True,publisher_state="PUBLISH_READY",publish_target="WORDPRESS",publish_channel="WEBSITE",preview_payload_ref="prev1",blocking_findings=[],warnings=[],evidence_refs=["e1"],context_fingerprint="ctx",result_fingerprint="rfp",qa_fingerprint="qfp",ceo_approval_fingerprint="cfp2",evaluated_at="t1")
+assert r["immutable"] is True and r["external_delivery_performed"] is False
+print("P1012_TASK_15_GATE_RECORD = PASS")
