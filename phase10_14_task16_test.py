@@ -1,0 +1,4 @@
+from runtime_publish_authorization_record import build_publish_authorization_record
+r=build_publish_authorization_record(publish_authorization_record_id="pa1",publish_preparation_id="pp1",runtime_result_id="res1",execution_context_id="ec1",runtime_request_id="rr1",qa_gate_record_id="qg1",ceo_approval_record_id="ca1",publisher_gate_record_id="pg1",publish_target="WORDPRESS",publish_channel="WEBSITE",payload_fingerprint="pfp",connector_ref="conn1",credential_ref="cred1",publish_idempotency_key="ik1",decision="AUTHORIZE",decision_origin="HUMAN_CEO",approver_id="u1",approver_role="CEO",decision_note="go",authorization_evidence_refs=["e1"],authorized_at="t1",expires_at="t2",authorization_state="AUTHORIZED")
+assert r["immutable"] is True and r["publish_executed"] is False
+print("P1014_TASK_16_RECORD = PASS")
