@@ -1,0 +1,23 @@
+def build_runtime_attention_view(**s):
+    reasons=[]
+    qa=str(s.get("qa_state") or "UNKNOWN").upper()
+    ceo=str(s.get("ceo_state") or "UNKNOWN").upper()
+    pub=str(s.get("publisher_state") or "UNKNOWN").upper()
+    prep=str(s.get("preparation_state") or "UNKNOWN").upper()
+    auth=str(s.get("authorization_state") or "UNKNOWN").upper()
+    exe=str(s.get("execution_state") or "UNKNOWN").upper()
+    ver=str(s.get("verification_state") or "UNKNOWN").upper()
+    clo=str(s.get("closure_state") or "UNKNOWN").upper()
+    if qa in ("FAIL","BLOCKED"): reasons.append("QA_ATTENTION")
+    if ceo in ("REJECTED","BLOCKED"): reasons.append("CEO_ATTENTION")
+    if pub=="BLOCKED": reasons.append("PUBLISHER_ATTENTION")
+    if s.get("retry_manual_review_required"): reasons.append("RETRY_MANUAL_REVIEW")
+    if prep=="BLOCKED": reasons.append("PREPARATION_BLOCKED")
+    if auth in ("REJECTED","EXPIRED","BLOCKED"): reasons.append("AUTHORIZATION_ATTENTION")
+    if exe=="FAILED": reasons.append("EXECUTION_FAILED")
+    if ver in ("MISMATCH","FAILED","BLOCKED"): reasons.append("VERIFICATION_ATTENTION")
+    if clo=="ATTENTION_REQUIRED": reasons.append("CLOSURE_ATTENTION")
+    if not s.get("lineage_valid"): reasons.append("LINEAGE_INVALID")
+    if not s.get("evidence_complete"): reasons.append("EVIDENCE_INCOMPLETE")
+    if not s.get("state_consistent"): reasons.append("STATE_INCONSISTENT")
+    return {"attention_required":bool(reasons),"attention_reasons":sorted(set(reasons)),"auto_recovery_allowed":False}
