@@ -1,0 +1,3 @@
+def bind_retry_policy(*,max_attempts,current_attempt,retry_window_seconds,backoff_policy,allowed_failure_codes):
+    valid=isinstance(max_attempts,int) and max_attempts>0 and isinstance(current_attempt,int) and current_attempt>=0 and retry_window_seconds>=0 and str(backoff_policy).upper() in ("EXPONENTIAL","FIXED","NONE")
+    return {"max_attempts":max_attempts,"current_attempt":current_attempt,"retry_window_seconds":retry_window_seconds,"backoff_policy":str(backoff_policy).upper(),"allowed_failure_codes":sorted(set(allowed_failure_codes or [])),"binding_state":"VALID" if valid else "BLOCKED","read_only":True}
