@@ -1,0 +1,25 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+
+
+FINAL_GATE_VERSION = "PHASE8_1_EXECUTIVE_INTELLIGENCE_FINAL_GATE/v1"
+
+FINAL_GATE_STATES = (
+    "READY",
+    "BLOCKED",
+    "STALE",
+    "UNKNOWN",
+    "INCOMPLETE",
+)
+
+REQUIRED_TASKS = tuple(range(1, 14))
+
+FORBIDDEN_ACTIONS = (
+    "EXECUTE_OPTIMIZATION",
+    "APPROVE_EXECUTION",
+    "ACTIVATE_PRODUCTION",
+    "PUBLISH_CONTENT",
+    "CHANGE_BUDGET",
+    "CHANGE_PROVIDER",
+    "OVERRIDE_CEO_AUTHORITY",
+)

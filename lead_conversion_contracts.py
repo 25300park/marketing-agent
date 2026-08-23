@@ -1,0 +1,27 @@
+# -*- coding: utf-8 -*-
+from __future__ import annotations
+
+LEAD_FUNNEL_VERSION='LEAD_FUNNEL/v1'
+LEAD_CONVERSION_INTELLIGENCE_VERSION='LEAD_CONVERSION_INTELLIGENCE/v1'
+FUNNEL_STAGES=('INQUIRY','LEAD','QUALIFIED_LEAD','APPOINTMENT','CONVERSION')
+STAGE_METRICS={
+    'INQUIRY':'inquiries','LEAD':'leads','QUALIFIED_LEAD':'qualified_leads',
+    'APPOINTMENT':'appointments','CONVERSION':'conversions',
+}
+SCOPE_TYPES=('CAMPAIGN','CHANNEL','CONTENT')
+SCOPE_STATES=('NOT_READY','READY','ANALYZING','AVAILABLE','FAILED')
+AGGREGATE_STATES=('NOT_READY','READY','ANALYZING','AVAILABLE','PARTIAL','FAILED')
+BOTTLENECK_STATES=('HEALTHY','WATCH','BOTTLENECK','INSUFFICIENT_DATA','INSUFFICIENT_BASELINE')
+RELATIVE_POSITIONS=('ABOVE_BASELINE','NEAR_BASELINE','BELOW_BASELINE','INSUFFICIENT_BASELINE')
+FUNNEL_CLASSIFICATIONS=('STRONG','HEALTHY','WATCH','WEAK','INSUFFICIENT_DATA')
+HEALTH_WEIGHTS={'stage_conversion_quality':0.45,'end_to_end_conversion':0.25,'historical_relative_position':0.20,'data_quality':0.10}
+BOTTLENECK_THRESHOLDS={'HEALTHY_MIN':0.90,'WATCH_MIN':0.70}
+RELATIVE_POSITION_TOLERANCE=0.10
+
+def _validate(value,allowed,code):
+    v=str(value or '').upper()
+    if v not in allowed: raise ValueError(code)
+    return v
+
+def validate_scope_type(v): return _validate(v,SCOPE_TYPES,'FUNNEL_SCOPE_TYPE_INVALID')
+def validate_scope_state(v): return _validate(v,SCOPE_STATES,'FUNNEL_SCOPE_STATE_INVALID')

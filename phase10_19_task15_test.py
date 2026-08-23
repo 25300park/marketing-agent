@@ -1,0 +1,4 @@
+from runtime_phase10_control_plane_execution_boundary import verify_external_execution_boundary
+r=verify_external_execution_boundary(agent_dispatch=False,publish_execution=False,external_delivery=False,connector_invocation=False,provider_call=False)
+assert r["execution_boundary_valid"] is True
+print("P1019_TASK_15_EXECUTION_BOUNDARY = PASS")

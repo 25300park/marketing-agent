@@ -238,3 +238,41 @@ def _create_from_ceo_instruction(self, instruction, cmo_structurer, *, ops_store
 CampaignBriefService.normalize_instruction = staticmethod(_phase4a_normalize_instruction)
 CampaignBriefService.instruction_hash = staticmethod(_phase4a_instruction_hash)
 CampaignBriefService.create_from_ceo_instruction = _create_from_ceo_instruction
+
+# Phase 4-B deterministic duplicate helpers ----------------------------------
+def _phase4b_idempotency_key(self,payload):
+    import hashlib, json
+    normalized={str(k):str(v).strip().lower() for k,v in sorted(dict(payload or {}).items())}
+    return hashlib.sha256(json.dumps(normalized,sort_keys=True,separators=(',',':')).encode()).hexdigest()
+
+def _phase4b_similarity(self,a,b):
+    keys=('goal','region','audience','product')
+    score=0.0
+    for k in keys:
+        av=str((a or {}).get(k,'')).strip().lower(); bv=str((b or {}).get(k,'')).strip().lower()
+        if not av or not bv: continue
+        if av==bv or av in bv or bv in av: score+=0.25
+    return round(score,2)
+CampaignBriefService.phase4b_idempotency_key=_phase4b_idempotency_key
+CampaignBriefService.phase4b_similarity=_phase4b_similarity
+
+
+def _phase4b_duplicate_check(self,payload,*,ops_store,exclude_campaign_id=None):
+    key=self.phase4b_idempotency_key(payload)
+    for row in ops_store.list_campaign_signatures():
+        if exclude_campaign_id is not None and row['campaign_id']==str(exclude_campaign_id):
+            continue
+        if row['idempotency_key']==key:
+            return {'kind':'EXACT','campaign_id':row['campaign_id'],'score':1.0,'idempotency_key':key}
+    best=None
+    for row in ops_store.list_campaign_signatures():
+        if exclude_campaign_id is not None and row['campaign_id']==str(exclude_campaign_id):
+            continue
+        op=ops_store.get_campaign_operation(row['campaign_id'])
+        if not op or op.get('status') in {'COMPLETED','CANCELLED','FAILED'}:
+            continue
+        score=self.phase4b_similarity(payload,row['signature'])
+        if score>=0.75 and (best is None or score>best['score']):
+            best={'kind':'SIMILAR','campaign_id':row['campaign_id'],'score':score,'idempotency_key':key}
+    return best or {'kind':'NONE','campaign_id':None,'score':0.0,'idempotency_key':key}
+CampaignBriefService.phase4b_duplicate_check=_phase4b_duplicate_check

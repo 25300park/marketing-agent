@@ -1,0 +1,4 @@
+from runtime_result_record import build_runtime_result_record
+r=build_runtime_result_record(runtime_result_id="res1",execution_context_id="ec1",dispatch_id="d1",dispatch_receipt_id="dr1",runtime_request_id="rr1",source_command_id="cmd1",source_authorization_id="a1",source_task_mapping_id="tm1",eligibility_decision_id="ed1",target_agent="AGENT.CONTENT",target_service="content_service",work_type="PREPARE_CONTENT",result_state="SUCCEEDED",output_payload={"type":"text","content":"ok"},output_artifact_refs=[],output_evidence_refs=["e1"],execution_metrics={"duration_ms":10},provider="gemini",model="gemini-3.6-flash",configuration_ref="cfg1",context_fingerprint="cfp",result_fingerprint="rfp",started_at="t1",completed_at="t2",failure_code=None,failure_reason=None)
+assert r["immutable"] is True and r["external_delivery_performed"] is False
+print("P108_TASK_15_RECORD = PASS")

@@ -1,0 +1,4 @@
+from runtime_operations_lineage import validate_runtime_operations_lineage
+r=validate_runtime_operations_lineage(runtime_request_id="rr1",execution_context_id="ec1",runtime_result_id="res1",agent_id="AGENT.CONTENT",dispatch_record_id="d1",qa_gate_record_id="qg1",ceo_approval_record_id="ca1",publisher_gate_record_id="pg1",publish_preparation_id="pp1",publish_authorization_record_id="pa1",publish_execution_record_id="per1",publish_verification_record_id="pvr1",delivery_reconciliation_record_id="dr1",delivery_closure_record_id="dc1")
+assert r["lineage_valid"] is True
+print("P1018_TASK_13_LINEAGE = PASS")

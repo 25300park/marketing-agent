@@ -1,0 +1,4 @@
+from production_go_live_authorization import evaluate_human_go_live_authorization
+r=evaluate_human_go_live_authorization(phase19_deployment_verified=True,production_baseline_valid=True,build_identity_valid=True,runtime_stable=True,database_stable=True,provider_connector_stable=True,security_stable=True,secret_stable=True,monitoring_stable=True,workflow_acceptance_pass=True,publish_safety_pass=True,backup_rollback_ready=True,runbook_ready=True,risk_acceptable=True,human_go_live_authorization_present=True)
+assert r["authorization_state"]=="GO_LIVE_AUTHORIZED" and r["auto_go_live_allowed"] is False
+print("PHASE20_TASK_17_GO_LIVE_AUTH = PASS")

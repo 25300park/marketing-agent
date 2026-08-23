@@ -1,0 +1,2 @@
+def build_security_access_console(*,roles,authorization_failures,revoked_identities,privilege_escalation_events,rate_limit_blocks):
+    return {"console_state":"READY","roles":tuple(roles or []),"authorization_failures":authorization_failures,"revoked_identities":revoked_identities,"privilege_escalation_events":privilege_escalation_events,"rate_limit_blocks":rate_limit_blocks,"role_self_elevation_allowed":False,"admin_implicit_authority":False}

@@ -1,0 +1,4 @@
+from runtime_publish_execution_preconditions import evaluate_final_execution_preconditions
+r=evaluate_final_execution_preconditions(authorization_valid=True,authorization_fresh=True,scope_valid=True,target_locked=True,channel_locked=True,payload_lock_valid=True,connector_ready=True,target_supported=True,credential_resolved=True,idempotency_valid=True,not_previously_executed=True,external_delivery_allowed=True)
+assert r["execution_state"]=="READY"
+print("P1015_TASK_10_PRECONDITIONS = PASS")

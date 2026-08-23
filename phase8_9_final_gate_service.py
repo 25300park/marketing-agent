@@ -1,0 +1,13 @@
+import hashlib,json
+from copy import deepcopy
+from phase8_9_final_gate_contracts import TASK_COVERAGE
+
+def evaluate_phase8_9_completion(evidence):
+    s=deepcopy(evidence or {}); tg=s.get("task_gates") or {}
+    vals=[tg.get(t) for t in TASK_COVERAGE]
+    keys=("phase8_8_regression_pass","phase8_7_regression_pass","phase8_6_regression_pass","phase8_5_regression_pass","phase8_4_regression_pass","phase8_3_regression_pass","phase8_2_regression_pass","phase8_1_regression_pass","phase7_regression_pass","source_immutability_pass","read_only_api_pass","snapshot_immutability_pass","zero_new_execution_authority_pass","pii_secret_safety_pass","determinism_idempotency_pass","human_decision_boundary_pass","outcome_accountability_pass","learning_governance_feedback_pass","policy_change_control_pass")
+    vals += [s.get(k) for k in keys]
+    state="BLOCKED" if any(v is False for v in vals) else "UNKNOWN" if any(v is None for v in vals) else "INCOMPLETE" if s.get("completion_evidence_present") is not True else "READY"
+    r={"completion_state":state,"completion_ready":state=="READY","completion_evidence":s}
+    r["completion_id"]=hashlib.sha256(json.dumps(r,sort_keys=True,separators=(",",":")).encode()).hexdigest()
+    return r

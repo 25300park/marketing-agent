@@ -1,0 +1,3 @@
+def evaluate_monitoring_incident_stability(*,health_monitoring_active,incident_intake_active,incident_correlation_active,alert_visibility_active,recovery_eligibility_visible,audit_trail_active,auto_incident_closure,auto_recovery):
+    ok=all((health_monitoring_active,incident_intake_active,incident_correlation_active,alert_visibility_active,recovery_eligibility_visible,audit_trail_active)) and auto_incident_closure is False and auto_recovery is False
+    return {"monitoring_incident_stability":"PASS" if ok else "BLOCKED","auto_incident_closure":bool(auto_incident_closure),"auto_recovery":bool(auto_recovery)}

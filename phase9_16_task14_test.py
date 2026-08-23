@@ -1,0 +1,4 @@
+from executive_recovery_authorization_checklist import build_recovery_authorization_checklist
+r=build_recovery_authorization_checklist(authority_valid=True,path_selected=True,evidence_present=True,target_locked=True,parameters_locked=True,preconditions_valid=True,dependencies_valid=True,risk_acknowledged=True)
+assert r["checklist_complete"] is True
+print("P916_TASK_14_CHECKLIST = PASS")

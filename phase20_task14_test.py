@@ -1,0 +1,4 @@
+from production_go_live_backup_restore import evaluate_backup_restore_rollback_assurance
+r=evaluate_backup_restore_rollback_assurance(backup_present=True,backup_metadata_valid=True,restore_procedure_documented=True,rollback_target_known=True,rollback_authority_defined=True,human_rollback_authorization_required=True)
+assert r["assurance_state"]=="PASS" and r["auto_rollback_allowed"] is False
+print("PHASE20_TASK_14_BACKUP_RESTORE = PASS")

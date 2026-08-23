@@ -1,0 +1,2 @@
+PHASE9_6_FINAL_GATE_VERSION="PHASE9_6_FINAL_GATE/v1"
+TASK_COVERAGE=tuple(str(i) for i in range(1,20))

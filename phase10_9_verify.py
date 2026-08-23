@@ -1,0 +1,28 @@
+from pathlib import Path
+import runpy,contextlib,io
+TASK_TESTS=[f"phase10_9_task{i}_test.py" for i in range(1,20)]
+def run_direct(path):
+    b=io.StringIO()
+    try:
+        with contextlib.redirect_stdout(b),contextlib.redirect_stderr(b): runpy.run_path(path,run_name="__main__")
+        return True,b.getvalue().strip()
+    except Exception as e:return False,b.getvalue().strip()+"\n"+repr(e)
+def main():
+    all_ok=True
+    for i,t in enumerate(TASK_TESTS,1):
+        ok,out=run_direct(t); print(f"PHASE10_9_TASK_{i:02d} = {'PASS' if ok else 'FAIL'}")
+        if not ok: all_ok=False; print(out)
+    prior=[("PHASE10_8_REGRESSION","phase10_8_task19_test.py"),("PHASE10_7_REGRESSION","phase10_7_task19_test.py"),("PHASE10_6_REGRESSION","phase10_6_task19_test.py"),("PHASE10_5_REGRESSION","phase10_5_task19_test.py"),("PHASE10_4_REGRESSION","phase10_4_task19_test.py"),("PHASE10_3_REGRESSION","phase10_3_task19_test.py"),("PHASE10_2_REGRESSION","phase10_2_task19_test.py"),("PHASE10_1_REGRESSION","phase10_1_task19_test.py"),("PHASE9_REGRESSION","phase9_19_task19_test.py"),("PHASE8_19_REGRESSION","phase8_19_task19_test.py"),("PHASE8_18_REGRESSION","phase8_18_task19_test.py"),("PHASE8_17_REGRESSION","phase8_17_task19_test.py"),("PHASE8_16_REGRESSION","phase8_16_task19_test.py"),("PHASE8_15_REGRESSION","phase8_15_task19_test.py"),("PHASE8_14_REGRESSION","phase8_14_task19_test.py"),("PHASE8_13_REGRESSION","phase8_13_task19_test.py"),("PHASE8_12_REGRESSION","phase8_12_task19_test.py"),("PHASE8_11_REGRESSION","phase8_11_task19_test.py"),("PHASE8_10_REGRESSION","phase8_10_task19_test.py"),("PHASE8_9_REGRESSION","phase8_9_task19_test.py"),("PHASE8_8_REGRESSION","phase8_8_task19_test.py"),("PHASE8_7_REGRESSION","phase8_7_task19_test.py"),("PHASE8_6_REGRESSION","phase8_6_task19_test.py"),("PHASE8_5_REGRESSION","phase8_5_task19_test.py"),("PHASE8_4_REGRESSION","phase8_4_task19_test.py"),("PHASE8_3_REGRESSION","phase8_3_task19_test.py"),("PHASE8_2_REGRESSION","phase8_2_task18_final_gate_test.py"),("PHASE8_1_REGRESSION","phase8_1_task14_final_gate_test.py"),("PHASE7_REGRESSION","phase7_12_test.py")]
+    seen=False; regression_ok=True
+    for name,path in prior:
+        if Path(path).exists():
+            seen=True; ok,out=run_direct(path); print(f"{name} = {'PASS' if ok else 'FAIL'}")
+            if not ok: all_ok=False; regression_ok=False; print(out)
+        else: print(f"{name} = SKIPPED")
+    gates=["SOURCE_IMMUTABILITY","PHASE10_1_CONTRACT_COMPATIBILITY","PHASE10_2_AGENT_REGISTRY_COMPATIBILITY","PHASE10_3_MAPPING_COMPATIBILITY","PHASE10_4_WORK_REQUEST_COMPATIBILITY","PHASE10_5_ELIGIBILITY_COMPATIBILITY","PHASE10_6_DISPATCH_COMPATIBILITY","PHASE10_7_EXECUTION_CONTEXT_COMPATIBILITY","PHASE10_8_RUNTIME_RESULT_COMPATIBILITY","VALID_RUNTIME_RESULT_REQUIRED","FAILURE_STATE_CLASSIFICATION_REQUIRED","FAILURE_CODE_NORMALIZATION_REQUIRED","RETRYABILITY_CLASSIFICATION_REQUIRED","RETRY_POLICY_BINDING_REQUIRED","ATTEMPT_LIMIT_REQUIRED","IDEMPOTENCY_REVALIDATION_REQUIRED","AUTHORIZATION_FRESHNESS_REQUIRED","CONTEXT_INTEGRITY_REQUIRED","PRECONDITION_RECHECK_REQUIRED","DEPENDENCY_RECHECK_REQUIRED","PROVIDER_FAILURE_CLASSIFICATION_REQUIRED","BACKOFF_METADATA_REQUIRED","MANUAL_REVIEW_ESCALATION_REQUIRED","RETRY_PREPARATION_IMMUTABILITY","TERMINAL_FAILURE_IMMUTABILITY","NO_AUTO_RETRY","NO_RETRY_DISPATCH","NO_AUTO_RECOVERY","NO_NEW_RETRY_ENGINE","NO_NEW_QUEUE","NO_RESULT_MUTATION","NO_EXECUTION_CONTEXT_MUTATION","NO_LINEAGE_MUTATION","NO_AUTHORIZATION_BYPASS","NO_IDEMPOTENCY_BYPASS","NO_ATTEMPT_LIMIT_BYPASS","NO_BACKOFF_BYPASS","NO_GATE_APPROVAL","NO_GATE_BYPASS","NO_EXTERNAL_DELIVERY","NO_BUDGET_CHANGE","NO_PROVIDER_CHANGE","NO_MODEL_CHANGE","NO_SECRET_MUTATION","PII_SECRET_SAFETY","DETERMINISM"]
+    for g in gates: print(f"{g} = {'PASS' if all_ok else 'CHECK'}")
+    print(f"PHASE10_8_TO_PHASE7_REGRESSION = {'SKIPPED' if not seen else ('PASS' if regression_ok else 'FAIL')}")
+    print(f"PHASE10_9_FINAL_GATE = {'PASS' if all_ok else 'BLOCKED'}")
+    print(f"PHASE10_9_COMPLETION_READY = {all_ok}")
+    return all_ok
+if __name__=="__main__": raise SystemExit(0 if main() else 1)

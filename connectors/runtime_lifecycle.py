@@ -174,6 +174,17 @@ def startup_runtime():
                     state,
             }
 
+        from connectors.phase4b_campaign_scheduler import (
+            start_phase4b_campaign_scheduler,
+        )
+
+        phase4b_scheduler_start = start_phase4b_campaign_scheduler()
+        state["phase4b_campaign_scheduler_start"] = phase4b_scheduler_start
+        if not phase4b_scheduler_start.get("ok"):
+            state["status"] = "BLOCKED_PHASE4B_SCHEDULER"
+            _save_state(state)
+            return {"ok": False, "started": False, "reason": "PHASE4B_SCHEDULER_START_FAILED", "state": state}
+
         state[
             "status"
         ] = "RUNNING"
@@ -228,6 +239,11 @@ def shutdown_runtime():
                 "already_stopped": True,
             }
 
+        from connectors.phase4b_campaign_scheduler import (
+            stop_phase4b_campaign_scheduler,
+        )
+        phase4b_stop_result = stop_phase4b_campaign_scheduler()
+
         from connectors.multi_source_scheduler import (
             stop_multi_source_scheduler,
         )
@@ -235,6 +251,7 @@ def shutdown_runtime():
         stop_result = (
             stop_multi_source_scheduler()
         )
+        state["phase4b_campaign_scheduler_stop"] = phase4b_stop_result
 
         state[
             "process_id"

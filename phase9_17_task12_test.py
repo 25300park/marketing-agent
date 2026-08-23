@@ -1,0 +1,4 @@
+from executive_controlled_recovery_result import build_recovery_execution_result
+r=build_recovery_execution_result(recovery_execution_id="rx1",authorization_id="ra1",preparation_id="rp1",case_id="rc1",original_execution_id="x1",recovery_type="RETRY",target={"id":"s1"},started_at="t1",completed_at="t2",recovery_state="SUCCEEDED",requested_parameters={"step":"failed_only"},applied_parameters={"step":"failed_only"},expected_recovery_outcome={"state":"SUCCEEDED"},observed_recovery_outcome={"state":"SUCCEEDED"},result_summary="ok",failure_code=None,failure_reason=None,evidence_refs=["e1"],human_review_required=False)
+assert r["immutable"] is True and r["recovery_state"]=="SUCCEEDED"
+print("P917_TASK_12_RESULT = PASS")

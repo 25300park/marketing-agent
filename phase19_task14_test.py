@@ -1,0 +1,4 @@
+from production_deployment_security_postcheck import verify_security_secret_postdeploy
+r=verify_security_secret_postdeploy(rbac_active=True,api_authorization_active=True,qa_boundary_active=True,ceo_boundary_active=True,publisher_boundary_active=True,human_authorization_boundary_active=True,secret_resolver_ready=True,redaction_active=True,secret_in_logs=False,secret_in_api=False)
+assert r["security_postdeploy_state"]=="PASS"
+print("PHASE19_TASK_14_SECURITY_POSTCHECK = PASS")

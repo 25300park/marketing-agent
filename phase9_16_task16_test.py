@@ -1,0 +1,4 @@
+from executive_recovery_preparation_packet import build_recovery_preparation_packet
+r=build_recovery_preparation_packet(preparation_id="rp1",authorization_id="ra1",case_id="rc1",recovery_type="RETRY",target={"type":"SCHEDULE","id":"s1"},parameters={"step":"failed_only"},preconditions=[{"precondition_id":"p1","valid":True}],dependencies=[],evidence_refs=["e1"],impact_preview={"severity":"WARNING"},expected_recovery_outcome={"state":"SUCCEEDED"},idempotency_required=True,prepared_by="CEO",prepared_at="2026-08-23T21:00:00+08:00",preparation_state="READY",version=1)
+assert r["immutable"] is True and r["recovery_executed"] is False
+print("P916_TASK_16_PREPARATION = PASS")

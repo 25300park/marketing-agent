@@ -1,0 +1,4 @@
+from runtime_qa_input_packet import build_qa_input_packet
+r=build_qa_input_packet(qa_evaluation_id="q1",runtime_result_id="res1",execution_context_id="ec1",runtime_request_id="rr1",work_type="PREPARE_CONTENT",source_agent="AGENT.CONTENT",normalized_output={"type":"content_draft"},output_artifact_refs=["a1"],output_evidence_refs=["oe1"],input_evidence_refs=["ie1"],qa_criteria=["accuracy"],constraints={"mock_only":True,"no_external_delivery":True},context_fingerprint="cfp",result_fingerprint="rfp")
+assert r["mock_only"] is True and r["external_delivery_allowed"] is False
+print("P1010_TASK_06_PACKET = PASS")

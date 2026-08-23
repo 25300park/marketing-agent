@@ -1,0 +1,4 @@
+from executive_execution_preparation_packet import build_execution_preparation_packet
+p=build_execution_preparation_packet(preparation_id="ep1",corrective_decision_id="cd1",original_decision_id="d1",outcome_case_id="o1",corrective_case_id="c1",candidate_id="a1",target={"type":"CAMPAIGN","id":"campaign_001"},parameters={"mode":"PAUSE"},constraints=[],dependencies=[],preconditions=[],evidence_refs=["e1"],expected_outcome={"summary":"reduce loss"},impact_preview={"level":"MEDIUM"},rollback={"required":True},prepared_by="CEO",prepared_at="2026-08-23T21:00:00+09:00",state="READY",version=1)
+assert p["preparation_id"]=="ep1" and p["immutable"] is True and p["execution_authority"]=="NONE"
+print("P911_TASK_15_PACKET = PASS")

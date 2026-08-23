@@ -1,0 +1,4 @@
+from runtime_retry_preparation_record import build_retry_preparation_record
+r=build_retry_preparation_record(retry_preparation_id="rp1",runtime_result_id="res1",execution_context_id="ec1",dispatch_id="d1",runtime_request_id="rr1",failure_category="TIMEOUT",failure_code="EXECUTION_TIMEOUT",retryability_state="RETRY_ELIGIBLE",current_attempt=1,next_attempt=2,max_attempts=3,authorization_current=True,context_integrity_valid=True,preconditions_valid=True,dependencies_valid=True,idempotency_valid=True,retry_after_seconds=30,backoff_strategy="EXPONENTIAL",blocking_reasons=[],manual_review_required=False,prepared_at="t1")
+assert r["immutable"] is True and r["retry_executed"] is False
+print("P109_TASK_15_RETRY_RECORD = PASS")

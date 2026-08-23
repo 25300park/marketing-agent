@@ -1,0 +1,4 @@
+ALLOWED_WORK_TYPES=("ANALYZE_CAMPAIGN","PREPARE_STRATEGY","PREPARE_CONTENT","PREPARE_COPY","PREPARE_DESIGN","PREPARE_VIDEO_PLAN","RUN_QA_REVIEW","PREPARE_PUBLISHER_PAYLOAD","READ_PERFORMANCE_DATA","READ_MARKETING_METRICS")
+def validate_runtime_work_type(work_type):
+    w=str(work_type or "").upper()
+    return {"work_type":w,"allowed":w in set(ALLOWED_WORK_TYPES)}

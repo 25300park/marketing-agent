@@ -10,7 +10,7 @@ deterministic fake executors and production can use GeminiAgentBridge.
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import datetime, timezone, timedelta
 
 
 VALID_AGENT_IDS = {
@@ -607,10 +607,37 @@ def _phase4a_run_available(self,campaign_id,max_tasks=3):
             break
         self.store.update_campaign_task_status(task['task_id'],'DONE',output={'agent_id':task.get('assigned_agent_id'),'structured_result':outcome['result'],'result_ref':outcome['result_ref']})
         queue.complete(claim['queue_id'],outcome['result_ref'])
+        input_data=task.get('input') or {}
+        if input_data.get('qa_scope'):
+            from campaign_qa_service import CampaignQaService
+            qa_result=outcome.get('result') or {}
+            decision=str(qa_result.get('decision','')).upper()
+            reason=str(qa_result.get('reason',''))
+            CampaignQaService(self.store,self.ops_store,self).record_phase4b_qa(
+                campaign_id,scope=input_data.get('qa_scope'),decision=decision,
+                task_id=task['task_id'],reason=reason,channel=input_data.get('channel')
+            )
         self.ops_store.append_audit_event(campaign_id,'TASK_COMPLETED','AGENT',task.get('assigned_agent_id',''),{'result_ref':outcome['result_ref']},task_id=task['task_id'])
         results.append({'task_id':task['task_id'],'ok':True,'result':outcome['result']})
         executed += 1
         self.refresh_campaign(campaign_id)
+    # Phase 4-B final-approval gate: all required work is terminal, while
+    # channel-level QA blocks are allowed to remain localized as HOLD.
+    current_tasks=self.store.list_campaign_tasks(campaign_id)
+    phase4b_tasks=[t for t in current_tasks if str((t.get('input') or {}).get('phase','')).upper()=='4-B']
+    if phase4b_tasks and self.ops_store.get_campaign_operation(campaign_id).get('status')=='RUNNING':
+        master_blocked=any((t.get('input') or {}).get('qa_scope')=='MASTER' and t.get('status')=='BLOCKED' for t in phase4b_tasks)
+        terminal=True
+        for t in phase4b_tasks:
+            qa_scope=(t.get('input') or {}).get('qa_scope')
+            if t.get('status')=='DONE':
+                continue
+            if qa_scope=='CHANNEL' and t.get('status')=='BLOCKED':
+                continue
+            terminal=False; break
+        if terminal and not master_blocked:
+            self.ops_store.update_campaign_operation_status(campaign_id,'WAITING_FINAL_APPROVAL')
+            self.ops_store.append_audit_event(campaign_id,'FINAL_APPROVAL_REQUIRED','SYSTEM','ORCHESTRATOR',{})
     return {'executed':executed,'results':results,'snapshot':self.get_snapshot(campaign_id)}
 
 CampaignWorkflowOrchestrator.start_phase4a = _phase4a_start
@@ -651,3 +678,72 @@ def _phase4a_cancel(self,campaign_id,actor_id):
 CampaignWorkflowOrchestrator.pause_phase4a=_phase4a_pause
 CampaignWorkflowOrchestrator.resume_phase4a=_phase4a_resume
 CampaignWorkflowOrchestrator.cancel_phase4a=_phase4a_cancel
+
+# Phase 4-B deterministic automated campaign extensions ----------------------
+def _phase4b_plan_content_tasks(self,campaign_id,brief):
+    if getattr(self,'ops_store',None) is None: raise ValueError('PHASE4B_OPS_STORE_REQUIRED')
+    op=self.ops_store.get_campaign_operation(campaign_id)
+    if not op or op.get('status') not in {'APPROVED','PLANNED','RUNNING'}: raise ValueError('PHASE4B_BRIEF_APPROVAL_REQUIRED')
+    plans=[p for p in self.ops_store.list_channel_plans(campaign_id) if p.get('approved_snapshot')]
+    if not plans: raise ValueError('PHASE4B_APPROVED_CHANNEL_PLAN_REQUIRED')
+    priority=self._campaign_or_raise(campaign_id).get('priority','NORMAL')
+    created=[]
+    def ensure(tid,title,aid,deps,input_data):
+        if self.store.get_campaign_task(tid) is None:
+            self.store.create_campaign_task({'task_id':tid,'campaign_id':campaign_id,'title':title,'description':'Phase 4-B automated campaign task','status':'TODO','priority':priority,'assigned_agent_id':aid,'depends_on':deps,'input':input_data,'output':{}})
+        self.ops_store.initialize_task(tid); created.append(self.store.get_campaign_task(tid)); return tid
+    master_id=ensure(f'{campaign_id}-MASTER','Phase4B Master Content','05',[],{'phase':'4-B','phase4b_type':'MASTER_CONTENT','brief_id':brief.get('brief_id')})
+    master_qa_id=ensure(f'{campaign_id}-MASTER-QA','Phase4B Master QA','09',[master_id],{'phase':'4-B','phase4b_type':'MASTER_QA','qa_scope':'MASTER','source_task_id':master_id})
+    for p in plans:
+        ch=p['channel']
+        adapt_id=ensure(f'{campaign_id}-ADAPT-{ch}',f'{ch} Adaptation','06',[master_qa_id],{'phase':'4-B','phase4b_type':f'CHANNEL_ADAPTATION:{ch}','channel':ch,'brief_id':brief.get('brief_id'),'master_task_id':master_id})
+        ensure(f'{campaign_id}-QA-{ch}',f'{ch} QA','09',[adapt_id],{'phase':'4-B','phase4b_type':f'CHANNEL_QA:{ch}','qa_scope':'CHANNEL','channel':ch,'source_task_id':adapt_id})
+    self.ops_store.update_campaign_operation_status(campaign_id,'PLANNED')
+    self.ops_store.append_audit_event(campaign_id,'PHASE4B_CONTENT_DAG_PLANNED','SYSTEM','ORCHESTRATOR',{'channels':[p['channel'] for p in plans],'master_qa_task_id':master_qa_id})
+    return created
+
+def _phase4b_pause(self,campaign_id,actor_id,now=None):
+    if str(actor_id).upper()!='CEO': raise ValueError('CAMPAIGN_CONTROL_CEO_REQUIRED')
+    now=now or datetime.now(timezone.utc)
+    op=self.ops_store.get_campaign_operation(campaign_id)
+    if not op or op.get('status') not in {'RUNNING','PLANNED'}: raise ValueError('CAMPAIGN_PAUSE_INVALID_STATE')
+    stamp=now.isoformat()
+    with self.ops_store._connect() as conn:
+        conn.execute("UPDATE marketing_campaign_operations SET status='PAUSED',paused_at=?,updated_at=? WHERE campaign_id=?",(stamp,stamp,campaign_id)); conn.commit()
+    try:self.store.update_campaign_status(campaign_id,'PAUSED')
+    except ValueError: pass
+    self.ops_store.append_audit_event(campaign_id,'CAMPAIGN_PAUSED','CEO',actor_id,{'paused_at':stamp})
+    return self.ops_store.get_campaign_operation(campaign_id)
+
+def _phase4b_resume(self,campaign_id,actor_id,now=None):
+    if str(actor_id).upper()!='CEO': raise ValueError('CAMPAIGN_CONTROL_CEO_REQUIRED')
+    now=now or datetime.now(timezone.utc); op=self.ops_store.get_campaign_operation(campaign_id)
+    if not op or op.get('status')!='PAUSED' or not op.get('paused_at'): raise ValueError('CAMPAIGN_RESUME_INVALID_STATE')
+    paused=datetime.fromisoformat(op['paused_at']); seconds=max(0,int((now-paused).total_seconds()))
+    campaign=self.store.get_campaign(campaign_id)
+    if campaign and campaign.get('due_at'):
+        due=datetime.fromisoformat(campaign['due_at']); new_due=due+timedelta(seconds=seconds)
+        with self.store._connect() as conn:
+            conn.execute('UPDATE marketing_campaigns SET due_at=?,updated_at=? WHERE campaign_id=?',(new_due.isoformat(),self.store._now(),campaign_id)); conn.commit()
+        from campaign_schedule_service import CampaignScheduleService
+        schedule_service=CampaignScheduleService()
+        plan_map={p['channel']:p for p in self.ops_store.list_channel_plans(campaign_id)}
+        for sch in self.ops_store.list_schedules(campaign_id):
+            if sch.get('status')!='SCHEDULED':
+                continue
+            plan=plan_map.get(sch['channel']) or {'windows':[sch.get('window') or ['09:00','18:00']]}
+            shifted=schedule_service.shift_to_approved_window(
+                scheduled_at=sch['scheduled_at'],shift_seconds=seconds,
+                windows=plan.get('windows'),due_at=new_due.isoformat()
+            )
+            self.ops_store.update_schedule(sch['schedule_id'],shifted,'PAUSE_RESUME_SHIFT')
+    with self.ops_store._connect() as conn:
+        conn.execute("UPDATE marketing_campaign_operations SET status='RUNNING',paused_at=NULL,updated_at=? WHERE campaign_id=?",(now.isoformat(),campaign_id)); conn.commit()
+    try:self.store.update_campaign_status(campaign_id,'ACTIVE')
+    except ValueError: pass
+    self.ops_store.append_audit_event(campaign_id,'CAMPAIGN_RESUMED','CEO',actor_id,{'pause_seconds':seconds})
+    return {'operation':self.ops_store.get_campaign_operation(campaign_id),'pause_seconds':seconds}
+
+CampaignWorkflowOrchestrator.plan_phase4b_content_tasks=_phase4b_plan_content_tasks
+CampaignWorkflowOrchestrator.pause_phase4b=_phase4b_pause
+CampaignWorkflowOrchestrator.resume_phase4b=_phase4b_resume

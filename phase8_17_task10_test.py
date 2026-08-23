@@ -1,0 +1,4 @@
+from executive_decision_revisit_recommendation import build_decision_revisit_recommendation
+assert build_decision_revisit_recommendation(followup_trigger="REVIEW_REQUIRED",material_negative_count=1,risk_materialized_count=0)=="REVISIT_RECOMMENDED"
+assert build_decision_revisit_recommendation(followup_trigger="NONE",material_negative_count=0,risk_materialized_count=0)=="NO_REVISIT"
+print("EI_81710_REVISIT_GATE_PASS = True")

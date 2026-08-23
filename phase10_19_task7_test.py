@@ -1,0 +1,4 @@
+from runtime_phase10_control_plane_state import verify_publish_preparation_authorization_integrity
+r=verify_publish_preparation_authorization_integrity(preparation_state="PREPARED",authorization_state="AUTHORIZED")
+assert r["preparation_authorization_integrity_valid"] is True
+print("P1019_TASK_07_PREP_AUTH = PASS")

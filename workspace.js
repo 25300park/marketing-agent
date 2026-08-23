@@ -51,3 +51,78 @@ async function loadPhase4aActions() {
   const response = await fetch('/api/phase4a/action-required');
   return response.json();
 }
+
+// Phase 4-B CEO operations helpers. All channel delivery remains MOCK/SIMULATED/NO_EXTERNAL_DELIVERY.
+async function loadPhase4bTemplates() {
+  const response = await fetch('/api/phase4b/templates');
+  return response.json();
+}
+async function loadPhase4bActions() {
+  const response = await fetch('/api/phase4b/action-required');
+  return response.json();
+}
+async function loadPhase4bCampaignActions(campaignId) {
+  const response = await fetch(`/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/actions`);
+  return response.json();
+}
+
+// Phase 5-1 Marketing Intelligence: read-only/simulation UI. No live delivery.
+async function loadMarketingIntelligenceOverview() {
+  const target = document.getElementById('intelligence-overview');
+  if (!target) return;
+  try {
+    const response = await fetch('/api/marketing-intelligence/metrics');
+    const data = await response.json();
+    const item = data.intelligence || {};
+    target.textContent = `Campaigns: ${item.campaigns_with_metrics || 0} | Metric events: ${item.metric_events || 0} | SIMULATED`;
+  } catch (error) {
+    target.textContent = 'Marketing Intelligence unavailable';
+  }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadMarketingIntelligenceOverview);
+else loadMarketingIntelligenceOverview();
+
+// Phase 5-2 Campaign Performance Analytics — analysis only.
+async function loadCampaignPerformanceOverview() {
+  const target = document.getElementById('performance-overview');
+  if (!target) return;
+  try {
+    const response = await fetch('/api/marketing-intelligence/performance/overview');
+    const data = await response.json();
+    const item = data.performance || {};
+    const counts = item.classification_counts || {};
+    target.textContent = `Analyzed: ${item.total_analyzed_campaigns || 0} | EXCEEDING ${counts.EXCEEDING || 0} | ON_TRACK ${counts.ON_TRACK || 0} | WATCH ${counts.WATCH || 0} | UNDERPERFORMING ${counts.UNDERPERFORMING || 0} | SIMULATED`;
+  } catch (error) { target.textContent = 'Campaign Performance unavailable'; }
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadCampaignPerformanceOverview);
+else loadCampaignPerformanceOverview();
+
+
+// Phase 5-3 Channel Intelligence — analysis only, no optimization authority.
+async function loadChannelIntelligenceOverview() {
+  const body = document.getElementById('channel-intelligence-matrix-body');
+  if (!body) return;
+  const channels = ['WORDPRESS','FACEBOOK','INSTAGRAM','TELEGRAM','YOUTUBE','TIKTOK'];
+  body.innerHTML = channels.map((channel) => `<tr><td>${channel}</td><td>—</td><td>—</td><td>—</td><td>—</td><td>—</td><td>SIMULATED INTERNAL CHANNEL BASELINE</td><td>—</td></tr>`).join('');
+}
+if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', loadChannelIntelligenceOverview);
+else loadChannelIntelligenceOverview();
+
+async function loadContentIntelligenceOverview() {
+  const body=document.getElementById('content-intelligence-body'); if (!body) return;
+  try {
+    const res=await fetch('/api/marketing-intelligence/content/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
+    body.innerHTML=items.length?items.map(x=>`<tr><td>${x.content_ref||'-'}</td><td>${x.channel||'-'}</td><td>${x.channel_contribution==null?'N/A':(x.channel_contribution*100).toFixed(1)+'%'}</td><td>${x.effectiveness_score==null?'N/A':x.effectiveness_score}</td><td>${x.classification||'-'}</td><td>${x.trend||'-'}</td><td>${x.longevity||'-'}</td><td>${x.consistency||'-'}</td><td>${x.data_quality&&x.data_quality.valid_ratio!=null?(x.data_quality.valid_ratio*100).toFixed(0)+'%':'N/A'}</td></tr>`).join(''):'<tr><td colspan="9">No simulated content intelligence yet.</td></tr>';
+  } catch (_) { body.innerHTML='<tr><td colspan="9">Content intelligence unavailable.</td></tr>'; }
+}
+if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadContentIntelligenceOverview); else loadContentIntelligenceOverview();
+
+
+async function loadLeadConversionIntelligenceOverview() {
+  const body=document.getElementById('lead-conversion-scope-body'); if (!body) return;
+  try {
+    const res=await fetch('/api/marketing-intelligence/funnel/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
+    body.innerHTML=items.length?items.map(x=>`<tr><td>${x.scope_type||'-'} ${x.scope_ref||''}</td><td>${x.leads==null?'N/A':x.leads}</td><td>${x.qualified_leads==null?'N/A':x.qualified_leads}</td><td>${x.appointments==null?'N/A':x.appointments}</td><td>${x.conversions==null?'N/A':x.conversions}</td><td>${x.funnel_health_score==null?'N/A':x.funnel_health_score}</td><td>${x.bottleneck_stage||x.bottleneck_state||'-'}</td><td>${x.trend||'-'}</td><td>${x.data_quality&&x.data_quality.valid_ratio!=null?(x.data_quality.valid_ratio*100).toFixed(0)+'%':'N/A'}</td></tr>`).join(''):'<tr><td colspan="9">No simulated funnel intelligence yet.</td></tr>';
+  } catch (_) { body.innerHTML='<tr><td colspan="9">Lead & Conversion intelligence unavailable.</td></tr>'; }
+}
+if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadLeadConversionIntelligenceOverview); else loadLeadConversionIntelligenceOverview();

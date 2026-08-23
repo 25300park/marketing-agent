@@ -329,3 +329,46 @@ def _build_phase4a_snapshot(self,campaign_id,ops_store=None):
             'mock_publish':receipts[-1] if receipts else {'delivery_status':'NOT_STARTED','external_delivery':'NO_EXTERNAL_DELIVERY','simulated':True},
             'summary':summary}
 CampaignDashboardService.build_phase4a_snapshot=_build_phase4a_snapshot
+
+# Phase 4-B Action Required projection ---------------------------------------
+def _phase4b_action_required(self,campaign_id,now=None):
+    from datetime import datetime, timezone
+    ops=getattr(self,'ops_store',None)
+    if ops is None: raise ValueError('PHASE4B_OPS_STORE_REQUIRED')
+    op=ops.get_campaign_operation(campaign_id)
+    if not op: raise ValueError('CAMPAIGN_NOT_FOUND')
+    now=now or datetime.now(timezone.utc); actions=[]
+    for e in ops.list_escalations(campaign_id,open_only=True):
+        actions.append({'action_type':e['action_type'],'campaign_id':campaign_id,'reason':e['reason']})
+    deadline_precedence=any(x.get('action_type')=='DEADLINE_EXTENSION_REQUIRED' for x in actions)
+    if op['status']=='WAITING_FINAL_APPROVAL' and not deadline_precedence:
+        updated=datetime.fromisoformat(op['updated_at'])
+        if updated.tzinfo is None: updated=updated.replace(tzinfo=timezone.utc)
+        if (now-updated).total_seconds()>=86400:
+            actions.append({'action_type':'FINAL_APPROVAL_REQUIRED','campaign_id':campaign_id,'reason':'WAITING_24_HOURS'})
+    for p in ops.list_channel_plans(campaign_id):
+        a=ops.get_latest_channel_approval(campaign_id,p['channel'])
+        if a and a['decision']=='HOLD': actions.append({'action_type':'CHANNEL_APPROVAL_REQUIRED','campaign_id':campaign_id,'channel':p['channel']})
+    return actions
+CampaignDashboardService.phase4b_action_required=_phase4b_action_required
+
+def _build_phase4b_snapshot(self,campaign_id):
+    ops=getattr(self,'ops_store',None)
+    if ops is None: raise ValueError('PHASE4B_OPS_STORE_REQUIRED')
+    campaign=self.store.get_campaign(campaign_id)
+    operation=ops.get_campaign_operation(campaign_id)
+    if campaign is None or operation is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+    return {
+        'campaign':campaign,
+        'operation':operation,
+        'template':ops.get_campaign_template_pin(campaign_id) or {},
+        'channel_plans':ops.list_channel_plans(campaign_id),
+        'schedules':ops.list_schedules(campaign_id),
+        'approvals':ops.list_approvals(campaign_id),
+        'escalations':ops.list_escalations(campaign_id),
+        'mock_publish_results':ops.list_mock_receipts(campaign_id),
+        'summary':ops.get_latest_summary(campaign_id),
+        'action_required':self.phase4b_action_required(campaign_id),
+        'delivery_policy':{'mode':'MOCK','simulated':True,'external_delivery':'NO_EXTERNAL_DELIVERY'},
+    }
+CampaignDashboardService.build_phase4b_snapshot=_build_phase4b_snapshot

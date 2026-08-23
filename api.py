@@ -3769,3 +3769,795 @@ def phase4a_control_api(campaign_id, action):
         return json_utf8_response({'ok':True,'operation':row})
     except ValueError as exc:
         return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# =========================================================
+# Phase 4-B Automated Campaign Operation API
+# MOCK / SIMULATED / NO_EXTERNAL_DELIVERY
+# =========================================================
+def _phase4b_services():
+    from campaign_template_service import CampaignTemplateService
+    from campaign_template_selector import CampaignTemplateSelector
+    ops, brief, approvals, orch, dash = _phase4a_services()
+    dash.ops_store = ops
+    templates = CampaignTemplateService(ops)
+    selector = CampaignTemplateSelector(ops)
+    return ops, brief, approvals, orch, dash, templates, selector
+
+
+def _phase4b_cmo_structurer(instruction):
+    prompt = (
+        "Return JSON only with keys title, objective, target_audience, region, product, key_message, channels, "
+        "channel_plans, recommended_agent_ids, priority, duration_days. channel_plans must map each "
+        "channel to {frequency:{per_week:int}, windows:[[HH:MM,HH:MM]]}. Supported channels are "
+        "WORDPRESS, FACEBOOK, INSTAGRAM, TELEGRAM, YOUTUBE, TIKTOK. All publishing is MOCK/SIMULATED/NO_EXTERNAL_DELIVERY.\n"
+        f"CEO instruction: {instruction}"
+    )
+    raw = bridge.chat_with_agent('01', prompt)
+    if isinstance(raw, dict): return raw
+    text = str(raw or '').strip()
+    if text.startswith('```'):
+        text = text.strip('`')
+        if text.lower().startswith('json'): text = text[4:].strip()
+    try: data = json.loads(text)
+    except Exception as exc: raise ValueError('CMO_BRIEF_JSON_REQUIRED') from exc
+    if not isinstance(data, dict): raise ValueError('CMO_BRIEF_OUTPUT_INVALID')
+    return data
+
+
+@app.route('/api/phase4b/templates', methods=['GET'])
+def phase4b_templates_api():
+    _, _, _, _, _, templates, _ = _phase4b_services()
+    templates.seed_default_templates()
+    return json_utf8_response({'ok': True, 'templates': templates.list_templates(request.args.get('status'))})
+
+
+@app.route('/api/phase4b/templates/<template_id>/<action>', methods=['POST'])
+def phase4b_template_action_api(template_id, action):
+    try:
+        _, _, _, _, _, templates, _ = _phase4b_services()
+        payload=request.get_json(silent=True) or {}; note=str(payload.get('note',''))
+        if action=='activate': row=templates.activate(template_id,actor_id='CEO',note=note)
+        elif action=='inactivate': row=templates.inactivate(template_id,actor_id='CEO',note=note)
+        else: raise ValueError('PHASE4B_TEMPLATE_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'template':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+
+@app.route('/api/phase4b/templates/<template_id>/versions', methods=['POST'])
+def phase4b_template_version_api(template_id):
+    try:
+        ops, templates, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        changes=payload.get('changes') or {}
+        row=templates.update_marketing_defaults(template_id,changes=changes,actor_id='CEO')
+        return json_utf8_response({'ok':True,'template_version':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/phase4b/campaigns', methods=['POST'])
+def phase4b_create_campaign_api():
+    try:
+        from datetime import datetime, timedelta
+        from zoneinfo import ZoneInfo
+        payload=request.get_json(silent=True) or {}; instruction=str(payload.get('instruction','')).strip()
+        ops, brief, _, _, _, templates, selector = _phase4b_services(); templates.seed_default_templates()
+        recommendation=selector.recommend(ceo_goal=instruction)
+        if recommendation.get('status')!='RECOMMENDED':
+            return json_utf8_response({'ok':False,'error':'TEMPLATE_REQUIRED','recommendation':recommendation},409)
+        structured=_phase4b_cmo_structurer(instruction)
+        tz=ZoneInfo('Asia/Manila'); start_at=datetime.now(tz).replace(microsecond=0); days=max(1,int(structured.get('duration_days') or 14)); due_at=start_at+timedelta(days=days)
+        audience=structured.get('target_audience',{})
+        signature={
+            'goal':str(structured.get('objective') or ''),
+            'region':str(structured.get('region') or ''),
+            'audience':json.dumps(audience,ensure_ascii=False,sort_keys=True) if isinstance(audience,(dict,list)) else str(audience),
+            'product':str(structured.get('product') or ''),
+            'start':start_at.date().isoformat(),
+            'end':due_at.date().isoformat(),
+        }
+        duplicate=brief.phase4b_duplicate_check(signature,ops_store=ops)
+        if duplicate.get('kind')=='EXACT':
+            return json_utf8_response({'ok':False,'error':'CAMPAIGN_EXACT_DUPLICATE','duplicate':duplicate},409)
+        result=brief.create_from_ceo_instruction(instruction,lambda _x:structured,ops_store=ops)
+        cid=result['campaign']['campaign_id']
+        ops.set_campaign_template_pin(cid,recommendation['template_id'],recommendation['template_version_id'])
+        ops.register_campaign_signature(cid,duplicate.get('idempotency_key') or brief.phase4b_idempotency_key(signature),signature)
+        proposed=structured.get('channel_plans') or {}
+        for ch in structured.get('channels',[]):
+            ch=str(ch).upper(); cfg=proposed.get(ch) or proposed.get(ch.lower()) or {}
+            ops.upsert_channel_plan(cid,ch,cfg.get('frequency') or {'per_week':1},cfg.get('windows') or [['09:00','18:00']],approved_snapshot=False)
+        with memory_store._connect() as conn:
+            conn.execute('UPDATE marketing_campaigns SET start_at=?,due_at=?,updated_at=? WHERE campaign_id=?',(start_at.isoformat(),due_at.isoformat(),memory_store._now(),cid)); conn.commit()
+        similar_confirmation=None
+        if duplicate.get('kind')=='SIMILAR':
+            similar_confirmation=ops.create_similarity_confirmation(cid,duplicate['campaign_id'],duplicate['score'])
+            ops.add_escalation(cid,'SIMILAR_ACTIVE_CAMPAIGN','SIMILAR_CAMPAIGN_CONFIRMATION',recommended_action='CEO confirm intentional duplicate-like campaign')
+        status_code=202 if similar_confirmation else 200
+        return json_utf8_response({'ok':True,**result,'template_recommendation':recommendation,'channel_plans':ops.list_channel_plans(cid),'similar_campaign_confirmation':similar_confirmation},status_code)
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/brief-approve', methods=['POST'])
+def phase4b_approve_brief_api(campaign_id):
+    try:
+        from campaign_schedule_service import CampaignScheduleService
+        ops, _, approvals, orch, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        pending=ops.get_pending_similarity_confirmation(campaign_id)
+        if pending: raise ValueError('SIMILAR_CAMPAIGN_CONFIRMATION_REQUIRED')
+        approval=approvals.approve_brief(campaign_id,'CEO',str(payload.get('note','')))
+        plans=ops.list_channel_plans(campaign_id)
+        for p in plans: ops.upsert_channel_plan(campaign_id,p['channel'],p['frequency'],p['windows'],approved_snapshot=True)
+        brief=memory_store.get_latest_campaign_brief(campaign_id,status='READY')
+        tasks=orch.plan_phase4b_content_tasks(campaign_id,brief)
+        campaign=memory_store.get_campaign(campaign_id); schedules=CampaignScheduleService().build_schedule(campaign=campaign,channel_plans=ops.list_channel_plans(campaign_id))
+        for s in schedules: ops.insert_schedule(campaign_id,s['channel'],None,s['scheduled_at'],s['window'])
+        return json_utf8_response({'ok':True,'approval':approval,'tasks':tasks,'schedules':ops.list_schedules(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/similar-confirmation/<int:confirmation_id>/<action>', methods=['POST'])
+def phase4b_similar_confirmation_api(campaign_id,confirmation_id,action):
+    try:
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        decision={'confirm':'APPROVED','reject':'REJECTED'}.get(action)
+        if decision is None: raise ValueError('SIMILAR_CAMPAIGN_CONFIRMATION_ACTION_INVALID')
+        current=ops.get_similarity_confirmation(confirmation_id)
+        if not current or current['campaign_id']!=campaign_id: raise ValueError('SIMILAR_CAMPAIGN_CONFIRMATION_NOT_FOUND')
+        row=ops.decide_similarity_confirmation(confirmation_id,decision,'CEO',str(payload.get('note','')))
+        ops.resolve_escalations(campaign_id,'SIMILAR_CAMPAIGN_CONFIRMATION','CEO',decision)
+        if decision=='REJECTED':
+            ops.update_campaign_operation_status(campaign_id,'CANCELLED')
+            try: memory_store.update_campaign_status(campaign_id,'CANCELLED')
+            except ValueError: pass
+        return json_utf8_response({'ok':True,'confirmation':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/final-approve', methods=['POST'])
+def phase4b_final_approve_api(campaign_id):
+    try:
+        _, _, approvals, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        row=approvals.final_approve_campaign(campaign_id,'CEO',hold_channels=payload.get('hold_channels') or [],note=str(payload.get('note','')))
+        return json_utf8_response({'ok':True,'approval':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/channel/<channel>/<action>', methods=['POST'])
+def phase4b_channel_action_api(campaign_id,channel,action):
+    try:
+        ops, _, approvals, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; note=str(payload.get('note',''))
+        if action=='hold': row=ops.record_channel_approval(campaign_id,channel,'HOLD','CEO',note)
+        elif action in {'release','approve'}: row=approvals.release_channel_hold(campaign_id,channel,'CEO',approve=True,note=note)
+        else: raise ValueError('PHASE4B_CHANNEL_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'channel_approval':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/actions', methods=['GET'])
+def phase4b_campaign_actions_api(campaign_id):
+    try:
+        _, _, _, _, dash, _, _ = _phase4b_services()
+        return json_utf8_response({'ok':True,'items':dash.phase4b_action_required(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/operations', methods=['GET'])
+def phase4b_operations_api(campaign_id):
+    try:
+        _, _, _, _, dash, _, _ = _phase4b_services()
+        return json_utf8_response({'ok':True,'operations':dash.build_phase4b_snapshot(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/summary', methods=['GET','POST'])
+def phase4b_summary_api(campaign_id):
+    try:
+        from campaign_summary_service import CampaignSummaryService
+        ops, _, _, _, _, _, _ = _phase4b_services(); service=CampaignSummaryService(memory_store,ops)
+        if request.method=='POST':
+            payload=request.get_json(silent=True) or {}; summary=service.generate(campaign_id,str(payload.get('final_status') or 'COMPLETED'))
+        else: summary=ops.get_latest_summary(campaign_id)
+        return json_utf8_response({'ok':True,'summary':summary})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/control/<action>', methods=['POST'])
+def phase4b_control_api(campaign_id,action):
+    try:
+        _, _, _, orch, _, _, _ = _phase4b_services()
+        if action=='pause': row=orch.pause_phase4b(campaign_id,'CEO')
+        elif action=='resume': row=orch.resume_phase4b(campaign_id,'CEO')
+        elif action=='cancel': row=orch.cancel_phase4a(campaign_id,'CEO')
+        else: raise ValueError('PHASE4B_CONTROL_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'operation':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/priority', methods=['POST'])
+def phase4b_priority_api(campaign_id):
+    try:
+        from campaign_contracts import validate_campaign_priority
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; priority=validate_campaign_priority(payload.get('priority'))
+        with memory_store._connect() as conn:
+            cur=conn.execute('UPDATE marketing_campaigns SET priority=?,updated_at=? WHERE campaign_id=?',(priority,memory_store._now(),campaign_id));
+            conn.execute("UPDATE marketing_tasks SET priority=?,updated_at=? WHERE campaign_id=? AND status NOT IN ('DONE','CANCELLED','BLOCKED')",(priority,memory_store._now(),campaign_id)); conn.commit()
+        if cur.rowcount==0: raise ValueError('CAMPAIGN_NOT_FOUND')
+        ops.append_audit_event(campaign_id,'CAMPAIGN_PRIORITY_CHANGED','CEO','CEO',{'priority':priority})
+        return json_utf8_response({'ok':True,'campaign':memory_store.get_campaign(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/amendments', methods=['POST'])
+def phase4b_create_amendment_api(campaign_id):
+    try:
+        from campaign_amendment_service import CampaignAmendmentService
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        service=CampaignAmendmentService(memory_store,ops)
+        amendment=service.create(campaign_id=campaign_id,requested_by='CEO',changes=payload.get('changes') or {},reason=str(payload.get('reason') or ''))
+        def cmo_analyzer(changes):
+            prompt='Return JSON only describing strategic impact of this approved-campaign amendment. Changes: '+json.dumps(changes,ensure_ascii=False,sort_keys=True)
+            raw=bridge.chat_with_agent('01',prompt)
+            if isinstance(raw,dict): return raw
+            text=str(raw or '').strip()
+            if text.startswith('```'):
+                text=text.strip('`')
+                if text.lower().startswith('json'): text=text[4:].strip()
+            try: result=json.loads(text)
+            except Exception as exc: raise ValueError('AMENDMENT_CMO_IMPACT_JSON_REQUIRED') from exc
+            if not isinstance(result,dict): raise ValueError('AMENDMENT_CMO_IMPACT_INVALID')
+            return result
+        strategic=service.analyze_strategic_impact(amendment['amendment_id'],analyzer=cmo_analyzer)
+        execution=service.analyze_execution_impact(amendment['amendment_id'])
+        ops.add_escalation(campaign_id,'AMENDMENT_REQUIRES_CEO_APPROVAL','AMENDMENT_APPROVAL_REQUIRED',recommended_action='Review strategic and execution impact')
+        return json_utf8_response({'ok':True,'amendment':amendment,'strategic_impact':strategic,'execution_impact':execution})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/amendments/<int:amendment_id>/<action>', methods=['POST'])
+def phase4b_amendment_decision_api(campaign_id,amendment_id,action):
+    try:
+        from campaign_amendment_service import CampaignAmendmentService
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; service=CampaignAmendmentService(memory_store,ops)
+        current=ops.get_amendment(amendment_id)
+        if not current or current['campaign_id']!=campaign_id: raise ValueError('AMENDMENT_NOT_FOUND')
+        if action=='approve': row=service.approve_and_apply(amendment_id,approver_id='CEO',note=str(payload.get('note','')))
+        elif action=='reject': row=service.reject(amendment_id,approver_id='CEO',note=str(payload.get('note','')))
+        else: raise ValueError('PHASE4B_AMENDMENT_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'result':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/deadline-extension', methods=['POST'])
+def phase4b_deadline_proposal_api(campaign_id):
+    try:
+        from campaign_deadline_service import CampaignDeadlineService
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}
+        row=CampaignDeadlineService(memory_store,ops).create_proposal(campaign_id,proposed_end_at=payload.get('proposed_end_at'),reason=payload.get('reason') or {})
+        return json_utf8_response({'ok':True,'extension':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/campaigns/<campaign_id>/deadline-extension/<int:extension_id>/<action>', methods=['POST'])
+def phase4b_deadline_decision_api(campaign_id,extension_id,action):
+    try:
+        from campaign_deadline_service import CampaignDeadlineService
+        ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; service=CampaignDeadlineService(memory_store,ops)
+        current=ops.get_deadline_extension(extension_id)
+        if not current or current['campaign_id']!=campaign_id: raise ValueError('DEADLINE_EXTENSION_NOT_FOUND')
+        if action=='approve': row=service.approve_extension(extension_id,approver_id='CEO',note=str(payload.get('note','')))
+        elif action=='reject': row=service.reject_extension(extension_id,approver_id='CEO',note=str(payload.get('note','')))
+        else: raise ValueError('PHASE4B_DEADLINE_ACTION_INVALID')
+        return json_utf8_response({'ok':True,'extension':row})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+@app.route('/api/phase4b/action-required', methods=['GET'])
+def phase4b_action_required_api():
+    ops, _, _, _, dash, _, _ = _phase4b_services(); items=[]
+    with ops._connect() as conn: rows=conn.execute("SELECT campaign_id FROM marketing_campaign_operations WHERE status NOT IN ('COMPLETED','CANCELLED','FAILED') ORDER BY created_at").fetchall()
+    for r in rows:
+        try: items.extend(dash.phase4b_action_required(r['campaign_id']))
+        except ValueError: pass
+    return json_utf8_response({'ok':True,'items':items})
+
+# Phase 5-1 Marketing Intelligence Foundation
+
+def _phase5_1_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from marketing_intelligence_service import MarketingIntelligenceService
+    ops=CampaignOperationsStore(memory_store)
+    metrics=MarketingMetricStore(memory_store)
+    return MarketingIntelligenceService(memory_store,metrics,ops)
+
+@app.route('/api/marketing-intelligence/metrics', methods=['GET'])
+def phase5_1_metrics_overview_api():
+    return json_utf8_response({'ok':True,'intelligence':_phase5_1_service().list_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/metrics', methods=['GET'])
+def phase5_1_campaign_metrics_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'metrics':_phase5_1_service().get_campaign_metrics(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/kpis', methods=['GET'])
+def phase5_1_campaign_kpis_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'kpis':_phase5_1_service().get_campaign_kpis(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/channels/<channel>/metrics', methods=['GET'])
+def phase5_1_channel_metrics_api(channel):
+    try:
+        from campaign_contracts import validate_channel
+        channel=validate_channel(channel)
+        return json_utf8_response({'ok':True,'metrics':_phase5_1_service().get_channel_metrics(channel)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/simulations', methods=['GET'])
+def phase5_1_simulations_api():
+    return json_utf8_response({'ok':True,'simulations':_phase5_1_service().list_simulation_runs(request.args.get('campaign_id'))})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/simulate', methods=['POST'])
+def phase5_1_simulate_api(campaign_id):
+    try:
+        payload=request.get_json(silent=True) or {}
+        return json_utf8_response({'ok':True,'result':_phase5_1_service().simulate_and_build(campaign_id,seed_hint=str(payload.get('seed_hint','')))})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/reaggregate', methods=['POST'])
+def phase5_1_reaggregate_api(campaign_id):
+    try: return json_utf8_response({'ok':True,'result':_phase5_1_service().reaggregate(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-2 Campaign Performance Analytics
+
+def _phase5_2_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from campaign_performance_service import CampaignPerformanceService
+    ops=CampaignOperationsStore(memory_store)
+    metrics=MarketingMetricStore(memory_store)
+    performance=CampaignPerformanceStore(memory_store)
+    return CampaignPerformanceService(memory_store,metrics,performance,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/performance', methods=['GET'])
+def phase5_2_campaign_performance_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'performance':_phase5_2_service().get_campaign_performance(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/trend', methods=['GET'])
+def phase5_2_campaign_trend_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'trend':_phase5_2_service().get_campaign_trend(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/comparison', methods=['GET'])
+def phase5_2_campaign_comparison_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'comparison':_phase5_2_service().get_campaign_comparison(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/performance/overview', methods=['GET'])
+def phase5_2_performance_overview_api():
+    return json_utf8_response({'ok':True,'performance':_phase5_2_service().get_performance_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/analyze', methods=['POST'])
+def phase5_2_analyze_api(campaign_id):
+    try: return json_utf8_response({'ok':True,'performance':_phase5_2_service().analyze_campaign(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/reanalyze', methods=['POST'])
+def phase5_2_reanalyze_api(campaign_id):
+    try: return json_utf8_response({'ok':True,'performance':_phase5_2_service().reanalyze_campaign(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+
+# Phase 5-3 Channel Intelligence
+
+def _phase5_3_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from channel_intelligence_service import ChannelIntelligenceService
+    ops=CampaignOperationsStore(memory_store)
+    metrics=MarketingMetricStore(memory_store)
+    performance=CampaignPerformanceStore(memory_store)
+    channels=ChannelIntelligenceStore(memory_store)
+    return ChannelIntelligenceService(memory_store,metrics,performance,channels,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/channels', methods=['GET'])
+def phase5_3_campaign_channels_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'channels':_phase5_3_service().get_campaign_channels(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>', methods=['GET'])
+def phase5_3_campaign_channel_api(campaign_id,channel):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'channel':_phase5_3_service().get_campaign_channel(campaign_id,channel)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/trend', methods=['GET'])
+def phase5_3_campaign_channel_trend_api(campaign_id,channel):
+    try: return json_utf8_response({'ok':True,'trend':_phase5_3_service().get_channel_trend(campaign_id,channel)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/comparison', methods=['GET'])
+def phase5_3_campaign_channel_comparison_api(campaign_id,channel):
+    try: return json_utf8_response({'ok':True,'comparison':_phase5_3_service().get_channel_comparison(campaign_id,channel)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/channels/<channel>/overview', methods=['GET'])
+def phase5_3_channel_overview_api(channel):
+    try: return json_utf8_response({'ok':True,'overview':_phase5_3_service().get_channel_overview(channel)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/channels/analyze', methods=['POST'])
+def phase5_3_analyze_channels_api(campaign_id):
+    try: return json_utf8_response({'ok':True,'channels':_phase5_3_service().analyze_campaign_channels(campaign_id)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/reanalyze', methods=['POST'])
+def phase5_3_reanalyze_channel_api(campaign_id,channel):
+    try: return json_utf8_response({'ok':True,'channel':_phase5_3_service().reanalyze_channel(campaign_id,channel)})
+    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-4 Content Intelligence
+
+def _phase5_4_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from content_intelligence_store import ContentIntelligenceStore
+    from content_intelligence_service import ContentIntelligenceService
+    ops=CampaignOperationsStore(memory_store); metrics=MarketingMetricStore(memory_store); performance=CampaignPerformanceStore(memory_store); channels=ChannelIntelligenceStore(memory_store); contents=ContentIntelligenceStore(memory_store)
+    return ContentIntelligenceService(memory_store,metrics,performance,channels,contents,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents', methods=['GET'])
+def phase5_4_campaign_contents_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'contents':_phase5_4_service().get_campaign_contents(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>', methods=['GET'])
+def phase5_4_campaign_content_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'content':_phase5_4_service().get_campaign_content(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/trend', methods=['GET'])
+def phase5_4_content_trend_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'trend':_phase5_4_service().get_content_trend(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/comparison', methods=['GET'])
+def phase5_4_content_comparison_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'comparison':_phase5_4_service().get_content_comparison(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/content/overview', methods=['GET'])
+def phase5_4_content_overview_api():return json_utf8_response({'ok':True,'overview':_phase5_4_service().get_content_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/analyze', methods=['POST'])
+def phase5_4_analyze_contents_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'contents':_phase5_4_service().analyze_campaign_contents(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/reanalyze', methods=['POST'])
+def phase5_4_reanalyze_content_api(campaign_id,content_ref):
+    try:
+        payload=request.get_json(silent=True) or {}; channel=str(payload.get('channel') or '').upper(); version=str(payload.get('content_version') or 'v1')
+        if not channel: raise ValueError('CHANNEL_REQUIRED')
+        return json_utf8_response({'ok':True,'content':_phase5_4_service().reanalyze_content(campaign_id,channel,content_ref,version)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-5 Lead & Conversion Intelligence
+
+def _phase5_5_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from content_intelligence_store import ContentIntelligenceStore
+    from lead_conversion_store import LeadConversionStore
+    from lead_conversion_service import LeadConversionService
+    ops=CampaignOperationsStore(memory_store); metrics=MarketingMetricStore(memory_store); performance=CampaignPerformanceStore(memory_store); channels=ChannelIntelligenceStore(memory_store); contents=ContentIntelligenceStore(memory_store); funnels=LeadConversionStore(memory_store)
+    return LeadConversionService(memory_store,metrics,performance,channels,contents,funnels,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel', methods=['GET'])
+def phase5_5_campaign_funnel_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None: raise ValueError('CAMPAIGN_NOT_FOUND')
+        return json_utf8_response({'ok':True,'funnel':_phase5_5_service().get_campaign_funnel(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels', methods=['GET'])
+def phase5_5_campaign_funnel_channels_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'channels':_phase5_5_service().get_campaign_funnel_channels(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels/<channel>', methods=['GET'])
+def phase5_5_campaign_channel_funnel_api(campaign_id,channel):
+    try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().get_campaign_channel_funnel(campaign_id,channel)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/contents/<path:content_ref>', methods=['GET'])
+def phase5_5_campaign_content_funnel_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().get_campaign_content_funnel(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/comparison', methods=['GET'])
+def phase5_5_campaign_funnel_comparison_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'comparison':_phase5_5_service().get_campaign_funnel_comparison(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/funnel/overview', methods=['GET'])
+def phase5_5_funnel_overview_api():return json_utf8_response({'ok':True,'overview':_phase5_5_service().get_funnel_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/analyze', methods=['POST'])
+def phase5_5_analyze_funnel_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().analyze_campaign_funnel_scopes(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/funnel/reanalyze', methods=['POST'])
+def phase5_5_reanalyze_funnel_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'funnel':_phase5_5_service().analyze_campaign_funnel_scopes(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-6 Cost & ROI Intelligence — aggregate simulated analysis only.
+def _phase5_6_service():
+    from campaign_operations_store import CampaignOperationsStore
+    from marketing_metric_store import MarketingMetricStore
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from content_intelligence_store import ContentIntelligenceStore
+    from lead_conversion_store import LeadConversionStore
+    from cost_roi_store import CostROIStore
+    from cost_roi_service import CostROIService
+    ops=CampaignOperationsStore(memory_store);metrics=MarketingMetricStore(memory_store);performance=CampaignPerformanceStore(memory_store);channels=ChannelIntelligenceStore(memory_store);contents=ContentIntelligenceStore(memory_store);funnels=LeadConversionStore(memory_store);costs=CostROIStore(memory_store)
+    return CostROIService(memory_store,metrics,performance,channels,contents,funnels,costs,ops)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi', methods=['GET'])
+def phase5_6_campaign_cost_roi_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().get_campaign_cost_roi(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels', methods=['GET'])
+def phase5_6_campaign_cost_roi_channels_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'channels':_phase5_6_service().get_campaign_cost_roi_channels(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels/<channel>', methods=['GET'])
+def phase5_6_campaign_channel_cost_roi_api(campaign_id,channel):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().get_campaign_channel_cost_roi(campaign_id,channel)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/contents/<path:content_ref>', methods=['GET'])
+def phase5_6_campaign_content_cost_roi_api(campaign_id,content_ref):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().get_campaign_content_cost_roi(campaign_id,content_ref)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/comparison', methods=['GET'])
+def phase5_6_campaign_cost_roi_comparison_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'comparison':_phase5_6_service().get_campaign_cost_roi_comparison(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/cost-roi/overview', methods=['GET'])
+def phase5_6_cost_roi_overview_api():return json_utf8_response({'ok':True,'overview':_phase5_6_service().get_cost_roi_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/analyze', methods=['POST'])
+def phase5_6_analyze_cost_roi_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().analyze_campaign_cost_roi_scopes(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/reanalyze', methods=['POST'])
+def phase5_6_reanalyze_cost_roi_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'cost_roi':_phase5_6_service().analyze_campaign_cost_roi_scopes(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-7 Recommendation Engine — deterministic, advisory-only.
+def _phase5_7_service():
+    from campaign_performance_store import CampaignPerformanceStore
+    from channel_intelligence_store import ChannelIntelligenceStore
+    from content_intelligence_store import ContentIntelligenceStore
+    from lead_conversion_store import LeadConversionStore
+    from cost_roi_store import CostROIStore
+    from recommendation_store import RecommendationStore
+    from recommendation_service import RecommendationService
+    return RecommendationService(
+        memory_store,
+        RecommendationStore(memory_store),
+        CampaignPerformanceStore(memory_store),
+        ChannelIntelligenceStore(memory_store),
+        ContentIntelligenceStore(memory_store),
+        LeadConversionStore(memory_store),
+        CostROIStore(memory_store),
+    )
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/recommendations', methods=['GET'])
+def phase5_7_campaign_recommendations_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'recommendations':_phase5_7_service().get_campaign_recommendations(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/<recommendation_id>', methods=['GET'])
+def phase5_7_recommendation_detail_api(campaign_id,recommendation_id):
+    try:return json_utf8_response({'ok':True,'recommendation':_phase5_7_service().get_recommendation_detail(campaign_id,recommendation_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/recommendations/overview', methods=['GET'])
+def phase5_7_recommendation_overview_api():return json_utf8_response({'ok':True,'overview':_phase5_7_service().get_recommendation_overview()})
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/analyze', methods=['POST'])
+def phase5_7_analyze_recommendations_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'recommendations':_phase5_7_service().analyze_campaign_recommendations(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/reanalyze', methods=['POST'])
+def phase5_7_reanalyze_recommendations_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'recommendations':_phase5_7_service().analyze_campaign_recommendations(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/recommendations/<recommendation_id>/acknowledge', methods=['POST'])
+def phase5_7_acknowledge_recommendation_api(recommendation_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor') or 'MARKETING_MANAGER');note=str(payload.get('note') or '')
+        return json_utf8_response({'ok':True,'recommendation':_phase5_7_service().acknowledge_recommendation(recommendation_id,actor=actor,note=note)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/recommendations/<recommendation_id>/dismiss', methods=['POST'])
+def phase5_7_dismiss_recommendation_api(recommendation_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor') or 'MARKETING_MANAGER');note=str(payload.get('note') or '')
+        return json_utf8_response({'ok':True,'recommendation':_phase5_7_service().dismiss_recommendation(recommendation_id,actor=actor,note=note)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+# Phase 5-8 Governed Optimization Loop — human approval, internal-only execution.
+def _phase5_8_service():
+    from recommendation_store import RecommendationStore
+    from optimization_store import OptimizationStore
+    from optimization_service import OptimizationService
+    return OptimizationService(memory_store, OptimizationStore(memory_store), RecommendationStore(memory_store))
+
+@app.route('/api/marketing-intelligence/campaigns/<campaign_id>/optimizations', methods=['GET'])
+def phase5_8_campaign_optimizations_api(campaign_id):
+    try:return json_utf8_response({'ok':True,'optimizations':_phase5_8_service().get_campaign_optimizations(campaign_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>', methods=['GET'])
+def phase5_8_optimization_detail_api(optimization_id):
+    try:return json_utf8_response({'ok':True,'optimization':_phase5_8_service().get_optimization_detail(optimization_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},404)
+
+@app.route('/api/marketing-intelligence/recommendations/<recommendation_id>/optimizations', methods=['POST'])
+def phase5_8_create_optimization_api(recommendation_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor_id') or '').strip();role=str(payload.get('actor_role') or '').strip();
+        if not actor or not role:raise ValueError('OPTIMIZATION_REQUESTER_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'optimization':_phase5_8_service().create_optimization_proposal(recommendation_id,requested_by=actor,requested_role=role)},201)
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/impact-preview', methods=['POST'])
+def phase5_8_impact_preview_api(optimization_id):
+    try:return json_utf8_response({'ok':True,'impact_preview':_phase5_8_service().build_impact_preview(optimization_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/request-approval', methods=['POST'])
+def phase5_8_request_approval_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor_id') or '').strip();role=str(payload.get('actor_role') or '').strip();
+        if not actor or not role:raise ValueError('OPTIMIZATION_ACTOR_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'optimization':_phase5_8_service().request_optimization_approval(optimization_id,actor_id=actor,actor_role=role)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/approve', methods=['POST'])
+def phase5_8_approve_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};aid=str(payload.get('approver_id') or '').strip();role=str(payload.get('approver_role') or '').strip();
+        if not aid or not role:raise ValueError('OPTIMIZATION_APPROVER_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'approval':_phase5_8_service().approve_optimization(optimization_id,approver_id=aid,approver_role=role,note=str(payload.get('note') or ''))})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/reject', methods=['POST'])
+def phase5_8_reject_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};aid=str(payload.get('approver_id') or '').strip();role=str(payload.get('approver_role') or '').strip();
+        if not aid or not role:raise ValueError('OPTIMIZATION_APPROVER_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'approval':_phase5_8_service().reject_optimization(optimization_id,approver_id=aid,approver_role=role,note=str(payload.get('note') or ''))})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/revoke-approval', methods=['POST'])
+def phase5_8_revoke_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};aid=str(payload.get('approver_id') or '').strip();role=str(payload.get('approver_role') or '').strip();
+        if not aid or not role:raise ValueError('OPTIMIZATION_APPROVER_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'approval':_phase5_8_service().revoke_optimization_approval(optimization_id,approver_id=aid,approver_role=role,note=str(payload.get('note') or ''))})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/execute', methods=['POST'])
+def phase5_8_execute_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor_id') or '').strip();role=str(payload.get('actor_role') or '').strip();
+        if not actor or not role:raise ValueError('OPTIMIZATION_ACTOR_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'execution_receipt':_phase5_8_service().execute_approved_optimization(optimization_id,actor_id=actor,actor_role=role)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},409)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/verify', methods=['POST'])
+def phase5_8_verify_api(optimization_id):
+    try:return json_utf8_response({'ok':True,'verification':_phase5_8_service().verify_optimization_execution(optimization_id)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},409)
+
+@app.route('/api/marketing-intelligence/optimizations/<optimization_id>/rollback', methods=['POST'])
+def phase5_8_rollback_api(optimization_id):
+    try:
+        payload=request.get_json(silent=True) or {};actor=str(payload.get('actor_id') or '').strip();role=str(payload.get('actor_role') or '').strip();
+        if not actor or not role:raise ValueError('OPTIMIZATION_ACTOR_IDENTITY_REQUIRED')
+        return json_utf8_response({'ok':True,'rollback_receipt':_phase5_8_service().rollback_optimization(optimization_id,actor_id=actor,actor_role=role)})
+    except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},409)
+
+# Phase 5-9 Intelligence Dashboard — deterministic read-only executive projection.
+def _phase5_9_service():
+    from intelligence_dashboard_store import IntelligenceDashboardStore
+    from intelligence_dashboard_service import IntelligenceDashboardService
+    return IntelligenceDashboardService(memory_store, IntelligenceDashboardStore(memory_store))
+
+@app.route('/api/marketing-intelligence/dashboard', methods=['GET'])
+def phase5_9_dashboard_api():
+    return json_utf8_response({'ok':True,'dashboard':_phase5_9_service().build_intelligence_dashboard()})
+
+@app.route('/api/marketing-intelligence/dashboard/executive', methods=['GET'])
+def phase5_9_dashboard_executive_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'executive':d['executive_pulse'],'dashboard_state':d['dashboard_state']})
+
+@app.route('/api/marketing-intelligence/dashboard/attention', methods=['GET'])
+def phase5_9_dashboard_attention_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'attention':d['attention_required']})
+
+@app.route('/api/marketing-intelligence/dashboard/campaigns', methods=['GET'])
+def phase5_9_dashboard_campaigns_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'campaigns':d['campaigns']})
+
+@app.route('/api/marketing-intelligence/dashboard/channels', methods=['GET'])
+def phase5_9_dashboard_channels_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'channels':d['channels']})
+
+@app.route('/api/marketing-intelligence/dashboard/content', methods=['GET'])
+def phase5_9_dashboard_content_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'content':d['contents']})
+
+@app.route('/api/marketing-intelligence/dashboard/funnel', methods=['GET'])
+def phase5_9_dashboard_funnel_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'funnel':d['funnels']})
+
+@app.route('/api/marketing-intelligence/dashboard/cost-roi', methods=['GET'])
+def phase5_9_dashboard_cost_roi_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'cost_roi':d['cost_roi']})
+
+@app.route('/api/marketing-intelligence/dashboard/recommendations', methods=['GET'])
+def phase5_9_dashboard_recommendations_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'recommendations':d['recommendations']})
+
+@app.route('/api/marketing-intelligence/dashboard/optimizations', methods=['GET'])
+def phase5_9_dashboard_optimizations_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'optimizations':d['optimizations']})
+
+@app.route('/api/marketing-intelligence/dashboard/data-quality', methods=['GET'])
+def phase5_9_dashboard_data_quality_api():
+    d=_phase5_9_service().build_intelligence_dashboard();return json_utf8_response({'ok':True,'data_quality':d['data_quality'],'freshness':d['freshness']})
+
+@app.route('/api/marketing-intelligence/dashboard/refresh', methods=['POST'])
+def phase5_9_dashboard_refresh_api():
+    payload=request.get_json(silent=True) or {}
+    return json_utf8_response({'ok':True,'dashboard':_phase5_9_service().refresh_intelligence_dashboard(actor=str(payload.get('actor') or 'SYSTEM'))})
+from production_activation_api import register_phase6_1_routes
+register_phase6_1_routes(app, request, json_utf8_response, memory_store)
