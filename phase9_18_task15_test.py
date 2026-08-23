@@ -1,0 +1,4 @@
+from executive_recovery_closure_record import build_recovery_closure_record
+r=build_recovery_closure_record(closure_id="cl1",recovery_case_id="rc1",recovery_execution_id="rx1",recovery_authorization_id="ra1",original_execution_id="x1",verification_id="v1",resolution_state="RESOLVED",objective_state="ACHIEVED",residual_variance=False,residual_risk="LOW",side_effect_state="ACCEPTABLE",evidence_refs=["e2","e1"],executive_decision="CLOSE",closed_at="2026-08-23T22:00:00+08:00",reopen_eligible=True,closure_version=1)
+assert r["immutable"] is True and r["evidence_refs"]==["e1","e2"]
+print("P918_TASK_15_RECORD = PASS")
