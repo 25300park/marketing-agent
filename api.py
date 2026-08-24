@@ -3787,7 +3787,10 @@ def _phase4b_services():
 def _phase4b_cmo_structurer(instruction):
     prompt = (
         "Return JSON only with keys title, objective, target_audience, region, product, key_message, channels, "
-        "channel_plans, recommended_agent_ids, priority, duration_days. channel_plans must map each "
+        "channel_plans, recommended_agent_ids, priority, duration_days. "
+        "target_audience MUST be a non-empty JSON object, never a string; use "
+        "{\"segment\": \"audience description\"} when one audience segment is sufficient. "
+        "channel_plans must map each "
         "channel to {frequency:{per_week:int}, windows:[[HH:MM,HH:MM]]}. Supported channels are "
         "WORDPRESS, FACEBOOK, INSTAGRAM, TELEGRAM, YOUTUBE, TIKTOK. All publishing is MOCK/SIMULATED/NO_EXTERNAL_DELIVERY.\n"
         f"CEO instruction: {instruction}"
@@ -3801,6 +3804,9 @@ def _phase4b_cmo_structurer(instruction):
     try: data = json.loads(text)
     except Exception as exc: raise ValueError('CMO_BRIEF_JSON_REQUIRED') from exc
     if not isinstance(data, dict): raise ValueError('CMO_BRIEF_OUTPUT_INVALID')
+    audience = data.get('target_audience')
+    if isinstance(audience, str) and audience.strip():
+        data['target_audience'] = {'segment': audience.strip()}
     return data
 
 

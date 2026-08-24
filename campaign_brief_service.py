@@ -194,8 +194,19 @@ def _create_from_ceo_instruction(self, instruction, cmo_structurer, *, ops_store
         ).fetchone()
     if row:
         campaign = self.store.get_campaign(row['campaign_id'])
-        brief = self.store.get_latest_campaign_brief(campaign['campaign_id'], status='READY')
-        return {'campaign': campaign, 'brief': brief, 'idempotent': True}
+        if campaign is None:
+            raise ValueError('CAMPAIGN_IDEMPOTENT_STATE_INVALID')
+        brief = self.store.get_latest_campaign_brief(
+            campaign['campaign_id'],
+            status='READY',
+        )
+        if brief is None:
+            raise ValueError('CAMPAIGN_IDEMPOTENT_BRIEF_MISSING')
+        return {
+            'campaign': campaign,
+            'brief': brief,
+            'idempotent': True,
+        }
 
     structured = cmo_structurer(normalized)
     if not isinstance(structured, dict):
