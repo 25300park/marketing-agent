@@ -3,7 +3,7 @@ from live_monitoring_store import LiveMonitoringStore
 from live_monitoring_service import LiveMonitoringService
 
 def register_phase6_9_routes(app,request,json_utf8_response,memory_store):
-    def service(): return LiveMonitoringService(LiveMonitoringStore(memory_store))
+    def service(): return LiveMonitoringService(LiveMonitoringStore(memory_store.db_path))
     def body(): return request.get_json(silent=True) or {}
     def safe(fn,status=409):
         try:return fn()
