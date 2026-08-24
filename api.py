@@ -21,7 +21,8 @@ from memory_store import memory_store
 app = Flask(
     __name__,
     template_folder='.',
-    static_folder='.',
+    static_folder='public',
+    static_url_path='/assets',
 )
 
 from security_hardening import (

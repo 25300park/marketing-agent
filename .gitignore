@@ -49,3 +49,4 @@ __pycache__/
 logs/
 backups/
 .worktrees/
+node_modules/
