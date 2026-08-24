@@ -1449,7 +1449,7 @@ function openCampaignDashboard() {
         }
 
 
-        
+
         const agents = [
             { id: "01", name: "01번 총괄 이사 (CMO)", role: "주간 마케팅 전략 수립 및 이사회 총괄" },
             { id: "02", name: "02번 콘텐츠 기획 전략가", role: "주간 매체별 발행 캘린더 기획" },
@@ -1532,7 +1532,7 @@ function openCampaignDashboard() {
 
             const streamEl = document.getElementById('chat-stream');
             const userMsgHtml = `<div class="flex gap-3 justify-end"><div class="bg-blue-600 text-white rounded-xl p-3 text-xs leading-relaxed max-w-lg shadow-md">${text}</div></div>`;
-            
+
             streamEl.innerHTML += userMsgHtml;
             inputEl.value = '';
             streamEl.scrollTop = streamEl.scrollHeight;
@@ -2969,7 +2969,273 @@ function openCampaignDashboard() {
     } catch (_) { body.innerHTML='<tr><td colspan="7">Governed optimization unavailable.</td></tr>'; }
   }
   if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadGovernedOptimizationOverview); else loadGovernedOptimizationOverview();
-  </script>
+
+        // TRACK 4-E-5B PHASE4B COMPLETED CAMPAIGN RUNTIME START
+        // Read-only dashboard projection.
+        // No approval, publish, control, force-complete, or LIVE action.
+
+        async function loadPhase4bOperations(campaignId) {
+            const response = await fetch(
+                `/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/operations`
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `PHASE4B_OPERATIONS_HTTP_${response.status}`
+                );
+            }
+
+            return response.json();
+        }
+
+
+        async function loadPhase4bSummary(campaignId) {
+            const response = await fetch(
+                `/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/summary`
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `PHASE4B_SUMMARY_HTTP_${response.status}`
+                );
+            }
+
+            return response.json();
+        }
+
+
+        function renderPhase4bCampaignRuntime(
+            operationsPayload,
+            summaryPayload
+        ) {
+            const operations =
+                (operationsPayload &&
+                 operationsPayload.operations)
+                || {};
+
+            const campaign =
+                operations.campaign || {};
+
+            const operation =
+                operations.operation || {};
+
+            const schedules =
+                Array.isArray(operations.schedules)
+                ? operations.schedules
+                : [];
+
+            const approvals =
+                Array.isArray(operations.approvals)
+                ? operations.approvals
+                : [];
+
+            const receipts =
+                Array.isArray(operations.mock_publish_results)
+                ? operations.mock_publish_results
+                : [];
+
+            const summary =
+                (
+                    summaryPayload &&
+                    summaryPayload.summary
+                )
+                || operations.summary
+                || {};
+
+            const operationsEl =
+                document.getElementById(
+                    "phase4b-campaign-operations"
+                );
+
+            const detailEl =
+                document.getElementById(
+                    "phase4b-campaign-detail"
+                );
+
+            const channelPlanEl =
+                document.getElementById(
+                    "phase4b-channel-plan"
+                );
+
+            const summaryEl =
+                document.getElementById(
+                    "phase4b-campaign-summary"
+                );
+
+            const mockPublished =
+                schedules.filter(
+                    item =>
+                        item &&
+                        item.status === "MOCK_PUBLISHED"
+                ).length;
+
+            const finalApproval =
+                approvals.find(
+                    item =>
+                        item &&
+                        item.approval_type
+                            === "FINAL_PUBLISH_APPROVAL" &&
+                        item.decision
+                            === "APPROVED"
+                );
+
+            const channels =
+                Array.from(
+                    new Set(
+                        schedules
+                            .map(
+                                item =>
+                                    item &&
+                                    item.channel
+                            )
+                            .filter(Boolean)
+                    )
+                );
+
+            if (operationsEl) {
+                operationsEl.textContent =
+                    `Campaign Operations | ` +
+                    `${campaign.campaign_id || "-"} | ` +
+                    `Campaign ${campaign.status || "-"} | ` +
+                    `Operation ${operation.status || "-"} | ` +
+                    `Schedules ${mockPublished}/${schedules.length} MOCK_PUBLISHED`;
+            }
+
+            if (detailEl) {
+                detailEl.textContent =
+                    `Campaign Detail | ` +
+                    `${campaign.title || "-"} | ` +
+                    `Priority ${campaign.priority || "-"} | ` +
+                    `Final Approval ` +
+                    `${finalApproval ? "APPROVED" : "NOT_APPROVED"} | ` +
+                    `Receipts ${receipts.length}`;
+            }
+
+            if (channelPlanEl) {
+                channelPlanEl.textContent =
+                    `Channels ` +
+                    `${channels.length ? channels.join(" · ") : "-"} | ` +
+                    `MOCK · SIMULATED · NO_EXTERNAL_DELIVERY`;
+            }
+
+            if (summaryEl) {
+                const agents =
+                    Array.isArray(
+                        summary.participating_agents
+                    )
+                    ? summary.participating_agents.join(", ")
+                    : "-";
+
+                const summarySchedules =
+                    Array.isArray(summary.schedules)
+                    ? summary.schedules
+                    : schedules;
+
+                const summaryReceipts =
+                    Array.isArray(
+                        summary.mock_publish_results
+                    )
+                    ? summary.mock_publish_results
+                    : receipts;
+
+                summaryEl.textContent =
+                    `Campaign Summary | ` +
+                    `${summary.final_status || campaign.status || "-"} | ` +
+                    `Schedules ${summarySchedules.length} | ` +
+                    `Mock receipts ${summaryReceipts.length} | ` +
+                    `Participating agents ${agents}`;
+            }
+        }
+
+
+        async function loadPhase4bCompletedCampaignDashboard() {
+            const operationsEl =
+                document.getElementById(
+                    "phase4b-campaign-operations"
+                );
+
+            if (!operationsEl) {
+                return;
+            }
+
+            try {
+                const response =
+                    await fetch(
+                        "/api/campaigns?status=COMPLETED&limit=1"
+                    );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `PHASE4B_CAMPAIGN_LIST_HTTP_${response.status}`
+                    );
+                }
+
+                const data =
+                    await response.json();
+
+                const campaigns =
+                    Array.isArray(data.campaigns)
+                    ? data.campaigns
+                    : [];
+
+                const campaign =
+                    campaigns[0];
+
+                if (
+                    !campaign ||
+                    !campaign.campaign_id
+                ) {
+                    operationsEl.textContent =
+                        "Campaign Operations | " +
+                        "No completed Phase 4B campaign";
+
+                    return;
+                }
+
+                const [
+                    operations,
+                    summary
+                ] = await Promise.all([
+                    loadPhase4bOperations(
+                        campaign.campaign_id
+                    ),
+                    loadPhase4bSummary(
+                        campaign.campaign_id
+                    ),
+                ]);
+
+                renderPhase4bCampaignRuntime(
+                    operations,
+                    summary
+                );
+
+            } catch (error) {
+                console.error(
+                    "Phase 4B Dashboard Error:",
+                    error
+                );
+
+                operationsEl.textContent =
+                    "Campaign Operations | " +
+                    "Runtime data unavailable";
+            }
+        }
+
+
+        if (
+            document.readyState === "loading"
+        ) {
+            document.addEventListener(
+                "DOMContentLoaded",
+                loadPhase4bCompletedCampaignDashboard
+            );
+        } else {
+            loadPhase4bCompletedCampaignDashboard();
+        }
+
+        // TRACK 4-E-5B PHASE4B COMPLETED CAMPAIGN RUNTIME END
+
+</script>
 </section>
 
 <section id="production-activation-control-center" class="panel phase6-production-activation">

@@ -10,13 +10,19 @@ def require(condition, marker):
 
 root = Path(__file__).parent
 
-js = (root / "workspace.js").read_text(
-    encoding="utf-8"
-)
-
 html = (root / "workspace.html").read_text(
     encoding="utf-8"
 )
+
+# workspace.html owns the active browser JavaScript.
+# workspace.js is legacy/reference-only and is not loaded by the root page.
+_start_marker = "// TRACK 4-E-5B PHASE4B COMPLETED CAMPAIGN RUNTIME START"
+_end_marker = "// TRACK 4-E-5B PHASE4B COMPLETED CAMPAIGN RUNTIME END"
+
+if _start_marker in html and _end_marker in html:
+    runtime_js = html.split(_start_marker, 1)[1].split(_end_marker, 1)[0]
+else:
+    runtime_js = ""
 
 print("=== TRACK 4-E-4 UI WIRING CONTRACT ===")
 
@@ -43,20 +49,20 @@ require(
 
 # New read-only API wiring.
 require(
-    "/operations" in js
-    and "loadPhase4bOperations" in js,
+    "/operations" in runtime_js
+    and "loadPhase4bOperations" in runtime_js,
     "PHASE4E4_OPERATIONS_FETCH_PRESENT",
 )
 
 require(
-    "/summary" in js
-    and "loadPhase4bSummary" in js,
+    "/summary" in runtime_js
+    and "loadPhase4bSummary" in runtime_js,
     "PHASE4E4_SUMMARY_FETCH_PRESENT",
 )
 
 # Runtime renderer.
 require(
-    "renderPhase4bCampaignRuntime" in js,
+    "renderPhase4bCampaignRuntime" in runtime_js,
     "PHASE4E4_RUNTIME_RENDERER_PRESENT",
 )
 
@@ -67,7 +73,7 @@ for target_id in [
     "phase4b-campaign-summary",
 ]:
     require(
-        target_id in js,
+        target_id in runtime_js,
         "PHASE4E4_DOM_BINDING_"
         + target_id.upper().replace("-", "_"),
     )
@@ -81,7 +87,7 @@ for token in [
     "participating_agents",
 ]:
     require(
-        token in js,
+        token in runtime_js,
         "PHASE4E4_RUNTIME_TOKEN_"
         + token.upper(),
     )
@@ -94,7 +100,7 @@ for forbidden in [
     "/control/",
 ]:
     require(
-        forbidden not in js,
+        forbidden not in runtime_js,
         "PHASE4E4_NO_WRITE_COMMAND_"
         + forbidden.upper()
         .replace("/", "_")
