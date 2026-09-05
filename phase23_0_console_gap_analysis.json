@@ -1,0 +1,1034 @@
+{
+  "phase": "23-0B",
+  "title": "Console Connectivity Gap Analysis",
+  "generated_at": "2026-08-31T16:12:21.046420+00:00",
+  "mode": "READ_ONLY_STATIC_CONNECTION_ANALYSIS",
+  "legacy_structure": {
+    "agent_selector_signal": true,
+    "chat_stream_signal": true,
+    "shared_memory_signal": true
+  },
+  "frontend_endpoints": [
+    "/api/campaign-dashboard",
+    "/api/campaigns?status=COMPLETED&limit=1",
+    "/api/chat",
+    "/api/connectors/batches?limit=1000",
+    "/api/connectors/ingestions?limit=1000",
+    "/api/connectors/sources",
+    "/api/dashboard",
+    "/api/marketing-intelligence/content/overview",
+    "/api/marketing-intelligence/cost-roi/overview",
+    "/api/marketing-intelligence/dashboard",
+    "/api/marketing-intelligence/funnel/overview",
+    "/api/marketing-intelligence/metrics",
+    "/api/marketing-intelligence/performance/overview",
+    "/api/marketing-intelligence/recommendations/overview",
+    "/api/memory/clear",
+    "/api/phase4a/action-required",
+    "/api/phase4b/action-required",
+    "/api/phase4b/templates",
+    "/api/publishing/dashboard",
+    "/api/publishing/live-confirms"
+  ],
+  "backend_routes": [
+    {
+      "path": "/health/live",
+      "methods": "\"GET\""
+    },
+    {
+      "path": "/health/ready",
+      "methods": "\"GET\""
+    },
+    {
+      "path": "/",
+      "methods": "GET"
+    },
+    {
+      "path": "/api/chat",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/provider/metrics",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/dashboard",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/observability",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/connectors/health",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/connectors/sources",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/connectors/ingestions",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/connectors/batches",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/connectors/provenance",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaigns",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/status",
+      "methods": "'PATCH'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/tasks",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/tasks",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/tasks/<task_id>/status",
+      "methods": "'PATCH'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/briefs",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/briefs",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/briefs/latest",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/briefs/<brief_id>/ready",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/creative-briefs",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/creative-briefs",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/creative-briefs/<creative_brief_id>/ready",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/creative-briefs/<creative_brief_id>/assets",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/creative-briefs/<creative_brief_id>/assets",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/creative-briefs/<creative_brief_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/assets/<asset_id>/status",
+      "methods": "'PATCH'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/claims",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/claims",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-claims/<claim_id>/facts",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/content-claims/<claim_id>/ready",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/evidence",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/evidence/prepare",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/workflow-audit",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/integrity-scan",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/operational-history",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/recovery/expired-claims",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publish-queue/<queue_id>/recover",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaign-dashboard",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaign-dashboard/<campaign_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/publishing/dashboard",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/publishing/queue/<queue_id>/recover",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publishing/live-confirms",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publishing/providers/<channel>/credential-health",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publishing/providers/<channel>/promotion",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publishing/queue/<queue_id>/reconcile-delivered",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publishing/queue/<queue_id>/reconcile-not-delivered",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publisher-jobs/<job_id>/queue",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publish-queue",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/publish-queue/due",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/publish-queue/claim-next",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publish-queue/<queue_id>/complete",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publish-queue/<queue_id>/cancel",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/ceo-approvals/<approval_id>/publisher-jobs",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publisher-jobs/<job_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/publisher-jobs",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/publisher-jobs/<job_id>/validate",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/publisher-jobs/<job_id>/preview-ready",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/publisher-jobs/<job_id>/cancel",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/qa-reviews/<review_id>/ceo-approvals",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/ceo-approvals/<approval_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/ceo-approvals/<approval_id>/approve",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/ceo-approvals/<approval_id>/reject",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/ceo-approvals/<approval_id>/revoke",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/ceo-approvals",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/ceo-approvals/latest",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/publish-authorization",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/qa-reviews",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/qa-reviews/<review_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/qa-reviews",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/qa-reviews/latest",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/qa-reviews/<review_id>/run",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/revision-requests",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/content-workflows",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/content-workflows",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/content-workflows/<content_id>/sync",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/workflow",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/workflow/start",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/workflow/refresh",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/workflow/run-next",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/campaigns/<campaign_id>/workflow/run",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/memory/clear",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4a/campaigns",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/brief-approve",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/start",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/run",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/qa/process",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/final-approve",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/mock-publish",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/summary",
+      "methods": "'POST','GET'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/operations",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/phase4a/action-required",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/phase4a/campaigns/<campaign_id>/<action>",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/templates",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/phase4b/templates/<template_id>/<action>",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/templates/<template_id>/versions",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/brief-approve",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/similar-confirmation/<int:confirmation_id>/<action>",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/final-approve",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/channel/<channel>/<action>",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/actions",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/operations",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/summary",
+      "methods": "'GET','POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/control/<action>",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/priority",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/amendments",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/amendments/<int:amendment_id>/<action>",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/deadline-extension",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/campaigns/<campaign_id>/deadline-extension/<int:extension_id>/<action>",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase4b/action-required",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/metrics",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/metrics",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/kpis",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/channels/<channel>/metrics",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/simulations",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/simulate",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/reaggregate",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/performance",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/trend",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/comparison",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/performance/overview",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/analyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/reanalyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/trend",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/comparison",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/channels/<channel>/overview",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/analyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/reanalyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/trend",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/comparison",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/content/overview",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/analyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/reanalyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels/<channel>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/contents/<path:content_ref>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/comparison",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/funnel/overview",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/analyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/reanalyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels/<channel>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/contents/<path:content_ref>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/comparison",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/cost-roi/overview",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/analyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/reanalyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/recommendations",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/<recommendation_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/recommendations/overview",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/analyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/reanalyze",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/recommendations/<recommendation_id>/acknowledge",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/recommendations/<recommendation_id>/dismiss",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/campaigns/<campaign_id>/optimizations",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/recommendations/<recommendation_id>/optimizations",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>/impact-preview",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>/request-approval",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>/approve",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>/reject",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>/revoke-approval",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>/execute",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>/verify",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/optimizations/<optimization_id>/rollback",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/executive",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/attention",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/campaigns",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/channels",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/content",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/funnel",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/cost-roi",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/recommendations",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/optimizations",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/data-quality",
+      "methods": "'GET'"
+    },
+    {
+      "path": "/api/marketing-intelligence/dashboard/refresh",
+      "methods": "'POST'"
+    },
+    {
+      "path": "/api/phase22/provider-health",
+      "methods": "GET"
+    },
+    {
+      "path": "/api/phase22/campaign-windows",
+      "methods": "GET"
+    },
+    {
+      "path": "/api/phase22/deliveries",
+      "methods": "GET"
+    },
+    {
+      "path": "/api/phase22/human-review",
+      "methods": "GET"
+    },
+    {
+      "path": "/api/phase22/receipts",
+      "methods": "GET"
+    },
+    {
+      "path": "/api/phase22/audit",
+      "methods": "GET"
+    }
+  ],
+  "matched_endpoints": [
+    "/api/campaign-dashboard",
+    "/api/campaigns",
+    "/api/chat",
+    "/api/connectors/batches",
+    "/api/connectors/ingestions",
+    "/api/connectors/sources",
+    "/api/dashboard",
+    "/api/marketing-intelligence/content/overview",
+    "/api/marketing-intelligence/cost-roi/overview",
+    "/api/marketing-intelligence/dashboard",
+    "/api/marketing-intelligence/funnel/overview",
+    "/api/marketing-intelligence/metrics",
+    "/api/marketing-intelligence/performance/overview",
+    "/api/marketing-intelligence/recommendations/overview",
+    "/api/memory/clear",
+    "/api/phase4a/action-required",
+    "/api/phase4b/action-required",
+    "/api/phase4b/templates",
+    "/api/publishing/dashboard",
+    "/api/publishing/live-confirms"
+  ],
+  "frontend_unmatched_endpoints": [],
+  "areas": {
+    "10_AGENT_COMMAND_CENTER": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "agent",
+        "/api/chat",
+        "shared.?memory|memory"
+      ],
+      "api_patterns": [
+        "agent",
+        "/api/chat",
+        "shared.?memory|memory"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "CAMPAIGN_MANAGEMENT": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "campaign",
+        "campaign[_/-]"
+      ],
+      "api_patterns": [
+        "campaign",
+        "campaign[_/-]"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "QA_REVIEW": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "\\bqa\\b",
+        "quality"
+      ],
+      "api_patterns": [
+        "\\bqa\\b",
+        "quality"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "CEO_APPROVAL": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "ceo",
+        "approval"
+      ],
+      "api_patterns": [
+        "ceo",
+        "approval"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "PUBLISHER": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "publisher",
+        "publish"
+      ],
+      "api_patterns": [
+        "publisher",
+        "publish"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "FACEBOOK_DELIVERY": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "facebook",
+        "meta"
+      ],
+      "api_patterns": [
+        "facebook",
+        "meta"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "INSTAGRAM_DELIVERY": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "instagram"
+      ],
+      "api_patterns": [
+        "instagram"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "WORDPRESS_DELIVERY": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "wordpress"
+      ],
+      "api_patterns": [
+        "wordpress"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "CANARY_CONTROL": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "canary"
+      ],
+      "api_patterns": [
+        "canary"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "DELIVERY_RECEIPT": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "receipt"
+      ],
+      "api_patterns": [
+        "receipt"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "AUDIT": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "audit"
+      ],
+      "api_patterns": [
+        "audit"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "KILL_SWITCH": {
+      "ui_signal": true,
+      "api_signal": false,
+      "ui_patterns": [
+        "kill"
+      ],
+      "api_patterns": [],
+      "classification": "UI_ONLY_CANDIDATE"
+    },
+    "HEALTH_MONITORING": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "health"
+      ],
+      "api_patterns": [
+        "health"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    },
+    "SHARED_MEMORY": {
+      "ui_signal": true,
+      "api_signal": true,
+      "ui_patterns": [
+        "shared.?memory",
+        "memory"
+      ],
+      "api_patterns": [
+        "memory"
+      ],
+      "classification": "CONNECTED_CANDIDATE"
+    }
+  },
+  "buttons": {
+    "button_ids_count": 3,
+    "event_listener_targets_count": 0,
+    "direct_onclick_count": 19,
+    "bound_by_getelementbyid": [],
+    "unbound_candidates": [
+      "dashboard-open-btn",
+      "publishing-recovery-submit",
+      "publishing-refresh-btn"
+    ]
+  },
+  "design_reference": {
+    "name": "intranet-style",
+    "source_status": "ARCHITECTURE_REFERENCE_CONFIRMED_EXACT_SKILL_PACKAGE_NOT_LOCATED",
+    "checks": {
+      "CONTROL_ROOM_FIRST": true,
+      "STRUCTURED_STATE_OVER_CHAT": true,
+      "HUMAN_AUTHORITY_VISIBLE": true,
+      "EXPLICIT_STATE": true,
+      "AUDIT_VISIBILITY": true,
+      "VISUAL_QA_REQUIRED": "NEEDS_BROWSER_UAT"
+    }
+  },
+  "gap_candidates": [
+    {
+      "area": "KILL_SWITCH",
+      "classification": "UI_ONLY_CANDIDATE"
+    }
+  ],
+  "network_used": false,
+  "production_source_changed": false
+}

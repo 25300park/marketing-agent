@@ -1,0 +1,66 @@
+{
+  "results": [
+    {
+      "marker": "SECRET_SAFE_EVIDENCE",
+      "backup": false,
+      "current": false,
+      "status": "ABSENT_BOTH"
+    },
+    {
+      "marker": "id=\"phase21-readonly-panel\"",
+      "backup": true,
+      "current": false,
+      "status": "REMOVED_BY_E6_CANDIDATE"
+    },
+    {
+      "marker": "phase21",
+      "backup": true,
+      "current": false,
+      "status": "REMOVED_BY_E6_CANDIDATE"
+    },
+    {
+      "marker": "phase21_final_gate_evidence.jsonl",
+      "backup": false,
+      "current": false,
+      "status": "ABSENT_BOTH"
+    },
+    {
+      "marker": "phase21_pass",
+      "backup": false,
+      "current": false,
+      "status": "ABSENT_BOTH"
+    },
+    {
+      "marker": "phase21_task16_test.py",
+      "backup": false,
+      "current": false,
+      "status": "ABSENT_BOTH"
+    },
+    {
+      "marker": "phase22_pass",
+      "backup": false,
+      "current": false,
+      "status": "ABSENT_BOTH"
+    },
+    {
+      "marker": "phase22_real_canary_evidence.json",
+      "backup": false,
+      "current": false,
+      "status": "ABSENT_BOTH"
+    }
+  ],
+  "phase21_exact": [
+    {
+      "marker": "id=\"phase21-readonly-panel\"",
+      "backup": true,
+      "current": false
+    },
+    {
+      "marker": "id=\"phase21-readonly-panel\"",
+      "backup": true,
+      "current": false
+    }
+  ],
+  "network_used": false,
+  "production_source_changed": false
+}

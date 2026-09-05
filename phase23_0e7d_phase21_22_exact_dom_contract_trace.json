@@ -1,0 +1,214 @@
+{
+  "phase21_tokens": [
+    "=== PHASE 21 TASK 16 READ-ONLY CONSOLE VISIBILITY ===",
+    "workspace.html",
+    "CANARY",
+    "canary_status",
+    "P21_16_CANARY = PASS",
+    "execution_authority",
+    "external_delivery",
+    "NO_EXTERNAL_DELIVERY",
+    ")\n\nphase21_block_start = source.find(",
+    "phase21-readonly-panel",
+    ")\nassert phase21_block_start >= 0\nphase21_tail = source[phase21_block_start:]\nfor forbidden_transport in (\n    ",
+    ",\n):\n    assert forbidden_transport not in phase21_tail\nprint("
+  ],
+  "phase22_tokens": [
+    "raw-secret-token",
+    "execution_authority",
+    "delivery_intent_id",
+    "delivery-001",
+    "delivery-002",
+    "/api/phase22/provider-health",
+    "/api/phase22/campaign-windows",
+    "/api/phase22/deliveries",
+    "/api/phase22/human-review",
+    "/api/phase22/receipts",
+    "/api/phase22/audit",
+    "/api/phase22/live/enable",
+    "/api/phase22/window/extend",
+    "/api/phase22/budget/increase",
+    "/api/phase22/approval/bypass",
+    "/api/phase22/kill-switch/auto-clear",
+    "PHASE22_PROVIDER_HEALTH",
+    "Bearer raw-secret-token",
+    "workspace.html",
+    "workspace.html missing",
+    "Phase 22",
+    "PHASE 22",
+    "phase22",
+    "PHASE22_TASK13 = PASS"
+  ],
+  "phase21_asserts": [
+    {
+      "line": 25,
+      "context": "rkspace.html\" from phase21_console_read_model import build_phase21_console_view source = workspace.read_text(encoding=\"utf-8\", errors=\"replace\") input_bundle = { \"current_mode\": \"CANARY\", \"readiness\": \"READY\", \"authorization_state\": \"VALID\", \"channel_provider_eligibility\": \"ELIGIBLE\", \"kill_switch\": \"DISENGAGED\", \"canary_status\": \"ACTIVE\", \"latest_receipt\": {\"receipt_id\": \"r-001\"}, \"audit_status\": \"VERIFIED\", } view = build_phase21_console_view(input_bundle) assert view[\"mode\"] == \"CANARY\" print(\"P21_16_MODE = PASS\") assert view[\"readiness\"] == \"READY\" print(\"P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\""
+    },
+    {
+      "line": 27,
+      "context": "phase21_console_view source = workspace.read_text(encoding=\"utf-8\", errors=\"replace\") input_bundle = { \"current_mode\": \"CANARY\", \"readiness\": \"READY\", \"authorization_state\": \"VALID\", \"channel_provider_eligibility\": \"ELIGIBLE\", \"kill_switch\": \"DISENGAGED\", \"canary_status\": \"ACTIVE\", \"latest_receipt\": {\"receipt_id\": \"r-001\"}, \"audit_status\": \"VERIFIED\", } view = build_phase21_console_view(input_bundle) assert view[\"mode\"] == \"CANARY\" print(\"P21_16_MODE = PASS\") assert view[\"readiness\"] == \"READY\" print(\"P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERI"
+    },
+    {
+      "line": 29,
+      "context": "errors=\"replace\") input_bundle = { \"current_mode\": \"CANARY\", \"readiness\": \"READY\", \"authorization_state\": \"VALID\", \"channel_provider_eligibility\": \"ELIGIBLE\", \"kill_switch\": \"DISENGAGED\", \"canary_status\": \"ACTIVE\", \"latest_receipt\": {\"receipt_id\": \"r-001\"}, \"audit_status\": \"VERIFIED\", } view = build_phase21_console_view(input_bundle) assert view[\"mode\"] == \"CANARY\" print(\"P21_16_MODE = PASS\") assert view[\"readiness\"] == \"READY\" print(\"P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True"
+    },
+    {
+      "line": 31,
+      "context": "diness\": \"READY\", \"authorization_state\": \"VALID\", \"channel_provider_eligibility\": \"ELIGIBLE\", \"kill_switch\": \"DISENGAGED\", \"canary_status\": \"ACTIVE\", \"latest_receipt\": {\"receipt_id\": \"r-001\"}, \"audit_status\": \"VERIFIED\", } view = build_phase21_console_view(input_bundle) assert view[\"mode\"] == \"CANARY\" print(\"P21_16_MODE = PASS\") assert view[\"readiness\"] == \"READY\" print(\"P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\""
+    },
+    {
+      "line": 33,
+      "context": "IGIBLE\", \"kill_switch\": \"DISENGAGED\", \"canary_status\": \"ACTIVE\", \"latest_receipt\": {\"receipt_id\": \"r-001\"}, \"audit_status\": \"VERIFIED\", } view = build_phase21_console_view(input_bundle) assert view[\"mode\"] == \"CANARY\" print(\"P21_16_MODE = PASS\") assert view[\"readiness\"] == \"READY\" print(\"P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONL"
+    },
+    {
+      "line": 35,
+      "context": "latest_receipt\": {\"receipt_id\": \"r-001\"}, \"audit_status\": \"VERIFIED\", } view = build_phase21_console_view(input_bundle) assert view[\"mode\"] == \"CANARY\" print(\"P21_16_MODE = PASS\") assert view[\"readiness\"] == \"READY\" print(\"P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONLY_BOUNDARY = PASS\") for forbidden in (\"approve\", \"publish\", \"go_live\", \"enabl"
+    },
+    {
+      "line": 37,
+      "context": "\", } view = build_phase21_console_view(input_bundle) assert view[\"mode\"] == \"CANARY\" print(\"P21_16_MODE = PASS\") assert view[\"readiness\"] == \"READY\" print(\"P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONLY_BOUNDARY = PASS\") for forbidden in (\"approve\", \"publish\", \"go_live\", \"enable_live\", \"execute\", \"mutation\"): assert forbidden not in view print"
+    },
+    {
+      "line": 39,
+      "context": "print(\"P21_16_MODE = PASS\") assert view[\"readiness\"] == \"READY\" print(\"P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONLY_BOUNDARY = PASS\") for forbidden in (\"approve\", \"publish\", \"go_live\", \"enable_live\", \"execute\", \"mutation\"): assert forbidden not in view print(\"P21_16_NO_COMMAND_FIELDS = PASS\") required_markers = [ 'id=\"phase21-readonly-pa"
+    },
+    {
+      "line": 42,
+      "context": "P21_16_READINESS = PASS\") assert view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONLY_BOUNDARY = PASS\") for forbidden in (\"approve\", \"publish\", \"go_live\", \"enable_live\", \"execute\", \"mutation\"): assert forbidden not in view print(\"P21_16_NO_COMMAND_FIELDS = PASS\") required_markers = [ 'id=\"phase21-readonly-panel\"', 'data-phase21-readonly=\"true\"', 'Phase 21', 'Current"
+    },
+    {
+      "line": 43,
+      "context": "view[\"authorization_state\"] == \"VALID\" print(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONLY_BOUNDARY = PASS\") for forbidden in (\"approve\", \"publish\", \"go_live\", \"enable_live\", \"execute\", \"mutation\"): assert forbidden not in view print(\"P21_16_NO_COMMAND_FIELDS = PASS\") required_markers = [ 'id=\"phase21-readonly-panel\"', 'data-phase21-readonly=\"true\"', 'Phase 21', 'Current Mode', 'Readiness', 'Auth"
+    },
+    {
+      "line": 44,
+      "context": "int(\"P21_16_AUTH = PASS\") assert view[\"channel_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONLY_BOUNDARY = PASS\") for forbidden in (\"approve\", \"publish\", \"go_live\", \"enable_live\", \"execute\", \"mutation\"): assert forbidden not in view print(\"P21_16_NO_COMMAND_FIELDS = PASS\") required_markers = [ 'id=\"phase21-readonly-panel\"', 'data-phase21-readonly=\"true\"', 'Phase 21', 'Current Mode', 'Readiness', 'Authorization', 'Channel / Provider Eligi"
+    },
+    {
+      "line": 45,
+      "context": "l_provider_eligibility\"] == \"ELIGIBLE\" print(\"P21_16_ELIGIBILITY = PASS\") assert view[\"kill_switch\"] == \"DISENGAGED\" print(\"P21_16_KILL_SWITCH = PASS\") assert view[\"canary_status\"] == \"ACTIVE\" print(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONLY_BOUNDARY = PASS\") for forbidden in (\"approve\", \"publish\", \"go_live\", \"enable_live\", \"execute\", \"mutation\"): assert forbidden not in view print(\"P21_16_NO_COMMAND_FIELDS = PASS\") required_markers = [ 'id=\"phase21-readonly-panel\"', 'data-phase21-readonly=\"true\"', 'Phase 21', 'Current Mode', 'Readiness', 'Authorization', 'Channel / Provider Eligibility', 'Kill Switch', 'Canary Statu"
+    },
+    {
+      "line": 49,
+      "context": "nt(\"P21_16_CANARY = PASS\") assert view[\"latest_receipt\"][\"receipt_id\"] == \"r-001\" print(\"P21_16_RECEIPT = PASS\") assert view[\"audit_status\"] == \"VERIFIED\" print(\"P21_16_AUDIT = PASS\") assert view[\"read_only\"] is True assert view[\"mutation_allowed\"] is False assert view[\"execution_authority\"] == \"NONE\" assert view[\"external_delivery\"] == \"NO_EXTERNAL_DELIVERY\" print(\"P21_16_READ_ONLY_BOUNDARY = PASS\") for forbidden in (\"approve\", \"publish\", \"go_live\", \"enable_live\", \"execute\", \"mutation\"): assert forbidden not in view print(\"P21_16_NO_COMMAND_FIELDS = PASS\") required_markers = [ 'id=\"phase21-readonly-panel\"', 'data-phase21-readonly=\"true\"', 'Phase 21', 'Current Mode', 'Readiness', 'Authorization', 'Channel / Provider Eligibility', 'Kill Switch', 'Canary Status', 'Latest Receipt', 'Audit Status', '/api/phase21/live-state', '/api/phase21/readiness', '/api/phase21/authorization', '/api/phase21/allowlist', '/api/phase21/provide"
+    },
+    {
+      "line": 75,
+      "context": "donly=\"true\"', 'Phase 21', 'Current Mode', 'Readiness', 'Authorization', 'Channel / Provider Eligibility', 'Kill Switch', 'Canary Status', 'Latest Receipt', 'Audit Status', '/api/phase21/live-state', '/api/phase21/readiness', '/api/phase21/authorization', '/api/phase21/allowlist', '/api/phase21/provider-capability', '/api/phase21/kill-switch', '/api/phase21/receipts', '/api/phase21/audit', ] for marker in required_markers: assert marker in source, f\"MISSING_MARKER:{marker}\" print(\"P21_16_CONSOLE_MARKERS = PASS\") phase21_block_start = source.find('id=\"phase21-readonly-panel\"') assert phase21_block_start >= 0 phase21_tail = source[phase21_block_start:] for forbidden_transport in ( 'method: \"POST\"', \"method: 'POST'\", 'method: \"PUT\"', \"method: 'PUT'\", 'method: \"PATCH\"', \"method: 'PATCH'\", 'method: \"DELETE\"', \"method: 'DELETE'\", ): assert forbidden_transport not in phase21_tail print(\"P21_16_GET_ONLY_UI ="
+    },
+    {
+      "line": 79,
+      "context": "Status', 'Latest Receipt', 'Audit Status', '/api/phase21/live-state', '/api/phase21/readiness', '/api/phase21/authorization', '/api/phase21/allowlist', '/api/phase21/provider-capability', '/api/phase21/kill-switch', '/api/phase21/receipts', '/api/phase21/audit', ] for marker in required_markers: assert marker in source, f\"MISSING_MARKER:{marker}\" print(\"P21_16_CONSOLE_MARKERS = PASS\") phase21_block_start = source.find('id=\"phase21-readonly-panel\"') assert phase21_block_start >= 0 phase21_tail = source[phase21_block_start:] for forbidden_transport in ( 'method: \"POST\"', \"method: 'POST'\", 'method: \"PUT\"', \"method: 'PUT'\", 'method: \"PATCH\"', \"method: 'PATCH'\", 'method: \"DELETE\"', \"method: 'DELETE'\", ): assert forbidden_transport not in phase21_tail print(\"P21_16_GET_ONLY_UI = PASS\") print(\"PHASE21_TASK16 = PASS\")"
+    },
+    {
+      "line": 87,
+      "context": ", '/api/phase21/audit', ] for marker in required_markers: assert marker in source, f\"MISSING_MARKER:{marker}\" print(\"P21_16_CONSOLE_MARKERS = PASS\") phase21_block_start = source.find('id=\"phase21-readonly-panel\"') assert phase21_block_start >= 0 phase21_tail = source[phase21_block_start:] for forbidden_transport in ( 'method: \"POST\"', \"method: 'POST'\", 'method: \"PUT\"', \"method: 'PUT'\", 'method: \"PATCH\"', \"method: 'PATCH'\", 'method: \"DELETE\"', \"method: 'DELETE'\", ): assert forbidden_transport not in phase21_tail print(\"P21_16_GET_ONLY_UI = PASS\") print(\"PHASE21_TASK16 = PASS\")"
+    }
+  ],
+  "phase22_asserts": [
+    {
+      "line": 26,
+      "context": "uild_campaign_canary_view, build_delivery_view, build_human_review_queue, ) from phase22_api import register_phase22_routes def test_read_model_provider_health_is_secret_safe(): view = build_provider_health_view( [ { \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"state\": \"HEALTHY\", \"credential_ref\": \"credref:meta-page-001\", \"token\": \"raw-secret-token\", } ] ) assert view[\"items\"][0][\"provider\"] == \"META\" assert view[\"items\"][0][\"channel\"] == \"FACEBOOK\" assert \"raw-secret-token\" not in repr(view) def test_campaign_canary_view_exposes_count_and_budget_without_authority_elevation(): view = build_campaign_canary_view( [ { \"window_id\": \"window-001\", \"campaign_id\": \"campaign-001\", \"status\": \"ACTIVE\", \"max_publish_count\": 5, \"used_publish_count\": 2,"
+    },
+    {
+      "line": 27,
+      "context": ", build_human_review_queue, ) from phase22_api import register_phase22_routes def test_read_model_provider_health_is_secret_safe(): view = build_provider_health_view( [ { \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"state\": \"HEALTHY\", \"credential_ref\": \"credref:meta-page-001\", \"token\": \"raw-secret-token\", } ] ) assert view[\"items\"][0][\"provider\"] == \"META\" assert view[\"items\"][0][\"channel\"] == \"FACEBOOK\" assert \"raw-secret-token\" not in repr(view) def test_campaign_canary_view_exposes_count_and_budget_without_authority_elevation(): view = build_campaign_canary_view( [ { \"window_id\": \"window-001\", \"campaign_id\": \"campaign-001\", \"status\": \"ACTIVE\", \"max_publish_count\": 5, \"used_publish_count\": 2, \"budget_ceiling\": 100.0,"
+    },
+    {
+      "line": 28,
+      "context": "port register_phase22_routes def test_read_model_provider_health_is_secret_safe(): view = build_provider_health_view( [ { \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"state\": \"HEALTHY\", \"credential_ref\": \"credref:meta-page-001\", \"token\": \"raw-secret-token\", } ] ) assert view[\"items\"][0][\"provider\"] == \"META\" assert view[\"items\"][0][\"channel\"] == \"FACEBOOK\" assert \"raw-secret-token\" not in repr(view) def test_campaign_canary_view_exposes_count_and_budget_without_authority_elevation(): view = build_campaign_canary_view( [ { \"window_id\": \"window-001\", \"campaign_id\": \"campaign-001\", \"status\": \"ACTIVE\", \"max_publish_count\": 5, \"used_publish_count\": 2, \"budget_ceiling\": 100.0, \"used_budget\": 25.0, } ]"
+    },
+    {
+      "line": 46,
+      "context": ") def test_campaign_canary_view_exposes_count_and_budget_without_authority_elevation(): view = build_campaign_canary_view( [ { \"window_id\": \"window-001\", \"campaign_id\": \"campaign-001\", \"status\": \"ACTIVE\", \"max_publish_count\": 5, \"used_publish_count\": 2, \"budget_ceiling\": 100.0, \"used_budget\": 25.0, } ] ) item = view[\"items\"][0] assert item[\"remaining_publish_count\"] == 3 assert item[\"remaining_budget\"] == 75.0 assert item[\"execution_authority\"] == \"NONE\" def test_delivery_view_and_human_review_queue(): deliveries = [ { \"delivery_intent_id\": \"delivery-001\", \"campaign_id\": \"campaign-001\", \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"status\": \"SUCCEEDED\", \"provider_reference\": \"post-001\", }, { \"delivery_intent"
+    },
+    {
+      "line": 47,
+      "context": "and_budget_without_authority_elevation(): view = build_campaign_canary_view( [ { \"window_id\": \"window-001\", \"campaign_id\": \"campaign-001\", \"status\": \"ACTIVE\", \"max_publish_count\": 5, \"used_publish_count\": 2, \"budget_ceiling\": 100.0, \"used_budget\": 25.0, } ] ) item = view[\"items\"][0] assert item[\"remaining_publish_count\"] == 3 assert item[\"remaining_budget\"] == 75.0 assert item[\"execution_authority\"] == \"NONE\" def test_delivery_view_and_human_review_queue(): deliveries = [ { \"delivery_intent_id\": \"delivery-001\", \"campaign_id\": \"campaign-001\", \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"status\": \"SUCCEEDED\", \"provider_reference\": \"post-001\", }, { \"delivery_intent_id\": \"delivery-002\", \"campaign_id\":"
+    },
+    {
+      "line": 48,
+      "context": "view = build_campaign_canary_view( [ { \"window_id\": \"window-001\", \"campaign_id\": \"campaign-001\", \"status\": \"ACTIVE\", \"max_publish_count\": 5, \"used_publish_count\": 2, \"budget_ceiling\": 100.0, \"used_budget\": 25.0, } ] ) item = view[\"items\"][0] assert item[\"remaining_publish_count\"] == 3 assert item[\"remaining_budget\"] == 75.0 assert item[\"execution_authority\"] == \"NONE\" def test_delivery_view_and_human_review_queue(): deliveries = [ { \"delivery_intent_id\": \"delivery-001\", \"campaign_id\": \"campaign-001\", \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"status\": \"SUCCEEDED\", \"provider_reference\": \"post-001\", }, { \"delivery_intent_id\": \"delivery-002\", \"campaign_id\": \"campaign-001\", \"provider\": \"ME"
+    },
+    {
+      "line": 74,
+      "context": "nel\": \"FACEBOOK\", \"status\": \"SUCCEEDED\", \"provider_reference\": \"post-001\", }, { \"delivery_intent_id\": \"delivery-002\", \"campaign_id\": \"campaign-001\", \"provider\": \"META\", \"channel\": \"INSTAGRAM\", \"status\": \"UNKNOWN_EXTERNAL_OUTCOME\", \"requires_reconciliation\": True, }, ] delivery_view = build_delivery_view(deliveries) queue = build_human_review_queue(deliveries) assert len(delivery_view[\"items\"]) == 2 assert len(queue) == 1 assert queue[0][\"delivery_intent_id\"] == \"delivery-002\" assert queue[0][\"execution_authority\"] == \"NONE\" def test_phase22_get_routes_exist_and_forbidden_authority_routes_do_not(): app = Flask(__name__) register_phase22_routes(app) client = app.test_client() expected_gets = [ \"/api/phase22/provider-health\", \"/api/phase22/campaign-windows\", \"/api/phase22/deliveries\", \"/api/phase22"
+    },
+    {
+      "line": 75,
+      "context": "CEEDED\", \"provider_reference\": \"post-001\", }, { \"delivery_intent_id\": \"delivery-002\", \"campaign_id\": \"campaign-001\", \"provider\": \"META\", \"channel\": \"INSTAGRAM\", \"status\": \"UNKNOWN_EXTERNAL_OUTCOME\", \"requires_reconciliation\": True, }, ] delivery_view = build_delivery_view(deliveries) queue = build_human_review_queue(deliveries) assert len(delivery_view[\"items\"]) == 2 assert len(queue) == 1 assert queue[0][\"delivery_intent_id\"] == \"delivery-002\" assert queue[0][\"execution_authority\"] == \"NONE\" def test_phase22_get_routes_exist_and_forbidden_authority_routes_do_not(): app = Flask(__name__) register_phase22_routes(app) client = app.test_client() expected_gets = [ \"/api/phase22/provider-health\", \"/api/phase22/campaign-windows\", \"/api/phase22/deliveries\", \"/api/phase22/human-review\", \"/api/phase22/receip"
+    },
+    {
+      "line": 76,
+      "context": "der_reference\": \"post-001\", }, { \"delivery_intent_id\": \"delivery-002\", \"campaign_id\": \"campaign-001\", \"provider\": \"META\", \"channel\": \"INSTAGRAM\", \"status\": \"UNKNOWN_EXTERNAL_OUTCOME\", \"requires_reconciliation\": True, }, ] delivery_view = build_delivery_view(deliveries) queue = build_human_review_queue(deliveries) assert len(delivery_view[\"items\"]) == 2 assert len(queue) == 1 assert queue[0][\"delivery_intent_id\"] == \"delivery-002\" assert queue[0][\"execution_authority\"] == \"NONE\" def test_phase22_get_routes_exist_and_forbidden_authority_routes_do_not(): app = Flask(__name__) register_phase22_routes(app) client = app.test_client() expected_gets = [ \"/api/phase22/provider-health\", \"/api/phase22/campaign-windows\", \"/api/phase22/deliveries\", \"/api/phase22/human-review\", \"/api/phase22/receipts\", \"/api/phase22/"
+    },
+    {
+      "line": 77,
+      "context": "\"delivery_intent_id\": \"delivery-002\", \"campaign_id\": \"campaign-001\", \"provider\": \"META\", \"channel\": \"INSTAGRAM\", \"status\": \"UNKNOWN_EXTERNAL_OUTCOME\", \"requires_reconciliation\": True, }, ] delivery_view = build_delivery_view(deliveries) queue = build_human_review_queue(deliveries) assert len(delivery_view[\"items\"]) == 2 assert len(queue) == 1 assert queue[0][\"delivery_intent_id\"] == \"delivery-002\" assert queue[0][\"execution_authority\"] == \"NONE\" def test_phase22_get_routes_exist_and_forbidden_authority_routes_do_not(): app = Flask(__name__) register_phase22_routes(app) client = app.test_client() expected_gets = [ \"/api/phase22/provider-health\", \"/api/phase22/campaign-windows\", \"/api/phase22/deliveries\", \"/api/phase22/human-review\", \"/api/phase22/receipts\", \"/api/phase22/audit\", ] for path in expected_gets: respon"
+    },
+    {
+      "line": 96,
+      "context": "] == \"NONE\" def test_phase22_get_routes_exist_and_forbidden_authority_routes_do_not(): app = Flask(__name__) register_phase22_routes(app) client = app.test_client() expected_gets = [ \"/api/phase22/provider-health\", \"/api/phase22/campaign-windows\", \"/api/phase22/deliveries\", \"/api/phase22/human-review\", \"/api/phase22/receipts\", \"/api/phase22/audit\", ] for path in expected_gets: response = client.get(path) assert response.status_code == 200, (path, response.status_code) payload = response.get_json() assert isinstance(payload, (dict, list)) forbidden_posts = [ \"/api/phase22/live/enable\", \"/api/phase22/window/extend\", \"/api/phase22/budget/increase\", \"/api/phase22/approval/bypass\", \"/api/phase22/kill-switch/auto-clear\", ] for path in forbidden_posts: response = client.post(path, json={}) assert response.status_code in (404"
+    },
+    {
+      "line": 98,
+      "context": "__) register_phase22_routes(app) client = app.test_client() expected_gets = [ \"/api/phase22/provider-health\", \"/api/phase22/campaign-windows\", \"/api/phase22/deliveries\", \"/api/phase22/human-review\", \"/api/phase22/receipts\", \"/api/phase22/audit\", ] for path in expected_gets: response = client.get(path) assert response.status_code == 200, (path, response.status_code) payload = response.get_json() assert isinstance(payload, (dict, list)) forbidden_posts = [ \"/api/phase22/live/enable\", \"/api/phase22/window/extend\", \"/api/phase22/budget/increase\", \"/api/phase22/approval/bypass\", \"/api/phase22/kill-switch/auto-clear\", ] for path in forbidden_posts: response = client.post(path, json={}) assert response.status_code in (404, 405), (path, response.status_code) def test_phase22_routes_do_not_expose_secret_values(): app = Flask(_"
+    },
+    {
+      "line": 110,
+      "context": "= client.get(path) assert response.status_code == 200, (path, response.status_code) payload = response.get_json() assert isinstance(payload, (dict, list)) forbidden_posts = [ \"/api/phase22/live/enable\", \"/api/phase22/window/extend\", \"/api/phase22/budget/increase\", \"/api/phase22/approval/bypass\", \"/api/phase22/kill-switch/auto-clear\", ] for path in forbidden_posts: response = client.post(path, json={}) assert response.status_code in (404, 405), (path, response.status_code) def test_phase22_routes_do_not_expose_secret_values(): app = Flask(__name__) app.config[\"PHASE22_PROVIDER_HEALTH\"] = [ { \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"state\": \"HEALTHY\", \"credential_ref\": \"credref:meta-page-001\", \"authorization\": \"Bearer raw-secret-token\", } ] register_phase22_routes(app) client = app.test_client() r"
+    },
+    {
+      "line": 128,
+      "context": "s_code) def test_phase22_routes_do_not_expose_secret_values(): app = Flask(__name__) app.config[\"PHASE22_PROVIDER_HEALTH\"] = [ { \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"state\": \"HEALTHY\", \"credential_ref\": \"credref:meta-page-001\", \"authorization\": \"Bearer raw-secret-token\", } ] register_phase22_routes(app) client = app.test_client() response = client.get(\"/api/phase22/provider-health\") assert response.status_code == 200 assert \"raw-secret-token\" not in response.get_data(as_text=True) def test_workspace_static_panel_has_no_authority_elevation_controls(): workspace = Path(\"workspace.html\") assert workspace.exists(), \"workspace.html missing\" text = workspace.read_text(encoding=\"utf-8\", errors=\"ignore\") assert \"Phase 22\" in text or \"PHASE 22\" in text or \"phase22\" in text.lower() lowered = text.lower() forbidden_ui_markers = [ \"enable live\","
+    },
+    {
+      "line": 129,
+      "context": "t_expose_secret_values(): app = Flask(__name__) app.config[\"PHASE22_PROVIDER_HEALTH\"] = [ { \"provider\": \"META\", \"channel\": \"FACEBOOK\", \"state\": \"HEALTHY\", \"credential_ref\": \"credref:meta-page-001\", \"authorization\": \"Bearer raw-secret-token\", } ] register_phase22_routes(app) client = app.test_client() response = client.get(\"/api/phase22/provider-health\") assert response.status_code == 200 assert \"raw-secret-token\" not in response.get_data(as_text=True) def test_workspace_static_panel_has_no_authority_elevation_controls(): workspace = Path(\"workspace.html\") assert workspace.exists(), \"workspace.html missing\" text = workspace.read_text(encoding=\"utf-8\", errors=\"ignore\") assert \"Phase 22\" in text or \"PHASE 22\" in text or \"phase22\" in text.lower() lowered = text.lower() forbidden_ui_markers = [ \"enable live\", \"auto publish\", \"qa bypass\","
+    },
+    {
+      "line": 134,
+      "context": "\"state\": \"HEALTHY\", \"credential_ref\": \"credref:meta-page-001\", \"authorization\": \"Bearer raw-secret-token\", } ] register_phase22_routes(app) client = app.test_client() response = client.get(\"/api/phase22/provider-health\") assert response.status_code == 200 assert \"raw-secret-token\" not in response.get_data(as_text=True) def test_workspace_static_panel_has_no_authority_elevation_controls(): workspace = Path(\"workspace.html\") assert workspace.exists(), \"workspace.html missing\" text = workspace.read_text(encoding=\"utf-8\", errors=\"ignore\") assert \"Phase 22\" in text or \"PHASE 22\" in text or \"phase22\" in text.lower() lowered = text.lower() forbidden_ui_markers = [ \"enable live\", \"auto publish\", \"qa bypass\", \"ceo bypass\", \"approval bypass\", \"auto-clear kill\", ] for marker in forbidden_ui_markers: assert marker not in lowered, marker if __name__ ="
+    },
+    {
+      "line": 137,
+      "context": "ecret-token\", } ] register_phase22_routes(app) client = app.test_client() response = client.get(\"/api/phase22/provider-health\") assert response.status_code == 200 assert \"raw-secret-token\" not in response.get_data(as_text=True) def test_workspace_static_panel_has_no_authority_elevation_controls(): workspace = Path(\"workspace.html\") assert workspace.exists(), \"workspace.html missing\" text = workspace.read_text(encoding=\"utf-8\", errors=\"ignore\") assert \"Phase 22\" in text or \"PHASE 22\" in text or \"phase22\" in text.lower() lowered = text.lower() forbidden_ui_markers = [ \"enable live\", \"auto publish\", \"qa bypass\", \"ceo bypass\", \"approval bypass\", \"auto-clear kill\", ] for marker in forbidden_ui_markers: assert marker not in lowered, marker if __name__ == \"__main__\": test_read_model_provider_health_is_secret_safe() test_campaign_canary_view_exposes_count_and_budget_w"
+    },
+    {
+      "line": 149,
+      "context": ": workspace = Path(\"workspace.html\") assert workspace.exists(), \"workspace.html missing\" text = workspace.read_text(encoding=\"utf-8\", errors=\"ignore\") assert \"Phase 22\" in text or \"PHASE 22\" in text or \"phase22\" in text.lower() lowered = text.lower() forbidden_ui_markers = [ \"enable live\", \"auto publish\", \"qa bypass\", \"ceo bypass\", \"approval bypass\", \"auto-clear kill\", ] for marker in forbidden_ui_markers: assert marker not in lowered, marker if __name__ == \"__main__\": test_read_model_provider_health_is_secret_safe() test_campaign_canary_view_exposes_count_and_budget_without_authority_elevation() test_delivery_view_and_human_review_queue() test_phase22_get_routes_exist_and_forbidden_authority_routes_do_not() test_phase22_routes_do_not_expose_secret_values() test_workspace_static_panel_has_no_authority_elevation_controls() print(\"PHASE22_TASK13 = PASS\")"
+    }
+  ],
+  "blocks": {
+    "phase21-readonly-panel": {
+      "line": 3395,
+      "chars": 1069,
+      "html": "<section id=\"phase21-readonly-panel\" data-phase21-readonly=\"true\" aria-label=\"Phase 21 Read-only Console\">\n  <h2>Phase 21 - Controlled Production Go-Live</h2>\n  <p><strong>Read-only operational visibility.</strong> No live enablement or external delivery authority is exposed here.</p>\n  <div class=\"phase21-readonly-grid\">\n    <div><strong>Current Mode</strong><div id=\"phase21-current-mode\">UNKNOWN</div></div>\n    <div><strong>Readiness</strong><div id=\"phase21-readiness\">UNKNOWN</div></div>\n    <div><strong>Authorization</strong><div id=\"phase21-authorization\">UNKNOWN</div></div>\n    <div><strong>Channel / Provider Eligibility</strong><div id=\"phase21-eligibility\">UNKNOWN</div></div>\n    <div><strong>Kill Switch</strong><div id=\"phase21-kill-switch\">UNKNOWN</div></div>\n    <div><strong>Canary Status</strong><div id=\"phase21-canary-status\">UNKNOWN</div></div>\n    <div><strong>Latest Receipt</strong><div id=\"phase21-latest-receipt\">NONE</div></div>\n    <div><strong>Audit Status</strong><div id=\"phase21-audit-status\">UNKNOWN</div></div>\n  </div>\n</section>"
+    },
+    "phase22-controlled-real-delivery": {
+      "line": 3491,
+      "chars": 432,
+      "html": "<section id=\"phase22-controlled-real-delivery\" data-phase22-mode=\"CANARY\" data-execution-authority=\"NONE\">\n  <h2>Phase 22 Controlled Real Delivery</h2>\n  <p>Read-only operations visibility for provider health, campaign canary windows, deliveries, human review, receipts, and audit.</p>\n  <p>Execution authority: NONE. This panel is strictly read-only and exposes no authority-changing or external-publishing controls.</p>\n</section>"
+    }
+  },
+  "phase22_backup_refs": [
+    {
+      "line": 3490,
+      "context": "ess\", \"UNAVAILABLE\"); text(\"phase21-audit-status\", \"UNAVAILABLE\"); console.warn(\"Phase 21 read-only panel refresh failed\", error); } } if (document.readyState === \"loading\") { document.addEventListener(\"DOMContentLoaded\", refreshPhase21ReadOnlyPanel); } else { refreshPhase21ReadOnlyPanel(); } })(); </script> <!-- PHASE22_CONTROLLED_REAL_DELIVERY_READONLY_PANEL --> <section id=\"phase22-controlled-real-delivery\" data-phase22-mode=\"CANARY\" data-execution-authority=\"NONE\"> <h2>Phase 22 Controlled Real Delivery</h2> <p>Read-only operations visibility for provider health, campaign canary windows, deliveries, human review, receipts, and audit.</p> <p>Execution auth"
+    },
+    {
+      "line": 3491,
+      "context": "ABLE\"); console.warn(\"Phase 21 read-only panel refresh failed\", error); } } if (document.readyState === \"loading\") { document.addEventListener(\"DOMContentLoaded\", refreshPhase21ReadOnlyPanel); } else { refreshPhase21ReadOnlyPanel(); } })(); </script> <!-- PHASE22_CONTROLLED_REAL_DELIVERY_READONLY_PANEL --> <section id=\"phase22-controlled-real-delivery\" data-phase22-mode=\"CANARY\" data-execution-authority=\"NONE\"> <h2>Phase 22 Controlled Real Delivery</h2> <p>Read-only operations visibility for provider health, campaign canary windows, deliveries, human review, receipts, and audit.</p> <p>Execution authority: NONE. This panel is strictly read-only and exposes no auth"
+    },
+    {
+      "line": 3491,
+      "context": "ad-only panel refresh failed\", error); } } if (document.readyState === \"loading\") { document.addEventListener(\"DOMContentLoaded\", refreshPhase21ReadOnlyPanel); } else { refreshPhase21ReadOnlyPanel(); } })(); </script> <!-- PHASE22_CONTROLLED_REAL_DELIVERY_READONLY_PANEL --> <section id=\"phase22-controlled-real-delivery\" data-phase22-mode=\"CANARY\" data-execution-authority=\"NONE\"> <h2>Phase 22 Controlled Real Delivery</h2> <p>Read-only operations visibility for provider health, campaign canary windows, deliveries, human review, receipts, and audit.</p> <p>Execution authority: NONE. This panel is strictly read-only and exposes no authority-changing or external-publishing c"
+    },
+    {
+      "line": 3492,
+      "context": "ent.readyState === \"loading\") { document.addEventListener(\"DOMContentLoaded\", refreshPhase21ReadOnlyPanel); } else { refreshPhase21ReadOnlyPanel(); } })(); </script> <!-- PHASE22_CONTROLLED_REAL_DELIVERY_READONLY_PANEL --> <section id=\"phase22-controlled-real-delivery\" data-phase22-mode=\"CANARY\" data-execution-authority=\"NONE\"> <h2>Phase 22 Controlled Real Delivery</h2> <p>Read-only operations visibility for provider health, campaign canary windows, deliveries, human review, receipts, and audit.</p> <p>Execution authority: NONE. This panel is strictly read-only and exposes no authority-changing or external-publishing controls.</p> </section> <section id=\"cross-channel-intelligenc"
+    }
+  ],
+  "network_used": false,
+  "production_source_changed": false
+}

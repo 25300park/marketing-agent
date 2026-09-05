@@ -1,0 +1,26 @@
+{
+  "target": "http://127.0.0.1:5000/",
+  "http_status": 200,
+  "page_title": "MRHOMES INC - CEO 마케팅 이사회 커맨드 센터",
+  "missing_required_ids": [],
+  "temp_scaffold_leftovers": [],
+  "canonical_controls": {
+    "Campaign": true,
+    "Publishing": true,
+    "System": true
+  },
+  "ux_signals": {
+    "header": true,
+    "aside": true,
+    "main": true,
+    "campaign_overlay": true,
+    "publishing_overlay": true,
+    "system_overlay": true,
+    "phase21_readonly": true,
+    "phase22_readonly": true
+  },
+  "cdp_result": null,
+  "network_scope": "LOCALHOST_ONLY",
+  "external_delivery_triggered": false,
+  "production_source_changed": false
+}

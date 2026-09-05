@@ -6,6 +6,12 @@
     <title>MRHOMES INC - CEO 마케팅 이사회 커맨드 센터</title>
     <link rel="stylesheet" href="/assets/css/app.css">
     <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+<style data-phase23-a11y="focus-visible">
+[data-phase23-drilldown]:focus-visible {
+    outline: 2px solid currentColor;
+    outline-offset: 2px;
+}
+</style>
 </head>
 <body class="bg-gray-950 text-gray-100 h-screen flex flex-col font-sans overflow-hidden">
 
@@ -62,6 +68,64 @@
         </aside>
 
         <main class="flex-1 bg-gray-950 flex flex-col border-r border-gray-800">
+<section
+  id="phase23-executive-summary"
+  data-phase23-role="executive-summary"
+  class="px-4 pt-4"
+  aria-label="Executive Operations Summary"
+ data-phase23-read-state="INITIAL" data-phase23-last-refreshed="">
+<div data-phase23-role="executive-summary-read-meta" aria-live="polite">
+    <span>Read state: <strong data-phase23-role="executive-summary-read-status">INITIAL</strong></span>
+    <span>Last refreshed: <strong data-phase23-role="executive-summary-last-refreshed">—</strong></span>
+</div>
+  <div class="rounded-lg border border-gray-800 bg-gray-900/60 p-3">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div>
+        <div class="text-xs font-bold text-gray-100">Executive Operations Summary</div>
+        <div class="text-[11px] text-gray-500">Read-only operational snapshot</div>
+      </div>
+      <span class="text-[10px] text-gray-500">No execution authority</span>
+    </div>
+    <div class="grid grid-cols-6 gap-2">
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="active-campaigns" data-phase23-drilldown="campaign-dashboard" onclick="openCampaignDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openCampaignDashboard)" aria-label="Open Campaign Dashboard">Active Campaigns</div>
+        <div id="phase23-summary-active-campaigns" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="needs-attention">Needs Attention</div>
+        <div id="phase23-summary-needs-attention" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="awaiting-approval">Awaiting QA</div>
+        <div id="phase23-summary-awaiting-qa" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500">Awaiting CEO</div>
+        <div id="phase23-summary-awaiting-ceo" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="publishing-queue" data-phase23-drilldown="publishing-dashboard" onclick="openPublishingDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openPublishingDashboard)" aria-label="Open Publishing Dashboard">Publishing Queue</div>
+        <div id="phase23-summary-publishing-queue" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="system-health" data-phase23-drilldown="system-dashboard" onclick="openSystemDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openSystemDashboard)" aria-label="Open System Dashboard">System Health</div>
+        <div id="phase23-summary-system-health" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="phase23-recent-activity" data-phase23-role="recent-activity" data-phase23-activity-state="INITIAL">
+    <h2>Recent Activity</h2>
+    <div data-phase23-role="recent-activity-list" aria-live="polite"></div>
+</section>
+<section id="phase23-performance-kpi" data-phase23-role="performance-kpi" data-phase23-kpi-state="INITIAL">
+    <h2>Performance / KPI</h2>
+    <div data-phase23-kpi="active-campaigns">Active Campaigns: <strong data-phase23-kpi-value>0</strong></div>
+    <div data-phase23-kpi="needs-attention">Needs Attention: <strong data-phase23-kpi-value>0</strong></div>
+    <div data-phase23-kpi="publishing-queue">Publishing Queue: <strong data-phase23-kpi-value>0</strong></div>
+    <div data-phase23-kpi="system-health">System Health: <strong data-phase23-kpi-value>UNKNOWN</strong></div>
+</section>
+
 <!-- Phase 23-0E5: formal in-console Operations workspace host.
              Hidden by default to preserve the legacy 3-column command center. -->
 <section id="phase4a-operations" class="panel phase4a-panel">
@@ -3531,5 +3595,127 @@ function openCampaignDashboard() {
 </section>
 </div>
 
+
+<script data-phase23-role="executive-summary-read-model">
+function refreshPhase23ExecutiveSummary() {
+    const root = document.getElementById("phase23-executive-summary");
+    if (!root) return;
+    const readStatus = root.querySelector('[data-phase23-role="executive-summary-read-status"]');
+    const lastRefreshed = root.querySelector('[data-phase23-role="executive-summary-last-refreshed"]');
+    const writeMetric = (key, value) => {
+        const node = root.querySelector('[data-phase23-metric="' + key + '"]');
+        if (!node) return;
+        const valueNode = node.querySelector("[data-phase23-value]");
+        if (valueNode) valueNode.textContent = String(value);
+        else node.setAttribute("data-phase23-value-current", String(value));
+    };
+    const count = (selector) => document.querySelectorAll(selector).length;
+    const activeCampaigns = count('[data-campaign-status="ACTIVE"], [data-status="ACTIVE"][data-campaign-id]');
+    const needsAttention = count('[data-status="NEEDS_ATTENTION"], [data-health="WARNING"], [data-health="CRITICAL"]');
+    const awaitingApproval = count('[data-qa-status="PENDING"], [data-ceo-status="PENDING"], [data-approval-status="PENDING"]');
+    const publishingQueue = count('[data-publishing-status="QUEUED"], [data-delivery-status="QUEUED"]');
+    const critical = count('[data-health="CRITICAL"]');
+    const warning = count('[data-health="WARNING"]');
+    const systemHealth = critical > 0 ? "CRITICAL" : (warning > 0 ? "WARNING" : "OK");
+    writeMetric("active-campaigns", activeCampaigns);
+    writeMetric("needs-attention", needsAttention);
+    writeMetric("awaiting-approval", awaitingApproval);
+    writeMetric("publishing-queue", publishingQueue);
+    writeMetric("system-health", systemHealth);
+    root.setAttribute("data-phase23-read-model", "LOCAL_DOM_READ_ONLY");
+    root.setAttribute("data-phase23-read-state", "READY");
+    const refreshedAt = new Date().toISOString();
+    root.setAttribute("data-phase23-last-refreshed", refreshedAt);
+    if (readStatus) readStatus.textContent = "READY";
+    if (lastRefreshed) lastRefreshed.textContent = refreshedAt;
+}
+if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", refreshPhase23ExecutiveSummary);
+else refreshPhase23ExecutiveSummary();
+</script>
+<script data-phase23-a11y="keyboard-drilldown">
+function handlePhase23ExecutiveSummaryKeydown(event, handler) {
+    if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        handler();
+    }
+}
+</script>
+<script data-phase23-role="recent-activity-read-model">
+function refreshPhase23RecentActivity() {
+    const root = document.getElementById("phase23-recent-activity");
+    if (!root) return;
+
+    const list = root.querySelector('[data-phase23-role="recent-activity-list"]');
+    if (!list) return;
+
+    const candidates = Array.from(document.querySelectorAll(
+        '[data-activity], [data-event], [data-status-change], [data-log-entry]'
+    )).slice(-8).reverse();
+
+    list.replaceChildren();
+
+    if (candidates.length === 0) {
+        const empty = document.createElement("div");
+        empty.textContent = "No recent activity";
+        list.appendChild(empty);
+        root.setAttribute("data-phase23-activity-state", "EMPTY");
+        return;
+    }
+
+    for (const source of candidates) {
+        const item = document.createElement("div");
+        item.setAttribute("data-phase23-role", "recent-activity-item");
+        item.textContent = (source.textContent || "").trim() || "Activity";
+        list.appendChild(item);
+    }
+
+    root.setAttribute("data-phase23-activity-state", "READY");
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshPhase23RecentActivity);
+} else {
+    refreshPhase23RecentActivity();
+}
+</script>
+<script data-phase23-role="performance-kpi-read-model">
+function refreshPhase23PerformanceKpi() {
+    const root = document.getElementById("phase23-performance-kpi");
+    if (!root) return;
+
+    const summary = document.getElementById("phase23-executive-summary");
+    if (!summary) {
+        root.setAttribute("data-phase23-kpi-state", "EMPTY");
+        return;
+    }
+
+    const copyMetric = (key) => {
+        const source = summary.querySelector('[data-phase23-metric="' + key + '"]');
+        const target = root.querySelector('[data-phase23-kpi="' + key + '"] [data-phase23-kpi-value]');
+        if (!target) return;
+        if (!source) {
+            target.textContent = key === "system-health" ? "UNKNOWN" : "0";
+            return;
+        }
+        const sourceValue = source.querySelector("[data-phase23-value]");
+        target.textContent = sourceValue
+            ? (sourceValue.textContent || "").trim()
+            : (source.getAttribute("data-phase23-value-current") || (key === "system-health" ? "UNKNOWN" : "0"));
+    };
+
+    copyMetric("active-campaigns");
+    copyMetric("needs-attention");
+    copyMetric("publishing-queue");
+    copyMetric("system-health");
+
+    root.setAttribute("data-phase23-kpi-state", "READY");
+}
+
+if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshPhase23PerformanceKpi);
+} else {
+    refreshPhase23PerformanceKpi();
+}
+</script>
 </body>
 </html>

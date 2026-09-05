@@ -1,0 +1,215 @@
+{
+  "refs": {
+    "phase23-operations-staging-root": [
+      {
+        "line": 3253,
+        "context": "eshSystemDashboard(); } }, 15000 ); renderAgentList(); selectAgent(\"01\"); </script> <div id=\"phase23-operations-staging-root\" class=\"hidden\" aria-hidden=\"true\"> <section id=\"production-activation-control-center\" class=\"panel phase6-production-activation\"> <h2>PRODUCTION ACTIVATION</h2> <p><strong>LIVE EXTERNAL DELIVERY</strong> · HUMAN AUTHORITY REQUIRE"
+      }
+    ],
+    "phase23-operations-workspace": [
+      {
+        "line": 72,
+        "context": "se 23-0E5: formal in-console Operations workspace host. Hidden by default to preserve the legacy 3-column command center. --> </div> <section id=\"phase23-operations-workspace\" class=\"hidden flex-1 min-h-0 overflow-y-auto bg-gray-950\" aria-hidden=\"true\" data-phase23-role=\"operations-workspace\" > <section id=\"phase4a-operations\" class=\"panel phase4a-panel\"> <h2>Campai"
+      },
+      {
+        "line": 3553,
+        "context": "tion showPhase23OperationsWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; defaultWorkspace.classList.add('hidden'); operationsWorkspace.classList.remove('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'false'); return"
+      },
+      {
+        "line": 3564,
+        "context": "unction showPhase23DefaultWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; operationsWorkspace.classList.add('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'true'); defaultWorkspace.classList.remove('hidden'); return"
+      }
+    ],
+    "phase23-default-workspace": [
+      {
+        "line": 65,
+        "context": "s=\"flex-1 overflow-y-auto p-2 space-y-1\" id=\"agent-list\"></div> </aside> <main class=\"flex-1 bg-gray-950 flex flex-col border-r border-gray-800\"> <div id=\"phase23-default-workspace\" class=\"flex-1 min-h-0 flex flex-col\" data-phase23-role=\"default-workspace\"> <!-- Phase 23-0E5: formal in-console Operations workspace host. Hidden by default to preserve the legacy 3-column command center. -->"
+      },
+      {
+        "line": 3552,
+        "context": "View History</div> </section> </div> <script id=\"phase23-workspace-navigation\"> function showPhase23OperationsWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; defaultWorkspace.classList.add('hidden'); operationsWorkspace.classList.r"
+      },
+      {
+        "line": 3563,
+        "context": "); operationsWorkspace.setAttribute('aria-hidden', 'false'); return true; } function showPhase23DefaultWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; operationsWorkspace.classList.add('hidden'); operationsWorkspace.setAttri"
+      }
+    ],
+    "showPhase23OperationsWorkspace": [
+      {
+        "line": 3268,
+        "context": "tion-activation-provider-matrix\"></tbody> </table> <div class=\"production-activation-controls\"> <button type=\"button\">Request Canary</button><button type=\"button\" onclick=\"showPhase23OperationsWorkspace()\">Verify Canary</button><button type=\"button\">Request Production</button><button type=\"button\">Approve Production</button><button type=\"button\">Suspend Provider</button><button type=\"button\">Emergency Stop</button><button type=\"button\">Vi"
+      },
+      {
+        "line": 3551,
+        "context": "nal Evaluation · View Evidence · View Domains · View Provider Readiness · View Findings · View History</div> </section> </div> <script id=\"phase23-workspace-navigation\"> function showPhase23OperationsWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false"
+      }
+    ],
+    "showPhase23DefaultWorkspace": [
+      {
+        "line": 3562,
+        "context": "ltWorkspace.classList.add('hidden'); operationsWorkspace.classList.remove('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'false'); return true; } function showPhase23DefaultWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false"
+      }
+    ]
+  },
+  "staging_sections": [
+    {
+      "id": "production-activation-control-center",
+      "line": 3259
+    },
+    {
+      "id": "wordpress-production-activation",
+      "line": 3271
+    },
+    {
+      "id": "facebook-production-activation",
+      "line": 3278
+    },
+    {
+      "id": "instagram-production-activation",
+      "line": 3286
+    },
+    {
+      "id": "telegram-production-activation",
+      "line": 3294
+    },
+    {
+      "id": "youtube-production-activation",
+      "line": 3302
+    },
+    {
+      "id": "tiktok-production-activation",
+      "line": 3310
+    },
+    {
+      "id": "production-health-operations",
+      "line": 3318
+    },
+    {
+      "id": "live-monitoring-operations",
+      "line": 3327
+    },
+    {
+      "id": "production-promotion-operations",
+      "line": 3336
+    },
+    {
+      "id": "cross-channel-production-readiness",
+      "line": 3345
+    },
+    {
+      "id": "phase6-production-final-gate",
+      "line": 3355
+    },
+    {
+      "id": "live-outcome-data",
+      "line": 3365
+    },
+    {
+      "id": "attribution-conversion",
+      "line": 3372
+    },
+    {
+      "id": "experiments",
+      "line": 3379
+    },
+    {
+      "id": "learning-memory",
+      "line": 3386
+    },
+    {
+      "id": "phase21-readonly-panel",
+      "line": 3395
+    },
+    {
+      "id": "phase22-controlled-real-delivery",
+      "line": 3491
+    },
+    {
+      "id": "cross-channel-intelligence",
+      "line": 3496
+    },
+    {
+      "id": "content-learning",
+      "line": 3502
+    },
+    {
+      "id": "lead-quality",
+      "line": 3512
+    },
+    {
+      "id": "budget-resource-intelligence",
+      "line": 3518
+    },
+    {
+      "id": "optimization-proposals",
+      "line": 3524
+    },
+    {
+      "id": "controlled-optimization-execution",
+      "line": 3530
+    },
+    {
+      "id": "phase7-e2e",
+      "line": 3536
+    },
+    {
+      "id": "phase7-final-gate",
+      "line": 3542
+    }
+  ],
+  "operations_sections": [
+    {
+      "id": "phase4a-operations",
+      "line": 77
+    },
+    {
+      "id": "phase4b-automated-campaign-operations",
+      "line": 84
+    },
+    {
+      "id": "marketing-intelligence",
+      "line": 97
+    },
+    {
+      "id": "campaign-performance-analytics",
+      "line": 108
+    },
+    {
+      "id": "channel-intelligence",
+      "line": 116
+    },
+    {
+      "id": "content-intelligence",
+      "line": 126
+    },
+    {
+      "id": "lead-conversion-intelligence",
+      "line": 135
+    },
+    {
+      "id": "cost-roi-intelligence",
+      "line": 146
+    },
+    {
+      "id": "recommendation-intelligence",
+      "line": 156
+    },
+    {
+      "id": "marketing-intelligence-dashboard",
+      "line": 167
+    },
+    {
+      "id": "governed-optimization",
+      "line": 181
+    }
+  ],
+  "operations_call_sites": [
+    {
+      "line": 3268,
+      "context": "> </table> <div class=\"production-activation-controls\"> <button type=\"button\">Request Canary</button><button type=\"button\" onclick=\"showPhase23OperationsWorkspace()\">Verify Canary</button><button type=\"button\">Request Production</button><button type=\"button\">Approve Production</button><button type=\"button\">Suspend Provider</button><button type=\"button\">Emergency Stop</button><butt"
+    }
+  ],
+  "default_call_sites": [],
+  "network_used": false,
+  "production_source_changed": false
+}

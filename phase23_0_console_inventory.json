@@ -1,0 +1,3941 @@
+{
+  "phase": "23-0",
+  "title": "Existing Console Inventory & Gap Analysis",
+  "mode": "READ_ONLY_INVENTORY",
+  "generated_at": "2026-08-31T16:09:11.455028+00:00",
+  "root": "D:\\03. Marketing Agent\\phase1\\dashboard",
+  "design_reference": {
+    "name": "intranet-style",
+    "role": "Design System reference",
+    "application_rule": "REFERENCE_ONLY_NO_UI_REDESIGN_IN_PHASE23_0"
+  },
+  "git": {
+    "ok": true,
+    "lines": [
+      " M api.py",
+      " M executive_decision_api.py",
+      " M executive_decision_contracts.py",
+      " M executive_decision_determinism.py",
+      " M executive_decision_lineage.py",
+      " M executive_decision_opportunities.py",
+      " M executive_decision_read_model.py",
+      " M executive_decision_readiness.py",
+      " M executive_decision_relationships.py",
+      " M executive_decision_risks.py",
+      " M executive_decision_safety.py",
+      " M executive_decision_signals.py",
+      " M executive_decision_thresholds.py",
+      " M executive_decision_trends.py",
+      " M executive_recommendation.py",
+      " M executive_recommendation_confidence.py",
+      " M executive_recommendation_priority.py",
+      " M executive_recommendation_snapshot.py",
+      " M phase8_3_final_gate_api.py",
+      " M phase8_3_final_gate_contracts.py",
+      " M phase8_3_final_gate_service.py",
+      " M phase8_3_final_gate_store.py",
+      " M phase8_3_task10_test.py",
+      " M phase8_3_task11_test.py",
+      " M phase8_3_task12_test.py",
+      " M phase8_3_task13_test.py",
+      " M phase8_3_task14_test.py",
+      " M phase8_3_task15_test.py",
+      " M phase8_3_task16_test.py",
+      " M phase8_3_task17_test.py",
+      " M phase8_3_task18_test.py",
+      " M phase8_3_task19_test.py",
+      " M phase8_3_task1_test.py",
+      " M phase8_3_task2_test.py",
+      " M phase8_3_task3_test.py",
+      " M phase8_3_task4_test.py",
+      " M phase8_3_task5_test.py",
+      " M phase8_3_task6_test.py",
+      " M phase8_3_task7_test.py",
+      " M phase8_3_task8_test.py",
+      " M phase8_3_task9_test.py",
+      " M phase8_3_verify.py",
+      " M workspace.html",
+      "?? docs/implementation/",
+      "?? executive_decision_e2e.py",
+      "?? phase21_api.py",
+      "?? phase21_audit_evidence.py",
+      "?? phase21_budget_rate.py",
+      "?? phase21_canary_policy.py",
+      "?? phase21_canary_simulation.py",
+      "?? phase21_channel_allowlist.py",
+      "?? phase21_console_read_model.py",
+      "?? phase21_final_gate_contracts.py",
+      "?? phase21_final_gate_service.py",
+      "?? phase21_final_gate_store.py",
+      "?? phase21_human_authorization.py",
+      "?? phase21_idempotency.py",
+      "?? phase21_kill_switch.py",
+      "?? phase21_live_mode_contracts.py",
+      "?? phase21_live_readiness.py",
+      "?? phase21_live_receipt.py",
+      "?? phase21_provider_capability.py",
+      "?? phase21_retry_policy.py",
+      "?? phase21_rollback.py",
+      "?? phase21_safety_regression.py",
+      "?? phase21_secret_boundary.py",
+      "?? phase21_task10_test.py",
+      "?? phase21_task11_test.py",
+      "?? phase21_task12_test.py",
+      "?? phase21_task13_test.py",
+      "?? phase21_task14_test.py",
+      "?? phase21_task15_test.py",
+      "?? phase21_task16_test.py",
+      "?? phase21_task17_test.py",
+      "?? phase21_task18_test.py",
+      "?? phase21_task19_test.py",
+      "?? phase21_task1_test.py",
+      "?? phase21_task2_test.py",
+      "?? phase21_task3_test.py",
+      "?? phase21_task4_test.py",
+      "?? phase21_task5_test.py",
+      "?? phase21_task6_test.py",
+      "?? phase21_task7_test.py",
+      "?? phase21_task8_test.py",
+      "?? phase21_task9_test.py",
+      "?? phase21_verify.py",
+      "?? phase22_api.py",
+      "?? phase22_authorization_window.py",
+      "?? phase22_contracts.py",
+      "?? phase22_controlled_orchestrator.py",
+      "?? phase22_credential_boundary.py",
+      "?? phase22_final_gate_contracts.py",
+      "?? phase22_final_gate_service.py",
+      "?? phase22_final_gate_store.py",
+      "?? phase22_kill_circuit.py",
+      "?? phase22_meta_facebook_adapter.py",
+      "?? phase22_meta_instagram_adapter.py",
+      "?? phase22_operations_read_model.py",
+      "?? phase22_preflight_reservation.py",
+      "?? phase22_provider_base.py",
+      "?? phase22_real_canary_evidence.json",
+      "?? phase22_real_canary_harness.py",
+      "?? phase22_receipt_audit.py",
+      "?? phase22_retry_reconciliation.py",
+      "?? phase22_task10_test.py",
+      "?? phase22_task11_test.py",
+      "?? phase22_task12_test.py",
+      "?? phase22_task13_test.py",
+      "?? phase22_task14_test.py",
+      "?? phase22_task15_test.py",
+      "?? phase22_task1_test.py",
+      "?? phase22_task2_test.py",
+      "?? phase22_task3_test.py",
+      "?? phase22_task4_test.py",
+      "?? phase22_task5_test.py",
+      "?? phase22_task6_test.py",
+      "?? phase22_task7_test.py",
+      "?? phase22_task8_test.py",
+      "?? phase22_task9_test.py",
+      "?? phase22_transport_error_detail_test.py",
+      "?? phase22_verify.py",
+      "?? phase22_wordpress_adapter.py",
+      "?? phase22_wordpress_com_adapter.py",
+      "?? phase22_wordpress_com_adapter_test.py",
+      "?? phase22_wordpress_oauth_global_scope_test.py",
+      "?? phase8_master_runner_test.py",
+      "?? project_master_phase_runner_test.py",
+      "?? reports/",
+      "?? tools/phase8_master_runner.py",
+      "?? tools/project_master_phase_runner.py",
+      "?? tools/track_runner.py",
+      "?? tools/track_runner_test.py"
+    ]
+  },
+  "candidate_files": {
+    "workspace.html": {
+      "exists": true,
+      "size": 174293,
+      "lines": 3533,
+      "term_presence": {
+        "agent": true,
+        "campaign": true,
+        "approval": true,
+        "qa": true,
+        "ceo": true,
+        "publisher": true,
+        "facebook": true,
+        "instagram": true,
+        "wordpress": true,
+        "canary": true,
+        "receipt": true,
+        "audit": true,
+        "kill": true,
+        "memory": true,
+        "chat": true,
+        "delivery": true,
+        "health": true
+      },
+      "html": {
+        "ids_count": 243,
+        "ids_sample": [
+          "${loadingId}",
+          "active-agent-icon",
+          "active-agent-name",
+          "active-agent-role",
+          "agent-list",
+          "attribution-conversion",
+          "budget-resource-intelligence",
+          "campaign-dashboard-list",
+          "campaign-dashboard-loading",
+          "campaign-dashboard-overlay",
+          "campaign-kpi-attention",
+          "campaign-kpi-ceo",
+          "campaign-kpi-failed",
+          "campaign-kpi-qa",
+          "campaign-kpi-total",
+          "campaign-performance-analytics",
+          "channel-intelligence",
+          "channel-intelligence-matrix",
+          "channel-intelligence-matrix-body",
+          "channel-intelligence-summary",
+          "chat-stream",
+          "content-intelligence",
+          "content-intelligence-body",
+          "content-intelligence-matrix",
+          "content-learning",
+          "controlled-optimization-execution",
+          "cost-roi-cards",
+          "cost-roi-intelligence",
+          "cost-roi-scope-body",
+          "cost-roi-scope-matrix",
+          "cross-channel-e2e-controls",
+          "cross-channel-e2e-matrix",
+          "cross-channel-e2e-summary",
+          "cross-channel-intelligence",
+          "cross-channel-production-readiness",
+          "dash-approval-health",
+          "dash-audit-count",
+          "dash-audit-events",
+          "dash-audit-timeline",
+          "dash-capabilities",
+          "dash-ceo-status",
+          "dash-connector-batches",
+          "dash-connector-executions",
+          "dash-connector-failures",
+          "dash-connector-inserted",
+          "dash-connector-last-failure",
+          "dash-connector-raw",
+          "dash-connector-replayed",
+          "dash-connector-sources",
+          "dash-connector-status",
+          "dash-content-version",
+          "dash-content-versions",
+          "dash-db-size",
+          "dash-db-status",
+          "dash-fact-versions",
+          "dash-google-sheets-executions",
+          "dash-google-sheets-interval",
+          "dash-google-sheets-last-error",
+          "dash-google-sheets-last-result",
+          "dash-google-sheets-retries",
+          "dash-google-sheets-status",
+          "dash-google-sheets-thread",
+          "dash-memory-logs",
+          "dash-operational-mode",
+          "dash-overall-status",
+          "dash-persistent-failure-latest",
+          "dash-persistent-failure-recovered",
+          "dash-persistent-failure-status",
+          "dash-persistent-failure-total",
+          "dash-persistent-failure-unrecovered",
+          "dash-production-alert-status",
+          "dash-provider-calls",
+          "dash-provider-failures",
+          "dash-provider-model",
+          "dash-provider-retries",
+          "dash-provider-status",
+          "dash-provider-success-rate",
+          "dash-publisher-status",
+          "dash-qa-status",
+          "dash-recovery-rate",
+          "dash-runtime-google-circuit",
+          "dash-runtime-last-run-counts",
+          "dash-runtime-last-run-status",
+          "dash-runtime-last-run-trigger",
+          "dash-runtime-leader",
+          "dash-runtime-leader-owner",
+          "dash-runtime-lifecycle",
+          "dash-runtime-rest-circuit",
+          "dash-runtime-scheduler",
+          "dash-runtime-total-runs",
+          "dash-source-google-consecutive",
+          "dash-source-google-error",
+          "dash-source-google-failure",
+          "dash-source-google-status",
+          "dash-source-google-success",
+          "dash-source-rest-consecutive",
+          "dash-source-rest-error",
+          "dash-source-rest-failure",
+          "dash-source-rest-status",
+          "dash-source-rest-success",
+          "dash-total-failures",
+          "dash-total-recoveries",
+          "dash-unrecovered",
+          "dash-workflow",
+          "dashboard-action-queues",
+          "dashboard-alert-banner",
+          "dashboard-alert-icon",
+          "dashboard-alert-message",
+          "dashboard-alert-severity",
+          "dashboard-alert-title",
+          "dashboard-attention-body",
+          "dashboard-attention-matrix",
+          "dashboard-campaign-body",
+          "dashboard-campaign-portfolio",
+          "dashboard-data-quality",
+          "dashboard-executive-pulse",
+          "dashboard-intelligence-panels",
+          "dashboard-last-updated",
+          "dashboard-open-btn",
+          "dashboard-scroll"
+        ],
+        "sections": [
+          "attribution-conversion",
+          "budget-resource-intelligence",
+          "campaign-performance-analytics",
+          "channel-intelligence",
+          "content-intelligence",
+          "content-learning",
+          "controlled-optimization-execution",
+          "cost-roi-intelligence",
+          "cross-channel-intelligence",
+          "cross-channel-production-readiness",
+          "experiments",
+          "facebook-production-activation",
+          "governed-optimization",
+          "instagram-production-activation",
+          "lead-conversion-intelligence",
+          "lead-quality",
+          "learning-memory",
+          "live-monitoring-operations",
+          "live-outcome-data",
+          "marketing-intelligence",
+          "marketing-intelligence-dashboard",
+          "optimization-proposals",
+          "phase21-readonly-panel",
+          "phase22-controlled-real-delivery",
+          "phase4a-operations",
+          "phase4b-automated-campaign-operations",
+          "phase6-production-final-gate",
+          "phase7-e2e",
+          "phase7-final-gate",
+          "production-activation-control-center",
+          "production-health-operations",
+          "production-promotion-operations",
+          "recommendation-intelligence",
+          "telegram-production-activation",
+          "tiktok-production-activation",
+          "wordpress-production-activation",
+          "youtube-production-activation"
+        ],
+        "scripts": [],
+        "stylesheets": [
+          "/assets/css/app.css",
+          "/assets/fontawesome/css/all.min.css"
+        ],
+        "buttons_count": 29,
+        "buttons_sample": [
+          "Campaign",
+          "Publishing",
+          "System",
+          "회의록 리셋",
+          "그대로 승인",
+          "일부 수정",
+          "Cancel",
+          "Recovery 승인",
+          "Manual Recovery",
+          "Reconcile Delivered",
+          "Reconcile Not Delivered",
+          "Create LIVE Confirm",
+          "Provider Promotion",
+          "Request Canary",
+          "Verify Canary",
+          "Request Production",
+          "Approve Production",
+          "Suspend Provider",
+          "Emergency Stop",
+          "View Evidence",
+          "View Receipt",
+          "Reconcile",
+          "Evaluate Content",
+          "Compare Content",
+          "View Feature Performance",
+          "Extract Learning",
+          "View Evidence",
+          "View History",
+          "Create Experiment Draft Link"
+        ],
+        "term_presence": {
+          "agent": true,
+          "campaign": true,
+          "approval": true,
+          "qa": true,
+          "ceo": true,
+          "publisher": true,
+          "facebook": true,
+          "instagram": true,
+          "wordpress": true,
+          "canary": true,
+          "receipt": true,
+          "audit": true,
+          "kill": true,
+          "memory": true,
+          "chat": true,
+          "delivery": true,
+          "health": true
+        },
+        "title": "MRHOMES INC - CEO 마케팅 이사회 커맨드 센터"
+      }
+    },
+    "workspace.js": {
+      "exists": true,
+      "size": 7599,
+      "lines": 130,
+      "term_presence": {
+        "agent": true,
+        "campaign": true,
+        "approval": false,
+        "qa": true,
+        "ceo": true,
+        "publisher": false,
+        "facebook": true,
+        "instagram": true,
+        "wordpress": true,
+        "canary": false,
+        "receipt": false,
+        "audit": false,
+        "kill": false,
+        "memory": false,
+        "chat": true,
+        "delivery": true,
+        "health": false
+      }
+    },
+    "api.py": {
+      "exists": true,
+      "size": 151842,
+      "lines": 4577,
+      "term_presence": {
+        "agent": true,
+        "campaign": true,
+        "approval": true,
+        "qa": true,
+        "ceo": true,
+        "publisher": true,
+        "facebook": true,
+        "instagram": true,
+        "wordpress": true,
+        "canary": false,
+        "receipt": true,
+        "audit": true,
+        "kill": false,
+        "memory": true,
+        "chat": true,
+        "delivery": false,
+        "health": true
+      },
+      "symbols": {
+        "functions": [
+          "apply_production_security_headers",
+          "json_utf8_response",
+          "parse_connector_limit",
+          "parse_boolean_query",
+          "build_dashboard_snapshot",
+          "health_live",
+          "health_ready",
+          "index",
+          "chat",
+          "provider_metrics",
+          "dashboard",
+          "observability",
+          "connector_health_api",
+          "connector_sources_api",
+          "connector_ingestions_api",
+          "connector_batches_api",
+          "connector_provenance_api",
+          "create_campaign_api",
+          "list_campaigns_api",
+          "get_campaign_api",
+          "update_campaign_status_api",
+          "create_campaign_task_api",
+          "list_campaign_tasks_api",
+          "update_campaign_task_status_api",
+          "_campaign_brief_service",
+          "create_campaign_brief_api",
+          "list_campaign_briefs_api",
+          "latest_campaign_brief_api",
+          "mark_campaign_brief_ready_api",
+          "_creative_asset_service",
+          "create_creative_brief_api",
+          "list_creative_briefs_api",
+          "mark_creative_brief_ready_api",
+          "provision_creative_assets_api",
+          "list_creative_assets_api",
+          "get_creative_brief_snapshot_api",
+          "update_marketing_asset_status_api",
+          "_fact_binding_service",
+          "create_content_claim_api",
+          "list_content_claims_api",
+          "bind_fact_to_content_claim_api",
+          "mark_content_claim_ready_api",
+          "get_content_evidence_api",
+          "prepare_content_evidence_api",
+          "_workflow_audit_recovery_service",
+          "list_workflow_audit_api",
+          "campaign_integrity_scan_api",
+          "campaign_operational_history_api",
+          "recover_expired_claims_api",
+          "recover_failed_publish_queue_api",
+          "_campaign_dashboard_service",
+          "campaign_dashboard_overview_api",
+          "campaign_dashboard_detail_api",
+          "_publishing_dashboard_service",
+          "_publishing_recovery_coordinator",
+          "publishing_dashboard_api",
+          "publishing_manual_recovery_api",
+          "_live_publish_confirm_service",
+          "_live_publishing_safety_service",
+          "_publishing_reconciliation_service",
+          "publishing_live_confirm_api",
+          "publishing_provider_credential_health_api",
+          "publishing_provider_promotion_api",
+          "publishing_reconcile_delivered_api",
+          "publishing_reconcile_not_delivered_api",
+          "_publish_queue_service",
+          "enqueue_publisher_job_api",
+          "list_publish_queue_api",
+          "list_due_publish_queue_api",
+          "claim_next_publish_queue_api",
+          "complete_publish_queue_claim_api",
+          "cancel_publish_queue_api",
+          "_publisher_job_service",
+          "create_publisher_job_api",
+          "get_publisher_job_api",
+          "list_publisher_jobs_api",
+          "validate_publisher_job_api",
+          "preview_ready_publisher_job_api",
+          "cancel_publisher_job_api",
+          "_ceo_approval_service",
+          "create_ceo_approval_api",
+          "get_ceo_approval_api",
+          "approve_ceo_approval_api",
+          "reject_ceo_approval_api",
+          "revoke_ceo_approval_api",
+          "list_ceo_approvals_api",
+          "latest_ceo_approval_api",
+          "get_publish_authorization_api",
+          "_qa_agent_executor",
+          "_qa_production_service",
+          "create_qa_review_api",
+          "get_qa_review_api",
+          "list_qa_reviews_api",
+          "latest_qa_review_api",
+          "run_qa_review_api",
+          "list_revision_requests_api",
+          "_content_production_service",
+          "create_content_workflow_api",
+          "list_content_workflows_api",
+          "get_content_workflow_api",
+          "sync_content_workflow_api",
+          "_campaign_workflow_orchestrator",
+          "get_campaign_workflow_api",
+          "start_campaign_workflow_api",
+          "refresh_campaign_workflow_api",
+          "run_next_campaign_workflow_api",
+          "run_campaign_workflow_api",
+          "reset_memory",
+          "_phase4a_services",
+          "_phase4a_cmo_structurer",
+          "phase4a_create_campaign_api",
+          "phase4a_approve_brief_api",
+          "phase4a_start_api",
+          "phase4a_run_api",
+          "phase4a_qa_process_api",
+          "phase4a_final_approve_api",
+          "phase4a_mock_publish_api",
+          "phase4a_summary_api",
+          "phase4a_operations_api",
+          "phase4a_action_required_api",
+          "phase4a_control_api",
+          "_phase4b_services",
+          "_phase4b_cmo_structurer",
+          "phase4b_templates_api",
+          "phase4b_template_action_api",
+          "phase4b_template_version_api",
+          "phase4b_create_campaign_api",
+          "phase4b_approve_brief_api",
+          "phase4b_similar_confirmation_api",
+          "phase4b_final_approve_api",
+          "phase4b_channel_action_api",
+          "phase4b_campaign_actions_api",
+          "phase4b_operations_api",
+          "phase4b_summary_api",
+          "phase4b_control_api",
+          "phase4b_priority_api",
+          "phase4b_create_amendment_api",
+          "phase4b_amendment_decision_api",
+          "phase4b_deadline_proposal_api",
+          "phase4b_deadline_decision_api",
+          "phase4b_action_required_api",
+          "_phase5_1_service",
+          "phase5_1_metrics_overview_api",
+          "phase5_1_campaign_metrics_api",
+          "phase5_1_campaign_kpis_api",
+          "phase5_1_channel_metrics_api",
+          "phase5_1_simulations_api",
+          "phase5_1_simulate_api",
+          "phase5_1_reaggregate_api",
+          "_phase5_2_service",
+          "phase5_2_campaign_performance_api",
+          "phase5_2_campaign_trend_api",
+          "phase5_2_campaign_comparison_api",
+          "phase5_2_performance_overview_api",
+          "phase5_2_analyze_api",
+          "phase5_2_reanalyze_api",
+          "_phase5_3_service",
+          "phase5_3_campaign_channels_api",
+          "phase5_3_campaign_channel_api",
+          "phase5_3_campaign_channel_trend_api",
+          "phase5_3_campaign_channel_comparison_api",
+          "phase5_3_channel_overview_api",
+          "phase5_3_analyze_channels_api",
+          "phase5_3_reanalyze_channel_api",
+          "_phase5_4_service",
+          "phase5_4_campaign_contents_api",
+          "phase5_4_campaign_content_api",
+          "phase5_4_content_trend_api",
+          "phase5_4_content_comparison_api",
+          "phase5_4_content_overview_api",
+          "phase5_4_analyze_contents_api",
+          "phase5_4_reanalyze_content_api",
+          "_phase5_5_service",
+          "phase5_5_campaign_funnel_api",
+          "phase5_5_campaign_funnel_channels_api",
+          "phase5_5_campaign_channel_funnel_api",
+          "phase5_5_campaign_content_funnel_api",
+          "phase5_5_campaign_funnel_comparison_api",
+          "phase5_5_funnel_overview_api",
+          "phase5_5_analyze_funnel_api",
+          "phase5_5_reanalyze_funnel_api",
+          "_phase5_6_service",
+          "phase5_6_campaign_cost_roi_api",
+          "phase5_6_campaign_cost_roi_channels_api",
+          "phase5_6_campaign_channel_cost_roi_api",
+          "phase5_6_campaign_content_cost_roi_api",
+          "phase5_6_campaign_cost_roi_comparison_api",
+          "phase5_6_cost_roi_overview_api",
+          "phase5_6_analyze_cost_roi_api",
+          "phase5_6_reanalyze_cost_roi_api",
+          "_phase5_7_service",
+          "phase5_7_campaign_recommendations_api",
+          "phase5_7_recommendation_detail_api",
+          "phase5_7_recommendation_overview_api",
+          "phase5_7_analyze_recommendations_api",
+          "phase5_7_reanalyze_recommendations_api",
+          "phase5_7_acknowledge_recommendation_api",
+          "phase5_7_dismiss_recommendation_api",
+          "_phase5_8_service",
+          "phase5_8_campaign_optimizations_api"
+        ],
+        "classes": []
+      },
+      "routes": [
+        {
+          "path": "/health/live",
+          "methods": "GET"
+        },
+        {
+          "path": "/health/ready",
+          "methods": "GET"
+        },
+        {
+          "path": "/",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/chat",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/provider/metrics",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/dashboard",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/observability",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/connectors/health",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/connectors/sources",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/connectors/ingestions",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/connectors/batches",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/connectors/provenance",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaigns",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/status",
+          "methods": "PATCH"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/tasks",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/tasks",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/tasks/<task_id>/status",
+          "methods": "PATCH"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/briefs",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/briefs",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/briefs/latest",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/briefs/<brief_id>/ready",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/creative-briefs",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/creative-briefs",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/creative-briefs/<creative_brief_id>/ready",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/creative-briefs/<creative_brief_id>/assets",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/creative-briefs/<creative_brief_id>/assets",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/creative-briefs/<creative_brief_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/assets/<asset_id>/status",
+          "methods": "PATCH"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/claims",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/claims",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-claims/<claim_id>/facts",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/content-claims/<claim_id>/ready",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/evidence",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/evidence/prepare",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/workflow-audit",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/integrity-scan",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/operational-history",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/recovery/expired-claims",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publish-queue/<queue_id>/recover",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaign-dashboard",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaign-dashboard/<campaign_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/publishing/dashboard",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/publishing/queue/<queue_id>/recover",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publishing/live-confirms",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publishing/providers/<channel>/credential-health",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publishing/providers/<channel>/promotion",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publishing/queue/<queue_id>/reconcile-delivered",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publishing/queue/<queue_id>/reconcile-not-delivered",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publisher-jobs/<job_id>/queue",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publish-queue",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/publish-queue/due",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/publish-queue/claim-next",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publish-queue/<queue_id>/complete",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publish-queue/<queue_id>/cancel",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/ceo-approvals/<approval_id>/publisher-jobs",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publisher-jobs/<job_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/publisher-jobs",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/publisher-jobs/<job_id>/validate",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/publisher-jobs/<job_id>/preview-ready",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/publisher-jobs/<job_id>/cancel",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/qa-reviews/<review_id>/ceo-approvals",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/ceo-approvals/<approval_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/ceo-approvals/<approval_id>/approve",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/ceo-approvals/<approval_id>/reject",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/ceo-approvals/<approval_id>/revoke",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/ceo-approvals",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/ceo-approvals/latest",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/publish-authorization",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/qa-reviews",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/qa-reviews/<review_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/qa-reviews",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/qa-reviews/latest",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/qa-reviews/<review_id>/run",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/revision-requests",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/content-workflows",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/content-workflows",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/content-workflows/<content_id>/sync",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/workflow",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/workflow/start",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/workflow/refresh",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/workflow/run-next",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/campaigns/<campaign_id>/workflow/run",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/memory/clear",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4a/campaigns",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/brief-approve",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/start",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/run",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/qa/process",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/final-approve",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/mock-publish",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/summary",
+          "methods": "POST,GET"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/operations",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase4a/action-required",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase4a/campaigns/<campaign_id>/<action>",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/templates",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase4b/templates/<template_id>/<action>",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/templates/<template_id>/versions",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/brief-approve",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/similar-confirmation/<int:confirmation_id>/<action>",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/final-approve",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/channel/<channel>/<action>",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/actions",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/operations",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/summary",
+          "methods": "GET,POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/control/<action>",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/priority",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/amendments",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/amendments/<int:amendment_id>/<action>",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/deadline-extension",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/campaigns/<campaign_id>/deadline-extension/<int:extension_id>/<action>",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/phase4b/action-required",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/metrics",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/metrics",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/kpis",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/channels/<channel>/metrics",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/simulations",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/simulate",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/reaggregate",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/performance",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/trend",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/comparison",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/performance/overview",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/analyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/reanalyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/trend",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/comparison",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/channels/<channel>/overview",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/analyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/channels/<channel>/reanalyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/trend",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/comparison",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/content/overview",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/analyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/contents/<path:content_ref>/reanalyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels/<channel>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/contents/<path:content_ref>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/comparison",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/funnel/overview",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/analyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/funnel/reanalyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels/<channel>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/contents/<path:content_ref>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/comparison",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/cost-roi/overview",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/analyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/reanalyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/recommendations",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/<recommendation_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/recommendations/overview",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/analyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/recommendations/reanalyze",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/recommendations/<recommendation_id>/acknowledge",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/recommendations/<recommendation_id>/dismiss",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/campaigns/<campaign_id>/optimizations",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/recommendations/<recommendation_id>/optimizations",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>/impact-preview",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>/request-approval",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>/approve",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>/reject",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>/revoke-approval",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>/execute",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>/verify",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/optimizations/<optimization_id>/rollback",
+          "methods": "POST"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/executive",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/attention",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/campaigns",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/channels",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/content",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/funnel",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/cost-roi",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/recommendations",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/optimizations",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/data-quality",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/marketing-intelligence/dashboard/refresh",
+          "methods": "POST"
+        }
+      ]
+    },
+    "app.py": {
+      "exists": false,
+      "size": null
+    },
+    "server.py": {
+      "exists": false,
+      "size": null
+    },
+    "gemini_bridge.py": {
+      "exists": true,
+      "size": 222661,
+      "lines": 9464,
+      "term_presence": {
+        "agent": true,
+        "campaign": false,
+        "approval": true,
+        "qa": true,
+        "ceo": true,
+        "publisher": true,
+        "facebook": false,
+        "instagram": false,
+        "wordpress": true,
+        "canary": false,
+        "receipt": false,
+        "audit": true,
+        "kill": false,
+        "memory": true,
+        "chat": false,
+        "delivery": false,
+        "health": true
+      },
+      "symbols": {
+        "functions": [
+          "set_operational_mode",
+          "is_capability_allowed",
+          "get_operational_state",
+          "get_operational_mode",
+          "reset_operational_mode",
+          "validate_persistent_runtime_consistency",
+          "run_restart_health_check",
+          "recover_system_after_restart",
+          "parse_approval_event_note",
+          "classify_observability_event",
+          "get_failure_retry_policy",
+          "create_failure_result",
+          "should_retry_failure",
+          "create_exception_failure",
+          "normalize_content_body",
+          "calculate_content_hash",
+          "normalize_fact_value",
+          "calculate_fact_hash",
+          "create_source_registry_object",
+          "calculate_connector_payload_hash",
+          "create_connector_record",
+          "create_raw_ingestion_object",
+          "create_connector_result",
+          "validate_connector_result",
+          "_persist_connector_health_metrics",
+          "_restore_connector_health_metrics",
+          "_get_connector_metric_entry",
+          "record_connector_execution_metric",
+          "get_connector_health_metrics",
+          "calculate_ingestion_batch_hash",
+          "create_ingestion_batch_object",
+          "create_connector_execution_failure",
+          "validate_connector_source_for_execution",
+          "execute_connector_safely",
+          "execute_connector_batch_safely",
+          "execute_connector_safely",
+          "execute_connector_batch_safely",
+          "create_fact_from_raw_ingestion",
+          "create_fact_version_object",
+          "create_content_object",
+          "normalize_approval_actor",
+          "validate_approval_actor",
+          "_derive_approval_workflow_state",
+          "_load_publish_approval_state",
+          "_persist_publish_approval_state",
+          "calculate_content_fact_binding_hash",
+          "validate_approval_workflow_transition",
+          "transition_approval_workflow_state",
+          "resume_revision_workflow",
+          "resume_ceo_review_workflow",
+          "get_approval_workflow_state",
+          "_clear_qa_approval_snapshot",
+          "_clear_ceo_approval_snapshot",
+          "persist_approval_or_recover",
+          "recover_approval_failure_state",
+          "_invalidate_approval_chain",
+          "ensure_fact_version",
+          "ensure_content_version",
+          "add_content_version_with_invalidation",
+          "bind_fact_to_content_with_invalidation",
+          "set_qa_status",
+          "set_qa_content_approval",
+          "set_ceo_approval",
+          "get_approval_history",
+          "set_ceo_content_approval",
+          "_persist_memory_scope_state",
+          "_load_memory_scope_state",
+          "set_memory_scope",
+          "get_memory_scope",
+          "clear_session_scope",
+          "calculate_retrieval_score",
+          "merge_project_session_logs",
+          "calculate_memory_priority",
+          "get_memory_retrieval_policy",
+          "set_memory_retrieval_policy",
+          "reset_memory_retrieval_policy",
+          "add_project_memory",
+          "set_publisher_content_request",
+          "get_publisher_content_request",
+          "clear_publisher_content_request",
+          "fail_publisher_request",
+          "validate_publisher_content_request",
+          "get_publish_approval_state",
+          "reset_publish_approval_state",
+          "classify_persistence_exception",
+          "execute_persistence_operation",
+          "classify_gemini_provider_exception",
+          "build_memory_persistence_metrics",
+          "build_approval_audit_timeline",
+          "build_approval_audit_summary",
+          "build_failure_recovery_metrics",
+          "build_system_health_summary",
+          "build_observability_snapshot",
+          "get_memory_logs",
+          "clear_memory_logs"
+        ],
+        "classes": [
+          "CentralSharedMemory",
+          "GeminiAgentBridge"
+        ]
+      },
+      "routes": []
+    },
+    "campaign_dashboard_service.py": {
+      "exists": true,
+      "size": 14845,
+      "lines": 374,
+      "term_presence": {
+        "agent": false,
+        "campaign": true,
+        "approval": false,
+        "qa": true,
+        "ceo": true,
+        "publisher": true,
+        "facebook": false,
+        "instagram": false,
+        "wordpress": false,
+        "canary": false,
+        "receipt": false,
+        "audit": false,
+        "kill": false,
+        "memory": false,
+        "chat": false,
+        "delivery": false,
+        "health": true
+      },
+      "symbols": {
+        "functions": [
+          "_build_phase4a_snapshot",
+          "_phase4b_action_required",
+          "_build_phase4b_snapshot"
+        ],
+        "classes": [
+          "CampaignDashboardService"
+        ]
+      },
+      "routes": []
+    },
+    "campaign_workflow_orchestrator.py": {
+      "exists": true,
+      "size": 31191,
+      "lines": 749,
+      "term_presence": {
+        "agent": true,
+        "campaign": true,
+        "approval": true,
+        "qa": true,
+        "ceo": true,
+        "publisher": true,
+        "facebook": false,
+        "instagram": false,
+        "wordpress": false,
+        "canary": false,
+        "receipt": false,
+        "audit": false,
+        "kill": false,
+        "memory": false,
+        "chat": false,
+        "delivery": false,
+        "health": false
+      },
+      "symbols": {
+        "functions": [
+          "_phase4a_plan_tasks",
+          "_phase4a_init",
+          "_phase4a_start",
+          "_phase4a_run_available",
+          "_phase4a_pause",
+          "_phase4a_resume",
+          "_phase4a_cancel",
+          "_phase4b_plan_content_tasks",
+          "_phase4b_pause",
+          "_phase4b_resume"
+        ],
+        "classes": [
+          "CampaignWorkflowOrchestrator"
+        ]
+      },
+      "routes": []
+    },
+    "campaign_approval_service.py": {
+      "exists": true,
+      "size": 2676,
+      "lines": 44,
+      "term_presence": {
+        "agent": false,
+        "campaign": true,
+        "approval": true,
+        "qa": false,
+        "ceo": true,
+        "publisher": false,
+        "facebook": false,
+        "instagram": false,
+        "wordpress": false,
+        "canary": false,
+        "receipt": false,
+        "audit": false,
+        "kill": false,
+        "memory": false,
+        "chat": false,
+        "delivery": false,
+        "health": false
+      },
+      "symbols": {
+        "functions": [
+          "_phase4b_final_approve_campaign",
+          "_phase4b_release_channel_hold"
+        ],
+        "classes": [
+          "CampaignApprovalService"
+        ]
+      },
+      "routes": []
+    },
+    "phase22_api.py": {
+      "exists": true,
+      "size": 1368,
+      "lines": 46,
+      "term_presence": {
+        "agent": false,
+        "campaign": true,
+        "approval": false,
+        "qa": false,
+        "ceo": false,
+        "publisher": false,
+        "facebook": false,
+        "instagram": false,
+        "wordpress": false,
+        "canary": false,
+        "receipt": false,
+        "audit": true,
+        "kill": false,
+        "memory": false,
+        "chat": false,
+        "delivery": false,
+        "health": true
+      },
+      "symbols": {
+        "functions": [
+          "_cfg",
+          "register_phase22_routes"
+        ],
+        "classes": []
+      },
+      "routes": [
+        {
+          "path": "/api/phase22/provider-health",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase22/campaign-windows",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase22/deliveries",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase22/human-review",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase22/receipts",
+          "methods": "GET"
+        },
+        {
+          "path": "/api/phase22/audit",
+          "methods": "GET"
+        }
+      ]
+    },
+    "phase22_operations_read_model.py": {
+      "exists": true,
+      "size": 2264,
+      "lines": 78,
+      "term_presence": {
+        "agent": false,
+        "campaign": false,
+        "approval": false,
+        "qa": false,
+        "ceo": false,
+        "publisher": false,
+        "facebook": false,
+        "instagram": false,
+        "wordpress": false,
+        "canary": false,
+        "receipt": false,
+        "audit": false,
+        "kill": false,
+        "memory": false,
+        "chat": false,
+        "delivery": false,
+        "health": false
+      },
+      "symbols": {
+        "functions": [
+          "_redact",
+          "build_provider_health_view",
+          "build_campaign_canary_view",
+          "build_delivery_view",
+          "build_human_review_queue"
+        ],
+        "classes": []
+      },
+      "routes": []
+    },
+    "phase22_real_canary_harness.py": {
+      "exists": true,
+      "size": 3206,
+      "lines": 105,
+      "term_presence": {
+        "agent": false,
+        "campaign": false,
+        "approval": false,
+        "qa": false,
+        "ceo": false,
+        "publisher": false,
+        "facebook": true,
+        "instagram": true,
+        "wordpress": true,
+        "canary": true,
+        "receipt": false,
+        "audit": false,
+        "kill": false,
+        "memory": false,
+        "chat": false,
+        "delivery": false,
+        "health": false
+      },
+      "symbols": {
+        "functions": [
+          "_contains_raw_secret",
+          "validate_real_canary_request"
+        ],
+        "classes": [
+          "RealCanaryHarness"
+        ]
+      },
+      "routes": []
+    },
+    "phase22_final_gate_service.py": {
+      "exists": true,
+      "size": 1403,
+      "lines": 40,
+      "term_presence": {
+        "agent": false,
+        "campaign": false,
+        "approval": false,
+        "qa": false,
+        "ceo": false,
+        "publisher": false,
+        "facebook": false,
+        "instagram": false,
+        "wordpress": false,
+        "canary": false,
+        "receipt": false,
+        "audit": false,
+        "kill": false,
+        "memory": false,
+        "chat": false,
+        "delivery": false,
+        "health": false
+      },
+      "symbols": {
+        "functions": [
+          "evaluate_phase22_final_gate"
+        ],
+        "classes": []
+      },
+      "routes": []
+    }
+  },
+  "discovered_related_files": [
+    {
+      "name": "campaign_agent_execution_service.py",
+      "size": 2436,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_amendment_service.py",
+      "size": 6827,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_approval_service.py",
+      "size": 2676,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_automation_runtime.py",
+      "size": 22247,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_brief_service.py",
+      "size": 10846,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_brief_service_before_track4b_idempotency_fix.py",
+      "size": 10566,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_contracts.py",
+      "size": 2903,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_dashboard_service.py",
+      "size": 14845,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_deadline_service.py",
+      "size": 4543,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_mock_publish_service.py",
+      "size": 5091,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_operations_store.py",
+      "size": 40561,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_performance_comparator.py",
+      "size": 3324,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_performance_contracts.py",
+      "size": 2025,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_performance_service.py",
+      "size": 18977,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_performance_store.py",
+      "size": 6984,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_priority_service.py",
+      "size": 602,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_qa_service.py",
+      "size": 7785,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_queue_service.py",
+      "size": 8302,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_schedule_service.py",
+      "size": 3626,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_summary_service.py",
+      "size": 3640,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_template_selector.py",
+      "size": 1436,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_template_service.py",
+      "size": 4430,
+      "suffix": ".py"
+    },
+    {
+      "name": "campaign_workflow_orchestrator.py",
+      "size": 31191,
+      "suffix": ".py"
+    },
+    {
+      "name": "ceo_approval_service.py",
+      "size": 15510,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_aggregation.py",
+      "size": 814,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_api.py",
+      "size": 620,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_api_contracts.py",
+      "size": 230,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_benefit.py",
+      "size": 202,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_comparison.py",
+      "size": 216,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_confidence.py",
+      "size": 213,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_conflicts.py",
+      "size": 279,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_constraints.py",
+      "size": 155,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_contracts.py",
+      "size": 276,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_detail.py",
+      "size": 266,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_determinism.py",
+      "size": 717,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_evidence.py",
+      "size": 278,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_phase8_adapter.py",
+      "size": 686,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_priority.py",
+      "size": 216,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_read_model.py",
+      "size": 501,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_review_state.py",
+      "size": 288,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_risk.py",
+      "size": 251,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_safety.py",
+      "size": 1300,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_similar_cases.py",
+      "size": 186,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_advisory_console_summary.py",
+      "size": 203,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_action_availability.py",
+      "size": 731,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_alert.py",
+      "size": 299,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_api.py",
+      "size": 517,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_api_contracts.py",
+      "size": 239,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_contracts.py",
+      "size": 275,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_determinism.py",
+      "size": 662,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_evidence_link.py",
+      "size": 264,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_filter.py",
+      "size": 322,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_navigation.py",
+      "size": 681,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_panel.py",
+      "size": 239,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_permission_model.py",
+      "size": 323,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_phase8_adapter.py",
+      "size": 281,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_read_model.py",
+      "size": 590,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_role_model.py",
+      "size": 498,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_safety.py",
+      "size": 1215,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_session.py",
+      "size": 353,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_user_context.py",
+      "size": 217,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_view_state.py",
+      "size": 303,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_console_widget.py",
+      "size": 244,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_aggregation.py",
+      "size": 745,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_api.py",
+      "size": 598,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_api_contracts.py",
+      "size": 262,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_candidate.py",
+      "size": 264,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_case_view.py",
+      "size": 257,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_confidence.py",
+      "size": 202,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_constraints.py",
+      "size": 166,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_contracts.py",
+      "size": 298,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_cost_benefit.py",
+      "size": 259,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_determinism.py",
+      "size": 718,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_evidence.py",
+      "size": 298,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_phase8_adapter.py",
+      "size": 850,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_read_model.py",
+      "size": 614,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_readiness.py",
+      "size": 184,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_revisit.py",
+      "size": 272,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_risk_materialization.py",
+      "size": 293,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_root_cause.py",
+      "size": 260,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_safety.py",
+      "size": 1311,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_tradeoff.py",
+      "size": 270,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_console_variance.py",
+      "size": 272,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_accountability.py",
+      "size": 415,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_aggregation.py",
+      "size": 706,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_api.py",
+      "size": 2246,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_api_contracts.py",
+      "size": 343,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_authority.py",
+      "size": 412,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_checklist.py",
+      "size": 710,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_consistency.py",
+      "size": 551,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_constraints.py",
+      "size": 237,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_context.py",
+      "size": 344,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_contracts.py",
+      "size": 301,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_determinism.py",
+      "size": 723,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_evidence.py",
+      "size": 233,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_expected_outcome.py",
+      "size": 214,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_phase8_adapter.py",
+      "size": 777,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_rationale.py",
+      "size": 193,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_read_model.py",
+      "size": 553,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_rejected_candidates.py",
+      "size": 173,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_safety.py",
+      "size": 1297,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_selected_candidate.py",
+      "size": 199,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_corrective_decision_console_state.py",
+      "size": 255,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_advisory_queue.py",
+      "size": 237,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_aggregation.py",
+      "size": 1432,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_alert_feed.py",
+      "size": 353,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_api.py",
+      "size": 519,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_api_contracts.py",
+      "size": 252,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_campaign_health.py",
+      "size": 536,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_company_health.py",
+      "size": 351,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_contracts.py",
+      "size": 257,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_corrective_queue.py",
+      "size": 209,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_decision_queue.py",
+      "size": 251,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_determinism.py",
+      "size": 761,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_evidence_freshness.py",
+      "size": 356,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_financial_efficiency.py",
+      "size": 248,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_governance_summary.py",
+      "size": 309,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_lead_quality.py",
+      "size": 281,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_marketing_health.py",
+      "size": 261,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_outcome_queue.py",
+      "size": 335,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_read_model.py",
+      "size": 1412,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_safety.py",
+      "size": 1249,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_dashboard_summary.py",
+      "size": 373,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_aggregation.py",
+      "size": 1049,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_alternatives.py",
+      "size": 198,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_api.py",
+      "size": 633,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_api_contracts.py",
+      "size": 265,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_assumptions.py",
+      "size": 155,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_checklist.py",
+      "size": 639,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_confidence.py",
+      "size": 213,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_conflicts.py",
+      "size": 283,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_context.py",
+      "size": 196,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_contracts.py",
+      "size": 301,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_determinism.py",
+      "size": 731,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_evidence.py",
+      "size": 296,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_expected_outcome.py",
+      "size": 202,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_gaps.py",
+      "size": 277,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_phase8_adapter.py",
+      "size": 818,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_question.py",
+      "size": 186,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_read_model.py",
+      "size": 673,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_readiness.py",
+      "size": 195,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_risk.py",
+      "size": 272,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_decision_prep_console_safety.py",
+      "size": 1330,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_accountability.py",
+      "size": 377,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_aggregation.py",
+      "size": 690,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_api.py",
+      "size": 2113,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_api_contracts.py",
+      "size": 297,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_authority.py",
+      "size": 403,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_case_view.py",
+      "size": 240,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_checklist.py",
+      "size": 519,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_consistency.py",
+      "size": 531,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_contracts.py",
+      "size": 268,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_determinism.py",
+      "size": 701,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_evidence.py",
+      "size": 241,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_expected_outcome.py",
+      "size": 196,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_followup.py",
+      "size": 212,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_phase8_adapter.py",
+      "size": 668,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_rationale.py",
+      "size": 193,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_read_model.py",
+      "size": 492,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_rejected_options.py",
+      "size": 156,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_safety.py",
+      "size": 1270,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_selected_option.py",
+      "size": 176,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_human_decision_console_state.py",
+      "size": 250,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_aggregation.py",
+      "size": 992,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_api.py",
+      "size": 593,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_api_contracts.py",
+      "size": 198,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_comparison.py",
+      "size": 185,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_confidence.py",
+      "size": 192,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_contracts.py",
+      "size": 229,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_definition_view.py",
+      "size": 190,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_determinism.py",
+      "size": 677,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_dimensions.py",
+      "size": 218,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_drilldown.py",
+      "size": 274,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_evidence.py",
+      "size": 215,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_exception.py",
+      "size": 209,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_freshness.py",
+      "size": 161,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_health.py",
+      "size": 237,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_observation_view.py",
+      "size": 273,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_phase8_adapter.py",
+      "size": 698,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_read_model.py",
+      "size": 435,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_safety.py",
+      "size": 1263,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_trend.py",
+      "size": 384,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_kpi_console_window.py",
+      "size": 146,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_actual_view.py",
+      "size": 238,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_aggregation.py",
+      "size": 848,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_api.py",
+      "size": 592,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_api_contracts.py",
+      "size": 223,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_case_view.py",
+      "size": 238,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_comparison.py",
+      "size": 248,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_confidence.py",
+      "size": 199,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_contracts.py",
+      "size": 308,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_determinism.py",
+      "size": 676,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_effectiveness.py",
+      "size": 230,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_evidence.py",
+      "size": 295,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_expected_view.py",
+      "size": 219,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_followup_readiness.py",
+      "size": 182,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_followup_trigger.py",
+      "size": 210,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_observation_window.py",
+      "size": 150,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_phase8_adapter.py",
+      "size": 895,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_read_model.py",
+      "size": 507,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_risk_materialization.py",
+      "size": 159,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_safety.py",
+      "size": 1312,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_outcome_console_variance.py",
+      "size": 240,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_aggregation.py",
+      "size": 822,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_api.py",
+      "size": 617,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_api_contracts.py",
+      "size": 233,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_benefit.py",
+      "size": 229,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_comparison.py",
+      "size": 197,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_constraints.py",
+      "size": 164,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_contracts.py",
+      "size": 266,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_cost.py",
+      "size": 243,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_dependencies.py",
+      "size": 155,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_determinism.py",
+      "size": 732,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_evidence_quality.py",
+      "size": 285,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_historical_effectiveness.py",
+      "size": 201,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_option.py",
+      "size": 231,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_phase8_adapter.py",
+      "size": 461,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_question.py",
+      "size": 190,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_read_model.py",
+      "size": 538,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_risk.py",
+      "size": 251,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_safety.py",
+      "size": 1317,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_summary.py",
+      "size": 296,
+      "suffix": ".py"
+    },
+    {
+      "name": "executive_scenario_console_tradeoff.py",
+      "size": 250,
+      "suffix": ".py"
+    },
+    {
+      "name": "facebook_mock_publisher_adapter.py",
+      "size": 2311,
+      "suffix": ".py"
+    },
+    {
+      "name": "gemini_bridge_before_agent_config.py",
+      "size": 8167,
+      "suffix": ".py"
+    },
+    {
+      "name": "gemini_bridge_before_agent_config_v2.py",
+      "size": 8167,
+      "suffix": ".py"
+    },
+    {
+      "name": "gemini_bridge_before_approval_memory.py",
+      "size": 27412,
+      "suffix": ".py"
+    },
+    {
+      "name": "gemini_bridge_before_memory_v2.py",
+      "size": 14690,
+      "suffix": ".py"
+    },
+    {
+      "name": "gemini_bridge_before_publisher_gate.py",
+      "size": 11925,
+      "suffix": ".py"
+    },
+    {
+      "name": "gemini_bridge_before_structured_memory.py",
+      "size": 15206,
+      "suffix": ".py"
+    },
+    {
+      "name": "instagram_mock_publisher_adapter.py",
+      "size": 2507,
+      "suffix": ".py"
+    },
+    {
+      "name": "intelligence_dashboard_aggregator.py",
+      "size": 4271,
+      "suffix": ".py"
+    },
+    {
+      "name": "intelligence_dashboard_contracts.py",
+      "size": 1322,
+      "suffix": ".py"
+    },
+    {
+      "name": "intelligence_dashboard_service.py",
+      "size": 16922,
+      "suffix": ".py"
+    },
+    {
+      "name": "intelligence_dashboard_store.py",
+      "size": 2684,
+      "suffix": ".py"
+    },
+    {
+      "name": "learning_memory_api.py",
+      "size": 2519,
+      "suffix": ".py"
+    },
+    {
+      "name": "learning_memory_contracts.py",
+      "size": 1139,
+      "suffix": ".py"
+    },
+    {
+      "name": "learning_memory_service.py",
+      "size": 10809,
+      "suffix": ".py"
+    },
+    {
+      "name": "learning_memory_store.py",
+      "size": 3084,
+      "suffix": ".py"
+    },
+    {
+      "name": "marketing_agent_memory.db",
+      "size": 4661248,
+      "suffix": ".db"
+    },
+    {
+      "name": "marketing_agent_memory_before_phase1f2.db",
+      "size": 77824,
+      "suffix": ".db"
+    },
+    {
+      "name": "marketing_agent_memory_before_phase1f7.db",
+      "size": 90112,
+      "suffix": ".db"
+    },
+    {
+      "name": "marketing_agent_memory_before_phase1l2.db",
+      "size": 217088,
+      "suffix": ".db"
+    },
+    {
+      "name": "marketing_agent_memory_before_phase1l3.db",
+      "size": 217088,
+      "suffix": ".db"
+    },
+    {
+      "name": "marketing_agent_memory_before_phase1l4.db",
+      "size": 217088,
+      "suffix": ".db"
+    },
+    {
+      "name": "marketing_agent_memory_before_phase1l5.db",
+      "size": 217088,
+      "suffix": ".db"
+    },
+    {
+      "name": "marketing_agent_memory_before_phase1l6.db",
+      "size": 217088,
+      "suffix": ".db"
+    },
+    {
+      "name": "memory_store.py",
+      "size": 246054,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1d2.py",
+      "size": 10658,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1d3.py",
+      "size": 11947,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1e2.py",
+      "size": 11947,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1e3.py",
+      "size": 19790,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1e4.py",
+      "size": 19790,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1e5.py",
+      "size": 19790,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1f1.py",
+      "size": 19790,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1f2.py",
+      "size": 19790,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1f3.py",
+      "size": 21622,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1f4.py",
+      "size": 22089,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1f7.py",
+      "size": 23787,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1g1.py",
+      "size": 23787,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1g2.py",
+      "size": 23787,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1g3.py",
+      "size": 23787,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1g4.py",
+      "size": 24830,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1g7.py",
+      "size": 24830,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1h1.py",
+      "size": 24830,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1h2.py",
+      "size": 24830,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1h3.py",
+      "size": 30066,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1h4.py",
+      "size": 34734,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1h5.py",
+      "size": 40846,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1h7.py",
+      "size": 47260,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1j6.py",
+      "size": 52108,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1l2.py",
+      "size": 55180,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1l3.py",
+      "size": 65827,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1l4.py",
+      "size": 76229,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1l5.py",
+      "size": 86466,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1l6.py",
+      "size": 86466,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1l7.py",
+      "size": 105725,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1o7.py",
+      "size": 105725,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1o9.py",
+      "size": 113676,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1p3.py",
+      "size": 118229,
+      "suffix": ".py"
+    },
+    {
+      "name": "memory_store_before_phase1p7.py",
+      "size": 125055,
+      "suffix": ".py"
+    },
+    {
+      "name": "mock_publisher_adapter.py",
+      "size": 2998,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_accessibility.py",
+      "size": 359,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_actions.py",
+      "size": 448,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_agents.py",
+      "size": 217,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_audit.py",
+      "size": 439,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_campaigns.py",
+      "size": 192,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_ceo.py",
+      "size": 253,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_connectors.py",
+      "size": 435,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_contracts.py",
+      "size": 157,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_determinism.py",
+      "size": 565,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_e2e_readiness.py",
+      "size": 464,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_executive.py",
+      "size": 229,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_health.py",
+      "size": 369,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_incidents.py",
+      "size": 195,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_navigation.py",
+      "size": 194,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_publisher.py",
+      "size": 274,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_qa.py",
+      "size": 247,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_rbac.py",
+      "size": 537,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_runtime.py",
+      "size": 394,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_safety.py",
+      "size": 1307,
+      "suffix": ".py"
+    },
+    {
+      "name": "operations_console_security.py",
+      "size": 451,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase21_console_read_model.py",
+      "size": 910,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_api.py",
+      "size": 1368,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_authorization_window.py",
+      "size": 3835,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_contracts.py",
+      "size": 1715,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_controlled_orchestrator.py",
+      "size": 2867,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_credential_boundary.py",
+      "size": 2651,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_final_gate_contracts.py",
+      "size": 1954,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_final_gate_service.py",
+      "size": 1403,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_final_gate_store.py",
+      "size": 1087,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_kill_circuit.py",
+      "size": 4206,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_meta_facebook_adapter.py",
+      "size": 5266,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_meta_instagram_adapter.py",
+      "size": 7138,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_operations_read_model.py",
+      "size": 2264,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_preflight_reservation.py",
+      "size": 6094,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_provider_base.py",
+      "size": 4359,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_real_canary_evidence.json",
+      "size": 1215,
+      "suffix": ".json"
+    },
+    {
+      "name": "phase22_real_canary_harness.py",
+      "size": 3206,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_receipt_audit.py",
+      "size": 5948,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_retry_reconciliation.py",
+      "size": 2947,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task10_test.py",
+      "size": 5020,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task11_test.py",
+      "size": 4697,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task12_test.py",
+      "size": 5346,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task13_test.py",
+      "size": 5000,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task14_test.py",
+      "size": 4969,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task15_test.py",
+      "size": 4891,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task1_test.py",
+      "size": 1212,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task2_test.py",
+      "size": 4601,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task3_test.py",
+      "size": 3246,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task4_test.py",
+      "size": 2382,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task5_test.py",
+      "size": 4322,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task6_test.py",
+      "size": 4702,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task7_test.py",
+      "size": 4687,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task8_test.py",
+      "size": 4285,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_task9_test.py",
+      "size": 8103,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_transport_error_detail_test.py",
+      "size": 1875,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_verify.py",
+      "size": 4049,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_wordpress_adapter.py",
+      "size": 5942,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_wordpress_com_adapter.py",
+      "size": 4071,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_wordpress_com_adapter_test.py",
+      "size": 3531,
+      "suffix": ".py"
+    },
+    {
+      "name": "phase22_wordpress_oauth_global_scope_test.py",
+      "size": 1414,
+      "suffix": ".py"
+    },
+    {
+      "name": "production_acceptance_ceo_approval.py",
+      "size": 364,
+      "suffix": ".py"
+    },
+    {
+      "name": "production_acceptance_publisher.py",
+      "size": 293,
+      "suffix": ".py"
+    },
+    {
+      "name": "production_go_live_console.py",
+      "size": 462,
+      "suffix": ".py"
+    },
+    {
+      "name": "production_operations_agent_health.py",
+      "size": 373,
+      "suffix": ".py"
+    },
+    {
+      "name": "production_release_console.py",
+      "size": 401,
+      "suffix": ".py"
+    },
+    {
+      "name": "production_runtime_agent_service_binding.py",
+      "size": 405,
+      "suffix": ".py"
+    },
+    {
+      "name": "production_security_publisher_authority.py",
+      "size": 274,
+      "suffix": ".py"
+    },
+    {
+      "name": "publisher_adapter.py",
+      "size": 432,
+      "suffix": ".py"
+    },
+    {
+      "name": "publisher_adapter_registry.py",
+      "size": 2072,
+      "suffix": ".py"
+    },
+    {
+      "name": "publisher_execution_engine.py",
+      "size": 14614,
+      "suffix": ".py"
+    },
+    {
+      "name": "publisher_job_service.py",
+      "size": 23488,
+      "suffix": ".py"
+    },
+    {
+      "name": "publishing_dashboard_service.py",
+      "size": 12397,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_adapter_contracts.py",
+      "size": 317,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_availability.py",
+      "size": 196,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_binding.py",
+      "size": 362,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_capabilities.py",
+      "size": 620,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_duplicate_detection.py",
+      "size": 807,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_existing_only_enforcement.py",
+      "size": 258,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_gate_adapter.py",
+      "size": 352,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_mapping.py",
+      "size": 310,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_metadata.py",
+      "size": 190,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_registry_api.py",
+      "size": 739,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_registry_contracts.py",
+      "size": 301,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_registry_determinism.py",
+      "size": 589,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_registry_read_model.py",
+      "size": 312,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_registry_safety.py",
+      "size": 1089,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_registry_validator.py",
+      "size": 463,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_role_mapping.py",
+      "size": 364,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_safety_policy_adapter.py",
+      "size": 278,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_service_binding.py",
+      "size": 232,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_source_adapter.py",
+      "size": 324,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_agent_work_type_compatibility.py",
+      "size": 273,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_ceo_approval_adapter.py",
+      "size": 374,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_ceo_approval_contracts.py",
+      "size": 266,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_ceo_approval_record.py",
+      "size": 314,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_ceo_existing_approval.py",
+      "size": 231,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_command_agent_compatibility.py",
+      "size": 265,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_command_agent_mapping.py",
+      "size": 537,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_controlled_dispatch_agent_resolver.py",
+      "size": 253,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_dispatch_agent.py",
+      "size": 311,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_execution_context_agent.py",
+      "size": 507,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_operations_agent_dispatch.py",
+      "size": 427,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_operations_publisher.py",
+      "size": 219,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_api.py",
+      "size": 828,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_ceo_binding.py",
+      "size": 472,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_classification.py",
+      "size": 271,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_determinism.py",
+      "size": 623,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_duplicate_guard.py",
+      "size": 502,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_eligibility.py",
+      "size": 670,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_evidence_record.py",
+      "size": 258,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_existing_structure.py",
+      "size": 317,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_gate_adapter.py",
+      "size": 704,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_gate_contracts.py",
+      "size": 276,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_gate_record.py",
+      "size": 437,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_output.py",
+      "size": 265,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_payload_preview.py",
+      "size": 287,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_qa_binding.py",
+      "size": 400,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_read_model.py",
+      "size": 393,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_requirement.py",
+      "size": 233,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_result_intake.py",
+      "size": 412,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_review_packet.py",
+      "size": 380,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_runtime_gate_contracts.py",
+      "size": 200,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_safety.py",
+      "size": 1244,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_publisher_target.py",
+      "size": 461,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_qa_agent_resolver.py",
+      "size": 292,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_result_agent_output.py",
+      "size": 182,
+      "suffix": ".py"
+    },
+    {
+      "name": "runtime_work_request_agent_binding.py",
+      "size": 355,
+      "suffix": ".py"
+    },
+    {
+      "name": "telegram_mock_publisher_adapter.py",
+      "size": 2380,
+      "suffix": ".py"
+    },
+    {
+      "name": "wordpress_mock_publisher_adapter.py",
+      "size": 2318,
+      "suffix": ".py"
+    },
+    {
+      "name": "workspace.html",
+      "size": 174293,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace.js",
+      "size": 7599,
+      "suffix": ".js"
+    },
+    {
+      "name": "workspace_before_phase1k8.html",
+      "size": 14929,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace_before_phase1k8_js_fix.html",
+      "size": 28481,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace_before_phase1l9.html",
+      "size": 53668,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace_before_phase1m8.html",
+      "size": 61886,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace_before_phase1n8.html",
+      "size": 65889,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace_before_phase1o8.html",
+      "size": 71650,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace_before_phase1p9.html",
+      "size": 76531,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace_before_track4e4_ui_wiring.js",
+      "size": 7595,
+      "suffix": ".js"
+    },
+    {
+      "name": "workspace_before_track4e5b_runtime_wiring.html",
+      "size": 164674,
+      "suffix": ".html"
+    },
+    {
+      "name": "workspace_before_track4g6_assets.html",
+      "size": 173024,
+      "suffix": ".html"
+    }
+  ],
+  "signals": {
+    "workspace_exists": true,
+    "workspace_has_agent": true,
+    "workspace_has_campaign": true,
+    "workspace_has_approval": true,
+    "workspace_has_publisher": true,
+    "workspace_has_facebook": true,
+    "workspace_has_instagram": true,
+    "workspace_has_wordpress": true,
+    "workspace_has_canary": true,
+    "workspace_has_audit": true,
+    "workspace_has_kill": true,
+    "phase22_api_exists": true,
+    "phase22_read_model_exists": true
+  },
+  "network_used": false,
+  "production_source_changed": false
+}

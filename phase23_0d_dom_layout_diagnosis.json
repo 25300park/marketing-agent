@@ -1,0 +1,283 @@
+{
+  "phase": "23-0D",
+  "title": "Existing Console DOM / Layout Root-Cause Diagnosis",
+  "generated_at": "2026-08-31T16:26:30.651265+00:00",
+  "mode": "READ_ONLY_ROOT_CAUSE_INVESTIGATION",
+  "workspace": {
+    "path": "D:\\03. Marketing Agent\\phase1\\dashboard\\workspace.html",
+    "chars": 172521,
+    "lines": 3533
+  },
+  "html_balance": {
+    "errors": [],
+    "unclosed_stack": [],
+    "start_counts": {
+      "html": 1,
+      "head": 1,
+      "meta": 2,
+      "title": 1,
+      "link": 2,
+      "body": 1,
+      "header": 1,
+      "div": 311,
+      "h1": 1,
+      "p": 185,
+      "button": 32,
+      "i": 20,
+      "span": 44,
+      "aside": 1,
+      "h2": 39,
+      "main": 1,
+      "h3": 26,
+      "textarea": 2,
+      "section": 53,
+      "table": 16,
+      "thead": 16,
+      "tr": 30,
+      "th": 115,
+      "tbody": 15,
+      "td": 14,
+      "label": 2,
+      "input": 1,
+      "script": 3,
+      "strong": 27
+    },
+    "end_counts": {
+      "title": 1,
+      "head": 1,
+      "div": 311,
+      "h1": 1,
+      "p": 185,
+      "i": 20,
+      "button": 32,
+      "span": 44,
+      "header": 1,
+      "h2": 39,
+      "aside": 1,
+      "h3": 26,
+      "textarea": 2,
+      "main": 1,
+      "section": 53,
+      "th": 115,
+      "tr": 30,
+      "thead": 16,
+      "td": 14,
+      "tbody": 15,
+      "table": 16,
+      "label": 2,
+      "script": 3,
+      "strong": 27,
+      "body": 1,
+      "html": 1
+    }
+  },
+  "landmarks": {
+    "body": {
+      "found": true,
+      "offset": 328,
+      "sample": "<body class=\"bg-gray-950 text-gray-100 h-screen flex flex-col font-sans overflow-hidden\">"
+    },
+    "header": {
+      "found": true,
+      "offset": 423,
+      "sample": "<header class=\"bg-gray-900 border-b border-gray-800 px-6 py-3 flex justify-between items-center z-10\">"
+    },
+    "main": {
+      "found": true,
+      "offset": 3220,
+      "sample": "<main class=\"flex-1 bg-gray-950 flex flex-col border-r border-gray-800\">"
+    },
+    "aside": {
+      "found": true,
+      "offset": 2637,
+      "sample": "<aside class=\"w-80 bg-gray-900/50 border-r border-gray-800 flex flex-col\">"
+    },
+    "nav": {
+      "found": false,
+      "offset": null,
+      "sample": null
+    },
+    "section": {
+      "found": true,
+      "offset": 5563,
+      "sample": "<section class=\"w-[450px] bg-gray-900/30 flex flex-col\">"
+    },
+    "agent_text": {
+      "found": true,
+      "offset": 829,
+      "sample": "10인"
+    },
+    "shared_memory": {
+      "found": true,
+      "offset": 2952,
+      "sample": "Memory"
+    },
+    "campaign_ops": {
+      "found": true,
+      "offset": 38122,
+      "sample": "Campaign Operations"
+    },
+    "marketing_intel": {
+      "found": true,
+      "offset": 125640,
+      "sample": "Marketing Intelligence"
+    }
+  },
+  "resources": {
+    "external_scripts": [],
+    "external_styles": [
+      "/assets/css/app.css",
+      "/assets/fontawesome/css/all.min.css"
+    ],
+    "inline_script_count": 3,
+    "inline_style_count": 0
+  },
+  "layout_class_counts": {
+    "hidden": 8,
+    "flex": 67,
+    "grid": 19,
+    "block": 2,
+    "inline": 0,
+    "absolute": 8,
+    "relative": 0,
+    "overflow-hidden": 4,
+    "overflow-auto": 1,
+    "h-screen": 1,
+    "min-h-screen": 0,
+    "grid-cols-1": 2,
+    "grid-cols-2": 5,
+    "grid-cols-3": 4,
+    "lg:grid-cols-3": 0,
+    "md:grid-cols-2": 0,
+    "w-full": 8
+  },
+  "top_level_body_tag_counts": {
+    "header": 1,
+    "div": 288,
+    "h1": 1,
+    "p": 158,
+    "button": 19,
+    "i": 21,
+    "span": 47,
+    "aside": 1,
+    "h2": 31,
+    "main": 1,
+    "h3": 22,
+    "textarea": 2,
+    "section": 45,
+    "table": 16,
+    "thead": 13,
+    "tr": 12,
+    "th": 20,
+    "tbody": 13,
+    "label": 2,
+    "input": 1,
+    "script": 3,
+    "td": 20,
+    "article": 1,
+    "h4": 1
+  },
+  "duplicate_ids": {},
+  "js_dom_mutation_signals": {
+    "innerHTML_assignments": {
+      "count": 28,
+      "offsets": [
+        57259,
+        60188,
+        61193,
+        62229,
+        63048,
+        63684,
+        75390,
+        78679,
+        80186,
+        81860,
+        81952,
+        86475,
+        86599,
+        87465,
+        90967,
+        91193,
+        92585,
+        92856,
+        123346,
+        134801,
+        135119,
+        135489,
+        136132,
+        136748,
+        137337,
+        137783,
+        138714,
+        139124
+      ]
+    },
+    "outerHTML_assignments": {
+      "count": 0,
+      "offsets": []
+    },
+    "className_assignments": {
+      "count": 1,
+      "offsets": [
+        101994
+      ]
+    },
+    "setAttribute_class": {
+      "count": 0,
+      "offsets": []
+    },
+    "document_write": {
+      "count": 0,
+      "offsets": []
+    },
+    "body_innerHTML": {
+      "count": 0,
+      "offsets": []
+    }
+  },
+  "content_after_html_chars": 5214,
+  "content_after_html_sample": "<section id=\"cross-channel-intelligence\" data-phase=\"7-5\">\n  <h2>Cross-Channel Intelligence</h2>\n  <p>Evidence-only comparison and opportunity detection. Intelligence does not grant budget, publishing, provider activation, or optimization authority.</p>\n  <div>Summary: Opportunities · Underperforming · Improving · Declining · Experiment Required · Insufficient Evidence</div>\n  <div>Actions: Evaluate · Refresh Intelligence · View Evidence · Compare Channels · View Funnel · View Opportunity · View History · Create Experiment Draft Link</div>\n</section>\n<section id=\"content-learning\" class=\"panel phase7-content-learning\">\n  <h2>Content Learning</h2>\n  <p>Evidence-bound content feature performance. Learning does not grant publishing or optimization authority.</p>\n  <div class=\"summary-grid\">\n    <span>Top Content</span><span>Weak Content</span><span>Strong CTA</span><span>Strong Headline</span><span>Strong Format</span><span>Fatigue Signals</span><span>Conflicts</span><span>Experiment Requ",
+  "contexts": {
+    "campaign_operations": "      </section>\n\n            </div>\n        </section>\n    </div>\n\n        <!-- =====================================================\n         Phase 2-K Campaign Dashboard\n         ===================================================== -->\n    <div id=\"campaign-dashboard-overlay\" class=\"fixed inset-0 z-[60] hidden\">\n        <div class=\"absolute inset-0 bg-black/70 backdrop-blur-sm\" onclick=\"closeCampaignDashboard()\"></div>\n        <section class=\"absolute inset-x-8 top-8 bottom-8 bg-gray-950 border border-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden\">\n            <div class=\"px-5 py-4 border-b border-gray-800 bg-gray-900 flex justify-between items-center\">\n                <div>\n                    <h2 class=\"font-bold text-white text-base flex items-center gap-2\">\n                        <i class=\"fa-solid fa-diagram-project text-violet-400\"></i>\n                        Campaign Operations Dashboard\n                    </h2>\n                    <p class=\"text-[11px] text-gray-500 mt-1\">\n                        Campaign → Brief → Content → Fact → QA → CEO → Publisher → Queue\n                    </p>\n                </div>\n                <div class=\"flex items-center gap-2\">\n                    <button onclick=\"refreshCampaignDashboard()\" class=\"w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800\">\n                        <i class=\"fa-solid fa-rotate\"></i>\n                    </button>\n                    <button onclick=\"closeCampaignDashboard()\" class=\"w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800\">\n                        <i class=\"fa-solid fa-xmark\"></i>\n                    </button>\n                </div>\n            </div>\n\n            <div class=\"grid grid-cols-5 gap-3 p-4 border-b b",
+    "marketing_intelligence": "d Campaign Operations — Phase 4-B</h2>\n  <p class=\"phase4b-safety\">MOCK · SIMULATED · NO_EXTERNAL_DELIVERY</p>\n  <div id=\"phase4b-campaign-operations\">Campaign Operations</div>\n  <div id=\"phase4b-action-required\">Action Required</div>\n  <div id=\"phase4b-campaign-templates\">Campaign Templates — DRAFT → ACTIVE → INACTIVE</div>\n  <div id=\"phase4b-campaign-detail\">Campaign Detail · HIGH / NORMAL / LOW · Asia/Manila</div>\n  <div id=\"phase4b-channel-plan\">WORDPRESS · FACEBOOK · INSTAGRAM · TELEGRAM · YOUTUBE · TIKTOK</div>\n  <div id=\"phase4b-channel-hold\">Channel HOLD / Release / Approve</div>\n  <div id=\"phase4b-amendment\">Amendment · Partial Replan · SUPERSEDED</div>\n  <div id=\"phase4b-deadline\">Deadline Extension · Pause / Resume</div>\n  <div id=\"phase4b-campaign-summary\">Campaign Summary</div>\n</section>\n<section id=\"marketing-intelligence\" class=\"panel marketing-intelligence-panel\">\n  <h2>Marketing Intelligence</h2>\n  <div class=\"warning-badge\">SIMULATED PERFORMANCE DATA</div>\n  <p><strong>SIMULATION ONLY</strong> — NOT REAL MARKETING PERFORMANCE</p>\n  <div class=\"intelligence-grid\">\n    <div><h3>Intelligence Overview</h3><div id=\"intelligence-overview\"></div></div>\n    <div><h3>Campaign Metrics</h3><div id=\"intelligence-campaign-metrics\"></div></div>\n    <div><h3>Channel Metrics</h3><div id=\"intelligence-channel-metrics\"></div></div>\n    <div><h3>Simulation Runs</h3><div id=\"intelligence-simulation-runs\"></div></div>\n    <div><h3>Data Quality</h3><div id=\"intelligence-data-quality\"></div></div>\n  </div>\n  <section id=\"campaign-performance-analytics\">\n    <h3>Campaign Performance</h3>\n    <div class=\"warning-badge\">SIMULATED PERFORMANCE ANALYSIS</div>\n    <p>NOT REAL MARKETING PERFORMANCE · SIMULATED INTERNAL BASELINE</p>\n    <div id=\"performance-overview\">Performance Score · Goal Progress · P",
+    "shared_memory": "전송)\" class=\"flex-1 bg-gray-900 border border-gray-700 rounded-lg p-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 transition resize-none\" onkeydown=\"handleKeyPress(event)\"></textarea>\n                    <button onclick=\"sendMessage()\" class=\"bg-blue-600 hover:bg-blue-500 text-white px-5 rounded-lg text-sm font-semibold transition flex items-center justify-center\">\n                        <i class=\"fa-solid fa-paper-plane\"></i>\n                    </button>\n                </div>\n            </div>\n        </main>\n\n        <section class=\"w-[450px] bg-gray-900/30 flex flex-col\">\n            <div class=\"p-4 border-b border-gray-800 flex justify-between items-center bg-gray-900/50\">\n                <h3 class=\"font-bold text-sm text-gray-200 flex items-center gap-2\">\n                    <i class=\"fa-solid fa-clipboard-list text-blue-400\"></i> 실시간 회의록 (Shared Memory)\n                </h3>\n                <span class=\"text-xs text-emerald-400 font-mono\">Live Sync</span>\n            </div>\n            <div class=\"flex-1 overflow-y-auto p-4 font-mono text-xs text-gray-300 bg-gray-950/70\" id=\"shared-memory-preview\">\n                <p class=\"text-gray-500\">// 아직 진행된 회의록이 없습니다.</p>\n            </div>\n        </section>\n    </div>\n\n    <!-- =====================================================\n         Phase 1-K-8 System Observability Dashboard\n         ===================================================== -->\n    <div\n        id=\"system-dashboard-overlay\"\n        class=\"fixed inset-0 z-50 hidden\"\n    >\n        <div\n            class=\"absolute inset-0 bg-black/60 backdrop-blur-sm\"\n            onclick=\"closeSystemDashboard()\"\n        ></div>\n\n        <section\n            class=\"absolute right-0 top-0 h-full w-[720px] max-w-[95vw] bg-gray-950 border-l bor"
+  },
+  "git": {
+    "status": {
+      "returncode": 0,
+      "stdout": " M api.py\n M executive_decision_api.py\n M executive_decision_contracts.py\n M executive_decision_determinism.py\n M executive_decision_lineage.py\n M executive_decision_opportunities.py\n M executive_decision_read_model.py\n M executive_decision_readiness.py\n M executive_decision_relationships.py\n M executive_decision_risks.py\n M executive_decision_safety.py\n M executive_decision_signals.py\n M executive_decision_thresholds.py\n M executive_decision_trends.py\n M executive_recommendation.py\n M executive_recommendation_confidence.py\n M executive_recommendation_priority.py\n M executive_recommendation_snapshot.py\n M phase8_3_final_gate_api.py\n M phase8_3_final_gate_contracts.py\n M phase8_3_final_gate_service.py\n M phase8_3_final_gate_store.py\n M phase8_3_task10_test.py\n M phase8_3_task11_test.py\n M phase8_3_task12_test.py\n M phase8_3_task13_test.py\n M phase8_3_task14_test.py\n M phase8_3_task15_test.py\n M phase8_3_task16_test.py\n M phase8_3_task17_test.py\n M phase8_3_task18_test.py\n M phase8_3_task19_test.py\n M phase8_3_task1_test.py\n M phase8_3_task2_test.py\n M phase8_3_task3_test.py\n M phase8_3_task4_test.py\n M phase8_3_task5_test.py\n M phase8_3_task6_test.py\n M phase8_3_task7_test.py\n M phase8_3_task8_test.py\n M phase8_3_task9_test.py\n M phase8_3_verify.py\n M workspace.html\n?? docs/implementation/\n?? executive_decision_e2e.py\n?? phase21_api.py\n?? phase21_audit_evidence.py\n?? phase21_budget_rate.py\n?? phase21_canary_policy.py\n?? phase21_canary_simulation.py\n?? phase21_channel_allowlist.py\n?? phase21_console_read_model.py\n?? phase21_final_gate_contracts.py\n?? phase21_final_gate_service.py\n?? phase21_final_gate_store.py\n?? phase21_human_authorization.py\n?? phase21_idempotency.py\n?? phase21_kill_switch.py\n?? phase21_live_mode_contracts.py\n?? phase21_live_readiness.py\n?? phase21_live_receipt.py\n?? phase21_provider_capability.py\n?? phase21_retry_policy.py\n?? phase21_rollback.py\n?? phase21_safety_regression.py\n?? phase21_secret_boundary.py\n?? phase21_task10_test.py\n?? phase21_task11_test.py\n?? phase21_task12_test.py\n?? phase21_task13_test.py\n?? phase21_task14_test.py\n?? phase21_task15_test.py\n?? phase21_task16_test.py\n?? phase21_task17_test.py\n?? phase21_task18_test.py\n?? phase21_task19_test.py\n?? phase21_task1_test.py\n?? phase21_task2_test.py\n?? phase21_task3_test.py\n?? phase21_task4_test.py\n?? phase21_task5_test.py\n?? phase21_task6_test.py\n?? phase21_task7_test.py\n?? phase21_task8_test.py\n?? phase21_task9_test.py\n?? phase21_verify.py\n?? phase22_api.py\n?? phase22_authorization_window.py\n?? phase22_contracts.py\n?? phase22_controlled_orchestrator.py\n?? phase22_credential_boundary.py\n?? phase22_final_gate_contracts.py\n?? phase22_final_gate_service.py\n?? phase22_final_gate_store.py\n?? phase22_kill_circuit.py\n?? phase22_meta_facebook_adapter.py\n?? phase22_meta_instagram_adapter.py\n?? phase22_operations_read_model.py\n?? phase22_preflight_reservation.py\n?? phase22_provider_base.py\n?? phase22_real_canary_evidence.json\n?? phase22_real_canary_harness.py\n?? phase22_receipt_audit.py\n?? phase22_retry_reconciliation.py\n?? phase22_task10_test.py\n?? phase22_task11_test.py\n?? phase22_task12_test.py\n?? phase22_task13_test.py\n?? phase22_task14_test.py\n?? phase22_task15_test.py\n?? phase22_task1_test.py\n?? phase22_task2_test.py\n?? phase22_task3_test.py\n?? phase22_task4_test.py\n?? phase22_task5_test.py\n?? phase22_task6_test.py\n?? phase22_task7_test.py\n?? phase22_task8_test.py\n?? phase22_task9_test.py\n?? phase22_transport_error_detail_test.py\n?? phase22_verify.py\n?? phase22_wordpress_adapter.py\n?? phase22_wordpress_com_adapter.py\n?? phase22_wordpress_com_adapter_test.py\n?? phase22_wordpress_oauth_global_scope_test.py\n?? phase23_0_console_gap_analysis.json\n?? phase23_0_console_gap_analysis.md\n?? phase23_0_console_inventory.json\n?? phase23_0_console_inventory.md\n?? phase8_master_runner_test.py\n?? project_master_phase_runner_test.py\n?? reports/\n?? tools/phase8_master_runner.py\n?? tools/project_master_phase_runner.py\n?? tools/track_runner.py\n?? tools/track_runner_test.py\n",
+      "stderr": ""
+    },
+    "workspace_diff_stat": {
+      "returncode": 0,
+      "stdout": " workspace.html | 104 +++++++++++++++++++++++++++++++++++++++++++++++++++++++++\n 1 file changed, 104 insertions(+)\n",
+      "stderr": "warning: in the working copy of 'workspace.html', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    "workspace_diff": {
+      "returncode": 0,
+      "stdout": "diff --git a/workspace.html b/workspace.html\nindex e7ea79c..5f458fb 100644\n--- a/workspace.html\n+++ b/workspace.html\n@@ -3372,6 +3372,110 @@ function openCampaignDashboard() {\n   <div class=\"actions\">Extract Learning 쨌 View Evidence 쨌 Validate 쨌 Reject 쨌 Revalidate 쨌 View Conflict 쨌 View History</div>\n   <table><thead><tr><th>Pattern</th><th>Scope</th><th>Metric</th><th>Direction</th><th>Effect</th><th>Evidence</th><th>Confidence</th><th>Status</th><th>Freshness</th></tr></thead></table>\n </section>\n+\n+<!-- Phase 21: Controlled Production Go-Live - Read-only Console -->\n+<section id=\"phase21-readonly-panel\" data-phase21-readonly=\"true\" aria-label=\"Phase 21 Read-only Console\">\n+  <h2>Phase 21 - Controlled Production Go-Live</h2>\n+  <p><strong>Read-only operational visibility.</strong> No live enablement or external delivery authority is exposed here.</p>\n+  <div class=\"phase21-readonly-grid\">\n+    <div><strong>Current Mode</strong><div id=\"phase21-current-mode\">UNKNOWN</div></div>\n+    <div><strong>Readiness</strong><div id=\"phase21-readiness\">UNKNOWN</div></div>\n+    <div><strong>Authorization</strong><div id=\"phase21-authorization\">UNKNOWN</div></div>\n+    <div><strong>Channel / Provider Eligibility</strong><div id=\"phase21-eligibility\">UNKNOWN</div></div>\n+    <div><strong>Kill Switch</strong><div id=\"phase21-kill-switch\">UNKNOWN</div></div>\n+    <div><strong>Canary Status</strong><div id=\"phase21-canary-status\">UNKNOWN</div></div>\n+    <div><strong>Latest Receipt</strong><div id=\"phase21-latest-receipt\">NONE</div></div>\n+    <div><strong>Audit Status</strong><div id=\"phase21-audit-status\">UNKNOWN</div></div>\n+  </div>\n+</section>\n+\n+<script>\n+(function () {\n+  const endpoints = {\n+    liveState: \"/api/phase21/live-state\",\n+    readiness: \"/api/phase21/readiness\",\n+    authorization: \"/api/phase21/authorization\",\n+    allowlist: \"/api/phase21/allowlist\",\n+    provider: \"/api/phase21/provider-capability\",\n+    killSwitch: \"/api/phase21/kill-switch\",\n+    receipts: \"/api/phase21/receipts\",\n+    audit: \"/api/phase21/audit\"\n+  };\n+\n+  function text(id, value) {\n+    const el = document.getElementById(id);\n+    if (el) el.textContent = value == null ? \"UNKNOWN\" : String(value);\n+  }\n+\n+  function firstValue(obj, keys, fallback) {\n+    if (!obj || typeof obj !== \"object\") return fallback;\n+    for (const key of keys) {\n+      if (obj[key] !== undefined && obj[key] !== null) return obj[key];\n+    }\n+    return fallback;\n+  }\n+\n+  async function getJson(url) {\n+    const response = await fetch(url, { headers: { \"Accept\": \"application/json\" } });\n+    if (!response.ok) throw new Error(\"READ_FAILED:\" + url);\n+    return response.json();\n+  }\n+\n+  async function refreshPhase21ReadOnlyPanel() {\n+    try {\n+      const [liveState, readiness, authorization, allowlist, provider, killSwitch, receipts, audit] =\n+        await Promise.all([\n+          getJson(endpoints.liveState),\n+          getJson(endpoints.readiness),\n+          getJson(endpoints.authorization),\n+          getJson(endpoints.allowlist),\n+          getJson(endpoints.provider),\n+          getJson(endpoints.killSwitch),\n+          getJson(endpoints.receipts),\n+          getJson(endpoints.audit)\n+        ]);\n+\n+      text(\"phase21-current-mode\", firstValue(liveState, [\"current_mode\", \"mode\", \"state\"], \"UNKNOWN\"));\n+      text(\"phase21-readiness\", firstValue(readiness, [\"readiness\", \"status\", \"state\"], \"UNKNOWN\"));\n+      text(\"phase21-authorization\", firstValue(authorization, [\"authorization_state\", \"status\", \"state\"], \"UNKNOWN\"));\n+\n+      const allow = firstValue(allowlist, [\"eligible\", \"status\", \"state\"], \"UNKNOWN\");\n+      const capability = firstValue(provider, [\"eligible\", \"status\", \"state\"], \"UNKNOWN\");\n+      text(\"phase21-eligibility\", String(allow) + \" / \" + String(capability));\n+\n+      text(\"phase21-kill-switch\", firstValue(killSwitch, [\"kill_switch\", \"status\", \"state\"], \"UNKNOWN\"));\n+      text(\"phase21-canary-status\", firstValue(liveState, [\"canary_status\", \"canary\", \"mode\"], \"UNKNOWN\"));\n+\n+      const latestReceipt = firstValue(receipts, [\"latest_receipt\", \"receipt\", \"receipts\"], null);\n+      text(\"phase21-latest-receipt\",\n+        latestReceipt && typeof latestReceipt === \"object\"\n+          ? JSON.stringify(latestReceipt)\n+          : (latestReceipt == null ? \"NONE\" : latestReceipt));\n+\n+      text(\"phase21-audit-status\", firstValue(audit, [\"audit_status\", \"status\", \"state\"], \"UNKNOWN\"));\n+    } catch (error) {\n+      text(\"phase21-readiness\", \"UNAVAILABLE\");\n+      text(\"phase21-audit-status\", \"UNAVAILABLE\");\n+      console.warn(\"Phase 21 read-only panel refresh failed\", error);\n+    }\n+  }\n+\n+  if (document.readyState === \"loading\") {\n+    document.addEventListener(\"DOMContentLoaded\", refreshPhase21ReadOnlyPanel);\n+  } else {\n+    refreshPhase21ReadOnlyPanel();\n+  }\n+})();\n+</script>\n+\n+\n+<!-- PHASE22_CONTROLLED_REAL_DELIVERY_READONLY_PANEL -->\n+<section id=\"phase22-controlled-real-delivery\" data-phase22-mode=\"CANARY\" data-execution-authority=\"NONE\">\n+  <h2>Phase 22 Controlled Real Delivery</h2>\n+  <p>Read-only operations visibility for provider health, campaign canary windows, deliveries, human review, receipts, and audit.</p>\n+  <p>Execution authority: NONE. This panel is strictly read-only and exposes no authority-changing or external-publishing controls.</p>\n+</section>\n+\n </body>\n </html>\n \n",
+      "stderr": "warning: in the working copy of 'workspace.html', LF will be replaced by CRLF the next time Git touches it\n"
+    },
+    "workspace_log": {
+      "returncode": 0,
+      "stdout": "a12faa4 security: harden production frontend assets and static serving\n8e48c2b fix: wire phase4b runtime dashboard in active template\n8d2d45f phase7_12: complete final learning optimization gate\nd5b1180 phase7_11: complete continuous learning e2e regression\n29cc166 phase7_10: complete controlled optimization execution\n07a786f phase7_9: complete governed optimization proposal engine\n5946499 phase7_8: complete budget resource optimization intelligence\n3b0ee7b phase7_7: complete audience lead quality learning\n",
+      "stderr": ""
+    }
+  },
+  "findings": [
+    {
+      "severity": "MEDIUM",
+      "category": "CSS_LOADING",
+      "evidence": "Tailwind CDN script declaration not detected.",
+      "hypothesis": "Utility classes may not be generated/loaded for the body layout."
+    },
+    {
+      "severity": "HIGH",
+      "category": "HTML_AFTER_DOCUMENT_END",
+      "evidence": "content_after_html_chars=5214",
+      "hypothesis": "Markup appended after </html> can be browser-reparented unexpectedly."
+    }
+  ],
+  "network_used": false,
+  "production_source_changed": false
+}

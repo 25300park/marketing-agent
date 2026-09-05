@@ -1,0 +1,180 @@
+{
+  "rows": [
+    {
+      "file": "phase23_0e2_console_layout_regression_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": false,
+      "final_contract": false,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e3_document_structure_regression_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": false,
+      "final_contract": false,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e5_campaign_mount_red_test.py",
+      "selected": false,
+      "expects_ops_present": true,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": true,
+      "final_contract": false,
+      "conflicts_with_e6": true
+    },
+    {
+      "file": "phase23_0e5_operations_workspace_hidden_test.py",
+      "selected": true,
+      "expects_ops_present": true,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": true,
+      "final_contract": false,
+      "conflicts_with_e6": true
+    },
+    {
+      "file": "phase23_0e5_operations_workspace_red_test.py",
+      "selected": false,
+      "expects_ops_present": true,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": true,
+      "final_contract": false,
+      "conflicts_with_e6": true
+    },
+    {
+      "file": "phase23_0e5b_campaign_single_path_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": false,
+      "final_contract": true,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e5c_publishing_system_single_path_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": false,
+      "final_contract": true,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e6_cleanup_red_test.py",
+      "selected": true,
+      "expects_ops_present": true,
+      "expects_ops_absent": true,
+      "expects_staging_absent": true,
+      "red_semantics": true,
+      "final_contract": true,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e7e_readonly_contract_red_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": true,
+      "final_contract": true,
+      "conflicts_with_e6": false
+    }
+  ],
+  "selected": [
+    {
+      "file": "phase23_0e2_console_layout_regression_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": false,
+      "final_contract": false,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e3_document_structure_regression_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": false,
+      "final_contract": false,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e5_operations_workspace_hidden_test.py",
+      "selected": true,
+      "expects_ops_present": true,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": true,
+      "final_contract": false,
+      "conflicts_with_e6": true
+    },
+    {
+      "file": "phase23_0e5b_campaign_single_path_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": false,
+      "final_contract": true,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e5c_publishing_system_single_path_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": false,
+      "final_contract": true,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e6_cleanup_red_test.py",
+      "selected": true,
+      "expects_ops_present": true,
+      "expects_ops_absent": true,
+      "expects_staging_absent": true,
+      "red_semantics": true,
+      "final_contract": true,
+      "conflicts_with_e6": false
+    },
+    {
+      "file": "phase23_0e7e_readonly_contract_red_test.py",
+      "selected": true,
+      "expects_ops_present": false,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": true,
+      "final_contract": true,
+      "conflicts_with_e6": false
+    }
+  ],
+  "conflicts": [
+    {
+      "file": "phase23_0e5_operations_workspace_hidden_test.py",
+      "selected": true,
+      "expects_ops_present": true,
+      "expects_ops_absent": false,
+      "expects_staging_absent": false,
+      "red_semantics": true,
+      "final_contract": false,
+      "conflicts_with_e6": true
+    }
+  ],
+  "network_used": false,
+  "production_source_changed": false
+}

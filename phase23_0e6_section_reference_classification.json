@@ -1,0 +1,927 @@
+{
+  "staging": [
+    {
+      "id": "phase23-operations-staging-root",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-activation-control-center",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-activation-provider-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "wordpress-production-activation",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "wordpress-activation-status",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "wordpress-activation-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "facebook-production-activation",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "facebook-activation-status",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "facebook-activation-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "instagram-production-activation",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "instagram-activation-status",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "instagram-activation-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "telegram-production-activation",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "telegram-activation-status",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "telegram-activation-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "youtube-production-activation",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "youtube-activation-status",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "youtube-activation-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "tiktok-production-activation",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "tiktok-activation-status",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "tiktok-activation-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-health-operations",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-health-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-health-provider-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-health-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "live-monitoring-operations",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "live-monitoring-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "live-monitoring-provider-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "live-monitoring-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-promotion-operations",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-promotion-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-promotion-provider-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "production-promotion-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cross-channel-production-readiness",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cross-channel-e2e-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cross-channel-e2e-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cross-channel-e2e-controls",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase6-production-final-gate",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "live-outcome-data",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "attribution-conversion",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "experiments",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "learning-memory",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-readonly-panel",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-current-mode",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-readiness",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-authorization",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-eligibility",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-kill-switch",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-canary-status",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-latest-receipt",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase21-audit-status",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase22-controlled-real-delivery",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cross-channel-intelligence",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "content-learning",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "lead-quality",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "budget-resource-intelligence",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "optimization-proposals",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "controlled-optimization-execution",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase7-e2e",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase7-final-gate",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    }
+  ],
+  "operations_workspace": [
+    {
+      "id": "phase23-operations-workspace",
+      "classification": "KEEP_OR_MIGRATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 2,
+      "external_lines": [
+        3553,
+        3564
+      ]
+    },
+    {
+      "id": "phase4a-operations",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4a-action-required",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4a-campaign-detail",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4a-campaign-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-automated-campaign-operations",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-campaign-operations",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 2,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-action-required",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-campaign-templates",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-campaign-detail",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-channel-plan",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-channel-hold",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-amendment",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-deadline",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "phase4b-campaign-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "marketing-intelligence",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "intelligence-overview",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "intelligence-campaign-metrics",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "intelligence-channel-metrics",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "intelligence-simulation-runs",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "intelligence-data-quality",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "campaign-performance-analytics",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "performance-overview",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "performance-comparison",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "performance-score-breakdown",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "channel-intelligence",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "channel-intelligence-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "channel-intelligence-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "channel-intelligence-matrix-body",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "content-intelligence",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "content-intelligence-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "content-intelligence-body",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "lead-conversion-intelligence",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "lead-conversion-funnel",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "funnel-health-cards",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "lead-conversion-scope-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "lead-conversion-scope-body",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cost-roi-intelligence",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cost-roi-cards",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cost-roi-scope-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "cost-roi-scope-body",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "recommendation-intelligence",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "recommendation-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "recommendation-intelligence-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "recommendation-intelligence-body",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "recommendation-detail",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "recommendation-review-actions",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "marketing-intelligence-dashboard",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-view-filters",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-executive-pulse",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-attention-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-attention-body",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-campaign-portfolio",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-campaign-body",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-intelligence-panels",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-action-queues",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "dashboard-data-quality",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "governed-optimization",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "optimization-governance-summary",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "governed-optimization-matrix",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "governed-optimization-body",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 1,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "governed-optimization-detail",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "governed-optimization-actions",
+      "classification": "REMOVE_WITH_PARENT_CANDIDATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 0,
+      "external_lines": []
+    },
+    {
+      "id": "active-agent-icon",
+      "classification": "KEEP_OR_MIGRATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 1,
+      "external_lines": [
+        1928
+      ]
+    },
+    {
+      "id": "active-agent-name",
+      "classification": "KEEP_OR_MIGRATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 1,
+      "external_lines": [
+        1929
+      ]
+    },
+    {
+      "id": "active-agent-role",
+      "classification": "KEEP_OR_MIGRATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 1,
+      "external_lines": [
+        1930
+      ]
+    },
+    {
+      "id": "chat-stream",
+      "classification": "KEEP_OR_MIGRATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 2,
+      "external_lines": [
+        1936,
+        1970
+      ]
+    },
+    {
+      "id": "user-input",
+      "classification": "KEEP_OR_MIGRATE",
+      "internal_ref_count": 0,
+      "external_ref_count": 2,
+      "external_lines": [
+        1961,
+        1966
+      ]
+    }
+  ],
+  "showPhase23OperationsWorkspace_calls": [
+    {
+      "line": 3268,
+      "inside_staging": true,
+      "inside_ops": false
+    }
+  ],
+  "showPhase23DefaultWorkspace_calls": [],
+  "network_used": false,
+  "production_source_changed": false
+}

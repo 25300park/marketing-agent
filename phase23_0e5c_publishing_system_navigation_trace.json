@@ -1,0 +1,223 @@
+{
+  "publishing_controls": [
+    {
+      "line": 30,
+      "tag": "button",
+      "id": null,
+      "onclick": "openPublishingDashboard()",
+      "snippet": "<button onclick=\"openPublishingDashboard()\" class=\"text-xs bg-cyan-600/10 text-cyan-400 px-3 py-1.5 rounded-lg border border-cyan-500/30 hover:bg-cyan-600/20 transition flex items-center gap-2\" > <i class=\"fa-solid fa-tower-broadcast\"></i> Publishing </button>"
+    },
+    {
+      "line": 1254,
+      "tag": "button",
+      "id": "publishing-refresh-btn",
+      "onclick": "refreshPublishingDashboard()",
+      "snippet": "<button id=\"publishing-refresh-btn\" onclick=\"refreshPublishingDashboard()\" class=\"w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800\" title=\"Refresh\"> <i class=\"fa-solid fa-rotate\"></i> </button>"
+    },
+    {
+      "line": 1414,
+      "tag": "button",
+      "id": "publishing-recovery-submit",
+      "onclick": "submitPublishingRecovery()",
+      "snippet": "<button id=\"publishing-recovery-submit\" onclick=\"submitPublishingRecovery()\" class=\"px-4 py-2 text-xs rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white font-semibold\">Recovery 승인</button>"
+    },
+    {
+      "line": 1482,
+      "tag": "button",
+      "id": null,
+      "onclick": "openPublishingRecoveryModal(",
+      "snippet": "<button data-publishing-recover=\"${escapePublishingHtml(item.queue_id)}\" onclick=\"openPublishingRecoveryModal('${escapePublishingHtml(item.queue_id)}')\" class=\"text-[10px] px-2 py-1 rounded border border-cyan-500/40 text-cyan-300 hover:bg-cyan-500/10\" >Manual Recovery</button>"
+    }
+  ],
+  "system_controls": [
+    {
+      "line": 38,
+      "tag": "button",
+      "id": "dashboard-open-btn",
+      "onclick": "openSystemDashboard()",
+      "snippet": "<button id=\"dashboard-open-btn\" onclick=\"openSystemDashboard()\" class=\"text-xs bg-blue-600/10 text-blue-400 px-3 py-1.5 rounded-lg border border-blue-500/30 hover:bg-blue-600/20 transition flex items-center gap-2\" > <i class=\"fa-solid fa-chart-line\"></i> System </button>"
+    }
+  ],
+  "symbol_refs": {
+    "openPublishingDashboard": [
+      {
+        "line": 31,
+        "context": "d fa-diagram-project\"></i> Campaign </button> <button onclick=\"openPublishingDashboard()\" class=\"text-xs bg-cyan-600/10 text-cyan-400 px-3 py-1.5 rounded-lg border border-cyan-500/30 hover:bg-cyan-600/20 transition flex items-center gap-2\" "
+      },
+      {
+        "line": 1436,
+        "context": ", \"&lt;\") .replace(/>/g, \"&gt;\") .replace(/\"/g, \"&quot;\") .replace(/'/g, \"&#039;\"); } function openPublishingDashboard() { const overlay = document.getElementById(\"publishing-dashboard-overlay\"); if (overlay) overlay.classList.remove(\"hidden\"); refreshPublishingDashboard(); } function"
+      }
+    ],
+    "closePublishingDashboard": [
+      {
+        "line": 1240,
+        "context": "erlay\" class=\"fixed inset-0 z-[70] hidden\"> <div class=\"absolute inset-0 bg-black/75 backdrop-blur-sm\" onclick=\"closePublishingDashboard()\"></div> <section class=\"absolute inset-x-6 top-6 bottom-6 bg-gray-950 border border-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden\"> <div clas"
+      },
+      {
+        "line": 1257,
+        "context": " <i class=\"fa-solid fa-rotate\"></i> </button> <button onclick=\"closePublishingDashboard()\" class=\"w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800\"> <i class=\"fa-solid fa-xmark\"></i> "
+      },
+      {
+        "line": 1442,
+        "context": "dashboard-overlay\"); if (overlay) overlay.classList.remove(\"hidden\"); refreshPublishingDashboard(); } function closePublishingDashboard() { const overlay = document.getElementById(\"publishing-dashboard-overlay\"); if (overlay) overlay.classList.add(\"hidden\"); } function setPublishingRecoveryButtonsDisabled"
+      }
+    ],
+    "publishing-dashboard-overlay": [
+      {
+        "line": 1239,
+        "context": "ase 3-K Publishing Operations Dashboard ===================================================== --> <div id=\"publishing-dashboard-overlay\" class=\"fixed inset-0 z-[70] hidden\"> <div class=\"absolute inset-0 bg-black/75 backdrop-blur-sm\" onclick=\"closePublishingDashboard()\"></div> <section class=\"absolu"
+      },
+      {
+        "line": 1437,
+        "context": " .replace(/'/g, \"&#039;\"); } function openPublishingDashboard() { const overlay = document.getElementById(\"publishing-dashboard-overlay\"); if (overlay) overlay.classList.remove(\"hidden\"); refreshPublishingDashboard(); } function closePublishingDashboard() { const overlay = document.getElementById(\"pub"
+      },
+      {
+        "line": 1443,
+        "context": " refreshPublishingDashboard(); } function closePublishingDashboard() { const overlay = document.getElementById(\"publishing-dashboard-overlay\"); if (overlay) overlay.classList.add(\"hidden\"); } function setPublishingRecoveryButtonsDisabled(disabled) { document .querySelectorAll(\"[data-publishing-recover]"
+      }
+    ],
+    "openSystemDashboard": [
+      {
+        "line": 40,
+        "context": " Publishing </button> <button id=\"dashboard-open-btn\" onclick=\"openSystemDashboard()\" class=\"text-xs bg-blue-600/10 text-blue-400 px-3 py-1.5 rounded-lg border border-blue-500/30 hover:bg-blue-600/20 transition flex items-center gap-2\" "
+      },
+      {
+        "line": 2151,
+        "context": "\"&gt;\") .replace(/\"/g, \"&quot;\") .replace(/'/g, \"&#039;\"); } function openSystemDashboard() { const overlay = document.getElementById( \"system-dashboard-overlay\" ); if (!overlay) return; overlay.classLis"
+      }
+    ],
+    "closeSystemDashboard": [
+      {
+        "line": 555,
+        "context": " z-50 hidden\" > <div class=\"absolute inset-0 bg-black/60 backdrop-blur-sm\" onclick=\"closeSystemDashboard()\" ></div> <section class=\"absolute right-0 top-0 h-full w-[720px] max-w-[95vw] bg-gray-950 border-l border-gray-800 shadow-2xl flex flex-col\" "
+      },
+      {
+        "line": 591,
+        "context": "s=\"fa-solid fa-rotate\"></i> </button> <button onclick=\"closeSystemDashboard()\" class=\"w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800\" > <i clas"
+      },
+      {
+        "line": 2166,
+        "context": "ist.remove( \"hidden\" ); refreshSystemDashboard(); } function closeSystemDashboard() { const overlay = document.getElementById( \"system-dashboard-overlay\" ); if (!overlay) return; overlay.classLis"
+      }
+    ],
+    "system-dashboard-overlay": [
+      {
+        "line": 550,
+        "context": " System Observability Dashboard ===================================================== --> <div id=\"system-dashboard-overlay\" class=\"fixed inset-0 z-50 hidden\" > <div class=\"absolute inset-0 bg-black/60 backdrop-blur-sm\" onclick=\"closeSystemDashboard()\" "
+      },
+      {
+        "line": 2153,
+        "context": " } function openSystemDashboard() { const overlay = document.getElementById( \"system-dashboard-overlay\" ); if (!overlay) return; overlay.classList.remove( \"hidden\" ); refreshSystemDashboard(); } "
+      },
+      {
+        "line": 2168,
+        "context": " } function closeSystemDashboard() { const overlay = document.getElementById( \"system-dashboard-overlay\" ); if (!overlay) return; overlay.classList.add( \"hidden\" ); } function renderDashboardCapabili"
+      },
+      {
+        "line": 3233,
+        "context": " => { const overlay = document.getElementById( \"system-dashboard-overlay\" ); if ( overlay && !overlay.classList.contains( \"hidden\" "
+      }
+    ],
+    "showPhase23OperationsWorkspace": [
+      {
+        "line": 3268,
+        "context": "class=\"production-activation-controls\"> <button type=\"button\">Request Canary</button><button type=\"button\" onclick=\"showPhase23OperationsWorkspace()\">Verify Canary</button><button type=\"button\">Request Production</button><button type=\"button\">Approve Production</button><button type=\"button\">Suspend Provider</button><button t"
+      },
+      {
+        "line": 3551,
+        "context": "r Readiness · View Findings · View History</div> </section> </div> <script id=\"phase23-workspace-navigation\"> function showPhase23OperationsWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); "
+      }
+    ],
+    "showPhase23DefaultWorkspace": [
+      {
+        "line": 3562,
+        "context": ".classList.remove('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'false'); return true; } function showPhase23DefaultWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); "
+      }
+    ],
+    "phase23-operations-workspace": [
+      {
+        "line": 72,
+        "context": " Hidden by default to preserve the legacy 3-column command center. --> </div> <section id=\"phase23-operations-workspace\" class=\"hidden flex-1 min-h-0 overflow-y-auto bg-gray-950\" aria-hidden=\"true\" data-phase23-role=\"operations-workspace\" > <section id=\"p"
+      },
+      {
+        "line": 3553,
+        "context": "kspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; defaultWorkspace.classList.add('hidden'); operationsWorkspace.classList.remove('hidden'); operatio"
+      },
+      {
+        "line": 3564,
+        "context": "kspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; operationsWorkspace.classList.add('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'true'); "
+      }
+    ]
+  },
+  "relevant_functions": [
+    {
+      "name": "loadPhase4bCompletedCampaignDashboard",
+      "line": 411,
+      "mentions_publishing_overlay": true,
+      "mentions_system_overlay": true,
+      "mentions_phase23_workspace": false,
+      "snippet": "function loadPhase4bCompletedCampaignDashboard() { const operationsEl = document.getElementById( \"phase4b-campaign-operations\" ); if (!operationsEl) { return; } try { const response = await fetch( \"/api/campaigns?status=COMPLETED&limit=1\" ); if (!response.ok) { throw new Error( `PHASE4B_CAMPAIGN_LIST_HTTP_${response.status}` ); } const data = await response.json(); const campaigns = Array.isArray(data.campaigns) ? data.campaigns : []; const campaign = campaigns[0]; if ( !campaign || !campaign.campaign_id ) { operationsEl.textContent = \"Campaign Operations | \" + \"No completed Phase 4B campaign\"; return; } const [ operations, summary ] = await Promise.all([ loadPhase4bOperations( campaign.camp"
+    },
+    {
+      "name": "openPublishingDashboard",
+      "line": 1436,
+      "mentions_publishing_overlay": true,
+      "mentions_system_overlay": false,
+      "mentions_phase23_workspace": false,
+      "snippet": "function openPublishingDashboard() { const overlay = document.getElementById(\"publishing-dashboard-overlay\"); if (overlay) overlay.classList.remove(\"hidden\"); refreshPublishingDashboard(); } "
+    },
+    {
+      "name": "closePublishingDashboard",
+      "line": 1442,
+      "mentions_publishing_overlay": true,
+      "mentions_system_overlay": false,
+      "mentions_phase23_workspace": false,
+      "snippet": "function closePublishingDashboard() { const overlay = document.getElementById(\"publishing-dashboard-overlay\"); if (overlay) overlay.classList.add(\"hidden\"); } "
+    },
+    {
+      "name": "openSystemDashboard",
+      "line": 2151,
+      "mentions_publishing_overlay": false,
+      "mentions_system_overlay": true,
+      "mentions_phase23_workspace": false,
+      "snippet": "function openSystemDashboard() { const overlay = document.getElementById( \"system-dashboard-overlay\" ); if (!overlay) return; overlay.classList.remove( \"hidden\" ); refreshSystemDashboard(); } "
+    },
+    {
+      "name": "closeSystemDashboard",
+      "line": 2166,
+      "mentions_publishing_overlay": false,
+      "mentions_system_overlay": true,
+      "mentions_phase23_workspace": false,
+      "snippet": "function closeSystemDashboard() { const overlay = document.getElementById( \"system-dashboard-overlay\" ); if (!overlay) return; overlay.classList.add( \"hidden\" ); } "
+    },
+    {
+      "name": "refreshSystemDashboard",
+      "line": 2660,
+      "mentions_publishing_overlay": false,
+      "mentions_system_overlay": true,
+      "mentions_phase23_workspace": false,
+      "snippet": "function refreshSystemDashboard() { const statusEl = document.getElementById( \"dash-overall-status\" ); if (statusEl) { statusEl.textContent = \"LOADING\"; } try { const response = await fetch( \"/api/dashboard\", { method: \"GET\", cache: \"no-store\" } ); if (!response.ok) { throw new Error( `Dashboard API HTTP ${response.status}` ); } const payload = await response.json(); if ( !payload.ok || !payload.dashboard ) { throw new Error( payload.error || \"Dashboard payload invalid\" ); } const d = payload.dashboard; const health = d.health || {}; const components = health.components || {}; const approval = d.approval || {}; const provider = d.provider || {}; const persistence = d.persistence || {}; const"
+    },
+    {
+      "name": "showPhase23OperationsWorkspace",
+      "line": 3551,
+      "mentions_publishing_overlay": false,
+      "mentions_system_overlay": false,
+      "mentions_phase23_workspace": true,
+      "snippet": "function showPhase23OperationsWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; defaultWorkspace.classList.add('hidden'); operationsWorkspace.classList.remove('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'false'); return true; } "
+    },
+    {
+      "name": "showPhase23DefaultWorkspace",
+      "line": 3562,
+      "mentions_publishing_overlay": false,
+      "mentions_system_overlay": false,
+      "mentions_phase23_workspace": true,
+      "snippet": "function showPhase23DefaultWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; operationsWorkspace.classList.add('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'true'); defaultWorkspace.classList.remove('hidden'); return true; } </script> </body> </html> "
+    }
+  ],
+  "publishing_classification": "PUBLISHING_MULTIPLE_OR_UNEXPECTED_PATHS",
+  "system_classification": "SYSTEM_LEGACY_OVERLAY_PRIMARY_PATH",
+  "network_used": false,
+  "production_source_changed": false
+}

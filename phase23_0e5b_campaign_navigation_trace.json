@@ -1,0 +1,169 @@
+{
+  "workspace": "D:\\03. Marketing Agent\\phase1\\dashboard\\workspace.html",
+  "campaign_controls": [
+    {
+      "line": 22,
+      "tag": "button",
+      "id": null,
+      "onclick": "openCampaignDashboard()",
+      "snippet": "<button onclick=\"openCampaignDashboard()\" class=\"text-xs bg-violet-600/10 text-violet-400 px-3 py-1.5 rounded-lg border border-violet-500/30 hover:bg-violet-600/20 transition flex items-center gap-2\" > <i class=\"fa-solid fa-diagram-project\"></i> Campaign </button>"
+    }
+  ],
+  "symbol_refs": {
+    "showPhase23OperationsWorkspace": [
+      {
+        "line": 3268,
+        "context": "tivation-controls\"> <button type=\"button\">Request Canary</button><button type=\"button\" onclick=\"showPhase23OperationsWorkspace()\">Verify Canary</button><button type=\"button\">Request Production</button><button type=\"button\">Approve Production</button><button type=\"button\">Suspend Provid"
+      },
+      {
+        "line": 3551,
+        "context": "indings · View History</div> </section> </div> <script id=\"phase23-workspace-navigation\"> function showPhase23OperationsWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operati"
+      }
+    ],
+    "showPhase23DefaultWorkspace": [
+      {
+        "line": 3562,
+        "context": "idden'); operationsWorkspace.setAttribute('aria-hidden', 'false'); return true; } function showPhase23DefaultWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operati"
+      }
+    ],
+    "showCampaignDashboard": [],
+    "openCampaignDashboard": [
+      {
+        "line": 23,
+        "context": " </div> <div class=\"flex items-center gap-4\"> <button onclick=\"openCampaignDashboard()\" class=\"text-xs bg-violet-600/10 text-violet-400 px-3 py-1.5 rounded-lg border border-violet-500/30 hover:bg-violet-600/20 transition flex it"
+      },
+      {
+        "line": 1784,
+        "context": "; } catch (err) { showPublishingLiveActionError(err.message || err); } } function openCampaignDashboard() { const overlay = document.getElementById(\"campaign-dashboard-overlay\"); if (overlay) overlay.classList.remove(\"hidden\"); "
+      }
+    ],
+    "closeCampaignDashboard": [
+      {
+        "line": 1198,
+        "context": "inset-0 z-[60] hidden\"> <div class=\"absolute inset-0 bg-black/70 backdrop-blur-sm\" onclick=\"closeCampaignDashboard()\"></div> <section class=\"absolute inset-x-8 top-8 bottom-8 bg-gray-950 border border-gray-800 rounded-2xl shadow-2xl flex flex-col overflow-hidden\"> "
+      },
+      {
+        "line": 1214,
+        "context": " class=\"fa-solid fa-rotate\"></i> </button> <button onclick=\"closeCampaignDashboard()\" class=\"w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800\"> <i class=\"fa-solid fa-xmark\"></i"
+      },
+      {
+        "line": 1790,
+        "context": "lay.classList.remove(\"hidden\"); refreshCampaignDashboard(); } function closeCampaignDashboard() { const overlay = document.getElementById(\"campaign-dashboard-overlay\"); if (overlay) overlay.classList.add(\"hidden\"); } "
+      }
+    ],
+    "campaign-dashboard-overlay": [
+      {
+        "line": 1197,
+        "context": " Campaign Dashboard ===================================================== --> <div id=\"campaign-dashboard-overlay\" class=\"fixed inset-0 z-[60] hidden\"> <div class=\"absolute inset-0 bg-black/70 backdrop-blur-sm\" onclick=\"closeCampaignDashboard()\"></div> <sec"
+      },
+      {
+        "line": 1785,
+        "context": "; } } function openCampaignDashboard() { const overlay = document.getElementById(\"campaign-dashboard-overlay\"); if (overlay) overlay.classList.remove(\"hidden\"); refreshCampaignDashboard(); } function closeCampaignDashboard() { "
+      },
+      {
+        "line": 1791,
+        "context": "} function closeCampaignDashboard() { const overlay = document.getElementById(\"campaign-dashboard-overlay\"); if (overlay) overlay.classList.add(\"hidden\"); } function campaignStatusBadge(value) { const v = String(value || \"UN"
+      }
+    ],
+    "phase23-operations-workspace": [
+      {
+        "line": 72,
+        "context": "efault to preserve the legacy 3-column command center. --> </div> <section id=\"phase23-operations-workspace\" class=\"hidden flex-1 min-h-0 overflow-y-auto bg-gray-950\" aria-hidden=\"true\" data-phase23-role=\"operations-workspace\" "
+      },
+      {
+        "line": 3553,
+        "context": "tElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; defaultWorkspace.classList.add('hidden'); operationsWorkspace.classList.remove('hi"
+      },
+      {
+        "line": 3564,
+        "context": "tElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; operationsWorkspace.classList.add('hidden'); operationsWorkspace.setAttribute('ari"
+      }
+    ],
+    "phase23-default-workspace": [
+      {
+        "line": 65,
+        "context": " <main class=\"flex-1 bg-gray-950 flex flex-col border-r border-gray-800\"> <div id=\"phase23-default-workspace\" class=\"flex-1 min-h-0 flex flex-col\" data-phase23-role=\"default-workspace\"> <!-- Phase 23-0E5: formal in-console Operations workspace host. "
+      },
+      {
+        "line": 3552,
+        "context": "> function showPhase23OperationsWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; "
+      },
+      {
+        "line": 3563,
+        "context": "; } function showPhase23DefaultWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; "
+      }
+    ]
+  },
+  "function_defs": [
+    {
+      "name": "loadPhase4bCompletedCampaignDashboard",
+      "line": 411,
+      "mentions_overlay": true,
+      "mentions_operations_workspace": false,
+      "snippet": "function loadPhase4bCompletedCampaignDashboard() { const operationsEl = document.getElementById( \"phase4b-campaign-operations\" ); if (!operationsEl) { return; } try { const response = await fetch( \"/api/campaigns?status=COMPLETED&limit=1\" ); if (!response.ok) { throw new Error( `PHASE4B_CAMPAIGN_LIST_HTTP_${response.status}` ); } const data = await response.json(); const campaigns = Array.isArray(data.campaigns) ? data.campaigns : []; const campaign = campaigns[0]; if ( !campaign || !campaign.campaign_id ) { operationsEl.textContent = \"Campaign Operations | \" + \"No completed Phase 4B campaign\""
+    },
+    {
+      "name": "openCampaignDashboard",
+      "line": 1784,
+      "mentions_overlay": true,
+      "mentions_operations_workspace": false,
+      "snippet": "function openCampaignDashboard() { const overlay = document.getElementById(\"campaign-dashboard-overlay\"); if (overlay) overlay.classList.remove(\"hidden\"); refreshCampaignDashboard(); } "
+    },
+    {
+      "name": "closeCampaignDashboard",
+      "line": 1790,
+      "mentions_overlay": true,
+      "mentions_operations_workspace": false,
+      "snippet": "function closeCampaignDashboard() { const overlay = document.getElementById(\"campaign-dashboard-overlay\"); if (overlay) overlay.classList.add(\"hidden\"); } "
+    },
+    {
+      "name": "refreshSystemDashboard",
+      "line": 2660,
+      "mentions_overlay": false,
+      "mentions_operations_workspace": false,
+      "snippet": "function refreshSystemDashboard() { const statusEl = document.getElementById( \"dash-overall-status\" ); if (statusEl) { statusEl.textContent = \"LOADING\"; } try { const response = await fetch( \"/api/dashboard\", { method: \"GET\", cache: \"no-store\" } ); if (!response.ok) { throw new Error( `Dashboard API HTTP ${response.status}` ); } const payload = await response.json(); if ( !payload.ok || !payload.dashboard ) { throw new Error( payload.error || \"Dashboard payload invalid\" ); } const d = payload.dashboard; const health = d.health || {}; const components = health.components || {}; const approval ="
+    },
+    {
+      "name": "showPhase23OperationsWorkspace",
+      "line": 3551,
+      "mentions_overlay": false,
+      "mentions_operations_workspace": true,
+      "snippet": "function showPhase23OperationsWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; defaultWorkspace.classList.add('hidden'); operationsWorkspace.classList.remove('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'false'); return true; } "
+    },
+    {
+      "name": "showPhase23DefaultWorkspace",
+      "line": 3562,
+      "mentions_overlay": false,
+      "mentions_operations_workspace": true,
+      "snippet": "function showPhase23DefaultWorkspace() { const defaultWorkspace = document.getElementById('phase23-default-workspace'); const operationsWorkspace = document.getElementById('phase23-operations-workspace'); if (!defaultWorkspace || !operationsWorkspace) return false; operationsWorkspace.classList.add('hidden'); operationsWorkspace.setAttribute('aria-hidden', 'true'); defaultWorkspace.classList.remove('hidden'); return true; } </script> </body> </html> "
+    }
+  ],
+  "onclick_refs": [
+    {
+      "line": 23,
+      "handler": "openCampaignDashboard()"
+    },
+    {
+      "line": 1198,
+      "handler": "closeCampaignDashboard()"
+    },
+    {
+      "line": 1211,
+      "handler": "refreshCampaignDashboard()"
+    },
+    {
+      "line": 1214,
+      "handler": "closeCampaignDashboard()"
+    },
+    {
+      "line": 3268,
+      "handler": "showPhase23OperationsWorkspace()"
+    }
+  ],
+  "classification": "LEGACY_OVERLAY_PRIMARY_PATH",
+  "overlay_ref_count": 3,
+  "operations_navigation_ref_count": 2,
+  "default_navigation_ref_count": 1,
+  "network_used": false,
+  "production_source_changed": false
+}

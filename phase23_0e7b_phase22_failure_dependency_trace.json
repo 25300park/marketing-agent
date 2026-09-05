@@ -1,0 +1,52 @@
+{
+  "failed_domains": [
+    "OPERATIONS_READ_MODEL_API_CONSOLE",
+    "ZERO_AI_AUTHORITY",
+    "NO_AUTO_LIVE",
+    "NO_AUTO_WINDOW_EXTENSION",
+    "SECRET_SAFE_EVIDENCE"
+  ],
+  "domain_refs": {
+    "OPERATIONS_READ_MODEL_API_CONSOLE": [
+      {
+        "line": 72,
+        "context": "nary_evidence() domains = {name: False for name in REQUIRED_PHASE22_DOMAINS} mapping = { \"CONTRACTS\": 1, \"AUTHORIZATION_WINDOW\": 2, \"CREDENTIAL_BOUNDARY\": 3, \"PROVIDER_BASE\": 4, \"META_FACEBOOK_ADAPTER\": 5, \"META_INSTAGRAM_ADAPTER\": 6, \"WORDPRESS_ADAPTER\": 7, \"PREFLIGHT_RESERVATION\": 8, \"CONTROLLED_ORCHESTRATOR\": 9, \"RETRY_RECONCILIATION\": 10, \"KILL_CIRCUIT\": 11, \"RECEIPT_AUDIT\": 12, \"OPERATIONS_READ_MODEL_API_CONSOLE\": 13, \"EXPLICIT_REAL_CANARY_HARNESS\": 14, } for domain, task_no in mapping.items(): domains[domain] = task_results.get(task_no) is True domains[\"FACEBOOK_REAL_CANARY\"] = real[\"FACEBOOK_REAL_CANARY\"] domains[\"INSTAGRAM_REAL_CANARY\"] = real[\"INSTAGRAM_REAL_CANARY\"] domains[\"WORDPRESS_REAL_CANARY\"] = real[\"WORDPRESS_REAL_CANARY\"] domains[\"ZERO_AI_AUTHORITY\"] = implementation_green domains[\"NO_AUTO_LIVE\"] = implementation_green domains[\"NO_AUTO_WINDOW_EXTENSION\"] = implementation_green domains[\"SECRET_SAFE_EVIDENCE\"] = implementation_green domains[\"ZERO_NETWORK_NORMAL_VERIFICATION\"] = True result = evaluate_phase22_final_gate(domains) print(\"=== PHASE 22 FRESH FINAL VERIFICATION ===\") print(f\"PHASE22_TASK1_TO_15 = {'PASS' if implementation_green else 'FAIL'}\") print(\"NORMAL_VERIFICATION_NETWORK_MODE = ZERO_NETWORK\")"
+      }
+    ],
+    "ZERO_AI_AUTHORITY": [
+      {
+        "line": 81,
+        "context": "RECONCILIATION\": 10, \"KILL_CIRCUIT\": 11, \"RECEIPT_AUDIT\": 12, \"OPERATIONS_READ_MODEL_API_CONSOLE\": 13, \"EXPLICIT_REAL_CANARY_HARNESS\": 14, } for domain, task_no in mapping.items(): domains[domain] = task_results.get(task_no) is True domains[\"FACEBOOK_REAL_CANARY\"] = real[\"FACEBOOK_REAL_CANARY\"] domains[\"INSTAGRAM_REAL_CANARY\"] = real[\"INSTAGRAM_REAL_CANARY\"] domains[\"WORDPRESS_REAL_CANARY\"] = real[\"WORDPRESS_REAL_CANARY\"] domains[\"ZERO_AI_AUTHORITY\"] = implementation_green domains[\"NO_AUTO_LIVE\"] = implementation_green domains[\"NO_AUTO_WINDOW_EXTENSION\"] = implementation_green domains[\"SECRET_SAFE_EVIDENCE\"] = implementation_green domains[\"ZERO_NETWORK_NORMAL_VERIFICATION\"] = True result = evaluate_phase22_final_gate(domains) print(\"=== PHASE 22 FRESH FINAL VERIFICATION ===\") print(f\"PHASE22_TASK1_TO_15 = {'PASS' if implementation_green else 'FAIL'}\") print(\"NORMAL_VERIFICATION_NETWORK_MODE = ZERO_NETWORK\") print(\"REAL_EXTERNAL_DELIVERY_TRIGGERED_BY_VERIFY = False\") print(f\"REAL_CANARY_EVIDENCE_SOURCE = {real['source']}\") print(f\"FACEBOOK_REAL_CANARY = {'PASS' if real['FACEBOOK_REAL_CANARY'] else 'NOT_PROVEN'}\") print(f\"INSTAGRAM_REAL_CANARY = {'PASS' if real['INSTAGRAM_REAL_CANARY'] else 'NOT_PROVEN'}\") print(f\"WORDPRESS_REAL_CANARY = {'PASS' if real['WORDPRESS_REAL_CANARY'] e"
+      }
+    ],
+    "NO_AUTO_LIVE": [
+      {
+        "line": 82,
+        "context": "\"RECEIPT_AUDIT\": 12, \"OPERATIONS_READ_MODEL_API_CONSOLE\": 13, \"EXPLICIT_REAL_CANARY_HARNESS\": 14, } for domain, task_no in mapping.items(): domains[domain] = task_results.get(task_no) is True domains[\"FACEBOOK_REAL_CANARY\"] = real[\"FACEBOOK_REAL_CANARY\"] domains[\"INSTAGRAM_REAL_CANARY\"] = real[\"INSTAGRAM_REAL_CANARY\"] domains[\"WORDPRESS_REAL_CANARY\"] = real[\"WORDPRESS_REAL_CANARY\"] domains[\"ZERO_AI_AUTHORITY\"] = implementation_green domains[\"NO_AUTO_LIVE\"] = implementation_green domains[\"NO_AUTO_WINDOW_EXTENSION\"] = implementation_green domains[\"SECRET_SAFE_EVIDENCE\"] = implementation_green domains[\"ZERO_NETWORK_NORMAL_VERIFICATION\"] = True result = evaluate_phase22_final_gate(domains) print(\"=== PHASE 22 FRESH FINAL VERIFICATION ===\") print(f\"PHASE22_TASK1_TO_15 = {'PASS' if implementation_green else 'FAIL'}\") print(\"NORMAL_VERIFICATION_NETWORK_MODE = ZERO_NETWORK\") print(\"REAL_EXTERNAL_DELIVERY_TRIGGERED_BY_VERIFY = False\") print(f\"REAL_CANARY_EVIDENCE_SOURCE = {real['source']}\") print(f\"FACEBOOK_REAL_CANARY = {'PASS' if real['FACEBOOK_REAL_CANARY'] else 'NOT_PROVEN'}\") print(f\"INSTAGRAM_REAL_CANARY = {'PASS' if real['INSTAGRAM_REAL_CANARY'] else 'NOT_PROVEN'}\") print(f\"WORDPRESS_REAL_CANARY = {'PASS' if real['WORDPRESS_REAL_CANARY'] else 'NOT_PROVEN'}\") print(\"AI_EXECUTION_AUT"
+      }
+    ],
+    "NO_AUTO_WINDOW_EXTENSION": [
+      {
+        "line": 83,
+        "context": "L_API_CONSOLE\": 13, \"EXPLICIT_REAL_CANARY_HARNESS\": 14, } for domain, task_no in mapping.items(): domains[domain] = task_results.get(task_no) is True domains[\"FACEBOOK_REAL_CANARY\"] = real[\"FACEBOOK_REAL_CANARY\"] domains[\"INSTAGRAM_REAL_CANARY\"] = real[\"INSTAGRAM_REAL_CANARY\"] domains[\"WORDPRESS_REAL_CANARY\"] = real[\"WORDPRESS_REAL_CANARY\"] domains[\"ZERO_AI_AUTHORITY\"] = implementation_green domains[\"NO_AUTO_LIVE\"] = implementation_green domains[\"NO_AUTO_WINDOW_EXTENSION\"] = implementation_green domains[\"SECRET_SAFE_EVIDENCE\"] = implementation_green domains[\"ZERO_NETWORK_NORMAL_VERIFICATION\"] = True result = evaluate_phase22_final_gate(domains) print(\"=== PHASE 22 FRESH FINAL VERIFICATION ===\") print(f\"PHASE22_TASK1_TO_15 = {'PASS' if implementation_green else 'FAIL'}\") print(\"NORMAL_VERIFICATION_NETWORK_MODE = ZERO_NETWORK\") print(\"REAL_EXTERNAL_DELIVERY_TRIGGERED_BY_VERIFY = False\") print(f\"REAL_CANARY_EVIDENCE_SOURCE = {real['source']}\") print(f\"FACEBOOK_REAL_CANARY = {'PASS' if real['FACEBOOK_REAL_CANARY'] else 'NOT_PROVEN'}\") print(f\"INSTAGRAM_REAL_CANARY = {'PASS' if real['INSTAGRAM_REAL_CANARY'] else 'NOT_PROVEN'}\") print(f\"WORDPRESS_REAL_CANARY = {'PASS' if real['WORDPRESS_REAL_CANARY'] else 'NOT_PROVEN'}\") print(\"AI_EXECUTION_AUTHORITY = NONE\") print(\"AUTO_LIVE = FORBIDD"
+      }
+    ],
+    "SECRET_SAFE_EVIDENCE": [
+      {
+        "line": 84,
+        "context": "} for domain, task_no in mapping.items(): domains[domain] = task_results.get(task_no) is True domains[\"FACEBOOK_REAL_CANARY\"] = real[\"FACEBOOK_REAL_CANARY\"] domains[\"INSTAGRAM_REAL_CANARY\"] = real[\"INSTAGRAM_REAL_CANARY\"] domains[\"WORDPRESS_REAL_CANARY\"] = real[\"WORDPRESS_REAL_CANARY\"] domains[\"ZERO_AI_AUTHORITY\"] = implementation_green domains[\"NO_AUTO_LIVE\"] = implementation_green domains[\"NO_AUTO_WINDOW_EXTENSION\"] = implementation_green domains[\"SECRET_SAFE_EVIDENCE\"] = implementation_green domains[\"ZERO_NETWORK_NORMAL_VERIFICATION\"] = True result = evaluate_phase22_final_gate(domains) print(\"=== PHASE 22 FRESH FINAL VERIFICATION ===\") print(f\"PHASE22_TASK1_TO_15 = {'PASS' if implementation_green else 'FAIL'}\") print(\"NORMAL_VERIFICATION_NETWORK_MODE = ZERO_NETWORK\") print(\"REAL_EXTERNAL_DELIVERY_TRIGGERED_BY_VERIFY = False\") print(f\"REAL_CANARY_EVIDENCE_SOURCE = {real['source']}\") print(f\"FACEBOOK_REAL_CANARY = {'PASS' if real['FACEBOOK_REAL_CANARY'] else 'NOT_PROVEN'}\") print(f\"INSTAGRAM_REAL_CANARY = {'PASS' if real['INSTAGRAM_REAL_CANARY'] else 'NOT_PROVEN'}\") print(f\"WORDPRESS_REAL_CANARY = {'PASS' if real['WORDPRESS_REAL_CANARY'] else 'NOT_PROVEN'}\") print(\"AI_EXECUTION_AUTHORITY = NONE\") print(\"AUTO_LIVE = FORBIDDEN\") print(\"AUTO_WINDOW_EXTENSION = FORBIDDEN\") print(\"R"
+      }
+    ]
+  },
+  "test_refs": {
+    "OPERATIONS_READ_MODEL_API_CONSOLE": [],
+    "ZERO_AI_AUTHORITY": [],
+    "NO_AUTO_LIVE": [],
+    "NO_AUTO_WINDOW_EXTENSION": [],
+    "SECRET_SAFE_EVIDENCE": []
+  },
+  "all_test_mentions": [],
+  "candidate_details": [],
+  "network_used": false,
+  "production_source_changed": false
+}
