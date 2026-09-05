@@ -62,6 +62,433 @@
         </aside>
 
         <main class="flex-1 bg-gray-950 flex flex-col border-r border-gray-800">
+<!-- Phase 23-0E5: formal in-console Operations workspace host.
+             Hidden by default to preserve the legacy 3-column command center. -->
+<section id="phase4a-operations" class="panel phase4a-panel">
+  <h2>Campaign Operations — Phase 4-A</h2>
+  <p class="phase4a-safety">MOCK · SIMULATED · NO_EXTERNAL_DELIVERY</p>
+  <div id="phase4a-action-required">Action Required</div>
+  <div id="phase4a-campaign-detail">Campaign Detail</div>
+  <div id="phase4a-campaign-summary">Campaign Summary</div>
+</section>
+<section id="phase4b-automated-campaign-operations" class="panel phase4b-panel">
+  <h2>Automated Campaign Operations — Phase 4-B</h2>
+  <p class="phase4b-safety">MOCK · SIMULATED · NO_EXTERNAL_DELIVERY</p>
+  <div id="phase4b-campaign-operations">Campaign Operations</div>
+  <div id="phase4b-action-required">Action Required</div>
+  <div id="phase4b-campaign-templates">Campaign Templates — DRAFT → ACTIVE → INACTIVE</div>
+  <div id="phase4b-campaign-detail">Campaign Detail · HIGH / NORMAL / LOW · Asia/Manila</div>
+  <div id="phase4b-channel-plan">WORDPRESS · FACEBOOK · INSTAGRAM · TELEGRAM · YOUTUBE · TIKTOK</div>
+  <div id="phase4b-channel-hold">Channel HOLD / Release / Approve</div>
+  <div id="phase4b-amendment">Amendment · Partial Replan · SUPERSEDED</div>
+  <div id="phase4b-deadline">Deadline Extension · Pause / Resume</div>
+  <div id="phase4b-campaign-summary">Campaign Summary</div>
+</section>
+<section id="marketing-intelligence" class="panel marketing-intelligence-panel">
+  <h2>Marketing Intelligence</h2>
+  <div class="warning-badge">SIMULATED PERFORMANCE DATA</div>
+  <p><strong>SIMULATION ONLY</strong> — NOT REAL MARKETING PERFORMANCE</p>
+  <div class="intelligence-grid">
+    <div><h3>Intelligence Overview</h3><div id="intelligence-overview"></div></div>
+    <div><h3>Campaign Metrics</h3><div id="intelligence-campaign-metrics"></div></div>
+    <div><h3>Channel Metrics</h3><div id="intelligence-channel-metrics"></div></div>
+    <div><h3>Simulation Runs</h3><div id="intelligence-simulation-runs"></div></div>
+    <div><h3>Data Quality</h3><div id="intelligence-data-quality"></div></div>
+  </div>
+  <section id="campaign-performance-analytics">
+    <h3>Campaign Performance</h3>
+    <div class="warning-badge">SIMULATED PERFORMANCE ANALYSIS</div>
+    <p>NOT REAL MARKETING PERFORMANCE · SIMULATED INTERNAL BASELINE</p>
+    <div id="performance-overview">Performance Score · Goal Progress · Primary KPI · Secondary KPI · Trend</div>
+    <div id="performance-comparison">Previous Campaign Comparison · Same Goal Baseline · Data Quality</div>
+    <div id="performance-score-breakdown">Why this score?</div>
+  </section>
+  <section id="channel-intelligence">
+    <h3>Channel Intelligence</h3>
+    <div class="warning-badge">SIMULATED CHANNEL INTELLIGENCE</div>
+    <p>NOT REAL CHANNEL PERFORMANCE · SIMULATED INTERNAL CHANNEL BASELINE</p>
+    <div id="channel-intelligence-summary">Highest Contribution · Highest Goal Effectiveness · Most Consistent · Strongest Trend</div>
+    <table id="channel-intelligence-matrix">
+      <thead><tr><th>Channel</th><th>Contribution</th><th>Effectiveness</th><th>Primary KPI</th><th>Trend</th><th>Consistency</th><th>Historical Baseline</th><th>Data Quality</th></tr></thead>
+      <tbody id="channel-intelligence-matrix-body"><tr><td colspan="8">SIMULATED CHANNEL INTELLIGENCE</td></tr></tbody>
+    </table>
+  </section>
+  <section id="content-intelligence" class="workspace-section">
+    <h2>Content Intelligence</h2>
+    <p><strong>SIMULATED CONTENT INTELLIGENCE</strong> · NOT REAL CONTENT PERFORMANCE</p>
+    <p>Baseline: SIMULATED INTERNAL CONTENT BASELINE</p>
+    <table id="content-intelligence-matrix">
+      <thead><tr><th>Content</th><th>Channel</th><th>Contribution</th><th>Effectiveness</th><th>Classification</th><th>Trend</th><th>Longevity</th><th>Consistency</th><th>Data Quality</th></tr></thead>
+      <tbody id="content-intelligence-body"><tr><td colspan="9">No simulated content intelligence yet.</td></tr></tbody>
+    </table>
+  </section>
+  <section id="lead-conversion-intelligence" class="workspace-section">
+    <h2>Lead &amp; Conversion Intelligence</h2>
+    <p><strong>SIMULATED LEAD &amp; CONVERSION INTELLIGENCE</strong> · NOT REAL CUSTOMER CONVERSION DATA</p>
+    <p>Baseline: SIMULATED INTERNAL FUNNEL BASELINE</p>
+    <div id="lead-conversion-funnel">Inquiry → Lead → Qualified → Appointment → Conversion</div>
+    <div id="funnel-health-cards">Funnel Health Score · Qualified Lead Rate · Appointment Progression Rate · Final Conversion Rate · Bottleneck Stage · Trend · Historical Baseline · Data Quality</div>
+    <table id="lead-conversion-scope-matrix">
+      <thead><tr><th>Scope</th><th>Leads</th><th>Qualified</th><th>Appointments</th><th>Conversions</th><th>Funnel Health</th><th>Bottleneck</th><th>Trend</th><th>Data Quality</th></tr></thead>
+      <tbody id="lead-conversion-scope-body"><tr><td colspan="9">No simulated funnel intelligence yet.</td></tr></tbody>
+    </table>
+  </section>
+  <section id="cost-roi-intelligence" class="workspace-section">
+    <h2>Cost &amp; ROI Intelligence</h2>
+    <p><strong>SIMULATED COST &amp; ROI INTELLIGENCE</strong> · NOT REAL ADVERTISING SPEND OR REVENUE</p>
+    <p>Baseline: SIMULATED INTERNAL COST BASELINE</p>
+    <div id="cost-roi-cards">Spend · Revenue · CPL · CPA · ROAS · Marketing ROI · Cost Efficiency Score · Break-even State · Trend · Data Quality</div>
+    <table id="cost-roi-scope-matrix">
+      <thead><tr><th>Scope</th><th>Spend</th><th>Revenue</th><th>CPL</th><th>CPA</th><th>ROAS</th><th>ROI</th><th>Efficiency</th><th>Break-even</th><th>Data Quality</th></tr></thead>
+      <tbody id="cost-roi-scope-body"><tr><td colspan="10">No simulated Cost &amp; ROI intelligence yet.</td></tr></tbody>
+    </table>
+  </section>
+  <section id="recommendation-intelligence" class="workspace-section">
+    <h2>Recommendation Intelligence</h2>
+    <p><strong>SIMULATED MARKETING RECOMMENDATIONS</strong> · ADVISORY ONLY · NO AUTOMATIC OPTIMIZATION</p>
+    <div id="recommendation-summary">Top Priority Review · Highest Confidence Recommendation · Largest Funnel Opportunity · Largest Cost Efficiency Concern · Data Quality Concern</div>
+    <table id="recommendation-intelligence-matrix">
+      <thead><tr><th>Priority</th><th>Recommendation</th><th>Scope</th><th>Evidence</th><th>Confidence</th><th>Risk</th><th>Authority</th><th>Status</th></tr></thead>
+      <tbody id="recommendation-intelligence-body"><tr><td colspan="8">No simulated marketing recommendations yet.</td></tr></tbody>
+    </table>
+    <div id="recommendation-detail">Why this recommendation? · Primary Evidence · Supporting Intelligence · Conflicting Evidence · Priority Score · Confidence Score · Risk · Authority Requirement · Expiry / Supersession State</div>
+    <div id="recommendation-review-actions">View Evidence · Acknowledge · Dismiss</div>
+  </section>
+  <section id="marketing-intelligence-dashboard" class="workspace-section">
+    <h2>MARKETING INTELLIGENCE</h2>
+    <p><strong>SIMULATED INTERNAL INTELLIGENCE</strong> · NO AUTOMATIC ACTIONS</p>
+    <div id="dashboard-view-filters">View: CEO / CMO · Campaign · Goal · Channel · Recommendation Priority · Optimization Status</div>
+    <h3>Executive Pulse</h3>
+    <div id="dashboard-executive-pulse">Active Campaigns · Attention Required · Performance Health · Funnel Health · Cost Efficiency · Recommendations · Approvals · Verification · Data Quality</div>
+    <h3>Attention Required</h3>
+    <table id="dashboard-attention-matrix"><thead><tr><th>Severity</th><th>Campaign</th><th>Issue</th><th>Required Role</th><th>Source</th></tr></thead><tbody id="dashboard-attention-body"><tr><td colspan="5">No dashboard attention items yet.</td></tr></tbody></table>
+    <h3>Campaign Portfolio</h3>
+    <table id="dashboard-campaign-portfolio"><thead><tr><th>Campaign</th><th>Goal</th><th>Performance</th><th>Funnel</th><th>Cost</th><th>Recommendations</th><th>Optimization</th><th>Trend</th></tr></thead><tbody id="dashboard-campaign-body"><tr><td colspan="8">No campaign portfolio data yet.</td></tr></tbody></table>
+    <div id="dashboard-intelligence-panels">Channel Intelligence · Content Intelligence · Funnel · SIMULATED COST &amp; ROI · NOT ACCOUNTING PROFIT</div>
+    <div id="dashboard-action-queues">CEO Queue · CMO Queue · Recommendations · Governed Optimization</div>
+    <div id="dashboard-data-quality">Data Quality · Freshness · Provenance</div>
+  </section>
+  <section id="governed-optimization" class="workspace-section">
+    <h2>Governed Optimization</h2>
+    <p><strong>GOVERNED OPTIMIZATION</strong> · HUMAN APPROVAL REQUIRED · NO UNAPPROVED AUTOMATIC ACTIONS · INTERNAL-ONLY MVP</p>
+    <div id="optimization-governance-summary">Recommendation Evidence · Impact Preview · Required Authority · Approval History · Execution Eligibility · Verification · Rollback</div>
+    <table id="governed-optimization-matrix">
+      <thead><tr><th>Status</th><th>Recommendation</th><th>Action</th><th>Risk</th><th>Authority</th><th>Approval</th><th>Execution</th></tr></thead>
+      <tbody id="governed-optimization-body"><tr><td colspan="7">No governed optimization proposals yet.</td></tr></tbody>
+    </table>
+    <div id="governed-optimization-detail">Recommendation Evidence · Impact Preview · Current State · Proposed State · Changed Fields · Risk · Required Authority · Approval History · Execution Eligibility · Execution Receipt · Verification Result · Rollback Availability · Audit Timeline</div>
+    <div id="governed-optimization-actions">Review · Generate Impact Preview · Approve · Reject · Execute Approved Change · Revoke Approval · Verify · Request Rollback</div>
+  </section>
+  <script>
+
+  async function loadMarketingIntelligenceDashboard() {
+    const att=document.getElementById('dashboard-attention-body'); const camp=document.getElementById('dashboard-campaign-body'); const pulse=document.getElementById('dashboard-executive-pulse');
+    if (!att || !camp || !pulse) return;
+    try {
+      const res=await fetch('/api/marketing-intelligence/dashboard'); const data=await res.json(); const d=data.dashboard||{}; const p=d.executive_pulse||{};
+      pulse.textContent=`Active Campaigns ${p.active_campaigns||0} · Attention ${p.campaigns_needing_attention||0} · Performance ${p.overall_performance_health||'N/A'} · Funnel ${p.overall_funnel_health||'N/A'} · Cost ${p.overall_cost_efficiency||'N/A'} · Recommendations ${p.recommendations_ready_for_review||0} · Approvals ${p.optimizations_awaiting_approval||0} · Verification ${p.optimizations_awaiting_verification||0} · Data ${p.data_quality_health||'N/A'}`;
+      const ai=d.attention_required||[]; att.innerHTML=ai.length?ai.map(x=>`<tr><td>${x.severity||'-'}</td><td>${x.campaign_id||'-'}</td><td>${x.title||x.attention_type||'-'}</td><td>${x.required_role||'-'}</td><td>${x.source_phase||'-'}</td></tr>`).join(''):'<tr><td colspan="5">No dashboard attention items yet.</td></tr>';
+      const ci=d.campaigns||[]; camp.innerHTML=ci.length?ci.map(x=>`<tr><td>${x.campaign_id||'-'}</td><td>${x.goal||'-'}</td><td>${x.performance||'-'}</td><td>${x.funnel||'-'}</td><td>${x.cost||'-'}</td><td>${x.recommendation_ready||0}</td><td>${x.optimization_attention||0}</td><td>${x.trend||'-'}</td></tr>`).join(''):'<tr><td colspan="8">No campaign portfolio data yet.</td></tr>';
+    } catch (_) { att.innerHTML='<tr><td colspan="5">Dashboard unavailable.</td></tr>'; }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadMarketingIntelligenceDashboard); else loadMarketingIntelligenceDashboard();
+  async function loadCostROIIntelligenceOverview() {
+    const body=document.getElementById('cost-roi-scope-body'); if (!body) return;
+    try {
+      const res=await fetch('/api/marketing-intelligence/cost-roi/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
+      const val=(x,n)=>x&&x.kpis&&x.kpis[n]&&x.kpis[n].value!=null?x.kpis[n].value:'N/A';
+      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.scope_type||'-'} ${x.scope_ref||''}</td><td>${x.spend==null?'N/A':x.spend}</td><td>${x.revenue==null?'N/A':x.revenue}</td><td>${val(x,'cpl')}</td><td>${val(x,'cpa')}</td><td>${val(x,'roas')}</td><td>${val(x,'marketing_roi')}</td><td>${x.cost_efficiency_score==null?'N/A':x.cost_efficiency_score}</td><td>${x.break_even_state||'N/A'}</td><td>${x.data_quality&&x.data_quality.valid_ratio!=null?(x.data_quality.valid_ratio*100).toFixed(0)+'%':'N/A'}</td></tr>`).join(''):'<tr><td colspan="10">No simulated Cost & ROI intelligence yet.</td></tr>';
+    } catch (_) { body.innerHTML='<tr><td colspan="10">Cost & ROI intelligence unavailable.</td></tr>'; }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadCostROIIntelligenceOverview); else loadCostROIIntelligenceOverview();
+  async function loadRecommendationIntelligenceOverview() {
+    const body=document.getElementById('recommendation-intelligence-body'); if (!body) return;
+    try {
+      const res=await fetch('/api/marketing-intelligence/recommendations/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
+      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.priority_classification||'-'}</td><td>${x.recommendation_type||'-'}</td><td>${x.scope_type||'-'} ${x.scope_ref||''}</td><td>View Evidence</td><td>${x.confidence_classification||'-'}</td><td>${x.risk_level||'-'}</td><td>${x.authority_requirement||'-'}</td><td>${x.status||'-'}</td></tr>`).join(''):'<tr><td colspan="8">No simulated marketing recommendations yet.</td></tr>';
+    } catch (_) { body.innerHTML='<tr><td colspan="8">Recommendation intelligence unavailable.</td></tr>'; }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadRecommendationIntelligenceOverview); else loadRecommendationIntelligenceOverview();
+  async function loadGovernedOptimizationOverview() {
+    const body=document.getElementById('governed-optimization-body'); if (!body) return;
+    try {
+      const recRes=await fetch('/api/marketing-intelligence/recommendations/overview'); const recData=await recRes.json(); const recs=(recData.overview&&recData.overview.items)||[];
+      const campaignIds=[...new Set(recs.map(x=>x.campaign_id).filter(Boolean))]; let items=[];
+      for (const cid of campaignIds) { const res=await fetch(`/api/marketing-intelligence/campaigns/${cid}/optimizations`); const data=await res.json(); items=items.concat((data.optimizations&&data.optimizations.items)||[]); }
+      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.status||'-'}</td><td>${x.recommendation_id||'-'}</td><td>${x.action_type||'-'}</td><td>${x.impact_level||'-'}</td><td>${x.required_authority||'-'}</td><td>${x.current_approval_id?'BOUND':'REQUIRED'}</td><td>${x.execution_mode||'INTERNAL_ONLY'}</td></tr>`).join(''):'<tr><td colspan="7">No governed optimization proposals yet.</td></tr>';
+    } catch (_) { body.innerHTML='<tr><td colspan="7">Governed optimization unavailable.</td></tr>'; }
+  }
+  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadGovernedOptimizationOverview); else loadGovernedOptimizationOverview();
+
+        // TRACK 4-E-5B PHASE4B COMPLETED CAMPAIGN RUNTIME START
+        // Read-only dashboard projection.
+        // No approval, publish, control, force-complete, or LIVE action.
+
+        async function loadPhase4bOperations(campaignId) {
+            const response = await fetch(
+                `/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/operations`
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `PHASE4B_OPERATIONS_HTTP_${response.status}`
+                );
+            }
+
+            return response.json();
+        }
+
+
+        async function loadPhase4bSummary(campaignId) {
+            const response = await fetch(
+                `/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/summary`
+            );
+
+            if (!response.ok) {
+                throw new Error(
+                    `PHASE4B_SUMMARY_HTTP_${response.status}`
+                );
+            }
+
+            return response.json();
+        }
+
+
+        function renderPhase4bCampaignRuntime(
+            operationsPayload,
+            summaryPayload
+        ) {
+            const operations =
+                (operationsPayload &&
+                 operationsPayload.operations)
+                || {};
+
+            const campaign =
+                operations.campaign || {};
+
+            const operation =
+                operations.operation || {};
+
+            const schedules =
+                Array.isArray(operations.schedules)
+                ? operations.schedules
+                : [];
+
+            const approvals =
+                Array.isArray(operations.approvals)
+                ? operations.approvals
+                : [];
+
+            const receipts =
+                Array.isArray(operations.mock_publish_results)
+                ? operations.mock_publish_results
+                : [];
+
+            const summary =
+                (
+                    summaryPayload &&
+                    summaryPayload.summary
+                )
+                || operations.summary
+                || {};
+
+            const operationsEl =
+                document.getElementById(
+                    "phase4b-campaign-operations"
+                );
+
+            const detailEl =
+                document.getElementById(
+                    "phase4b-campaign-detail"
+                );
+
+            const channelPlanEl =
+                document.getElementById(
+                    "phase4b-channel-plan"
+                );
+
+            const summaryEl =
+                document.getElementById(
+                    "phase4b-campaign-summary"
+                );
+
+            const mockPublished =
+                schedules.filter(
+                    item =>
+                        item &&
+                        item.status === "MOCK_PUBLISHED"
+                ).length;
+
+            const finalApproval =
+                approvals.find(
+                    item =>
+                        item &&
+                        item.approval_type
+                            === "FINAL_PUBLISH_APPROVAL" &&
+                        item.decision
+                            === "APPROVED"
+                );
+
+            const channels =
+                Array.from(
+                    new Set(
+                        schedules
+                            .map(
+                                item =>
+                                    item &&
+                                    item.channel
+                            )
+                            .filter(Boolean)
+                    )
+                );
+
+            if (operationsEl) {
+                operationsEl.textContent =
+                    `Campaign Operations | ` +
+                    `${campaign.campaign_id || "-"} | ` +
+                    `Campaign ${campaign.status || "-"} | ` +
+                    `Operation ${operation.status || "-"} | ` +
+                    `Schedules ${mockPublished}/${schedules.length} MOCK_PUBLISHED`;
+            }
+
+            if (detailEl) {
+                detailEl.textContent =
+                    `Campaign Detail | ` +
+                    `${campaign.title || "-"} | ` +
+                    `Priority ${campaign.priority || "-"} | ` +
+                    `Final Approval ` +
+                    `${finalApproval ? "APPROVED" : "NOT_APPROVED"} | ` +
+                    `Receipts ${receipts.length}`;
+            }
+
+            if (channelPlanEl) {
+                channelPlanEl.textContent =
+                    `Channels ` +
+                    `${channels.length ? channels.join(" · ") : "-"} | ` +
+                    `MOCK · SIMULATED · NO_EXTERNAL_DELIVERY`;
+            }
+
+            if (summaryEl) {
+                const agents =
+                    Array.isArray(
+                        summary.participating_agents
+                    )
+                    ? summary.participating_agents.join(", ")
+                    : "-";
+
+                const summarySchedules =
+                    Array.isArray(summary.schedules)
+                    ? summary.schedules
+                    : schedules;
+
+                const summaryReceipts =
+                    Array.isArray(
+                        summary.mock_publish_results
+                    )
+                    ? summary.mock_publish_results
+                    : receipts;
+
+                summaryEl.textContent =
+                    `Campaign Summary | ` +
+                    `${summary.final_status || campaign.status || "-"} | ` +
+                    `Schedules ${summarySchedules.length} | ` +
+                    `Mock receipts ${summaryReceipts.length} | ` +
+                    `Participating agents ${agents}`;
+            }
+        }
+
+
+        async function loadPhase4bCompletedCampaignDashboard() {
+            const operationsEl =
+                document.getElementById(
+                    "phase4b-campaign-operations"
+                );
+
+            if (!operationsEl) {
+                return;
+            }
+
+            try {
+                const response =
+                    await fetch(
+                        "/api/campaigns?status=COMPLETED&limit=1"
+                    );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `PHASE4B_CAMPAIGN_LIST_HTTP_${response.status}`
+                    );
+                }
+
+                const data =
+                    await response.json();
+
+                const campaigns =
+                    Array.isArray(data.campaigns)
+                    ? data.campaigns
+                    : [];
+
+                const campaign =
+                    campaigns[0];
+
+                if (
+                    !campaign ||
+                    !campaign.campaign_id
+                ) {
+                    operationsEl.textContent =
+                        "Campaign Operations | " +
+                        "No completed Phase 4B campaign";
+
+                    return;
+                }
+
+                const [
+                    operations,
+                    summary
+                ] = await Promise.all([
+                    loadPhase4bOperations(
+                        campaign.campaign_id
+                    ),
+                    loadPhase4bSummary(
+                        campaign.campaign_id
+                    ),
+                ]);
+
+                renderPhase4bCampaignRuntime(
+                    operations,
+                    summary
+                );
+
+            } catch (error) {
+                console.error(
+                    "Phase 4B Dashboard Error:",
+                    error
+                );
+
+                operationsEl.textContent =
+                    "Campaign Operations | " +
+                    "Runtime data unavailable";
+            }
+        }
+
+
+        if (
+            document.readyState === "loading"
+        ) {
+            document.addEventListener(
+                "DOMContentLoaded",
+                loadPhase4bCompletedCampaignDashboard
+            );
+        } else {
+            loadPhase4bCompletedCampaignDashboard();
+        }
+
+        // TRACK 4-E-5B PHASE4B COMPLETED CAMPAIGN RUNTIME END
+
+</script>
+</section>
+        </section>
+
             <div class="p-4 border-b border-gray-800 bg-gray-900/30 flex justify-between items-center">
                 <div class="flex items-center gap-3">
                     <div class="w-9 h-9 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-sm border border-blue-500/30" id="active-agent-icon">01</div>
@@ -2812,432 +3239,7 @@ function openCampaignDashboard() {
         renderAgentList();
         selectAgent("01");
     </script>
-
-<section id="phase4a-operations" class="panel phase4a-panel">
-  <h2>Campaign Operations — Phase 4-A</h2>
-  <p class="phase4a-safety">MOCK · SIMULATED · NO_EXTERNAL_DELIVERY</p>
-  <div id="phase4a-action-required">Action Required</div>
-  <div id="phase4a-campaign-detail">Campaign Detail</div>
-  <div id="phase4a-campaign-summary">Campaign Summary</div>
-</section>
-
-<section id="phase4b-automated-campaign-operations" class="panel phase4b-panel">
-  <h2>Automated Campaign Operations — Phase 4-B</h2>
-  <p class="phase4b-safety">MOCK · SIMULATED · NO_EXTERNAL_DELIVERY</p>
-  <div id="phase4b-campaign-operations">Campaign Operations</div>
-  <div id="phase4b-action-required">Action Required</div>
-  <div id="phase4b-campaign-templates">Campaign Templates — DRAFT → ACTIVE → INACTIVE</div>
-  <div id="phase4b-campaign-detail">Campaign Detail · HIGH / NORMAL / LOW · Asia/Manila</div>
-  <div id="phase4b-channel-plan">WORDPRESS · FACEBOOK · INSTAGRAM · TELEGRAM · YOUTUBE · TIKTOK</div>
-  <div id="phase4b-channel-hold">Channel HOLD / Release / Approve</div>
-  <div id="phase4b-amendment">Amendment · Partial Replan · SUPERSEDED</div>
-  <div id="phase4b-deadline">Deadline Extension · Pause / Resume</div>
-  <div id="phase4b-campaign-summary">Campaign Summary</div>
-</section>
-<section id="marketing-intelligence" class="panel marketing-intelligence-panel">
-  <h2>Marketing Intelligence</h2>
-  <div class="warning-badge">SIMULATED PERFORMANCE DATA</div>
-  <p><strong>SIMULATION ONLY</strong> — NOT REAL MARKETING PERFORMANCE</p>
-  <div class="intelligence-grid">
-    <div><h3>Intelligence Overview</h3><div id="intelligence-overview"></div></div>
-    <div><h3>Campaign Metrics</h3><div id="intelligence-campaign-metrics"></div></div>
-    <div><h3>Channel Metrics</h3><div id="intelligence-channel-metrics"></div></div>
-    <div><h3>Simulation Runs</h3><div id="intelligence-simulation-runs"></div></div>
-    <div><h3>Data Quality</h3><div id="intelligence-data-quality"></div></div>
-  </div>
-  <section id="campaign-performance-analytics">
-    <h3>Campaign Performance</h3>
-    <div class="warning-badge">SIMULATED PERFORMANCE ANALYSIS</div>
-    <p>NOT REAL MARKETING PERFORMANCE · SIMULATED INTERNAL BASELINE</p>
-    <div id="performance-overview">Performance Score · Goal Progress · Primary KPI · Secondary KPI · Trend</div>
-    <div id="performance-comparison">Previous Campaign Comparison · Same Goal Baseline · Data Quality</div>
-    <div id="performance-score-breakdown">Why this score?</div>
-  </section>
-  <section id="channel-intelligence">
-    <h3>Channel Intelligence</h3>
-    <div class="warning-badge">SIMULATED CHANNEL INTELLIGENCE</div>
-    <p>NOT REAL CHANNEL PERFORMANCE · SIMULATED INTERNAL CHANNEL BASELINE</p>
-    <div id="channel-intelligence-summary">Highest Contribution · Highest Goal Effectiveness · Most Consistent · Strongest Trend</div>
-    <table id="channel-intelligence-matrix">
-      <thead><tr><th>Channel</th><th>Contribution</th><th>Effectiveness</th><th>Primary KPI</th><th>Trend</th><th>Consistency</th><th>Historical Baseline</th><th>Data Quality</th></tr></thead>
-      <tbody id="channel-intelligence-matrix-body"><tr><td colspan="8">SIMULATED CHANNEL INTELLIGENCE</td></tr></tbody>
-    </table>
-  </section>
-  <section id="content-intelligence" class="workspace-section">
-    <h2>Content Intelligence</h2>
-    <p><strong>SIMULATED CONTENT INTELLIGENCE</strong> · NOT REAL CONTENT PERFORMANCE</p>
-    <p>Baseline: SIMULATED INTERNAL CONTENT BASELINE</p>
-    <table id="content-intelligence-matrix">
-      <thead><tr><th>Content</th><th>Channel</th><th>Contribution</th><th>Effectiveness</th><th>Classification</th><th>Trend</th><th>Longevity</th><th>Consistency</th><th>Data Quality</th></tr></thead>
-      <tbody id="content-intelligence-body"><tr><td colspan="9">No simulated content intelligence yet.</td></tr></tbody>
-    </table>
-  </section>
-  <section id="lead-conversion-intelligence" class="workspace-section">
-    <h2>Lead &amp; Conversion Intelligence</h2>
-    <p><strong>SIMULATED LEAD &amp; CONVERSION INTELLIGENCE</strong> · NOT REAL CUSTOMER CONVERSION DATA</p>
-    <p>Baseline: SIMULATED INTERNAL FUNNEL BASELINE</p>
-    <div id="lead-conversion-funnel">Inquiry → Lead → Qualified → Appointment → Conversion</div>
-    <div id="funnel-health-cards">Funnel Health Score · Qualified Lead Rate · Appointment Progression Rate · Final Conversion Rate · Bottleneck Stage · Trend · Historical Baseline · Data Quality</div>
-    <table id="lead-conversion-scope-matrix">
-      <thead><tr><th>Scope</th><th>Leads</th><th>Qualified</th><th>Appointments</th><th>Conversions</th><th>Funnel Health</th><th>Bottleneck</th><th>Trend</th><th>Data Quality</th></tr></thead>
-      <tbody id="lead-conversion-scope-body"><tr><td colspan="9">No simulated funnel intelligence yet.</td></tr></tbody>
-    </table>
-  </section>
-  <section id="cost-roi-intelligence" class="workspace-section">
-    <h2>Cost &amp; ROI Intelligence</h2>
-    <p><strong>SIMULATED COST &amp; ROI INTELLIGENCE</strong> · NOT REAL ADVERTISING SPEND OR REVENUE</p>
-    <p>Baseline: SIMULATED INTERNAL COST BASELINE</p>
-    <div id="cost-roi-cards">Spend · Revenue · CPL · CPA · ROAS · Marketing ROI · Cost Efficiency Score · Break-even State · Trend · Data Quality</div>
-    <table id="cost-roi-scope-matrix">
-      <thead><tr><th>Scope</th><th>Spend</th><th>Revenue</th><th>CPL</th><th>CPA</th><th>ROAS</th><th>ROI</th><th>Efficiency</th><th>Break-even</th><th>Data Quality</th></tr></thead>
-      <tbody id="cost-roi-scope-body"><tr><td colspan="10">No simulated Cost &amp; ROI intelligence yet.</td></tr></tbody>
-    </table>
-  </section>
-  <section id="recommendation-intelligence" class="workspace-section">
-    <h2>Recommendation Intelligence</h2>
-    <p><strong>SIMULATED MARKETING RECOMMENDATIONS</strong> · ADVISORY ONLY · NO AUTOMATIC OPTIMIZATION</p>
-    <div id="recommendation-summary">Top Priority Review · Highest Confidence Recommendation · Largest Funnel Opportunity · Largest Cost Efficiency Concern · Data Quality Concern</div>
-    <table id="recommendation-intelligence-matrix">
-      <thead><tr><th>Priority</th><th>Recommendation</th><th>Scope</th><th>Evidence</th><th>Confidence</th><th>Risk</th><th>Authority</th><th>Status</th></tr></thead>
-      <tbody id="recommendation-intelligence-body"><tr><td colspan="8">No simulated marketing recommendations yet.</td></tr></tbody>
-    </table>
-    <div id="recommendation-detail">Why this recommendation? · Primary Evidence · Supporting Intelligence · Conflicting Evidence · Priority Score · Confidence Score · Risk · Authority Requirement · Expiry / Supersession State</div>
-    <div id="recommendation-review-actions">View Evidence · Acknowledge · Dismiss</div>
-  </section>
-  <section id="marketing-intelligence-dashboard" class="workspace-section">
-    <h2>MARKETING INTELLIGENCE</h2>
-    <p><strong>SIMULATED INTERNAL INTELLIGENCE</strong> · NO AUTOMATIC ACTIONS</p>
-    <div id="dashboard-view-filters">View: CEO / CMO · Campaign · Goal · Channel · Recommendation Priority · Optimization Status</div>
-    <h3>Executive Pulse</h3>
-    <div id="dashboard-executive-pulse">Active Campaigns · Attention Required · Performance Health · Funnel Health · Cost Efficiency · Recommendations · Approvals · Verification · Data Quality</div>
-    <h3>Attention Required</h3>
-    <table id="dashboard-attention-matrix"><thead><tr><th>Severity</th><th>Campaign</th><th>Issue</th><th>Required Role</th><th>Source</th></tr></thead><tbody id="dashboard-attention-body"><tr><td colspan="5">No dashboard attention items yet.</td></tr></tbody></table>
-    <h3>Campaign Portfolio</h3>
-    <table id="dashboard-campaign-portfolio"><thead><tr><th>Campaign</th><th>Goal</th><th>Performance</th><th>Funnel</th><th>Cost</th><th>Recommendations</th><th>Optimization</th><th>Trend</th></tr></thead><tbody id="dashboard-campaign-body"><tr><td colspan="8">No campaign portfolio data yet.</td></tr></tbody></table>
-    <div id="dashboard-intelligence-panels">Channel Intelligence · Content Intelligence · Funnel · SIMULATED COST &amp; ROI · NOT ACCOUNTING PROFIT</div>
-    <div id="dashboard-action-queues">CEO Queue · CMO Queue · Recommendations · Governed Optimization</div>
-    <div id="dashboard-data-quality">Data Quality · Freshness · Provenance</div>
-  </section>
-  <section id="governed-optimization" class="workspace-section">
-    <h2>Governed Optimization</h2>
-    <p><strong>GOVERNED OPTIMIZATION</strong> · HUMAN APPROVAL REQUIRED · NO UNAPPROVED AUTOMATIC ACTIONS · INTERNAL-ONLY MVP</p>
-    <div id="optimization-governance-summary">Recommendation Evidence · Impact Preview · Required Authority · Approval History · Execution Eligibility · Verification · Rollback</div>
-    <table id="governed-optimization-matrix">
-      <thead><tr><th>Status</th><th>Recommendation</th><th>Action</th><th>Risk</th><th>Authority</th><th>Approval</th><th>Execution</th></tr></thead>
-      <tbody id="governed-optimization-body"><tr><td colspan="7">No governed optimization proposals yet.</td></tr></tbody>
-    </table>
-    <div id="governed-optimization-detail">Recommendation Evidence · Impact Preview · Current State · Proposed State · Changed Fields · Risk · Required Authority · Approval History · Execution Eligibility · Execution Receipt · Verification Result · Rollback Availability · Audit Timeline</div>
-    <div id="governed-optimization-actions">Review · Generate Impact Preview · Approve · Reject · Execute Approved Change · Revoke Approval · Verify · Request Rollback</div>
-  </section>
-  <script>
-
-  async function loadMarketingIntelligenceDashboard() {
-    const att=document.getElementById('dashboard-attention-body'); const camp=document.getElementById('dashboard-campaign-body'); const pulse=document.getElementById('dashboard-executive-pulse');
-    if (!att || !camp || !pulse) return;
-    try {
-      const res=await fetch('/api/marketing-intelligence/dashboard'); const data=await res.json(); const d=data.dashboard||{}; const p=d.executive_pulse||{};
-      pulse.textContent=`Active Campaigns ${p.active_campaigns||0} · Attention ${p.campaigns_needing_attention||0} · Performance ${p.overall_performance_health||'N/A'} · Funnel ${p.overall_funnel_health||'N/A'} · Cost ${p.overall_cost_efficiency||'N/A'} · Recommendations ${p.recommendations_ready_for_review||0} · Approvals ${p.optimizations_awaiting_approval||0} · Verification ${p.optimizations_awaiting_verification||0} · Data ${p.data_quality_health||'N/A'}`;
-      const ai=d.attention_required||[]; att.innerHTML=ai.length?ai.map(x=>`<tr><td>${x.severity||'-'}</td><td>${x.campaign_id||'-'}</td><td>${x.title||x.attention_type||'-'}</td><td>${x.required_role||'-'}</td><td>${x.source_phase||'-'}</td></tr>`).join(''):'<tr><td colspan="5">No dashboard attention items yet.</td></tr>';
-      const ci=d.campaigns||[]; camp.innerHTML=ci.length?ci.map(x=>`<tr><td>${x.campaign_id||'-'}</td><td>${x.goal||'-'}</td><td>${x.performance||'-'}</td><td>${x.funnel||'-'}</td><td>${x.cost||'-'}</td><td>${x.recommendation_ready||0}</td><td>${x.optimization_attention||0}</td><td>${x.trend||'-'}</td></tr>`).join(''):'<tr><td colspan="8">No campaign portfolio data yet.</td></tr>';
-    } catch (_) { att.innerHTML='<tr><td colspan="5">Dashboard unavailable.</td></tr>'; }
-  }
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadMarketingIntelligenceDashboard); else loadMarketingIntelligenceDashboard();
-  async function loadCostROIIntelligenceOverview() {
-    const body=document.getElementById('cost-roi-scope-body'); if (!body) return;
-    try {
-      const res=await fetch('/api/marketing-intelligence/cost-roi/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
-      const val=(x,n)=>x&&x.kpis&&x.kpis[n]&&x.kpis[n].value!=null?x.kpis[n].value:'N/A';
-      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.scope_type||'-'} ${x.scope_ref||''}</td><td>${x.spend==null?'N/A':x.spend}</td><td>${x.revenue==null?'N/A':x.revenue}</td><td>${val(x,'cpl')}</td><td>${val(x,'cpa')}</td><td>${val(x,'roas')}</td><td>${val(x,'marketing_roi')}</td><td>${x.cost_efficiency_score==null?'N/A':x.cost_efficiency_score}</td><td>${x.break_even_state||'N/A'}</td><td>${x.data_quality&&x.data_quality.valid_ratio!=null?(x.data_quality.valid_ratio*100).toFixed(0)+'%':'N/A'}</td></tr>`).join(''):'<tr><td colspan="10">No simulated Cost & ROI intelligence yet.</td></tr>';
-    } catch (_) { body.innerHTML='<tr><td colspan="10">Cost & ROI intelligence unavailable.</td></tr>'; }
-  }
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadCostROIIntelligenceOverview); else loadCostROIIntelligenceOverview();
-  async function loadRecommendationIntelligenceOverview() {
-    const body=document.getElementById('recommendation-intelligence-body'); if (!body) return;
-    try {
-      const res=await fetch('/api/marketing-intelligence/recommendations/overview'); const data=await res.json(); const items=(data.overview&&data.overview.items)||[];
-      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.priority_classification||'-'}</td><td>${x.recommendation_type||'-'}</td><td>${x.scope_type||'-'} ${x.scope_ref||''}</td><td>View Evidence</td><td>${x.confidence_classification||'-'}</td><td>${x.risk_level||'-'}</td><td>${x.authority_requirement||'-'}</td><td>${x.status||'-'}</td></tr>`).join(''):'<tr><td colspan="8">No simulated marketing recommendations yet.</td></tr>';
-    } catch (_) { body.innerHTML='<tr><td colspan="8">Recommendation intelligence unavailable.</td></tr>'; }
-  }
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadRecommendationIntelligenceOverview); else loadRecommendationIntelligenceOverview();
-  async function loadGovernedOptimizationOverview() {
-    const body=document.getElementById('governed-optimization-body'); if (!body) return;
-    try {
-      const recRes=await fetch('/api/marketing-intelligence/recommendations/overview'); const recData=await recRes.json(); const recs=(recData.overview&&recData.overview.items)||[];
-      const campaignIds=[...new Set(recs.map(x=>x.campaign_id).filter(Boolean))]; let items=[];
-      for (const cid of campaignIds) { const res=await fetch(`/api/marketing-intelligence/campaigns/${cid}/optimizations`); const data=await res.json(); items=items.concat((data.optimizations&&data.optimizations.items)||[]); }
-      body.innerHTML=items.length?items.map(x=>`<tr><td>${x.status||'-'}</td><td>${x.recommendation_id||'-'}</td><td>${x.action_type||'-'}</td><td>${x.impact_level||'-'}</td><td>${x.required_authority||'-'}</td><td>${x.current_approval_id?'BOUND':'REQUIRED'}</td><td>${x.execution_mode||'INTERNAL_ONLY'}</td></tr>`).join(''):'<tr><td colspan="7">No governed optimization proposals yet.</td></tr>';
-    } catch (_) { body.innerHTML='<tr><td colspan="7">Governed optimization unavailable.</td></tr>'; }
-  }
-  if (document.readyState==='loading') document.addEventListener('DOMContentLoaded',loadGovernedOptimizationOverview); else loadGovernedOptimizationOverview();
-
-        // TRACK 4-E-5B PHASE4B COMPLETED CAMPAIGN RUNTIME START
-        // Read-only dashboard projection.
-        // No approval, publish, control, force-complete, or LIVE action.
-
-        async function loadPhase4bOperations(campaignId) {
-            const response = await fetch(
-                `/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/operations`
-            );
-
-            if (!response.ok) {
-                throw new Error(
-                    `PHASE4B_OPERATIONS_HTTP_${response.status}`
-                );
-            }
-
-            return response.json();
-        }
-
-
-        async function loadPhase4bSummary(campaignId) {
-            const response = await fetch(
-                `/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/summary`
-            );
-
-            if (!response.ok) {
-                throw new Error(
-                    `PHASE4B_SUMMARY_HTTP_${response.status}`
-                );
-            }
-
-            return response.json();
-        }
-
-
-        function renderPhase4bCampaignRuntime(
-            operationsPayload,
-            summaryPayload
-        ) {
-            const operations =
-                (operationsPayload &&
-                 operationsPayload.operations)
-                || {};
-
-            const campaign =
-                operations.campaign || {};
-
-            const operation =
-                operations.operation || {};
-
-            const schedules =
-                Array.isArray(operations.schedules)
-                ? operations.schedules
-                : [];
-
-            const approvals =
-                Array.isArray(operations.approvals)
-                ? operations.approvals
-                : [];
-
-            const receipts =
-                Array.isArray(operations.mock_publish_results)
-                ? operations.mock_publish_results
-                : [];
-
-            const summary =
-                (
-                    summaryPayload &&
-                    summaryPayload.summary
-                )
-                || operations.summary
-                || {};
-
-            const operationsEl =
-                document.getElementById(
-                    "phase4b-campaign-operations"
-                );
-
-            const detailEl =
-                document.getElementById(
-                    "phase4b-campaign-detail"
-                );
-
-            const channelPlanEl =
-                document.getElementById(
-                    "phase4b-channel-plan"
-                );
-
-            const summaryEl =
-                document.getElementById(
-                    "phase4b-campaign-summary"
-                );
-
-            const mockPublished =
-                schedules.filter(
-                    item =>
-                        item &&
-                        item.status === "MOCK_PUBLISHED"
-                ).length;
-
-            const finalApproval =
-                approvals.find(
-                    item =>
-                        item &&
-                        item.approval_type
-                            === "FINAL_PUBLISH_APPROVAL" &&
-                        item.decision
-                            === "APPROVED"
-                );
-
-            const channels =
-                Array.from(
-                    new Set(
-                        schedules
-                            .map(
-                                item =>
-                                    item &&
-                                    item.channel
-                            )
-                            .filter(Boolean)
-                    )
-                );
-
-            if (operationsEl) {
-                operationsEl.textContent =
-                    `Campaign Operations | ` +
-                    `${campaign.campaign_id || "-"} | ` +
-                    `Campaign ${campaign.status || "-"} | ` +
-                    `Operation ${operation.status || "-"} | ` +
-                    `Schedules ${mockPublished}/${schedules.length} MOCK_PUBLISHED`;
-            }
-
-            if (detailEl) {
-                detailEl.textContent =
-                    `Campaign Detail | ` +
-                    `${campaign.title || "-"} | ` +
-                    `Priority ${campaign.priority || "-"} | ` +
-                    `Final Approval ` +
-                    `${finalApproval ? "APPROVED" : "NOT_APPROVED"} | ` +
-                    `Receipts ${receipts.length}`;
-            }
-
-            if (channelPlanEl) {
-                channelPlanEl.textContent =
-                    `Channels ` +
-                    `${channels.length ? channels.join(" · ") : "-"} | ` +
-                    `MOCK · SIMULATED · NO_EXTERNAL_DELIVERY`;
-            }
-
-            if (summaryEl) {
-                const agents =
-                    Array.isArray(
-                        summary.participating_agents
-                    )
-                    ? summary.participating_agents.join(", ")
-                    : "-";
-
-                const summarySchedules =
-                    Array.isArray(summary.schedules)
-                    ? summary.schedules
-                    : schedules;
-
-                const summaryReceipts =
-                    Array.isArray(
-                        summary.mock_publish_results
-                    )
-                    ? summary.mock_publish_results
-                    : receipts;
-
-                summaryEl.textContent =
-                    `Campaign Summary | ` +
-                    `${summary.final_status || campaign.status || "-"} | ` +
-                    `Schedules ${summarySchedules.length} | ` +
-                    `Mock receipts ${summaryReceipts.length} | ` +
-                    `Participating agents ${agents}`;
-            }
-        }
-
-
-        async function loadPhase4bCompletedCampaignDashboard() {
-            const operationsEl =
-                document.getElementById(
-                    "phase4b-campaign-operations"
-                );
-
-            if (!operationsEl) {
-                return;
-            }
-
-            try {
-                const response =
-                    await fetch(
-                        "/api/campaigns?status=COMPLETED&limit=1"
-                    );
-
-                if (!response.ok) {
-                    throw new Error(
-                        `PHASE4B_CAMPAIGN_LIST_HTTP_${response.status}`
-                    );
-                }
-
-                const data =
-                    await response.json();
-
-                const campaigns =
-                    Array.isArray(data.campaigns)
-                    ? data.campaigns
-                    : [];
-
-                const campaign =
-                    campaigns[0];
-
-                if (
-                    !campaign ||
-                    !campaign.campaign_id
-                ) {
-                    operationsEl.textContent =
-                        "Campaign Operations | " +
-                        "No completed Phase 4B campaign";
-
-                    return;
-                }
-
-                const [
-                    operations,
-                    summary
-                ] = await Promise.all([
-                    loadPhase4bOperations(
-                        campaign.campaign_id
-                    ),
-                    loadPhase4bSummary(
-                        campaign.campaign_id
-                    ),
-                ]);
-
-                renderPhase4bCampaignRuntime(
-                    operations,
-                    summary
-                );
-
-            } catch (error) {
-                console.error(
-                    "Phase 4B Dashboard Error:",
-                    error
-                );
-
-                operationsEl.textContent =
-                    "Campaign Operations | " +
-                    "Runtime data unavailable";
-            }
-        }
-
-
-        if (
-            document.readyState === "loading"
-        ) {
-            document.addEventListener(
-                "DOMContentLoaded",
-                loadPhase4bCompletedCampaignDashboard
-            );
-        } else {
-            loadPhase4bCompletedCampaignDashboard();
-        }
-
-        // TRACK 4-E-5B PHASE4B COMPLETED CAMPAIGN RUNTIME END
-
-</script>
-</section>
-
+<div id="operations-readonly-container" data-role="operations-readonly-container">
 <section id="production-activation-control-center" class="panel phase6-production-activation">
   <h2>PRODUCTION ACTIVATION</h2>
   <p><strong>LIVE EXTERNAL DELIVERY</strong> · HUMAN AUTHORITY REQUIRED · CANARY-FIRST · FAIL-CLOSED</p>
@@ -3372,9 +3374,109 @@ function openCampaignDashboard() {
   <div class="actions">Extract Learning · View Evidence · Validate · Reject · Revalidate · View Conflict · View History</div>
   <table><thead><tr><th>Pattern</th><th>Scope</th><th>Metric</th><th>Direction</th><th>Effect</th><th>Evidence</th><th>Confidence</th><th>Status</th><th>Freshness</th></tr></thead></table>
 </section>
-</body>
-</html>
 
+<!-- Phase 21: Controlled Production Go-Live - Read-only Console -->
+<section id="phase21-readonly-panel" data-phase21-readonly="true" aria-label="Phase 21 Read-only Console">
+  <h2>Phase 21 - Controlled Production Go-Live</h2>
+  <p><strong>Read-only operational visibility.</strong> No live enablement or external delivery authority is exposed here.</p>
+  <div class="phase21-readonly-grid">
+    <div><strong>Current Mode</strong><div id="phase21-current-mode">UNKNOWN</div></div>
+    <div><strong>Readiness</strong><div id="phase21-readiness">UNKNOWN</div></div>
+    <div><strong>Authorization</strong><div id="phase21-authorization">UNKNOWN</div></div>
+    <div><strong>Channel / Provider Eligibility</strong><div id="phase21-eligibility">UNKNOWN</div></div>
+    <div><strong>Kill Switch</strong><div id="phase21-kill-switch">UNKNOWN</div></div>
+    <div><strong>Canary Status</strong><div id="phase21-canary-status">UNKNOWN</div></div>
+    <div><strong>Latest Receipt</strong><div id="phase21-latest-receipt">NONE</div></div>
+    <div><strong>Audit Status</strong><div id="phase21-audit-status">UNKNOWN</div></div>
+  </div>
+</section>
+
+<script>
+(function () {
+  const endpoints = {
+    liveState: "/api/phase21/live-state",
+    readiness: "/api/phase21/readiness",
+    authorization: "/api/phase21/authorization",
+    allowlist: "/api/phase21/allowlist",
+    provider: "/api/phase21/provider-capability",
+    killSwitch: "/api/phase21/kill-switch",
+    receipts: "/api/phase21/receipts",
+    audit: "/api/phase21/audit"
+  };
+
+  function text(id, value) {
+    const el = document.getElementById(id);
+    if (el) el.textContent = value == null ? "UNKNOWN" : String(value);
+  }
+
+  function firstValue(obj, keys, fallback) {
+    if (!obj || typeof obj !== "object") return fallback;
+    for (const key of keys) {
+      if (obj[key] !== undefined && obj[key] !== null) return obj[key];
+    }
+    return fallback;
+  }
+
+  async function getJson(url) {
+    const response = await fetch(url, { headers: { "Accept": "application/json" } });
+    if (!response.ok) throw new Error("READ_FAILED:" + url);
+    return response.json();
+  }
+
+  async function refreshPhase21ReadOnlyPanel() {
+    try {
+      const [liveState, readiness, authorization, allowlist, provider, killSwitch, receipts, audit] =
+        await Promise.all([
+          getJson(endpoints.liveState),
+          getJson(endpoints.readiness),
+          getJson(endpoints.authorization),
+          getJson(endpoints.allowlist),
+          getJson(endpoints.provider),
+          getJson(endpoints.killSwitch),
+          getJson(endpoints.receipts),
+          getJson(endpoints.audit)
+        ]);
+
+      text("phase21-current-mode", firstValue(liveState, ["current_mode", "mode", "state"], "UNKNOWN"));
+      text("phase21-readiness", firstValue(readiness, ["readiness", "status", "state"], "UNKNOWN"));
+      text("phase21-authorization", firstValue(authorization, ["authorization_state", "status", "state"], "UNKNOWN"));
+
+      const allow = firstValue(allowlist, ["eligible", "status", "state"], "UNKNOWN");
+      const capability = firstValue(provider, ["eligible", "status", "state"], "UNKNOWN");
+      text("phase21-eligibility", String(allow) + " / " + String(capability));
+
+      text("phase21-kill-switch", firstValue(killSwitch, ["kill_switch", "status", "state"], "UNKNOWN"));
+      text("phase21-canary-status", firstValue(liveState, ["canary_status", "canary", "mode"], "UNKNOWN"));
+
+      const latestReceipt = firstValue(receipts, ["latest_receipt", "receipt", "receipts"], null);
+      text("phase21-latest-receipt",
+        latestReceipt && typeof latestReceipt === "object"
+          ? JSON.stringify(latestReceipt)
+          : (latestReceipt == null ? "NONE" : latestReceipt));
+
+      text("phase21-audit-status", firstValue(audit, ["audit_status", "status", "state"], "UNKNOWN"));
+    } catch (error) {
+      text("phase21-readiness", "UNAVAILABLE");
+      text("phase21-audit-status", "UNAVAILABLE");
+      console.warn("Phase 21 read-only panel refresh failed", error);
+    }
+  }
+
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", refreshPhase21ReadOnlyPanel);
+  } else {
+    refreshPhase21ReadOnlyPanel();
+  }
+})();
+</script>
+
+
+<!-- PHASE22_CONTROLLED_REAL_DELIVERY_READONLY_PANEL -->
+<section id="phase22-controlled-real-delivery" data-phase22-mode="CANARY" data-execution-authority="NONE">
+  <h2>Phase 22 Controlled Real Delivery</h2>
+  <p>Read-only operations visibility for provider health, campaign canary windows, deliveries, human review, receipts, and audit.</p>
+  <p>Execution authority: NONE. This panel is strictly read-only and exposes no authority-changing or external-publishing controls.</p>
+</section>
 <section id="cross-channel-intelligence" data-phase="7-5">
   <h2>Cross-Channel Intelligence</h2>
   <p>Evidence-only comparison and opportunity detection. Intelligence does not grant budget, publishing, provider activation, or optimization authority.</p>
@@ -3427,3 +3529,7 @@ function openCampaignDashboard() {
   <div class="summary">Overall Decision · Evidence Freshness · Closed-loop Integrity · Authority Safety · Provider Readiness · Execution Safety · Rollback / Reconciliation · Regression · Critical Failures · Warnings · Evidence Hash · Valid Until</div>
   <div class="actions">Run Final Evaluation · View Evidence · View Domains · View Provider Readiness · View Findings · View History</div>
 </section>
+</div>
+
+</body>
+</html>

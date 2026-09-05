@@ -18,12 +18,14 @@ from gemini_bridge import (
 from memory_store import memory_store
 
 
+from phase21_api import register_phase21_routes
 app = Flask(
     __name__,
     template_folder='.',
     static_folder='public',
     static_url_path='/assets',
 )
+register_phase21_routes(app)
 
 from security_hardening import (
     apply_security_headers,
@@ -33,6 +35,11 @@ from security_hardening import (
 def apply_production_security_headers(response):
     return apply_security_headers(response)
 bridge = GeminiAgentBridge()
+
+from executive_decision_api import register_executive_decision_routes
+register_executive_decision_routes(app)
+from phase8_3_final_gate_api import register_phase8_3_final_gate_routes
+register_phase8_3_final_gate_routes(app)
 
 def json_utf8_response(data_dict, status_code=200):
     """ASCII 변환 과정을 거치지 않는 UTF-8 전용 JSON Response"""

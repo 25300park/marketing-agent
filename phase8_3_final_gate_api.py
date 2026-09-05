@@ -1,11 +1,27 @@
-from copy import deepcopy
-FINAL_GATE_API_VERSION="PHASE8_3_FINAL_GATE_API/v1"
-FINAL_GATE_API_ROUTES=(("GET","/api/executive/phase8-3/completion"),("GET","/api/executive/phase8-3/completion/evidence"))
-class Phase83FinalGateAPI:
-    def __init__(self,store): self._store=store
-    def _latest(self):
-        r=self._store.list(); return r[-1] if r else None
-    def get_completion(self):
-        r=self._latest(); return {"ok":True,"data":deepcopy(r)} if r else {"ok":False,"error":{"code":"PHASE8_3_COMPLETION_NOT_FOUND"}}
-    def get_completion_evidence(self):
-        r=self._latest(); return {"ok":True,"data":deepcopy(r["completion_evidence"])} if r else {"ok":False,"error":{"code":"PHASE8_3_COMPLETION_NOT_FOUND"}}
+# -*- coding: utf-8 -*-
+"""GET-only Phase 8-3 Final Gate API."""
+
+from flask import jsonify
+from phase8_3_final_gate_store import list_final_gate_evidence
+
+
+def register_phase8_3_final_gate_routes(app):
+    if getattr(app, "_phase8_3_final_gate_routes_registered", False):
+        return app
+
+    @app.get("/api/executive-decisions/final-gate")
+    def phase8_3_final_gate_get():
+        items = list_final_gate_evidence()
+        latest = items[-1] if items else None
+        return jsonify({
+            "ok": True,
+            "mode": "READ_ONLY_ADVISORY",
+            "final_gate": latest,
+            "execution_authority": "NONE",
+            "approval_authority": "NONE",
+            "external_delivery": "FORBIDDEN",
+            "mutation_allowed": False,
+        })
+
+    app._phase8_3_final_gate_routes_registered = True
+    return app

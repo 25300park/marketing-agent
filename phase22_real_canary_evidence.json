@@ -1,0 +1,36 @@
+{
+  "FACEBOOK_REAL_CANARY": true,
+  "INSTAGRAM_REAL_CANARY": true,
+  "WORDPRESS_REAL_CANARY": true,
+  "automatic_live_enablement": false,
+  "automatic_window_extension": false,
+  "credential_values_persisted": false,
+  "facebook": {
+    "channel": "FACEBOOK",
+    "execution_authority": "NONE",
+    "provider": "META",
+    "provider_reference": "1157102497482422_122117823747313378",
+    "provider_url": null,
+    "recorded_at": "2026-08-30T10:13:03.143418+00:00",
+    "status": "SUCCEEDED"
+  },
+  "instagram": {
+    "channel": "INSTAGRAM",
+    "execution_authority": "NONE",
+    "provider": "META",
+    "provider_reference": "18368115469209949",
+    "recorded_at": "2026-08-30T15:32:37.311718+00:00",
+    "status": "SUCCEEDED"
+  },
+  "wordpress": {
+    "status": "SUCCEEDED",
+    "provider": "WORDPRESS",
+    "channel": "WORDPRESS",
+    "site_id": "250426648",
+    "site_slug": "yearlychallengedotblog.wordpress.com",
+    "provider_reference": 5,
+    "provider_url": "https://yearlychallengedotblog.wordpress.com/2026/08/31/phase-22-controlled-real-delivery-canary-verification-2/",
+    "recorded_at": "2026-08-31T15:49:04.991483+00:00",
+    "execution_authority": "NONE"
+  }
+}

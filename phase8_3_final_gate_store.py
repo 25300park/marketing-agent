@@ -1,9 +1,35 @@
+# -*- coding: utf-8 -*-
+"""Append-only in-memory final gate evidence store."""
+
 from copy import deepcopy
-class Phase83FinalGateStore:
-    def __init__(self): self._data={}
-    def save(self,record):
-        d=deepcopy(record); cid=d["completion_id"]
-        if cid in self._data and self._data[cid]!=d: raise ValueError("PHASE8_3_COMPLETION_MUTATION_CONFLICT")
-        self._data.setdefault(cid,d); return deepcopy(self._data[cid])
-    def get(self,cid): return deepcopy(self._data.get(cid))
-    def list(self): return [deepcopy(v) for _,v in sorted(self._data.items())]
+
+_STORE = {}
+
+
+def save_final_gate_evidence(evidence):
+    item = deepcopy(dict(evidence))
+    evidence_id = str(item.get("evidence_id") or "")
+    if not evidence_id:
+        raise ValueError("final_gate_evidence_id_required")
+
+    existing = _STORE.get(evidence_id)
+    if existing is not None:
+        if existing != item:
+            raise ValueError("final_gate_evidence_conflict")
+        return deepcopy(existing)
+
+    _STORE[evidence_id] = deepcopy(item)
+    return deepcopy(item)
+
+
+def get_final_gate_evidence(evidence_id):
+    item = _STORE.get(str(evidence_id))
+    return deepcopy(item) if item is not None else None
+
+
+def list_final_gate_evidence():
+    return [deepcopy(_STORE[k]) for k in sorted(_STORE)]
+
+
+def clear_final_gate_evidence_for_test():
+    _STORE.clear()

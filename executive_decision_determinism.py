@@ -1,11 +1,40 @@
-import hashlib,json
-from copy import deepcopy
-DETERMINISM_VERSION="EXECUTIVE_DECISION_DETERMINISM/v1"
-def _norm(v,key=None):
-    if isinstance(v,dict): return {str(k):_norm(c,str(k)) for k,c in sorted(v.items(),key=lambda x:str(x[0]))}
-    if isinstance(v,list):
-        vals=[_norm(x,key) for x in v]
-        return sorted(set(vals)) if key in ("evidence_refs","source_refs") else vals
-    return v
-def canonicalize_decision(payload): return json.dumps(_norm(deepcopy(payload)),sort_keys=True,separators=(",",":"),ensure_ascii=False)
-def build_decision_fingerprint(payload): return hashlib.sha256(canonicalize_decision(payload).encode()).hexdigest()
+# -*- coding: utf-8 -*-
+"""Phase 8-3 canonical normalization and SHA-256 fingerprints."""
+
+import hashlib
+import json
+import math
+
+
+def _normalize(value):
+    if isinstance(value, dict):
+        return {
+            str(key): _normalize(value[key])
+            for key in sorted(value.keys(), key=lambda x: str(x))
+        }
+    if isinstance(value, list):
+        return [_normalize(item) for item in value]
+    if isinstance(value, tuple):
+        return [_normalize(item) for item in value]
+    if isinstance(value, float):
+        if math.isnan(value) or math.isinf(value):
+            raise ValueError("non_finite_number_forbidden")
+        return value
+    if value is None or isinstance(value, (str, int, bool)):
+        return value
+    raise ValueError(f"unsupported_determinism_type:{type(value).__name__}")
+
+
+def canonicalize_decision_payload(payload):
+    normalized = _normalize(dict(payload or {}))
+    return json.dumps(
+        normalized,
+        ensure_ascii=False,
+        sort_keys=True,
+        separators=(",", ":"),
+    )
+
+
+def decision_fingerprint(payload):
+    canonical = canonicalize_decision_payload(payload)
+    return hashlib.sha256(canonical.encode("utf-8")).hexdigest()
