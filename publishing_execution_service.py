@@ -19,6 +19,11 @@ from telegram_mock_publisher_adapter import (
     TelegramMockPublisherAdapter,
 )
 from wordpress_real_adapter import WordPressRealAdapter, wordpress_urllib_sender
+from facebook_graph_transport import (
+    FacebookGraphTransport,
+    FacebookLiveHttpClient,
+)
+from facebook_real_publisher_adapter import FacebookRealPublisherAdapter
 from credential_resolver import CredentialResolver
 from runtime_secret_provider import EnvSecretProvider
 from live_http_transport import LiveHttpTransport
@@ -84,6 +89,31 @@ class PublishingExecutionService:
                     safety_service=LivePublishingSafetyService(store),
                 )
             )
+
+            facebook_graph_version = str(
+                os.environ.get(
+                    "META_GRAPH_API_VERSION",
+                    "",
+                )
+                or ""
+            ).strip()
+            if facebook_graph_version:
+                registry.register(
+                    FacebookRealPublisherAdapter(
+                        credential_resolver=CredentialResolver(
+                            secret_provider=EnvSecretProvider()
+                        ),
+                        transport=FacebookGraphTransport(
+                            http_client=FacebookLiveHttpClient(
+                                LiveHttpTransport()
+                            ),
+                            graph_base_url=(
+                                "https://graph.facebook.com"
+                            ),
+                            graph_api_version=facebook_graph_version,
+                        ),
+                    )
+                )
         self.registry = registry
 
     def _validated_job(self, job_id):

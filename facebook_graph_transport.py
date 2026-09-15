@@ -1,7 +1,9 @@
 from __future__ import annotations
 
 from dataclasses import dataclass
+import json
 from typing import Any
+from urllib.parse import urlencode
 
 
 FACEBOOK_PROVIDER = "FACEBOOK"
@@ -30,6 +32,55 @@ class FacebookTransportError(RuntimeError):
         self.retryable = bool(retryable)
         self.safe_message = safe_message
         self.status_code = status_code
+
+
+class FacebookLiveHttpClient:
+    """Adapter from LiveHttpTransport.request() to FacebookGraphTransport.post()."""
+
+    def __init__(self, live_transport):
+        self.live_transport = live_transport
+
+    def post(self, url, *, data, timeout):
+        if float(timeout) <= 0:
+            raise ValueError("FACEBOOK_TIMEOUT_INVALID")
+
+        encoded = urlencode(dict(data or {})).encode("utf-8")
+        try:
+            outcome = self.live_transport.request(
+                "POST",
+                str(url),
+                headers={
+                    "Content-Type":
+                        "application/x-www-form-urlencoded",
+                },
+                body=encoded,
+            )
+        except ValueError as exc:
+            if str(exc) == "AMBIGUOUS_NETWORK":
+                raise OSError(
+                    "Facebook live transport network failure."
+                ) from None
+            raise
+
+        if not isinstance(outcome, dict):
+            raise OSError("Facebook live transport result invalid.")
+
+        raw = outcome.get("body", b"")
+        if isinstance(raw, bytes):
+            raw = raw.decode("utf-8", errors="replace")
+        try:
+            payload = json.loads(str(raw or "{}"))
+        except Exception:
+            payload = {}
+        if not isinstance(payload, dict):
+            payload = {}
+
+        return {
+            "status_code": int(
+                outcome.get("status_code", 0) or 0
+            ),
+            "json": payload,
+        }
 
 
 class FacebookGraphTransport:

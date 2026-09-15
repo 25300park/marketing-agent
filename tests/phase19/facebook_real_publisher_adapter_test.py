@@ -23,9 +23,10 @@ class FakeCredentialResolver:
         self.secret = secret
         self.calls = []
 
-    def resolve(self, credential_ref, credential_metadata=None):
+    def resolve(self, channel, credential_ref, credential_metadata=None):
         self.calls.append(
             {
+                "channel": channel,
                 "credential_ref": credential_ref,
                 "credential_metadata": credential_metadata,
             }

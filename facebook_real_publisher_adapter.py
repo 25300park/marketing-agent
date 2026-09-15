@@ -109,8 +109,9 @@ class FacebookRealPublisherAdapter(PublisherAdapter):
         provider_payload.pop("published", None)
 
         resolved = self.credential_resolver.resolve(
+            "FACEBOOK",
             credential_ref,
-            credential_metadata=credential_metadata,
+            credential_metadata or {},
         )
         if not isinstance(resolved, dict):
             raise ValueError("CREDENTIAL_RESOLUTION_FAILED")
