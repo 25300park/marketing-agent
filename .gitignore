@@ -50,3 +50,17 @@ logs/
 backups/
 .worktrees/
 node_modules/
+
+# Local diagnostic / validation artifacts
+.cleanup_*
+.pre_phase23_*
+.phase23_*
+
+# Local backups / databases / logs
+*.bak
+*.backup
+*.db
+*.sqlite
+*.sqlite3
+*.log
+*.tmp
