@@ -56,6 +56,22 @@ def main():
         print("D19_R3_C_FAIL_CLOSED_DEFAULT_PASS = True")
 
         os.environ["META_GRAPH_API_VERSION"] = "v99.0"
+
+        # Version alone must remain fail-closed without an explicit base URL.
+        os.environ.pop("META_GRAPH_BASE_URL", None)
+        with tempfile.TemporaryDirectory() as td:
+            store = MemoryStore(str(Path(td) / "r3c-version-only.db"))
+            service = PublishingExecutionService(store)
+            try:
+                service.registry.resolve("FACEBOOK", "LIVE")
+            except ValueError as exc:
+                assert str(exc) == "ADAPTER_NOT_FOUND"
+            else:
+                raise AssertionError(
+                    "Facebook LIVE must require META_GRAPH_BASE_URL"
+                )
+
+        os.environ["META_GRAPH_BASE_URL"] = "https://graph.facebook.com"
         with tempfile.TemporaryDirectory() as td:
             store = MemoryStore(str(Path(td) / "r3c-live.db"))
             service = PublishingExecutionService(store)
@@ -109,6 +125,7 @@ def main():
             os.environ.pop("META_GRAPH_API_VERSION", None)
         else:
             os.environ["META_GRAPH_API_VERSION"] = original_version
+        os.environ.pop("META_GRAPH_BASE_URL", None)
 
 
 if __name__ == "__main__":

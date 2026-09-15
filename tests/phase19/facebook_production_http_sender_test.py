@@ -92,6 +92,7 @@ def main():
     original = os.environ.get("META_GRAPH_API_VERSION")
     try:
         os.environ["META_GRAPH_API_VERSION"] = "v99.0"
+        os.environ["META_GRAPH_BASE_URL"] = "https://graph.facebook.com"
         with tempfile.TemporaryDirectory() as td:
             store = MemoryStore(str(Path(td) / "r4.db"))
             service = PublishingExecutionService(store)
@@ -105,6 +106,7 @@ def main():
             os.environ.pop("META_GRAPH_API_VERSION", None)
         else:
             os.environ["META_GRAPH_API_VERSION"] = original
+        os.environ.pop("META_GRAPH_BASE_URL", None)
 
     print("D19_R4_RUNTIME_SENDER_WIRING_PASS = True")
     print("D19_R4_TEST = PASS")

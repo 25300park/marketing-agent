@@ -98,7 +98,14 @@ class PublishingExecutionService:
                 )
                 or ""
             ).strip()
-            if facebook_graph_version:
+            facebook_graph_base_url = str(
+                os.environ.get(
+                    "META_GRAPH_BASE_URL",
+                    "",
+                )
+                or ""
+            ).strip()
+            if facebook_graph_version and facebook_graph_base_url:
                 registry.register(
                     FacebookRealPublisherAdapter(
                         credential_resolver=CredentialResolver(
@@ -110,9 +117,7 @@ class PublishingExecutionService:
                                     sender=facebook_urllib_sender
                                 )
                             ),
-                            graph_base_url=(
-                                "https://graph.facebook.com"
-                            ),
+                            graph_base_url=facebook_graph_base_url,
                             graph_api_version=facebook_graph_version,
                         ),
                     )
