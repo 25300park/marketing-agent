@@ -1,0 +1,4 @@
+from src.orchestration.runtime_publisher_review_packet import build_publisher_review_packet
+r=build_publisher_review_packet(publisher_review_id="pr1",runtime_result_id="res1",execution_context_id="ec1",runtime_request_id="rr1",qa_gate_record_id="qg1",qa_state="PASS",ceo_approval_record_id="ca1",ceo_state="APPROVED",work_type="PREPARE_CONTENT",source_agent="AGENT.CONTENT",publish_target="WORDPRESS",publish_channel="WEBSITE",normalized_output={"type":"content_draft"},output_artifact_refs=["a1"],output_evidence_refs=["e1"],publish_payload_preview={"title":"x"},context_fingerprint="ctx",result_fingerprint="rfp",qa_fingerprint="qfp",ceo_approval_fingerprint="cfp2")
+assert r["mock_only"] is True and r["external_delivery_allowed"] is False
+print("P1012_TASK_07_REVIEW_PACKET = PASS")

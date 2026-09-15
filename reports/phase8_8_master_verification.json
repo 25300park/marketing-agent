@@ -1,0 +1,250 @@
+{
+  "phase": "8-8",
+  "overall": "PASS",
+  "branch": "master",
+  "head": "a12faa4",
+  "tests_found": 19,
+  "task_numbers_found": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "missing_tasks": [],
+  "tests_pass": 19,
+  "tests_fail": 0,
+  "verify_files_found": 1,
+  "verify_fail": 0,
+  "upstream": [
+    {
+      "file": "phase8_7_verify.py",
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "PHASE8_5_REGRESSION = PASS\nPHASE8_4_REGRESSION = PASS\nPHASE8_3_REGRESSION = PASS\nPHASE8_2_REGRESSION = PASS\nPHASE8_1_REGRESSION = PASS\nPHASE7_REGRESSION = PASS\nSOURCE_IMMUTABILITY = PASS\nAUTHORITY_ISOLATION = PASS\nPII_SECRET_SAFETY = PASS\nDETERMINISM = PASS\nHUMAN_DECISION_BOUNDARY = PASS\nOUTCOME_ACCOUNTABILITY = PASS\nLEARNING_GOVERNANCE_FEEDBACK = PASS\nPHASE8_7_FINAL_GATE = PASS\nPHASE8_7_COMPLETION_READY = True"
+    },
+    {
+      "file": "phase8_6_verify.py",
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "PHASE8_6_TASK_19 = PASS\nPHASE8_5_REGRESSION = PASS\nPHASE8_4_REGRESSION = PASS\nPHASE8_3_REGRESSION = PASS\nPHASE8_2_REGRESSION = PASS\nPHASE8_1_REGRESSION = PASS\nPHASE7_REGRESSION = PASS\nSOURCE_IMMUTABILITY = PASS\nAUTHORITY_ISOLATION = PASS\nPII_SECRET_SAFETY = PASS\nDETERMINISM = PASS\nHUMAN_DECISION_BOUNDARY = PASS\nOUTCOME_ACCOUNTABILITY = PASS\nPHASE8_6_FINAL_GATE = PASS\nPHASE8_6_COMPLETION_READY = True"
+    },
+    {
+      "file": "phase8_5_verify.py",
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "PHASE8_5_TASK_17 = PASS\nPHASE8_5_TASK_18 = PASS\nPHASE8_5_TASK_19 = PASS\nPHASE8_4_REGRESSION = PASS\nPHASE8_3_REGRESSION = PASS\nPHASE8_2_REGRESSION = PASS\nPHASE8_1_REGRESSION = PASS\nPHASE7_REGRESSION = PASS\nSOURCE_IMMUTABILITY = PASS\nAUTHORITY_ISOLATION = PASS\nPII_SECRET_SAFETY = PASS\nDETERMINISM = PASS\nHUMAN_DECISION_BOUNDARY = PASS\nPHASE8_5_FINAL_GATE = PASS\nPHASE8_5_COMPLETION_READY = True"
+    },
+    {
+      "file": "phase8_4_verify.py",
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "PHASE8_4_TASK_15 = PASS\nPHASE8_4_TASK_16 = PASS\nPHASE8_4_TASK_17 = PASS\nPHASE8_4_TASK_18 = PASS\nPHASE8_4_TASK_19 = PASS\nPHASE8_3_REGRESSION = PASS\nPHASE8_2_REGRESSION = PASS\nPHASE8_1_REGRESSION = PASS\nPHASE7_REGRESSION = PASS\nSOURCE_IMMUTABILITY = PASS\nAUTHORITY_ISOLATION = PASS\nPII_SECRET_SAFETY = PASS\nDETERMINISM = PASS\nPHASE8_4_FINAL_GATE = PASS\nPHASE8_4_COMPLETION_READY = True"
+    },
+    {
+      "file": "phase8_3_verify.py",
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8319_READINESS_INTEGRITY_PASS = True\nEI_8319_RECOMMENDATION_INTEGRITY_PASS = True\nEI_8319_PRIORITY_CONFIDENCE_INTEGRITY_PASS = True\nEI_8319_SNAPSHOT_IMMUTABILITY_PASS = True\nEI_8319_LINEAGE_INTEGRITY_PASS = True\nEI_8319_DETERMINISM_PASS = True\nEI_8319_DATA_SAFETY_PASS = True\nEI_8319_API_READ_ONLY_PASS = True\nEI_8319_PHASE8_2_REGRESSION_PASS = True\nEI_8319_PHASE8_1_REGRESSION_PASS = True\nEI_8319_PHASE7_SOURCE_IMMUTABILITY_PASS = True\nEI_8319_ZERO_NEW_AUTHORITY_PASS = True\nGIT_DIFF_CHECK = PASS\nPHASE8_3_EXECUTIVE_DECISION_INTELLIGENCE_PASS = True\nPHASE8_3_COMPLETION_READY = True"
+    },
+    {
+      "file": "phase8_2_task16_determinism_test.py",
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8216_EFFICIENCY_DETERMINISM_PASS = True\nEI_8216_DIMENSION_DETERMINISM_PASS = True\nEI_8216_LINEAGE_DETERMINISM_PASS = True\nEI_8216_SNAPSHOT_IDEMPOTENCY_PASS = True\nEI_8216_SNAPSHOT_MUTATION_CONFLICT_PASS = True\nEI_8216_HEALTH_FRESHNESS_DETERMINISM_PASS = True\nEI_8216_READ_MODEL_DETERMINISM_PASS = True\nEI_8216_API_DETERMINISM_PASS = True\nEI_8216_INPUT_IMMUTABILITY_PASS = True\nEI_8216_NO_RANDOMNESS_PASS = True\nEI_8216_NO_RUNTIME_TIME_IDENTITY_PASS = True\nEI_8216_SHA256_PASS = True\nEI_8216_VERIFY_DETERMINISM_PASS = True\nEI_8216_NO_PHASE7_WRITE_PASS = True\nEI_8216_DETERMINISM_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_1_task14_final_gate_test.py",
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_814_DETERMINISM_GATE_PASS = True\nEI_814_READY_PASS = True\nEI_814_BLOCKED_PRECEDENCE_PASS = True\nEI_814_STALE_PRECEDENCE_PASS = True\nEI_814_UNKNOWN_PRECEDENCE_PASS = True\nEI_814_INCOMPLETE_PRECEDENCE_PASS = True\nEI_814_NO_FORCE_READY_PASS = True\nEI_814_ZERO_NEW_EXECUTION_AUTHORITY_PASS = True\nEI_814_COMPLETION_EVIDENCE_PASS = True\nEI_814_STORE_IMMUTABILITY_PASS = True\nEI_814_FINAL_GATE_API_PASS = True\nEI_814_API_NO_MUTATION_PASS = True\nEI_814_FORBIDDEN_ACTIONS_PASS = True\nEI_814_FINAL_GATE_PASS = True\nEI_814_PHASE8_1_COMPLETION_READY = True"
+    }
+  ],
+  "upstream_fail": 0,
+  "git_diff_check": "PASS",
+  "git_status": "M api.py\n M executive_decision_api.py\n M executive_decision_contracts.py\n M executive_decision_determinism.py\n M executive_decision_lineage.py\n M executive_decision_opportunities.py\n M executive_decision_read_model.py\n M executive_decision_readiness.py\n M executive_decision_relationships.py\n M executive_decision_risks.py\n M executive_decision_safety.py\n M executive_decision_signals.py\n M executive_decision_thresholds.py\n M executive_decision_trends.py\n M executive_recommendation.py\n M executive_recommendation_confidence.py\n M executive_recommendation_priority.py\n M executive_recommendation_snapshot.py\n M phase8_3_final_gate_api.py\n M phase8_3_final_gate_contracts.py\n M phase8_3_final_gate_service.py\n M phase8_3_final_gate_store.py\n M phase8_3_task10_test.py\n M phase8_3_task11_test.py\n M phase8_3_task12_test.py\n M phase8_3_task13_test.py\n M phase8_3_task14_test.py\n M phase8_3_task15_test.py\n M phase8_3_task16_test.py\n M phase8_3_task17_test.py\n M phase8_3_task18_test.py\n M phase8_3_task19_test.py\n M phase8_3_task1_test.py\n M phase8_3_task2_test.py\n M phase8_3_task3_test.py\n M phase8_3_task4_test.py\n M phase8_3_task5_test.py\n M phase8_3_task6_test.py\n M phase8_3_task7_test.py\n M phase8_3_task8_test.py\n M phase8_3_task9_test.py\n M phase8_3_verify.py\n?? docs/implementation/\n?? executive_decision_e2e.py\n?? reports/\n?? tools/track_runner.py\n?? tools/track_runner_test.py",
+  "task_results": [
+    {
+      "file": "phase8_8_task1_test.py",
+      "task": 1,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_881_CONTRACT_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task2_test.py",
+      "task": 2,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_882_PROPOSAL_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task3_test.py",
+      "task": 3,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_883_RATIONALE_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task4_test.py",
+      "task": 4,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_884_SCOPE_IMPACT_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task5_test.py",
+      "task": 5,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_885_CONFLICT_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task6_test.py",
+      "task": 6,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_886_CONTROL_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task7_test.py",
+      "task": 7,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_887_ADOPTION_PLAN_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task8_test.py",
+      "task": 8,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_888_ROLLBACK_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task9_test.py",
+      "task": 9,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_889_HUMAN_REVIEW_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task10_test.py",
+      "task": 10,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8810_AUDIT_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task11_test.py",
+      "task": 11,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8811_CONFIDENCE_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task12_test.py",
+      "task": 12,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8812_READINESS_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task13_test.py",
+      "task": 13,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8813_PACKET_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task14_test.py",
+      "task": 14,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8814_LINEAGE_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task15_test.py",
+      "task": 15,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8815_SNAPSHOT_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task16_test.py",
+      "task": 16,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8816_READ_MODEL_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task17_test.py",
+      "task": 17,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8817_API_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task18_test.py",
+      "task": 18,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8818_SAFETY_DETERMINISM_REGRESSION_HOOK_GATE_PASS = True"
+    },
+    {
+      "file": "phase8_8_task19_test.py",
+      "task": 19,
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "EI_8819_FINAL_GATE_PASS = True\nEI_8819_PHASE8_8_COMPLETION_READY = True"
+    }
+  ],
+  "verify_results": [
+    {
+      "file": "phase8_8_verify.py",
+      "status": "PASS",
+      "rc": 0,
+      "timeout": false,
+      "tail": "PHASE8_4_REGRESSION = PASS\nPHASE8_3_REGRESSION = PASS\nPHASE8_2_REGRESSION = PASS\nPHASE8_1_REGRESSION = PASS\nPHASE7_REGRESSION = PASS\nSOURCE_IMMUTABILITY = PASS\nAUTHORITY_ISOLATION = PASS\nPII_SECRET_SAFETY = PASS\nDETERMINISM = PASS\nHUMAN_DECISION_BOUNDARY = PASS\nOUTCOME_ACCOUNTABILITY = PASS\nLEARNING_GOVERNANCE_FEEDBACK = PASS\nPOLICY_CHANGE_CONTROL = PASS\nPHASE8_8_FINAL_GATE = PASS\nPHASE8_8_COMPLETION_READY = True"
+    }
+  ]
+}

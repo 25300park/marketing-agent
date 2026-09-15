@@ -6,11 +6,11 @@ from __future__ import annotations
 from publisher_adapter import (
     PublisherAdapter,
 )
-from publishing_contracts import (
+from src.foundations.publishing_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     utc_now,
 )
-from telegram_adapter_contracts import (
+from src.foundations.telegram_adapter_contracts import (
     validate_telegram_request,
 )
 

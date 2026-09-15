@@ -1,12 +1,47 @@
-import hashlib,json
-from copy import deepcopy
-from phase8_3_final_gate_contracts import TASK_COVERAGE
-def evaluate_phase8_3_completion(evidence):
-    s=deepcopy(evidence or {}); tg=s.get("task_gates") or {}
-    vals=[tg.get(t) for t in TASK_COVERAGE]
-    keys=("phase8_2_regression_pass","phase8_1_regression_pass","phase7_regression_pass","source_immutability_pass","read_only_api_pass","snapshot_immutability_pass","zero_new_execution_authority_pass","pii_secret_safety_pass","determinism_idempotency_pass")
-    vals += [s.get(k) for k in keys]
-    state="BLOCKED" if any(v is False for v in vals) else "UNKNOWN" if any(v is None for v in vals) else "INCOMPLETE" if s.get("completion_evidence_present") is not True else "READY"
-    r={"completion_state":state,"completion_ready":state=="READY","completion_evidence":s}
-    r["completion_id"]=hashlib.sha256(json.dumps(r,sort_keys=True,separators=(",",":")).encode()).hexdigest()
-    return r
+# -*- coding: utf-8 -*-
+"""Phase 8-3 Final Gate service."""
+
+from src.foundations.phase8_3_final_gate_contracts import (
+    FINAL_GATE_VERSION,
+    FINAL_GATE_DOMAINS,
+)
+from phase8_3_final_gate_store import save_final_gate_evidence
+from executive_decision_determinism import decision_fingerprint
+
+
+def build_final_gate_evidence(domain_results):
+    results = {
+        str(k): bool(v)
+        for k, v in dict(domain_results or {}).items()
+    }
+
+    missing = [d for d in FINAL_GATE_DOMAINS if d not in results]
+    failed = [d for d in FINAL_GATE_DOMAINS if results.get(d) is not True]
+
+    payload = {
+        "version": FINAL_GATE_VERSION,
+        "domains": list(FINAL_GATE_DOMAINS),
+        "domain_results": {d: results.get(d) is True for d in FINAL_GATE_DOMAINS},
+        "missing_domains": missing,
+        "failed_domains": failed,
+        "phase8_3_pass": not missing and not failed,
+        "completion_ready": not missing and not failed,
+        "execution_authority": "NONE",
+        "approval_authority": "NONE",
+        "publishing_authority": "NONE",
+        "budget_authority": "NONE",
+        "provider_mutation_authority": "NONE",
+        "external_delivery": "FORBIDDEN",
+        "upstream_mutation_allowed": False,
+    }
+
+    fingerprint = decision_fingerprint(payload)
+    payload["evidence_id"] = "P83FG-" + fingerprint[:16]
+    payload["fingerprint"] = fingerprint
+    return payload
+
+
+def persist_final_gate_evidence(domain_results):
+    return save_final_gate_evidence(
+        build_final_gate_evidence(domain_results)
+    )

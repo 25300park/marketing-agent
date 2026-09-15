@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import hashlib,json,time,uuid
-from cross_channel_e2e_contracts import *
+from src.foundations.cross_channel_e2e_contracts import *
 from cross_channel_e2e_runner import CrossChannelScenarioRunner,PROVIDER_OBJECT_KEYS,PROCESSING_PROVIDERS
 
 class CrossChannelE2EService:

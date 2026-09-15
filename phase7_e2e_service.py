@@ -1,6 +1,6 @@
 import hashlib, json, uuid
 from datetime import datetime, timezone
-from phase7_e2e_contracts import *
+from src.foundations.phase7_e2e_contracts import *
 
 class Phase7E2EService:
     version=VERSION

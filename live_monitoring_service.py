@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import time,uuid,hashlib,json
-from live_monitoring_contracts import *
+from src.foundations.live_monitoring_contracts import *
 from live_monitoring_normalizer import normalize_delivery_state,normalize_visibility_state
 class LiveMonitoringService:
     SECRET_KEYS={'access_token','refresh_token','authorization','client_secret','api_key','bot_token','password','raw_response','raw_provider_response'}

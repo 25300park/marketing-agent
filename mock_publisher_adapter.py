@@ -4,7 +4,7 @@
 from __future__ import annotations
 
 from publisher_adapter import PublisherAdapter
-from publishing_contracts import (
+from src.foundations.publishing_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     normalize_channel,
     utc_now,

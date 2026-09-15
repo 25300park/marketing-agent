@@ -1,6 +1,6 @@
 import uuid
 from datetime import datetime,timezone
-from live_outcome_contracts import PROVIDERS,COLLECTION_MODES
+from src.foundations.live_outcome_contracts import PROVIDERS,COLLECTION_MODES
 from live_outcome_normalizer import normalize_metrics,fingerprint,freshness,secret_safe
 
 DEFAULT_SUPPORT={

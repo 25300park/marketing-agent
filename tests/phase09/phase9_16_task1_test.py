@@ -1,0 +1,4 @@
+from src.foundations.executive_recovery_authorization_contracts import *
+assert RECOVERY_AUTHORIZATION_VERSION=="PHASE9_16_HUMAN_RECOVERY_AUTHORIZATION/v1"
+assert "AUTHORIZED" in AUTHORIZATION_STATES and "ROLLBACK" in RECOVERY_PATHS
+print("P916_TASK_01_CONTRACTS = PASS")

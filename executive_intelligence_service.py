@@ -5,7 +5,7 @@ import hashlib
 import json
 from datetime import datetime, timezone
 
-from executive_intelligence_contracts import (
+from src.foundations.executive_intelligence_contracts import (
     validate_metric_definition,
     validate_metric_observation,
     validate_kpi_snapshot,

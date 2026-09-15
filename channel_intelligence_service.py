@@ -3,8 +3,8 @@ from __future__ import annotations
 import json, math
 from datetime import datetime, timezone
 from statistics import mean, pstdev
-from channel_intelligence_contracts import *
-from campaign_performance_contracts import GOAL_KPI_MAPPING
+from src.foundations.channel_intelligence_contracts import *
+from src.foundations.campaign_performance_contracts import GOAL_KPI_MAPPING
 from campaign_performance_service import resolve_goal_type, calculate_trend
 from channel_intelligence_comparator import compare_previous_same_channel,historical_channel_median,classify_relative_position
 

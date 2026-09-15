@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 """Narrow Phase 6-2 facade over the existing Phase 3-FINAL-B WordPress transport."""
-from wordpress_production_activation_contracts import WORDPRESS_PROVIDER
+from src.foundations.wordpress_production_activation_contracts import WORDPRESS_PROVIDER
 
 class WordPressProductionAdapterFacade:
     def __init__(self, *, execution_service=None, execution_factory=None):

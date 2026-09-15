@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 import hashlib
-from optimization_contracts import validate_action_type
+from src.foundations.optimization_contracts import validate_action_type
 
 ALLOWLISTED_ACTIONS={
     'CAMPAIGN_PRIORITY_ADJUSTMENT','CHANNEL_PRIORITY_ADJUSTMENT','CONTENT_REVIEW_FLAG',

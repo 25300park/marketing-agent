@@ -3,7 +3,7 @@ from __future__ import annotations
 import json,sqlite3,uuid
 from datetime import datetime,timezone
 from memory_store import _AutoClosingConnection
-from lead_conversion_contracts import validate_scope_type,validate_scope_state
+from src.foundations.lead_conversion_contracts import validate_scope_type,validate_scope_state
 
 class LeadConversionStore:
     def __init__(self,db_or_store):

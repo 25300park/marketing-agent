@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import time,uuid
-from production_promotion_contracts import *
+from src.foundations.production_promotion_contracts import *
 from production_promotion_policy import binding_hash,approval_freshness
 class ProductionPromotionService:
     auto_promotion_enabled=False

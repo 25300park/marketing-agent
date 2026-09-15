@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib
 from datetime import datetime, timezone
-from campaign_contracts import PHASE4B_CHANNELS
+from src.foundations.campaign_contracts import PHASE4B_CHANNELS
 
 SIMULATOR_VERSION='v1'
 # Deterministic test-only coefficients. These are not real platform benchmarks.

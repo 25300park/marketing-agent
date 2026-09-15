@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from credential_contracts import (
+from src.foundations.credential_contracts import (
     assert_no_raw_secret,
     parse_credential_ref,
     parse_expiry,

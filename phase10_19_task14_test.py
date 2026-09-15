@@ -1,4 +1,0 @@
-from runtime_phase10_control_plane_authority import verify_human_authority_boundary
-r=verify_human_authority_boundary(qa_decision=False,ceo_decision=False,publisher_decision=False,publish_authorization=False,retry_execution=False,recovery_execution=False,closure_override=False)
-assert r["authority_boundary_valid"] is True
-print("P1019_TASK_14_AUTHORITY = PASS")

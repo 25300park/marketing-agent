@@ -17,7 +17,7 @@ from publisher_job_service import PublisherJobService
 from publishing_execution_service import (
     PublishingExecutionService,
 )
-from publishing_contracts import EXECUTION_MODE_NO_NETWORK, EXECUTION_MODE_LIVE
+from src.foundations.publishing_contracts import EXECUTION_MODE_NO_NETWORK, EXECUTION_MODE_LIVE
 from workflow_audit_recovery_service import WorkflowAuditRecoveryService
 
 

@@ -2,7 +2,7 @@
 """Fail-closed mode-aware publisher adapter registry."""
 
 from publisher_adapter import PublisherAdapter
-from publishing_contracts import EXECUTION_MODE_NO_NETWORK, EXECUTION_MODE_LIVE, normalize_channel
+from src.foundations.publishing_contracts import EXECUTION_MODE_NO_NETWORK, EXECUTION_MODE_LIVE, normalize_channel
 
 
 class PublisherAdapterRegistry:

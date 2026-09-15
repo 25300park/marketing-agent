@@ -3,7 +3,7 @@
 
 from __future__ import annotations
 
-from asset_hosting_contracts import (
+from src.foundations.asset_hosting_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     SUPPORTED_MIME_TYPES,
     derive_hosting_key,

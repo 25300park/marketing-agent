@@ -3596,7 +3596,7 @@ if __name__ == '__main__':
             " reloader_parent_skip=True"
         )
 
-    from app_config import (
+    from src.foundations.app_config import (
         get_app_config,
     )
 
@@ -3989,7 +3989,7 @@ def phase4b_control_api(campaign_id,action):
 @app.route('/api/phase4b/campaigns/<campaign_id>/priority', methods=['POST'])
 def phase4b_priority_api(campaign_id):
     try:
-        from campaign_contracts import validate_campaign_priority
+        from src.foundations.campaign_contracts import validate_campaign_priority
         ops, _, _, _, _, _, _ = _phase4b_services(); payload=request.get_json(silent=True) or {}; priority=validate_campaign_priority(payload.get('priority'))
         with memory_store._connect() as conn:
             cur=conn.execute('UPDATE marketing_campaigns SET priority=?,updated_at=? WHERE campaign_id=?',(priority,memory_store._now(),campaign_id));
@@ -4104,7 +4104,7 @@ def phase5_1_campaign_kpis_api(campaign_id):
 @app.route('/api/marketing-intelligence/channels/<channel>/metrics', methods=['GET'])
 def phase5_1_channel_metrics_api(channel):
     try:
-        from campaign_contracts import validate_channel
+        from src.foundations.campaign_contracts import validate_channel
         channel=validate_channel(channel)
         return json_utf8_response({'ok':True,'metrics':_phase5_1_service().get_channel_metrics(channel)})
     except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)

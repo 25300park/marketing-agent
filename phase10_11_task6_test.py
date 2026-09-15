@@ -1,4 +1,0 @@
-from runtime_ceo_review_packet import build_ceo_review_packet
-r=build_ceo_review_packet(ceo_review_id="cr1",runtime_result_id="res1",execution_context_id="ec1",runtime_request_id="rr1",qa_gate_record_id="qg1",qa_state="PASS",qa_score=90,qa_blocking_findings=[],qa_warnings=[],work_type="PREPARE_CONTENT",source_agent="AGENT.CONTENT",normalized_output={"type":"content_draft"},output_artifact_refs=["a1"],output_evidence_refs=["oe1"],input_evidence_refs=["ie1"],business_context_ref="bc1",campaign_ref="c1",context_fingerprint="cfp",result_fingerprint="rfp",qa_fingerprint="qfp")
-assert r["external_delivery_allowed"] is False and r["immutable"] is True
-print("P1011_TASK_06_REVIEW_PACKET = PASS")

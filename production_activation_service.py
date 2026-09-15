@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 import json,uuid
 from datetime import datetime,timezone,timedelta
-from production_activation_contracts import provider,transition_allowed
+from src.foundations.production_activation_contracts import provider,transition_allowed
 from production_activation_authority import resolve_global_activation_authority,resolve_provider_activation_authority
 from production_activation_health import evaluate_credential_health,evaluate_provider_health
 from production_activation_preflight import run_production_preflight

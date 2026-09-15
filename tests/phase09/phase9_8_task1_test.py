@@ -1,0 +1,4 @@
+from src.foundations.executive_outcome_console_contracts import *
+assert OUTCOME_CONSOLE_VERSION=="PHASE9_8_DECISION_OUTCOME_FOLLOWUP_CONSOLE/v1"
+assert "REVIEW_REQUIRED" in FOLLOWUP_TRIGGER_STATES and "PARTIAL" in EFFECTIVENESS_STATES
+print("P98_TASK_01_CONTRACTS = PASS")

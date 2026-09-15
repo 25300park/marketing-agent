@@ -6,7 +6,7 @@ import hashlib
 import json
 import re
 
-from phase21_live_mode_contracts import LIVE_MODES
+from src.foundations.phase21_live_mode_contracts import LIVE_MODES
 
 PHASE21_PROVIDER_CAPABILITY_VERSION = "PHASE21_PROVIDER_CAPABILITY/v1"
 

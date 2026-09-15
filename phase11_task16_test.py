@@ -1,4 +1,0 @@
-from production_runtime_security_boundary import evaluate_production_security_boundary
-r=evaluate_production_security_boundary(rbac_ready=True,api_authorization_ready=True,secret_reference_only=True,pii_redaction_ready=True,admin_boundary_ready=True)
-assert r["security_boundary_state"]=="PASS"
-print("PHASE11_TASK_16_SECURITY_BOUNDARY = PASS")

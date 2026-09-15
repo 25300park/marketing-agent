@@ -1,4 +1,0 @@
-from runtime_publish_execution_record import build_publish_execution_record
-r=build_publish_execution_record(publish_execution_record_id="per1",publish_execution_id="px1",publish_authorization_record_id="pa1",publish_preparation_id="pp1",runtime_result_id="res1",publisher_gate_record_id="pg1",publish_target="WORDPRESS",publish_channel="WEBSITE",payload_fingerprint="pfp",connector_ref="conn1",publish_idempotency_key="ik1",execution_state="EXECUTED",provider_request_id="req1",external_resource_id="ext1",external_url="https://example.invalid/item/1",http_status=201,provider_status="CREATED",executed_at="t1")
-assert r["immutable"] is True and r["secret_material_persisted"] is False
-print("P1015_TASK_16_RECORD = PASS")

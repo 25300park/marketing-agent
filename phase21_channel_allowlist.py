@@ -6,7 +6,7 @@ from datetime import datetime
 import hashlib
 import json
 
-from phase21_live_mode_contracts import LIVE_MODES
+from src.foundations.phase21_live_mode_contracts import LIVE_MODES
 
 PHASE21_CHANNEL_ALLOWLIST_VERSION = "PHASE21_CHANNEL_ALLOWLIST/v1"
 MODE_RANK = {"MOCK": 0, "CANARY": 1, "LIVE": 2}

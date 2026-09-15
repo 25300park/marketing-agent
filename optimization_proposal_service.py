@@ -1,6 +1,6 @@
 import hashlib, json, uuid
 from datetime import datetime, timezone
-from optimization_proposal_contracts import *
+from src.foundations.optimization_proposal_contracts import *
 
 class OptimizationProposalService:
     version=VERSION

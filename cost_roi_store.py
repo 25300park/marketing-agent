@@ -3,7 +3,7 @@ from __future__ import annotations
 import json,sqlite3,uuid
 from datetime import datetime,timezone
 from memory_store import _AutoClosingConnection
-from cost_roi_contracts import validate_scope_type,validate_scope_state
+from src.foundations.cost_roi_contracts import validate_scope_type,validate_scope_state
 
 class CostROIStore:
     def __init__(self,db_or_store):

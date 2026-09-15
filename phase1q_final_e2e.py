@@ -25,7 +25,7 @@ def record(name, passed):
 # 1. Configuration
 # =====================================================
 
-from app_config import (
+from src.foundations.app_config import (
     get_app_config,
     validate_app_config,
 )

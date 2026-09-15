@@ -1,4 +1,0 @@
-from runtime_dispatch_eligibility_decision import build_eligibility_decision
-r=build_eligibility_decision(eligibility_decision_id="ed1",runtime_request_id="rr1",authorization_current=True,work_type_valid=True,agent_valid=True,agent_available=True,compatibility_valid=True,parameter_integrity_valid=True,constraint_integrity_valid=True,preconditions_valid=True,dependencies_ready=True,evidence_complete=True,gates_ready=True,idempotency_clear=True,evaluated_at="t1")
-assert r["eligibility_state"]=="ELIGIBLE" and r["immutable"] is True and r["dispatch_performed"] is False
-print("P105_TASK_16_DECISION = PASS")

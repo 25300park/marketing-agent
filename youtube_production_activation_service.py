@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import hashlib,json,uuid
-from youtube_production_activation_contracts import *
+from src.foundations.youtube_production_activation_contracts import *
 from youtube_production_activation_adapter import YouTubeProductionAdapterFacade
 from production_activation_service import ProductionActivationService
 from production_activation_store import ProductionActivationStore

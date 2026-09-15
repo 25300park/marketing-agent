@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from phase5_final_contracts import FINAL_GATE_IDS, GATE_NAMES, PHASE5_FINAL_GATE_VERSION
+from src.foundations.phase5_final_contracts import FINAL_GATE_IDS, GATE_NAMES, PHASE5_FINAL_GATE_VERSION
 from phase5_final_gate import derive_final_readiness
 
 

@@ -11,8 +11,8 @@ from urllib.parse import urlparse
 from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 from publisher_adapter import PublisherAdapter
-from publishing_contracts import EXECUTION_MODE_LIVE, utc_now
-from wordpress_adapter_contracts import validate_wordpress_request
+from src.foundations.publishing_contracts import EXECUTION_MODE_LIVE, utc_now
+from src.foundations.wordpress_adapter_contracts import validate_wordpress_request
 
 
 POSTS_PATH = "/wp-json/wp/v2/posts"

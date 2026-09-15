@@ -1,4 +1,0 @@
-from runtime_delivery_reconciliation_closure_eligibility import evaluate_closure_eligibility
-r=evaluate_closure_eligibility(verification_state="VERIFIED",lineage_valid=True,execution_verification_consistent=True,authorization_scope_consistent=True,external_resource_consistent=True,residual_mismatch=False,residual_risk="NONE",evidence_complete=True)
-assert r["closure_state"]=="CLOSURE_READY"
-print("P1017_TASK_12_CLOSURE_ELIGIBILITY = PASS")

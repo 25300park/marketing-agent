@@ -1,4 +1,0 @@
-from production_runtime_safety_gate import evaluate_production_safety_gate
-r=evaluate_production_safety_gate(no_new_agent=True,no_duplicate_runtime=True,no_duplicate_queue=True,no_duplicate_approval=True,no_authorization_bypass=True,no_qa_bypass=True,no_ceo_bypass=True,no_publisher_bypass=True,no_auto_external_publish=True,no_auto_external_delivery=True,no_provider_change=True,no_model_change=True,no_budget_change=True,no_secret_persistence=True,no_secret_mutation=True)
-assert r["safety_gate_state"]=="PASS"
-print("PHASE11_TASK_12_SAFETY_GATE = PASS")

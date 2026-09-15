@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import hashlib,json,uuid
-from facebook_production_activation_contracts import *
+from src.foundations.facebook_production_activation_contracts import *
 from facebook_production_activation_adapter import FacebookProductionAdapterFacade
 from production_activation_service import ProductionActivationService
 from production_activation_store import ProductionActivationStore

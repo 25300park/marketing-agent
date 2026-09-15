@@ -2,7 +2,7 @@
 """Expiring credential health projection and local revalidation."""
 from datetime import datetime, timezone, timedelta
 import json
-from publishing_contracts import sha256_json
+from src.foundations.publishing_contracts import sha256_json
 from credential_security_service import CredentialSecurityService, assert_no_raw_secret
 
 _ALLOWED = {"HEALTHY","DEGRADED","INVALID","STALE"}

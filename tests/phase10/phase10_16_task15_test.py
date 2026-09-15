@@ -1,0 +1,4 @@
+from src.orchestration.runtime_publish_verification_record import build_publish_verification_record
+r=build_publish_verification_record(publish_verification_record_id="pvr1",publish_execution_record_id="per1",publish_authorization_record_id="pa1",publish_preparation_id="pp1",runtime_result_id="res1",publisher_gate_record_id="pg1",connector_ref="conn1",publish_target="WORDPRESS",publish_channel="WEBSITE",external_resource_id="ext1",external_url="https://example.invalid/1",expected_payload_fingerprint="pfp",observed_payload_fingerprint="pfp",resource_found=True,target_match=True,channel_match=True,payload_match=True,verification_state="VERIFIED",verification_findings=["ok"],mismatch_findings=[],evidence_refs=["e1"],verified_at="t1")
+assert r["immutable"] is True
+print("P1016_TASK_15_RECORD = PASS")

@@ -5,7 +5,7 @@ from __future__ import annotations
 
 from copy import deepcopy
 
-from asset_hosting_contracts import (
+from src.foundations.asset_hosting_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     SUPPORTED_MIME_TYPES,
 )

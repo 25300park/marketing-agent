@@ -59,7 +59,7 @@ def _record_phase4b_qa(self,campaign_id,*,scope,decision,task_id,reason='',chann
     if scope not in {'MASTER','CHANNEL'}: raise ValueError('PHASE4B_QA_SCOPE_INVALID')
     if decision not in {'PASS','REVISE','BLOCK'}: raise ValueError('QA_DECISION_INVALID')
     if scope=='CHANNEL':
-        from campaign_contracts import validate_channel
+        from src.foundations.campaign_contracts import validate_channel
         channel=validate_channel(channel)
     op=self.ops_store.get_task_operation(task_id)
     task=self.base_store.get_campaign_task(task_id)

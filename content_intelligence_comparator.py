@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 from statistics import median
-from content_intelligence_contracts import CONTENT_INTELLIGENCE_VERSION,RELATIVE_POSITION_TOLERANCE
+from src.foundations.content_intelligence_contracts import CONTENT_INTELLIGENCE_VERSION,RELATIVE_POSITION_TOLERANCE
 
 def is_content_comparison_compatible(current,candidate):
     if str(current.get('channel','')).upper()!=str(candidate.get('channel','')).upper(): return False

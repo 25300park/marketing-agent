@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 from statistics import median
-from channel_intelligence_contracts import CHANNEL_INTELLIGENCE_VERSION, RELATIVE_POSITION_TOLERANCE
+from src.foundations.channel_intelligence_contracts import CHANNEL_INTELLIGENCE_VERSION, RELATIVE_POSITION_TOLERANCE
 
 def is_channel_comparison_compatible(current,candidate):
     if not current or not candidate: return False

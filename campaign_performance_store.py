@@ -3,7 +3,7 @@ from __future__ import annotations
 import json, sqlite3, uuid
 from datetime import datetime, timezone
 from memory_store import _AutoClosingConnection
-from campaign_performance_contracts import validate_performance_state
+from src.foundations.campaign_performance_contracts import validate_performance_state
 
 class CampaignPerformanceStore:
     def __init__(self, db_or_store):

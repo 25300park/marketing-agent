@@ -1,0 +1,14 @@
+{
+  "branch": "master",
+  "head": "a12faa4",
+  "phase8_20": {
+    "classification": "NO_EVIDENCE_FOUND",
+    "current_files": [],
+    "source_text_hits": [],
+    "history_files": [],
+    "history_messages": []
+  },
+  "phase8_20_plus_numbers_found": [],
+  "max_phase8_number_found": null,
+  "git_diff_check": "PASS"
+}

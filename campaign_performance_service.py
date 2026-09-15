@@ -3,7 +3,7 @@ from __future__ import annotations
 import json, math
 from datetime import datetime, timezone
 from statistics import median
-from campaign_performance_contracts import GOAL_KPI_MAPPING,TEMPLATE_GOAL_GUIDANCE,ANALYSIS_VERSION,validate_goal_type
+from src.foundations.campaign_performance_contracts import GOAL_KPI_MAPPING,TEMPLATE_GOAL_GUIDANCE,ANALYSIS_VERSION,validate_goal_type
 
 TARGET_KEYS={
     'AWARENESS':(('target_reach','reach'),('reach_target','reach')),

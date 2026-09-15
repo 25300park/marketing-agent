@@ -1,0 +1,1081 @@
+{
+  "runner_version": "PHASE8_MASTER_RUNNER/v2",
+  "branch": "master",
+  "head": "a12faa4",
+  "discovered_phases": [
+    "8-1",
+    "8-2",
+    "8-3",
+    "8-4",
+    "8-5",
+    "8-6",
+    "8-7",
+    "8-8",
+    "8-9",
+    "8-10",
+    "8-11",
+    "8-12",
+    "8-13",
+    "8-14",
+    "8-15",
+    "8-16",
+    "8-17",
+    "8-18",
+    "8-19"
+  ],
+  "last_phase_found": "8-19",
+  "next_candidate": "8-20",
+  "phase_results": [
+    {
+      "phase": "8-1",
+      "status": "PASS",
+      "tests_found": 13,
+      "task_numbers_found": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14
+      ],
+      "expected_task_numbers": [
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        14
+      ],
+      "verify_files": [
+        "phase8_1_task14_final_gate_test.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_1_task14_final_gate_test.py",
+          "pass": true,
+          "covered_by_task_run": true
+        }
+      ]
+    },
+    {
+      "phase": "8-2",
+      "status": "PASS",
+      "tests_found": 17,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        18
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        18
+      ],
+      "verify_files": [
+        "phase8_2_task18_final_gate_test.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_2_task18_final_gate_test.py",
+          "pass": true,
+          "covered_by_task_run": true
+        }
+      ]
+    },
+    {
+      "phase": "8-3",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_3_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_3_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-4",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_4_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_4_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-5",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_5_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_5_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-6",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_6_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_6_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-7",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_7_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_7_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-8",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_8_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_8_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-9",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_9_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_9_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-10",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_10_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_10_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-11",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_11_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_11_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-12",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_12_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_12_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-13",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_13_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_13_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-14",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_14_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_14_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-15",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_15_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_15_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-16",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_16_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_16_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-17",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_17_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_17_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-18",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_18_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_18_verify.py",
+          "pass": true
+        }
+      ]
+    },
+    {
+      "phase": "8-19",
+      "status": "PASS",
+      "tests_found": 19,
+      "task_numbers_found": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "expected_task_numbers": [
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8,
+        9,
+        10,
+        11,
+        12,
+        13,
+        14,
+        15,
+        16,
+        17,
+        18,
+        19
+      ],
+      "verify_files": [
+        "phase8_19_verify.py"
+      ],
+      "verify_results": [
+        {
+          "file": "phase8_19_verify.py",
+          "pass": true
+        }
+      ]
+    }
+  ],
+  "git_diff_check": "PASS",
+  "overall": "PASS",
+  "generated_at": "2026-08-27T11:39:03"
+}

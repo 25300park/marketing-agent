@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from live_monitoring_contracts import DELIVERY_STATES,VISIBILITY_STATES
+from src.foundations.live_monitoring_contracts import DELIVERY_STATES,VISIBILITY_STATES
 
 def _n(v): return str(v or '').strip().upper().replace('-','_').replace(' ','_')
 def normalize_delivery_state(v):

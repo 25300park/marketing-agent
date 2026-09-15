@@ -23,7 +23,7 @@ from credential_resolver import CredentialResolver
 from runtime_secret_provider import EnvSecretProvider
 from live_http_transport import LiveHttpTransport
 from live_publishing_safety_service import LivePublishingSafetyService
-from publishing_contracts import (
+from src.foundations.publishing_contracts import (
     EXECUTION_MODE_NO_NETWORK,
     EXECUTION_MODE_LIVE,
     SUPPORTED_CHANNELS,

@@ -301,7 +301,7 @@ class CampaignDashboardService:
 
 # Phase 4-A operations read model -------------------------------------
 def _build_phase4a_snapshot(self,campaign_id,ops_store=None):
-    from campaign_contracts import calculate_campaign_progress
+    from src.foundations.campaign_contracts import calculate_campaign_progress
     if ops_store is None:
         from campaign_operations_store import CampaignOperationsStore
         ops_store=CampaignOperationsStore(self.store)

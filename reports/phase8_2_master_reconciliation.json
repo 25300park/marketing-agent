@@ -1,0 +1,234 @@
+{
+  "phase": "8-2",
+  "overall": "PASS",
+  "branch": "master",
+  "head": "a12faa4",
+  "test_count": 17,
+  "tests_pass": 17,
+  "tests_fail": 0,
+  "expected_tasks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+  ],
+  "found_tasks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    18
+  ],
+  "missing_tasks": [],
+  "verify_files": [],
+  "verify_fail_count": 0,
+  "executive_kpi_source_count": 36,
+  "executive_kpi_sources": [
+    "executive_kpi_aggregator.py",
+    "executive_kpi_api.py",
+    "executive_kpi_console_aggregation.py",
+    "executive_kpi_console_api.py",
+    "executive_kpi_console_api_contracts.py",
+    "executive_kpi_console_comparison.py",
+    "executive_kpi_console_confidence.py",
+    "executive_kpi_console_contracts.py",
+    "executive_kpi_console_definition_view.py",
+    "executive_kpi_console_determinism.py",
+    "executive_kpi_console_dimensions.py",
+    "executive_kpi_console_drilldown.py",
+    "executive_kpi_console_evidence.py",
+    "executive_kpi_console_exception.py",
+    "executive_kpi_console_freshness.py",
+    "executive_kpi_console_health.py",
+    "executive_kpi_console_observation_view.py",
+    "executive_kpi_console_phase8_adapter.py",
+    "executive_kpi_console_read_model.py",
+    "executive_kpi_console_safety.py",
+    "executive_kpi_console_trend.py",
+    "executive_kpi_console_window.py",
+    "executive_kpi_contracts.py",
+    "executive_kpi_determinism.py",
+    "executive_kpi_dimensions.py",
+    "executive_kpi_efficiency.py",
+    "executive_kpi_financial.py",
+    "executive_kpi_health_freshness.py",
+    "executive_kpi_lineage_binding.py",
+    "executive_kpi_ratio.py",
+    "executive_kpi_read_model.py",
+    "executive_kpi_safety.py",
+    "executive_kpi_semantics.py",
+    "executive_kpi_snapshot.py",
+    "executive_kpi_source_registry.py",
+    "executive_kpi_window.py"
+  ],
+  "phase8_history_present": true,
+  "git_diff_check": "PASS",
+  "tests": [
+    {
+      "test": "phase8_2_task1_test.py",
+      "task": 1,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_821_CONTRACTS_PASS = True\nEI_821_KPI_DEFINITION_PASS = True\nEI_821_SOURCE_BINDING_PASS = True\nEI_821_AGGREGATION_TYPES_PASS = True\nEI_821_DIMENSIONS_PASS = True\nEI_821_PERIOD_TYPES_PASS = True\nEI_821_AVAILABILITY_PASS = True\nEI_821_WINDOW_MODEL_PASS = True\nEI_821_RESULT_MODEL_PASS = True\nEI_821_MISSING_NOT_ZERO_CONTRACT_PASS = True\nEI_821_NO_EXECUTION_AUTHORITY_PASS = True\nEI_821_CONTRACT_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task2_source_registry_test.py",
+      "task": 2,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_822_PRIMARY_SOURCE_PASS = True\nEI_822_SECONDARY_SOURCE_PASS = True\nEI_822_DERIVED_KPI_PASS = True\nEI_822_UNKNOWN_KPI_PASS = True\nEI_822_REQUIRED_SOURCE_PASS = True\nEI_822_PRIMARY_CONFLICT_REJECTION_PASS = True\nEI_822_PHASE7_ONLY_SOURCE_PASS = True\nEI_822_PHASE6_SOURCE_REJECTION_PASS = True\nEI_822_SOURCE_PRIORITY_PASS = True\nEI_822_SOURCE_AGGREGATION_BINDING_PASS = True\nEI_822_DETERMINISTIC_REGISTRY_PASS = True\nEI_822_INPUT_IMMUTABILITY_PASS = True\nEI_822_NO_SOURCE_INFERENCE_PASS = True\nEI_822_NO_PHASE7_WRITE_PASS = True\nEI_822_SOURCE_REGISTRY_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task3_window_test.py",
+      "task": 3,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_823_UTC_NORMALIZATION_PASS = True\nEI_823_NAIVE_DATETIME_PASS = True\nEI_823_INVALID_PERIOD_TYPE_REJECTION_PASS = True\nEI_823_MISSING_REFERENCE_REJECTION_PASS = True\nEI_823_CUSTOM_RANGE_REQUIRED_PASS = True\nEI_823_INVALID_RANGE_REJECTION_PASS = True\nEI_823_INVALID_TIMESTAMP_REJECTION_PASS = True\nEI_823_LEAP_MONTH_PASS = True\nEI_823_MONTH_BOUNDARY_PASS = True\nEI_823_YEAR_BOUNDARY_PASS = True\nEI_823_DETERMINISTIC_WINDOW_PASS = True\nEI_823_INPUT_IMMUTABILITY_PASS = True\nEI_823_NO_RUNTIME_NOW_PASS = True\nEI_823_NO_AGGREGATION_AUTHORITY_PASS = True\nEI_823_WINDOW_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task4_aggregator_test.py",
+      "task": 4,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_824_UNKNOWN_NOT_ZERO_PASS = True\nEI_824_EMPTY_INPUT_INSUFFICIENT_PASS = True\nEI_824_ALL_UNKNOWN_PASS = True\nEI_824_PARTIAL_VALID_VALUES_PASS = True\nEI_824_INVALID_VALUE_REJECTION_PASS = True\nEI_824_LATEST_ORDER_INDEPENDENCE_PASS = True\nEI_824_LATEST_CONFLICT_REJECTION_PASS = True\nEI_824_SOURCE_REFS_PASS = True\nEI_824_SOURCE_REF_DEDUPLICATION_PASS = True\nEI_824_DETERMINISTIC_AGGREGATION_PASS = True\nEI_824_INPUT_IMMUTABILITY_PASS = True\nEI_824_NO_RATIO_PASS = True\nEI_824_NO_DERIVED_PASS = True\nEI_824_NO_PHASE7_WRITE_PASS = True\nEI_824_AGGREGATOR_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task5_ratio_test.py",
+      "task": 5,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_825_ZERO_DENOMINATOR_NOT_AVAILABLE_PASS = True\nEI_825_NONE_NUMERATOR_UNKNOWN_PASS = True\nEI_825_NONE_DENOMINATOR_UNKNOWN_PASS = True\nEI_825_UNKNOWN_AVAILABILITY_PASS = True\nEI_825_INSUFFICIENT_DATA_PASS = True\nEI_825_INVALID_NEGATIVE_REJECTION_PASS = True\nEI_825_INVALID_NAN_REJECTION_PASS = True\nEI_825_SOURCE_REFS_PASS = True\nEI_825_SOURCE_REF_DEDUPLICATION_PASS = True\nEI_825_DETERMINISTIC_RATIO_PASS = True\nEI_825_INPUT_IMMUTABILITY_PASS = True\nEI_825_NO_PERCENT_CONVERSION_PASS = True\nEI_825_NO_FINANCIAL_KPI_PASS = True\nEI_825_NO_PHASE7_WRITE_PASS = True\nEI_825_RATIO_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task6_financial_test.py",
+      "task": 6,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_826_UNKNOWN_AVAILABILITY_PASS = True\nEI_826_INSUFFICIENT_DATA_PASS = True\nEI_826_NEGATIVE_ROI_RESULT_PASS = True\nEI_826_NEGATIVE_INPUT_REJECTION_PASS = True\nEI_826_NAN_REJECTION_PASS = True\nEI_826_CURRENCY_REQUIRED_PASS = True\nEI_826_CURRENCY_PRESERVED_PASS = True\nEI_826_NO_CURRENCY_CONVERSION_PASS = True\nEI_826_SOURCE_REFS_PASS = True\nEI_826_SOURCE_REF_DEDUPLICATION_PASS = True\nEI_826_DETERMINISTIC_FINANCIAL_PASS = True\nEI_826_INPUT_IMMUTABILITY_PASS = True\nEI_826_NO_EFFICIENCY_KPI_PASS = True\nEI_826_NO_PHASE7_WRITE_PASS = True\nEI_826_FINANCIAL_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task7_efficiency_test.py",
+      "task": 7,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_827_NONE_OUTCOME_UNKNOWN_PASS = True\nEI_827_UNKNOWN_AVAILABILITY_PASS = True\nEI_827_INSUFFICIENT_DATA_PASS = True\nEI_827_NEGATIVE_INPUT_REJECTION_PASS = True\nEI_827_NAN_REJECTION_PASS = True\nEI_827_CURRENCY_REQUIRED_PASS = True\nEI_827_CURRENCY_PRESERVED_PASS = True\nEI_827_NO_CURRENCY_CONVERSION_PASS = True\nEI_827_SOURCE_REFS_PASS = True\nEI_827_SOURCE_REF_DEDUPLICATION_PASS = True\nEI_827_DETERMINISTIC_EFFICIENCY_PASS = True\nEI_827_INPUT_IMMUTABILITY_PASS = True\nEI_827_NO_FINANCIAL_KPI_PASS = True\nEI_827_NO_PHASE7_WRITE_PASS = True\nEI_827_EFFICIENCY_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task8_dimensions_test.py",
+      "task": 8,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_828_AVERAGE_PASS = True\nEI_828_COUNT_PASS = True\nEI_828_LATEST_PASS = True\nEI_828_UNKNOWN_PRECEDENCE_PASS = True\nEI_828_INSUFFICIENT_PRECEDENCE_PASS = True\nEI_828_NOT_AVAILABLE_PASS = True\nEI_828_ZERO_VALUE_PRESERVED_PASS = True\nEI_828_SOURCE_REFS_PASS = True\nEI_828_SOURCE_REF_DEDUPLICATION_PASS = True\nEI_828_DETERMINISTIC_DIMENSION_PASS = True\nEI_828_INPUT_IMMUTABILITY_PASS = True\nEI_828_NO_CROSS_DIMENSION_SYNTHESIS_PASS = True\nEI_828_NO_RATIO_RECALCULATION_PASS = True\nEI_828_NO_PHASE7_WRITE_PASS = True\nEI_828_DIMENSION_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task9_semantics_test.py",
+      "task": 9,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_829_UNKNOWN_NOT_ZERO_PASS = True\nEI_829_NOT_AVAILABLE_NOT_ZERO_PASS = True\nEI_829_INSUFFICIENT_NOT_ZERO_PASS = True\nEI_829_UNKNOWN_PRECEDENCE_PASS = True\nEI_829_INSUFFICIENT_PRECEDENCE_PASS = True\nEI_829_NOT_AVAILABLE_PRECEDENCE_PASS = True\nEI_829_AVAILABLE_PASS = True\nEI_829_INVALID_NAN_REJECTION_PASS = True\nEI_829_INVALID_INFINITY_REJECTION_PASS = True\nEI_829_INVALID_TEXT_REJECTION_PASS = True\nEI_829_DETERMINISTIC_SEMANTICS_PASS = True\nEI_829_INPUT_IMMUTABILITY_PASS = True\nEI_829_NO_SYNTHETIC_ZERO_PASS = True\nEI_829_NO_PHASE7_WRITE_PASS = True\nEI_829_SEMANTICS_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task10_lineage_binding_test.py",
+      "task": 10,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_8210_MULTI_SOURCE_BINDING_PASS = True\nEI_8210_DERIVED_KPI_BINDING_PASS = True\nEI_8210_UNKNOWN_EVIDENCE_PASS = True\nEI_8210_BROKEN_LINEAGE_PASS = True\nEI_8210_FINGERPRINT_MISMATCH_PASS = True\nEI_8210_SOURCE_REF_COMBINATION_PASS = True\nEI_8210_SOURCE_REF_DEDUPLICATION_PASS = True\nEI_8210_DETERMINISTIC_FINGERPRINT_PASS = True\nEI_8210_CHANGED_EVIDENCE_FINGERPRINT_PASS = True\nEI_8210_INPUT_IMMUTABILITY_PASS = True\nEI_8210_NO_SYNTHETIC_REPAIR_PASS = True\nEI_8210_NO_SOURCE_INFERENCE_PASS = True\nEI_8210_PRECEDENCE_PASS = True\nEI_8210_NO_PHASE7_WRITE_PASS = True\nEI_8210_LINEAGE_BINDING_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task11_snapshot_test.py",
+      "task": 11,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_8211_BROKEN_LINEAGE_REJECTION_PASS = True\nEI_8211_MISMATCH_LINEAGE_REJECTION_PASS = True\nEI_8211_EVIDENCE_FINGERPRINT_BINDING_PASS = True\nEI_8211_SOURCE_REFS_PRESERVED_PASS = True\nEI_8211_DIMENSION_PRESERVED_PASS = True\nEI_8211_PERIOD_PRESERVED_PASS = True\nEI_8211_DUPLICATE_IDEMPOTENCY_PASS = True\nEI_8211_MUTATION_CONFLICT_REJECTION_PASS = True\nEI_8211_HISTORICAL_IMMUTABILITY_PASS = True\nEI_8211_READ_COPY_ISOLATION_PASS = True\nEI_8211_NO_UPDATE_DELETE_PASS = True\nEI_8211_DETERMINISTIC_SNAPSHOT_PASS = True\nEI_8211_INPUT_IMMUTABILITY_PASS = True\nEI_8211_NO_PHASE7_WRITE_PASS = True\nEI_8211_SNAPSHOT_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task12_health_freshness_test.py",
+      "task": 12,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_8212_HEALTHY_PASS = True\nEI_8212_WATCH_PARTIAL_PASS = True\nEI_8212_WATCH_CONFIDENCE_PASS = True\nEI_8212_WARNING_CONFIDENCE_PASS = True\nEI_8212_WARNING_EXPIRED_PASS = True\nEI_8212_CRITICAL_INVALID_PASS = True\nEI_8212_UNKNOWN_PRECEDENCE_PASS = True\nEI_8212_ZERO_VALUE_PRESERVED_PASS = True\nEI_8212_NONE_VALUE_UNKNOWN_PASS = True\nEI_8212_SNAPSHOT_IMMUTABILITY_PASS = True\nEI_8212_DETERMINISTIC_INTEGRATION_PASS = True\nEI_8212_NO_SYNTHETIC_REFRESH_PASS = True\nEI_8212_NO_HEALTH_PROMOTION_PASS = True\nEI_8212_NO_PHASE7_WRITE_PASS = True\nEI_8212_HEALTH_FRESHNESS_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task13_read_model_test.py",
+      "task": 13,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_8213_DIMENSION_KEY_FILTER_PASS = True\nEI_8213_HEALTH_FILTER_PASS = True\nEI_8213_FRESHNESS_FILTER_PASS = True\nEI_8213_ZERO_VALUE_PRESERVED_PASS = True\nEI_8213_NONE_VALUE_PRESERVED_PASS = True\nEI_8213_UNKNOWN_PRESERVED_PASS = True\nEI_8213_LINEAGE_PRESERVED_PASS = True\nEI_8213_SOURCE_REFS_PRESERVED_PASS = True\nEI_8213_DETERMINISTIC_ORDER_PASS = True\nEI_8213_INPUT_IMMUTABILITY_PASS = True\nEI_8213_NO_KPI_RECALCULATION_PASS = True\nEI_8213_NO_HEALTH_PROMOTION_PASS = True\nEI_8213_NO_SYNTHETIC_REFRESH_PASS = True\nEI_8213_NO_PHASE7_WRITE_PASS = True\nEI_8213_READ_MODEL_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task14_api_test.py",
+      "task": 14,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_8214_NO_PUT_PASS = True\nEI_8214_NO_PATCH_PASS = True\nEI_8214_NO_DELETE_PASS = True\nEI_8214_NO_EXECUTE_ENDPOINT_PASS = True\nEI_8214_NO_APPROVE_ENDPOINT_PASS = True\nEI_8214_NO_PUBLISH_ENDPOINT_PASS = True\nEI_8214_NO_ACTIVATE_ENDPOINT_PASS = True\nEI_8214_NO_BUDGET_CHANGE_ENDPOINT_PASS = True\nEI_8214_NO_PROVIDER_CHANGE_ENDPOINT_PASS = True\nEI_8214_NO_RECALCULATION_PASS = True\nEI_8214_NO_HEALTH_REFRESH_PASS = True\nEI_8214_RESPONSE_COPY_ISOLATION_PASS = True\nEI_8214_DETERMINISTIC_API_PASS = True\nEI_8214_NO_PHASE7_WRITE_PASS = True\nEI_8214_API_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task15_safety_test.py",
+      "task": 15,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_8215_ALLOWED_AUTHORITY_PASS = True\nEI_8215_RESTRICTED_AUTHORITY_PASS = True\nEI_8215_EXECUTION_AUTHORITY_BLOCK_PASS = True\nEI_8215_BUDGET_AUTHORITY_BLOCK_PASS = True\nEI_8215_PROVIDER_AUTHORITY_BLOCK_PASS = True\nEI_8215_CEO_OVERRIDE_BLOCK_PASS = True\nEI_8215_PHASE7_MUTATION_BLOCK_PASS = True\nEI_8215_MISSING_AUTHORITY_UNKNOWN_PASS = True\nEI_8215_NO_PHASE7_AUTHORITY_INHERITANCE_PASS = True\nEI_8215_NO_PHASE6_AUTHORITY_INHERITANCE_PASS = True\nEI_8215_NO_SANITIZE_AND_PROMOTE_PASS = True\nEI_8215_INPUT_IMMUTABILITY_PASS = True\nEI_8215_DETERMINISTIC_SAFETY_PASS = True\nEI_8215_AUTHORITY_CONTRACT_PASS = True\nEI_8215_SAFETY_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task16_determinism_test.py",
+      "task": 16,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_8216_EFFICIENCY_DETERMINISM_PASS = True\nEI_8216_DIMENSION_DETERMINISM_PASS = True\nEI_8216_LINEAGE_DETERMINISM_PASS = True\nEI_8216_SNAPSHOT_IDEMPOTENCY_PASS = True\nEI_8216_SNAPSHOT_MUTATION_CONFLICT_PASS = True\nEI_8216_HEALTH_FRESHNESS_DETERMINISM_PASS = True\nEI_8216_READ_MODEL_DETERMINISM_PASS = True\nEI_8216_API_DETERMINISM_PASS = True\nEI_8216_INPUT_IMMUTABILITY_PASS = True\nEI_8216_NO_RANDOMNESS_PASS = True\nEI_8216_NO_RUNTIME_TIME_IDENTITY_PASS = True\nEI_8216_SHA256_PASS = True\nEI_8216_VERIFY_DETERMINISM_PASS = True\nEI_8216_NO_PHASE7_WRITE_PASS = True\nEI_8216_DETERMINISM_GATE_PASS = True"
+    },
+    {
+      "test": "phase8_2_task18_final_gate_test.py",
+      "task": 18,
+      "status": "PASS",
+      "rc": 0,
+      "tail": "EI_8218_PII_SECRET_SAFETY_PASS = True\nEI_8218_DETERMINISM_IDEMPOTENCY_PASS = True\nEI_8218_READY_PASS = True\nEI_8218_BLOCKED_PRECEDENCE_PASS = True\nEI_8218_UNKNOWN_PRECEDENCE_PASS = True\nEI_8218_INCOMPLETE_PRECEDENCE_PASS = True\nEI_8218_NO_FORCE_READY_PASS = True\nEI_8218_COMPLETION_EVIDENCE_PASS = True\nEI_8218_STORE_IMMUTABILITY_PASS = True\nEI_8218_STORE_COPY_ISOLATION_PASS = True\nEI_8218_FINAL_GATE_API_PASS = True\nEI_8218_API_NO_MUTATION_PASS = True\nEI_8218_FORBIDDEN_ACTIONS_PASS = True\nEI_8218_FINAL_GATE_PASS = True\nEI_8218_PHASE8_2_COMPLETION_READY = True"
+    }
+  ],
+  "verify_results": [],
+  "git": {
+    "branch": {
+      "rc": 0,
+      "out": "master"
+    },
+    "head": {
+      "rc": 0,
+      "out": "a12faa4"
+    },
+    "diff_check": {
+      "rc": 0,
+      "out": ""
+    },
+    "status": {
+      "rc": 0,
+      "out": "?? reports/\n?? tools/track_runner.py\n?? tools/track_runner_test.py"
+    },
+    "history": {
+      "rc": 0,
+      "out": "d1117ed phase8_2: add executive intelligence aggregation and KPI engine"
+    }
+  }
+}

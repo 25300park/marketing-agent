@@ -1,0 +1,82 @@
+{
+  "phase": "8-3",
+  "overall": "FAIL",
+  "build_dir_exists": false,
+  "branch": "master",
+  "head": "a12faa4",
+  "tests_found": 0,
+  "tests_pass": 0,
+  "tests_fail": 0,
+  "expected_tasks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "found_tasks": [],
+  "missing_tasks": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16,
+    17,
+    18,
+    19
+  ],
+  "verify_files": [],
+  "verify_fail_count": 0,
+  "final_gate_files": [],
+  "git_diff_check": "PASS",
+  "phase8_history_present": false,
+  "tests": [],
+  "verify_results": [],
+  "git": {
+    "branch": {
+      "rc": 0,
+      "out": "master"
+    },
+    "head": {
+      "rc": 0,
+      "out": "a12faa4"
+    },
+    "diff_check": {
+      "rc": 0,
+      "out": ""
+    },
+    "status": {
+      "rc": 0,
+      "out": "?? reports/\n?? tools/track_runner.py\n?? tools/track_runner_test.py"
+    },
+    "history": {
+      "rc": 0,
+      "out": ""
+    }
+  }
+}

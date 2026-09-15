@@ -20,7 +20,7 @@ from pathlib import Path
 
 from dotenv import load_dotenv
 
-from logging_config import (
+from src.foundations.logging_config import (
     configure_logging,
 )
 

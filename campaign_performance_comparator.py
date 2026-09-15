@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 from statistics import median
-from campaign_performance_contracts import ANALYSIS_VERSION,validate_comparison_type
+from src.foundations.campaign_performance_contracts import ANALYSIS_VERSION,validate_comparison_type
 
 def is_comparison_compatible(current,candidate,*,require_same_goal=True):
     if not current or not candidate: return False

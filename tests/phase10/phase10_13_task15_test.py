@@ -1,0 +1,4 @@
+from src.orchestration.runtime_publish_preparation_record import build_publish_preparation_record
+r=build_publish_preparation_record(publish_preparation_id="pp1",runtime_result_id="res1",execution_context_id="ec1",runtime_request_id="rr1",qa_gate_record_id="qg1",ceo_approval_record_id="ca1",publisher_gate_record_id="pg1",publish_target="WORDPRESS",publish_channel="WEBSITE",frozen_publish_payload={"title":"x"},payload_fingerprint="pfp",content_artifact_refs=["c1"],media_artifact_refs=["m1"],evidence_refs=["e1"],connector_ref="conn1",connector_type="WORDPRESS",connector_ready=True,credential_ref_present=True,publish_idempotency_key="ik1",preconditions_valid=True,blocking_reasons=[],prepared_at="t1")
+assert r["immutable"] is True and r["publish_authorized"] is False and r["publish_executed"] is False and r["external_delivery_performed"] is False
+print("P1013_TASK_15_RECORD = PASS")

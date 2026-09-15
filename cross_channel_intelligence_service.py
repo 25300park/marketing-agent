@@ -1,6 +1,6 @@
 import copy, hashlib, json, uuid
 from datetime import datetime, timezone, timedelta
-from cross_channel_intelligence_contracts import VERSION, SECRET_PII_FIELDS
+from src.foundations.cross_channel_intelligence_contracts import VERSION, SECRET_PII_FIELDS
 
 class CrossChannelIntelligenceService:
     version=VERSION

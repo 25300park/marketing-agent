@@ -1,4 +1,4 @@
-from phase22_final_gate_contracts import (
+from src.foundations.phase22_final_gate_contracts import (
     REQUIRED_PHASE22_DOMAINS,
     build_phase22_final_gate_evidence,
 )

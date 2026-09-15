@@ -1,6 +1,6 @@
 import hashlib, json, uuid
 from datetime import datetime
-from attribution_contracts import ATTRIBUTION_WINDOWS_DAYS, STRONG_TOUCHPOINTS, WEAK_TOUCHPOINTS, SECRET_FIELDS, PII_FIELDS, CONVERSION_HIERARCHY, REVIEW_ACTIONS
+from src.foundations.attribution_contracts import ATTRIBUTION_WINDOWS_DAYS, STRONG_TOUCHPOINTS, WEAK_TOUCHPOINTS, SECRET_FIELDS, PII_FIELDS, CONVERSION_HIERARCHY, REVIEW_ACTIONS
 
 class AttributionService:
     def __init__(self,store): self.store=store

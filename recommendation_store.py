@@ -3,7 +3,7 @@ from __future__ import annotations
 import json,sqlite3,uuid
 from datetime import datetime,timezone
 from memory_store import _AutoClosingConnection
-from recommendation_contracts import validate_recommendation_status,validate_analysis_state
+from src.foundations.recommendation_contracts import validate_recommendation_status,validate_analysis_state
 
 class RecommendationStore:
     def __init__(self,db_or_store):

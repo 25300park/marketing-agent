@@ -7,7 +7,7 @@ Production Waitress Server
 from dotenv import load_dotenv
 from waitress import serve
 
-from logging_config import (
+from src.foundations.logging_config import (
     configure_logging,
 )
 
@@ -26,7 +26,7 @@ from secret_governance import (
     get_secret_governance_report,
 )
 
-from app_config import (
+from src.foundations.app_config import (
     get_app_config,
     validate_app_config,
 )

@@ -1,6 +1,6 @@
 import hashlib, json, uuid
 from datetime import datetime, timezone, timedelta
-from content_performance_learning_contracts import *
+from src.foundations.content_performance_learning_contracts import *
 
 class ContentPerformanceLearningService:
     version=VERSION

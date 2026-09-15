@@ -1,4 +1,0 @@
-from live_connector_e2e_readiness import evaluate_connector_e2e_readiness
-r=evaluate_connector_e2e_readiness(registry_ready=True,capabilities_ready=True,credential_binding_ready=True,health_ready=True,payload_mapping_ready=True,response_normalization_ready=True,error_classification_ready=True,idempotency_ready=True,live_enablement_gate_ready=True,dry_run_ready=True)
-assert r["e2e_readiness_state"]=="READY"
-print("PHASE12_TASK_17_E2E_READINESS = PASS")

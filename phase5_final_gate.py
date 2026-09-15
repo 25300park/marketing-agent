@@ -6,7 +6,7 @@ import json
 from pathlib import Path
 from typing import Iterable
 
-from phase5_final_contracts import (
+from src.foundations.phase5_final_contracts import (
     EXPECTED_PHASE5_VERSIONS,
     FINAL_GATE_IDS,
     FINAL_GATE_STATES,

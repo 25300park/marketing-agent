@@ -1,4 +1,4 @@
-from phase22_contracts import canonical_fingerprint
+from src.foundations.phase22_contracts import canonical_fingerprint
 
 
 def _decision(allowed: bool, reason: str) -> dict:

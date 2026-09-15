@@ -5,7 +5,7 @@ import hashlib
 import json
 from copy import deepcopy
 
-from phase8_1_final_gate_contracts import (
+from src.foundations.phase8_1_final_gate_contracts import (
     FINAL_GATE_VERSION,
     REQUIRED_TASKS,
 )

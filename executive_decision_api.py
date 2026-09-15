@@ -5,7 +5,7 @@ from copy import deepcopy
 from flask import jsonify
 
 from executive_recommendation_snapshot import list_recommendation_snapshots
-from executive_decision_read_model import (
+from src.foundations.executive_decision_read_model import (
     build_executive_decision_summary,
     build_risk_summary,
     build_opportunity_summary,

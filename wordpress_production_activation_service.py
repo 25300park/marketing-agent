@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import hashlib, json, uuid
-from wordpress_production_activation_contracts import *
+from src.foundations.wordpress_production_activation_contracts import *
 from wordpress_production_activation_adapter import WordPressProductionAdapterFacade
 from production_activation_service import ProductionActivationService
 from production_activation_store import ProductionActivationStore

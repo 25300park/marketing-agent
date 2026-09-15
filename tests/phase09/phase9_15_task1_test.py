@@ -1,0 +1,4 @@
+from src.foundations.executive_recovery_governance_contracts import *
+assert RECOVERY_GOVERNANCE_VERSION=="PHASE9_15_EXCEPTION_RECOVERY_GOVERNANCE/v1"
+assert "EXECUTION_PARTIAL" in EXCEPTION_TYPES and "CRITICAL" in SEVERITY_STATES
+print("P915_TASK_01_CONTRACTS = PASS")

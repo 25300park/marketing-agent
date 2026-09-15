@@ -4,9 +4,9 @@ import json,math,re
 from datetime import datetime,timezone
 from statistics import mean,pstdev
 from urllib.parse import quote
-from campaign_performance_contracts import GOAL_KPI_MAPPING
+from src.foundations.campaign_performance_contracts import GOAL_KPI_MAPPING
 from campaign_performance_service import resolve_goal_type,calculate_trend
-from content_intelligence_contracts import *
+from src.foundations.content_intelligence_contracts import *
 from content_intelligence_comparator import historical_content_median,classify_content_relative_position
 
 DISCLAIMER='NOT REAL CONTENT PERFORMANCE'

@@ -1,0 +1,4 @@
+from src.gates.production_operations_e2e_readiness import evaluate_operations_e2e_readiness
+r=evaluate_operations_e2e_readiness(runtime_health_ready=True,agent_health_ready=True,provider_health_ready=True,connector_health_ready=True,persistence_health_ready=True,pending_visibility_ready=True,failure_intake_ready=True,incident_classification_ready=True,incident_severity_ready=True,incident_correlation_ready=True,recovery_eligibility_ready=True,recovery_packet_ready=True,recovery_authorization_ready=True,alert_ready=True,audit_ready=True)
+assert r["e2e_readiness_state"]=="READY"
+print("PHASE15_TASK_17_E2E_READINESS = PASS")

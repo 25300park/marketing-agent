@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import copy,time,uuid
-from phase6_final_gate_contracts import *
+from src.foundations.phase6_final_gate_contracts import *
 class Phase6FinalGateService:
     auto_activation_enabled=False
     auto_publishing_enabled=False

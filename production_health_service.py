@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import time,uuid,json
-from production_health_contracts import *
+from src.foundations.production_health_contracts import *
 from production_health_normalizer import *
 class ProductionHealthService:
     SECRET_KEYS={'access_token','refresh_token','client_secret','authorization','api_key','bot_token','password','raw_response','raw_provider_response'}

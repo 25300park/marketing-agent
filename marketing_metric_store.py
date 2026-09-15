@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib,json,sqlite3,uuid
 from datetime import datetime,timezone
-from marketing_metric_contracts import validate_metric_event,validate_intelligence_state
+from src.foundations.marketing_metric_contracts import validate_metric_event,validate_intelligence_state
 from memory_store import _AutoClosingConnection
 
 class MarketingMetricStore:

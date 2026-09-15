@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from production_health_contracts import *
+from src.foundations.production_health_contracts import *
 def _n(v): return str(v or '').strip().upper().replace('-','_').replace(' ','_')
 def normalize_credential_health(v):
     x=_n(v); m={'OK':'HEALTHY','VALID':'HEALTHY','TOKEN_EXPIRED':'EXPIRED','UNAUTHORIZED':'AUTH_FAILURE','MISSING_SCOPE':'INSUFFICIENT_SCOPE'}; x=m.get(x,x); return x if x in CREDENTIAL_HEALTH_STATES else 'UNKNOWN'

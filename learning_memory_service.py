@@ -1,6 +1,6 @@
 import copy, json, hashlib, uuid
 from datetime import datetime, timezone, timedelta
-from learning_memory_contracts import VERSION, EVIDENCE_STRENGTHS, SECRET_PII_FIELDS
+from src.foundations.learning_memory_contracts import VERSION, EVIDENCE_STRENGTHS, SECRET_PII_FIELDS
 
 class LearningMemoryService:
     def __init__(self,store): self.store=store

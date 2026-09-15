@@ -1,0 +1,4 @@
+from src.gates.production_secret_e2e_readiness import evaluate_secret_e2e_readiness
+r=evaluate_secret_e2e_readiness(registry_ready=True,environment_binding_ready=True,connector_mapping_ready=True,provider_mapping_ready=True,database_boundary_ready=True,resolver_ready=True,availability_validation_ready=True,scope_validation_ready=True,rotation_metadata_ready=True,environment_isolation_ready=True,startup_gate_ready=True,redaction_ready=True,audit_safety_ready=True,failure_boundary_ready=True,mutation_boundary_ready=True)
+assert r["e2e_readiness_state"]=="READY"
+print("PHASE13_TASK_17_E2E_READINESS = PASS")

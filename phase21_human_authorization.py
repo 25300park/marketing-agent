@@ -4,7 +4,7 @@ from copy import deepcopy
 from datetime import datetime
 import hashlib
 import json
-from phase21_live_mode_contracts import LIVE_MODES
+from src.foundations.phase21_live_mode_contracts import LIVE_MODES
 
 PHASE21_HUMAN_AUTHORIZATION_VERSION = "PHASE21_HUMAN_AUTHORIZATION/v1"
 AUTHORIZATION_STATES = (

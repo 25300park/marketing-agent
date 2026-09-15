@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib,json,math
 from statistics import mean
-from recommendation_contracts import *
+from src.foundations.recommendation_contracts import *
 from recommendation_rules import evaluate_recommendation_rules
 from recommendation_comparator import evaluate_cross_phase_agreement
 

@@ -11,7 +11,7 @@ import json
 import re
 import uuid
 
-from publishing_contracts import (
+from src.foundations.publishing_contracts import (
     PUBLISH_RESULT_STATUSES,
     SUPPORTED_CHANNELS,
     canonical_json,

@@ -2,7 +2,7 @@
 """Human reconciliation for ambiguous LIVE delivery outcomes."""
 from __future__ import annotations
 import uuid
-from publishing_contracts import sha256_json
+from src.foundations.publishing_contracts import sha256_json
 from publish_queue_service import PublishQueueService
 from publish_state_service import PublishStateService
 from workflow_audit_recovery_service import WorkflowAuditRecoveryService

@@ -4,7 +4,7 @@ from datetime import datetime, timezone, timedelta
 import uuid
 from publisher_job_service import PublisherJobService
 from publish_queue_service import PublishQueueService
-from publishing_contracts import sha256_json
+from src.foundations.publishing_contracts import sha256_json
 from workflow_audit_recovery_service import WorkflowAuditRecoveryService
 
 

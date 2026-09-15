@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from cross_channel_e2e_contracts import SUPPORTED_PROVIDERS
+from src.foundations.cross_channel_e2e_contracts import SUPPORTED_PROVIDERS
 
 PROVIDER_OBJECT_KEYS={'WORDPRESS':'post_id','FACEBOOK':'post_id','INSTAGRAM':'media_id','TELEGRAM':'message_id','YOUTUBE':'video_id','TIKTOK':'publish_id'}
 PROCESSING_PROVIDERS={'INSTAGRAM','YOUTUBE','TIKTOK'}

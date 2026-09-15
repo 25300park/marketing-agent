@@ -3,7 +3,7 @@ from __future__ import annotations
 import json, sqlite3, uuid
 from datetime import datetime, timezone
 from memory_store import _AutoClosingConnection
-from optimization_contracts import validate_optimization_state, validate_approval_decision
+from src.foundations.optimization_contracts import validate_optimization_state, validate_approval_decision
 
 class OptimizationStore:
     def __init__(self, db_or_store):

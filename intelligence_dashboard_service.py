@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib,json
 from datetime import datetime, timezone
-from intelligence_dashboard_contracts import *
+from src.foundations.intelligence_dashboard_contracts import *
 from intelligence_dashboard_aggregator import collect_dashboard_sources,calculate_freshness,build_data_quality_projection
 from intelligence_dashboard_store import IntelligenceDashboardStore
 

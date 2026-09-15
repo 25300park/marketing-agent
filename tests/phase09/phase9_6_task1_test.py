@@ -1,0 +1,4 @@
+from src.foundations.executive_decision_prep_console_contracts import *
+assert DECISION_PREP_CONSOLE_VERSION=="PHASE9_6_DECISION_PREPARATION_CONSOLE/v1"
+assert "READY_FOR_HUMAN_DECISION" in READINESS_STATES and "BLOCKED" in READINESS_STATES
+print("P96_TASK_01_CONTRACTS = PASS")

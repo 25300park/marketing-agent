@@ -3,7 +3,7 @@ from __future__ import annotations
 import json, sqlite3, uuid
 from datetime import datetime, timezone
 from memory_store import _AutoClosingConnection
-from channel_intelligence_contracts import validate_channel, validate_channel_state
+from src.foundations.channel_intelligence_contracts import validate_channel, validate_channel_state
 
 class ChannelIntelligenceStore:
     def __init__(self, db_or_store):

@@ -1,5 +1,5 @@
 import hashlib, json, uuid
-from audience_lead_quality_contracts import *
+from src.foundations.audience_lead_quality_contracts import *
 
 class AudienceLeadQualityService:
     version=VERSION

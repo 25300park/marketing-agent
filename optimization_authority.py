@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
-from optimization_contracts import validate_action_type, validate_impact_level
+from src.foundations.optimization_contracts import validate_action_type, validate_impact_level
 
 _ROLE_RANK = {'SYSTEM':0,'OPERATOR':1,'QA':1,'MARKETING_MANAGER':2,'CEO':3}
 

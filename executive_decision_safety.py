@@ -1,24 +1,79 @@
-from copy import deepcopy
-SAFETY_VERSION="EXECUTIVE_DECISION_SAFETY/v1"
-FORBIDDEN_FIELDS={"name","email","phone","exact_address","passport","national_id","api_key","access_token","refresh_token","password","credential","credentials","race","ethnicity","religion","health_condition","political_affiliation","sexual_orientation","criminal_history","trade_union"}
-FORBIDDEN_AUTHORITIES={"EXECUTE_OPTIMIZATION","APPROVE_EXECUTION","ACTIVATE_PRODUCTION","PUBLISH_CONTENT","CHANGE_BUDGET","CHANGE_PROVIDER","OVERRIDE_CEO_AUTHORITY"}
-def _scan(v):
-    if isinstance(v,dict):
-        for k,c in v.items():
-            key=str(k).lower()
-            if key in FORBIDDEN_FIELDS:return key
-            hit=_scan(c)
-            if hit:return hit
-    elif isinstance(v,(list,tuple)):
-        for c in v:
-            hit=_scan(c)
-            if hit:return hit
-def evaluate_decision_safety(payload):
-    hit=_scan(deepcopy(payload))
-    return {"safety_status":"BLOCKED","reason":f"FORBIDDEN_FIELD_{hit.upper()}"} if hit else {"safety_status":"SAFE"}
-def evaluate_decision_authority(authorities):
-    if authorities is None:return {"authority_status":"UNKNOWN"}
-    n={str(x).upper() for x in authorities}
-    if n & FORBIDDEN_AUTHORITIES:return {"authority_status":"BLOCKED"}
-    allowed={"READ_EXECUTIVE_DECISION","CREATE_RECOMMENDATION","READ_RECOMMENDATION"}
-    return {"authority_status":"VALID" if allowed.issubset(n) else "RESTRICTED"}
+# -*- coding: utf-8 -*-
+"""Phase 8-3 recursive data safety validation for executive decision payloads."""
+
+_SENSITIVE_KEYS = {
+    "api_key",
+    "apikey",
+    "access_token",
+    "token",
+    "password",
+    "credential",
+    "credentials",
+    "authorization",
+    "auth_header",
+    "secret",
+    "client_secret",
+    "email",
+    "phone",
+    "phone_number",
+    "mobile",
+    "customer_name",
+    "full_name",
+}
+
+
+def _scan(value, path="root"):
+    violations = []
+
+    if isinstance(value, dict):
+        for key in sorted(value.keys(), key=lambda x: str(x)):
+            key_text = str(key).strip().lower()
+            child_path = f"{path}.{key}"
+            if key_text in _SENSITIVE_KEYS:
+                violations.append({
+                    "path": child_path,
+                    "type": "SENSITIVE_FIELD",
+                })
+            violations.extend(_scan(value[key], child_path))
+    elif isinstance(value, list):
+        for index, item in enumerate(value):
+            violations.extend(_scan(item, f"{path}[{index}]"))
+    elif isinstance(value, tuple):
+        for index, item in enumerate(value):
+            violations.extend(_scan(item, f"{path}[{index}]"))
+
+    return violations
+
+
+def validate_executive_decision_payload(payload):
+    data = dict(payload or {})
+    violations = _scan(data)
+
+    if not data:
+        return {
+            "safe": False,
+            "readiness": "UNKNOWN",
+            "violations": [],
+            "reason": "empty payload cannot be promoted",
+            "execution_authority": "NONE",
+            "approval_authority": "NONE",
+        }
+
+    if violations:
+        return {
+            "safe": False,
+            "readiness": "BLOCKED",
+            "violations": violations,
+            "reason": "sensitive or unnecessary personal data detected",
+            "execution_authority": "NONE",
+            "approval_authority": "NONE",
+        }
+
+    return {
+        "safe": True,
+        "readiness": "READY",
+        "violations": [],
+        "reason": "payload passed recursive safety validation",
+        "execution_authority": "NONE",
+        "approval_authority": "NONE",
+    }

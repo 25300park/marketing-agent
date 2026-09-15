@@ -1,8 +1,8 @@
 # -*- coding: utf-8 -*-
 """Global/provider LIVE gates and operational activation policy."""
 import json, os
-from live_publishing_contracts import normalize_activation_state
-from publishing_contracts import normalize_channel
+from src.foundations.live_publishing_contracts import normalize_activation_state
+from src.foundations.publishing_contracts import normalize_channel
 from workflow_audit_recovery_service import WorkflowAuditRecoveryService
 
 

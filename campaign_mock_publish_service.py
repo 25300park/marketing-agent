@@ -3,8 +3,8 @@ from __future__ import annotations
 import hashlib
 import json
 from mock_publisher_adapter import MockPublisherAdapter
-from publishing_contracts import EXECUTION_MODE_NO_NETWORK, sha256_json
-from campaign_contracts import ApprovalType
+from src.foundations.publishing_contracts import EXECUTION_MODE_NO_NETWORK, sha256_json
+from src.foundations.campaign_contracts import ApprovalType
 
 class CampaignMockPublishService:
     def __init__(self,base_store,ops_store,approval_service):
@@ -46,7 +46,7 @@ def _phase4b_publish(self,campaign_id,*,channel,execution_mode='NO_NETWORK'):
     # mock channel contract (including GENERIC) before applying Phase 4-B validation.
     if not self.ops_store.list_channel_plans(campaign_id):
         return _phase4a_publish(self,campaign_id,channel=channel,execution_mode=execution_mode)
-    from campaign_contracts import validate_channel
+    from src.foundations.campaign_contracts import validate_channel
     ch=validate_channel(channel)
     latest=self.ops_store.get_latest_channel_approval(campaign_id,ch)
     if not latest or latest.get('decision')!='APPROVED':

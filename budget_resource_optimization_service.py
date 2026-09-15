@@ -1,5 +1,5 @@
 import hashlib, json, uuid
-from budget_resource_optimization_contracts import *
+from src.foundations.budget_resource_optimization_contracts import *
 
 class BudgetResourceOptimizationService:
     version=VERSION

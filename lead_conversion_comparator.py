@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 from statistics import median
-from lead_conversion_contracts import *
+from src.foundations.lead_conversion_contracts import *
 
 def is_funnel_comparison_compatible(current,candidate):
     a=current or {}; b=candidate or {}

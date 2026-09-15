@@ -4,7 +4,7 @@ import math
 from datetime import datetime,timezone
 from statistics import mean
 from campaign_performance_service import resolve_goal_type,calculate_trend
-from lead_conversion_contracts import *
+from src.foundations.lead_conversion_contracts import *
 from lead_conversion_comparator import historical_funnel_median,classify_funnel_relative_position,detect_funnel_bottleneck
 
 DISCLAIMER='NOT REAL CUSTOMER CONVERSION DATA'

@@ -1,0 +1,15 @@
+{
+  "phase": 21,
+  "classification": "NO_EVIDENCE_FOUND",
+  "branch": "master",
+  "head": "a12faa4",
+  "current_path_hits": [],
+  "current_text_hits": [],
+  "history_file_hits": [],
+  "history_commit_hits": [],
+  "string_history_hits": [],
+  "branch_hits": [],
+  "tag_hits": [],
+  "worktree_hits": [],
+  "git_diff_check": "PASS"
+}

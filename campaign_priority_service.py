@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
-from campaign_contracts import validate_campaign_priority
+from src.foundations.campaign_contracts import validate_campaign_priority
 class CampaignPriorityService:
     RANK={'HIGH':0,'NORMAL':1,'LOW':2}
     def priority_rank(self,priority): return self.RANK[validate_campaign_priority(priority)]

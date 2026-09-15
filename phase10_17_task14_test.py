@@ -1,4 +1,0 @@
-from runtime_delivery_reconciliation_record import build_delivery_reconciliation_record
-r=build_delivery_reconciliation_record(delivery_reconciliation_record_id="dr1",runtime_result_id="res1",publish_execution_record_id="per1",publish_verification_record_id="pvr1",publish_authorization_record_id="pa1",publish_preparation_id="pp1",publisher_gate_record_id="pg1",external_resource_id="ext1",publish_idempotency_key="ik1",delivery_outcome="DELIVERED_AND_VERIFIED",execution_verification_consistent=True,authorization_scope_consistent=True,external_resource_consistent=True,residual_mismatch=False,residual_risk="NONE",evidence_complete=True,reconciliation_findings=["ok"],reconciled_at="t1")
-assert r["immutable"] is True
-print("P1017_TASK_14_RECONCILIATION_RECORD = PASS")

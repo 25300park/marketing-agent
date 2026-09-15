@@ -1,0 +1,4 @@
+from src.orchestration.runtime_execution_context_record import build_execution_context_record
+r=build_execution_context_record(execution_context_id="ec1",source_command_id="cmd1",source_authorization_id="a1",source_task_mapping_id="tm1",runtime_request_id="rr1",eligibility_decision_id="ed1",dispatch_id="d1",dispatch_receipt_id="dr1",target_agent="AGENT.CONTENT",target_service="content_service",work_type="PREPARE_CONTENT",parameters_snapshot={"topic":"x"},constraints_snapshot={"mock_only":True,"no_external_delivery":True},evidence_refs=["e1"],qa_required=True,ceo_approval_required=True,publisher_gate_required=False,execution_mode="INTERNAL_RUNTIME",provider_metadata_ref="cfg1",context_fingerprint="fp1",bound_at="t1")
+assert r["immutable"] is True and r["external_delivery_allowed"] is False
+print("P107_TASK_16_RECORD = PASS")

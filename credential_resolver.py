@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 """Reference-only runtime credential resolution."""
 import re
-from credential_contracts import parse_credential_ref, redact_credential_ref
+from src.foundations.credential_contracts import parse_credential_ref, redact_credential_ref
 from credential_security_service import CredentialSecurityService
 from runtime_secret_provider import EnvSecretProvider
 

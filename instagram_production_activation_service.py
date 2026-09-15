@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import hashlib,json,uuid
-from instagram_production_activation_contracts import *
+from src.foundations.instagram_production_activation_contracts import *
 from instagram_production_activation_adapter import InstagramProductionAdapterFacade
 from production_activation_service import ProductionActivationService
 from production_activation_store import ProductionActivationStore

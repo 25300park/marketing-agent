@@ -1,6 +1,6 @@
 import hashlib,json
 from datetime import datetime,timezone
-from live_outcome_contracts import METRICS,SECRET_FIELDS
+from src.foundations.live_outcome_contracts import METRICS,SECRET_FIELDS
 
 def normalize_metrics(raw, support=None, provenance='DIRECT_PROVIDER'):
     support=support or set(raw)

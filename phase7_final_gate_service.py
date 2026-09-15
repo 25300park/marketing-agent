@@ -1,6 +1,6 @@
 import hashlib, json, uuid
 from datetime import datetime, timezone, timedelta
-from phase7_final_gate_contracts import *
+from src.foundations.phase7_final_gate_contracts import *
 
 class Phase7FinalGateService:
     version=VERSION

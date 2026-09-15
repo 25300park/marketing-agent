@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 from statistics import median
-from cost_roi_contracts import COST_ROI_INTELLIGENCE_VERSION,RELATIVE_TOLERANCE,metric_direction
+from src.foundations.cost_roi_contracts import COST_ROI_INTELLIGENCE_VERSION,RELATIVE_TOLERANCE,metric_direction
 
 BASELINE_METRICS=('cpm','cost_per_engagement','cpc','cpl','cpql','cost_per_appointment','cpa','roas','marketing_roi','revenue_less_marketing_spend')
 

@@ -1,6 +1,6 @@
 from __future__ import annotations
 
-from phase21_final_gate_contracts import build_phase21_final_gate_evidence
+from src.foundations.phase21_final_gate_contracts import build_phase21_final_gate_evidence
 
 
 def evaluate_and_persist_phase21_final_gate(domain_results: dict, store) -> dict:

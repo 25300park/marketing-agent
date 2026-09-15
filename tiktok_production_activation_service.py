@@ -1,6 +1,6 @@
 # -*- coding: utf-8 -*-
 import hashlib,json,uuid
-from tiktok_production_activation_contracts import *
+from src.foundations.tiktok_production_activation_contracts import *
 from tiktok_production_activation_adapter import TikTokProductionAdapterFacade
 from production_activation_service import ProductionActivationService
 from production_activation_store import ProductionActivationStore

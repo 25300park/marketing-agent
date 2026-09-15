@@ -1,5 +1,5 @@
 import json, hashlib, uuid, copy
-from experiment_contracts import VERSION, RESULT_STATES, SECRET_PII_FIELDS
+from src.foundations.experiment_contracts import VERSION, RESULT_STATES, SECRET_PII_FIELDS
 
 class ExperimentService:
     def __init__(self,store): self.store=store

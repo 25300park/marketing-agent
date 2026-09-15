@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib,json
 from datetime import datetime,timezone,timedelta
-from optimization_contracts import *
+from src.foundations.optimization_contracts import *
 from optimization_authority import resolve_required_authority,evaluate_authority_decision,validate_approver_identity
 from optimization_executor import build_execution_idempotency_key,apply_allowlisted_internal_action,restore_allowlisted_internal_action
 from optimization_verifier import verify_internal_action

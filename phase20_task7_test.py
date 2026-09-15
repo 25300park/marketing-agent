@@ -1,4 +1,0 @@
-from production_go_live_provider_connector import evaluate_provider_connector_stability
-r=evaluate_provider_connector_stability(configured=True,credential_reference_valid=True,health_acceptable=True,rate_limit_state_acceptable=True,dry_run_successful=True,error_classification_working=True,live_enabled=False)
-assert r["provider_connector_stability"]=="PASS"
-print("PHASE20_TASK_07_PROVIDER_CONNECTOR = PASS")

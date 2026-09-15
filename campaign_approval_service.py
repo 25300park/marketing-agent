@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-from campaign_contracts import ApprovalType, CampaignStatus
+from src.foundations.campaign_contracts import ApprovalType, CampaignStatus
 
 class CampaignApprovalService:
     def __init__(self, ops_store): self.store=ops_store

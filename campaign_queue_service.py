@@ -1,7 +1,7 @@
 # -*- coding: utf-8 -*-
 from __future__ import annotations
 from datetime import datetime, timezone
-from campaign_contracts import QueueStatus, TaskOperationStatus
+from src.foundations.campaign_contracts import QueueStatus, TaskOperationStatus
 
 class CampaignQueueService:
     def __init__(self, ops_store, max_concurrency=3): self.store=ops_store; self.max_concurrency=max_concurrency

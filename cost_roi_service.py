@@ -3,7 +3,7 @@ from __future__ import annotations
 import math
 from statistics import mean
 from campaign_performance_service import resolve_goal_type,calculate_trend
-from cost_roi_contracts import *
+from src.foundations.cost_roi_contracts import *
 from cost_roi_comparator import historical_cost_roi_median,build_relative_positions
 
 DISCLAIMER='NOT REAL ADVERTISING SPEND OR REVENUE'

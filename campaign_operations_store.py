@@ -2,7 +2,7 @@
 from __future__ import annotations
 import json
 from datetime import datetime, timezone
-from campaign_contracts import CampaignStatus, TaskOperationStatus
+from src.foundations.campaign_contracts import CampaignStatus, TaskOperationStatus
 
 
 class CampaignOperationsStore:
@@ -479,7 +479,7 @@ def _get_campaign_template_pin(self,campaign_id):
     return dict(row) if row else None
 
 def _upsert_channel_plan(self,campaign_id,channel,frequency,windows,approved_snapshot=False,allow_amendment=False):
-    from campaign_contracts import validate_channel
+    from src.foundations.campaign_contracts import validate_channel
     ch=validate_channel(channel); now=self._now()
     existing=self.list_channel_plans(campaign_id,ch)
     if existing:
@@ -505,7 +505,7 @@ def _list_channel_plans(self,campaign_id,channel=None):
     return out
 
 def _insert_schedule(self,campaign_id,channel,task_id,scheduled_at,window):
-    from campaign_contracts import validate_channel
+    from src.foundations.campaign_contracts import validate_channel
     ch=validate_channel(channel); now=self._now()
     with self._connect() as conn:
         cur=conn.execute('INSERT INTO marketing_campaign_schedules(campaign_id,channel,task_id,scheduled_at,window_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',(str(campaign_id),ch,task_id,str(scheduled_at),json.dumps(window),now,now)); conn.commit(); sid=cur.lastrowid
@@ -529,7 +529,7 @@ def _update_schedule(self,schedule_id,scheduled_at,reason=''):
     return self.get_schedule(schedule_id)
 
 def _record_channel_approval(self,campaign_id,channel,decision,approver_id,note=''):
-    from campaign_contracts import validate_channel
+    from src.foundations.campaign_contracts import validate_channel
     ch=validate_channel(channel); dec=str(decision).upper()
     if dec not in {'APPROVED','HOLD','REJECTED'}: raise ValueError('CHANNEL_APPROVAL_DECISION_INVALID')
     with self._connect() as conn:

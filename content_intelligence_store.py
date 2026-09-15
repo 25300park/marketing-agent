@@ -3,7 +3,7 @@ from __future__ import annotations
 import json,sqlite3,uuid
 from datetime import datetime,timezone
 from memory_store import _AutoClosingConnection
-from content_intelligence_contracts import validate_content_state,canonicalize_content_identity
+from src.foundations.content_intelligence_contracts import validate_content_state,canonicalize_content_identity
 
 class ContentIntelligenceStore:
     def __init__(self,db_or_store):

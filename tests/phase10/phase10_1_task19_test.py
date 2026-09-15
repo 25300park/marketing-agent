@@ -1,0 +1,8 @@
+from src.services.phase10_1_final_gate_service import evaluate_phase10_1_completion
+from src.stores.phase10_1_final_gate_store import Phase101FinalGateStore
+from src.api.phase10_1_final_gate_api import Phase101FinalGateAPI
+e={"task_gates":{str(i):True for i in range(1,20)},"phase9_regression_pass":True,"phase8_regression_pass":True,"phase7_regression_pass":True,"source_immutability_pass":True,"phase9_authorization_binding_required_pass":True,"work_type_allowlist_required_pass":True,"existing_agent_registry_only_pass":True,"parameter_contract_required_pass":True,"constraint_contract_required_pass":True,"precondition_contract_required_pass":True,"evidence_binding_required_pass":True,"idempotency_required_pass":True,"qa_gate_binding_required_pass":True,"ceo_approval_binding_required_pass":True,"publisher_gate_binding_required_pass":True,"no_new_agent_pass":True,"no_duplicate_engine_pass":True,"no_duplicate_queue_pass":True,"no_duplicate_approval_system_pass":True,"no_authorization_bypass_pass":True,"no_qa_bypass_pass":True,"no_ceo_approval_bypass_pass":True,"no_publisher_gate_bypass_pass":True,"no_external_publish_pass":True,"no_external_delivery_pass":True,"no_budget_change_pass":True,"no_provider_change_pass":True,"no_secret_mutation_pass":True,"pii_secret_safety_pass":True,"determinism_pass":True,"completion_evidence_present":True}
+r=evaluate_phase10_1_completion(e); assert r["completion_ready"] is True
+s=Phase101FinalGateStore(); s.save(r); api=Phase101FinalGateAPI(s); assert api.get_completion()["ok"] is True
+print("P101_TASK_19_FINAL_GATE = PASS")
+print("PHASE10_1_COMPLETION_READY = True")

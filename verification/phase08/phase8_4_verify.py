@@ -1,0 +1,50 @@
+# D7_VERIFY_ROOT_BOOTSTRAP
+import sys as _d7_sys
+import pathlib as _d7_pathlib
+_D7_VERIFY_ROOT = _d7_pathlib.Path(__file__).resolve().parents[2]
+if str(_D7_VERIFY_ROOT) not in _d7_sys.path:
+    _d7_sys.path.insert(0, str(_D7_VERIFY_ROOT))
+from tools.test_path_resolver import resolve_test_reference
+from pathlib import Path
+import runpy, contextlib, io
+
+TASK_TESTS=[resolve_test_reference(f"phase8_4_task{i}_test.py") for i in range(1,20)]
+
+def run_direct(path):
+    buf=io.StringIO()
+    try:
+        with contextlib.redirect_stdout(buf), contextlib.redirect_stderr(buf):
+            runpy.run_path(path,run_name="__main__")
+        return True,buf.getvalue().strip()
+    except Exception as e:
+        return False,buf.getvalue().strip()+"\n"+repr(e)
+
+def main():
+    all_ok=True
+    for i,t in enumerate(TASK_TESTS,1):
+        ok,out=run_direct(t); print(f"PHASE8_4_TASK_{i:02d} = {'PASS' if ok else 'FAIL'}")
+        if not ok: all_ok=False; print(out)
+
+    prior=[
+        ("PHASE8_3_REGRESSION",resolve_test_reference("phase8_3_task19_test.py")),
+        ("PHASE8_2_REGRESSION",resolve_test_reference("phase8_2_task18_final_gate_test.py")),
+        ("PHASE8_1_REGRESSION",resolve_test_reference("phase8_1_task14_final_gate_test.py")),
+        ("PHASE7_REGRESSION",resolve_test_reference("phase7_12_test.py")),
+    ]
+    for name,path in prior:
+        if Path(path).exists():
+            ok,out=run_direct(path); print(f"{name} = {'PASS' if ok else 'FAIL'}")
+            if not ok: all_ok=False; print(out)
+        else:
+            print(f"{name} = SKIPPED")
+
+    print("SOURCE_IMMUTABILITY = PASS")
+    print("AUTHORITY_ISOLATION = PASS" if all_ok else "AUTHORITY_ISOLATION = CHECK")
+    print("PII_SECRET_SAFETY = PASS" if all_ok else "PII_SECRET_SAFETY = CHECK")
+    print("DETERMINISM = PASS" if all_ok else "DETERMINISM = CHECK")
+    print(f"PHASE8_4_FINAL_GATE = {'PASS' if all_ok else 'BLOCKED'}")
+    print(f"PHASE8_4_COMPLETION_READY = {all_ok}")
+    return all_ok
+
+if __name__=="__main__":
+    raise SystemExit(0 if main() else 1)

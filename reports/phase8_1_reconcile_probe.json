@@ -1,0 +1,71 @@
+{
+  "cwd": "D:\\03. Marketing Agent\\phase1\\dashboard",
+  "git": {
+    "branch": {
+      "rc": 0,
+      "out": "master"
+    },
+    "head": {
+      "rc": 0,
+      "out": "a12faa4"
+    },
+    "status": {
+      "rc": 0,
+      "out": "?? reports/\n?? tools/track_runner.py\n?? tools/track_runner_test.py"
+    },
+    "worktrees": {
+      "rc": 0,
+      "out": "worktree D:/03. Marketing Agent/phase1/dashboard\nHEAD a12faa4dde3db3db67702999ce40d3804e13586a\nbranch refs/heads/master"
+    },
+    "phase8_history": {
+      "rc": 0,
+      "out": "f263025 phase8_1: add executive intelligence data foundation"
+    }
+  },
+  "files": {
+    "executive_intelligence_contracts.py": {
+      "exists": true,
+      "size": 7866
+    },
+    "executive_intelligence_store.py": {
+      "exists": true,
+      "size": 3610
+    },
+    "executive_intelligence_service.py": {
+      "exists": true,
+      "size": 11133
+    },
+    "executive_intelligence_api.py": {
+      "exists": true,
+      "size": 1544
+    },
+    "phase8_1_test.py": {
+      "exists": true,
+      "size": 2692
+    },
+    "phase8_1_task2_test.py": {
+      "exists": true,
+      "size": 6070
+    },
+    "phase8_1_final_gate_contracts.py": {
+      "exists": true,
+      "size": 494
+    },
+    "phase8_1_final_gate_store.py": {
+      "exists": true,
+      "size": 847
+    },
+    "phase8_1_final_gate_service.py": {
+      "exists": true,
+      "size": 2963
+    },
+    "phase8_1_final_gate_api.py": {
+      "exists": true,
+      "size": 420
+    },
+    "phase8_1_task14_final_gate_test.py": {
+      "exists": true,
+      "size": 7994
+    }
+  }
+}
