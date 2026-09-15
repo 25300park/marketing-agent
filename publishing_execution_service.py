@@ -22,6 +22,7 @@ from wordpress_real_adapter import WordPressRealAdapter, wordpress_urllib_sender
 from facebook_graph_transport import (
     FacebookGraphTransport,
     FacebookLiveHttpClient,
+    facebook_urllib_sender,
 )
 from facebook_real_publisher_adapter import FacebookRealPublisherAdapter
 from credential_resolver import CredentialResolver
@@ -105,7 +106,9 @@ class PublishingExecutionService:
                         ),
                         transport=FacebookGraphTransport(
                             http_client=FacebookLiveHttpClient(
-                                LiveHttpTransport()
+                                LiveHttpTransport(
+                                    sender=facebook_urllib_sender
+                                )
                             ),
                             graph_base_url=(
                                 "https://graph.facebook.com"

@@ -2,8 +2,12 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import json
+import socket
+import ssl
 from typing import Any
+from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
+from urllib.request import HTTPRedirectHandler, Request, build_opener
 
 
 FACEBOOK_PROVIDER = "FACEBOOK"
@@ -32,6 +36,62 @@ class FacebookTransportError(RuntimeError):
         self.retryable = bool(retryable)
         self.safe_message = safe_message
         self.status_code = status_code
+
+
+class _NoRedirect(HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        return None
+
+
+def facebook_urllib_sender(
+    *,
+    method,
+    url,
+    headers,
+    body,
+    verify_tls,
+    allow_redirects,
+    connect_timeout,
+    read_timeout,
+    retry_count,
+    max_response_bytes,
+):
+    if not verify_tls or allow_redirects or int(retry_count) != 0:
+        raise ValueError("LIVE_TRANSPORT_POLICY_INVALID")
+
+    timeout = max(float(connect_timeout), float(read_timeout))
+    request = Request(
+        str(url),
+        data=body,
+        headers=dict(headers or {}),
+        method=str(method or "GET").upper(),
+    )
+    opener = build_opener(_NoRedirect())
+
+    try:
+        with opener.open(request, timeout=timeout) as response:
+            raw = response.read(int(max_response_bytes) + 1)
+            return {
+                "status_code": int(response.status),
+                "headers": dict(response.headers.items()),
+                "body": raw,
+            }
+    except HTTPError as exc:
+        raw = exc.read(int(max_response_bytes) + 1)
+        return {
+            "status_code": int(exc.code),
+            "headers": dict(exc.headers.items()) if exc.headers else {},
+            "body": raw,
+        }
+    except (socket.timeout, TimeoutError) as exc:
+        raise TimeoutError("FACEBOOK_TIMEOUT") from exc
+    except URLError as exc:
+        reason = getattr(exc, "reason", None)
+        if isinstance(reason, (socket.timeout, TimeoutError)):
+            raise TimeoutError("FACEBOOK_TIMEOUT") from exc
+        raise ConnectionError("FACEBOOK_CONNECTION_ERROR") from exc
+    except (ConnectionError, ssl.SSLError, OSError) as exc:
+        raise ConnectionError("FACEBOOK_CONNECTION_ERROR") from exc
 
 
 class FacebookLiveHttpClient:
