@@ -80,6 +80,191 @@ class FacebookRealPublisherAdapter(PublisherAdapter):
             return "AUTHORIZATION_INVALID"
         return "PROVIDER_ERROR"
 
+
+    def health_check(
+        self,
+        credential_ref,
+        credential_metadata,
+    ):
+        credential_ref = str(
+            credential_ref or ""
+        ).strip()
+
+        checked_at = utc_now()
+
+        if not credential_ref:
+            return {
+                "healthy": False,
+                "channel": self.channel,
+                "credential_ref": "",
+                "secret_resolved": False,
+                "credential_type": "",
+                "scopes": [],
+                "scope_status": "",
+                "expires_at": "",
+                "expiry_source": "",
+                "rotation_status": "",
+                "provider_identity_verified": False,
+                "target_binding_verified": False,
+                "checked_at": checked_at,
+                "network_used": False,
+                "safe_error_code": (
+                    "CREDENTIAL_REFERENCE_REQUIRED"
+                ),
+            }
+
+        if not isinstance(
+            credential_metadata,
+            dict,
+        ):
+            return {
+                "healthy": False,
+                "channel": self.channel,
+                "credential_ref": credential_ref,
+                "secret_resolved": False,
+                "credential_type": "",
+                "scopes": [],
+                "scope_status": "",
+                "expires_at": "",
+                "expiry_source": "",
+                "rotation_status": "",
+                "provider_identity_verified": False,
+                "target_binding_verified": False,
+                "checked_at": checked_at,
+                "network_used": False,
+                "safe_error_code": (
+                    "CREDENTIAL_METADATA_INVALID"
+                ),
+            }
+
+        metadata = dict(
+            credential_metadata
+        )
+
+        def safe_result(
+            *,
+            healthy,
+            secret_resolved,
+            safe_error_code="",
+        ):
+            scopes = metadata.get(
+                "scopes"
+            )
+            if not isinstance(
+                scopes,
+                (list, tuple),
+            ):
+                scopes = []
+
+            return {
+                "healthy": bool(healthy),
+                "channel": self.channel,
+                "credential_ref": credential_ref,
+                "secret_resolved": bool(
+                    secret_resolved
+                ),
+                "credential_type": str(
+                    metadata.get(
+                        "credential_type"
+                    )
+                    or ""
+                ),
+                "scopes": [
+                    str(item)
+                    for item in scopes
+                ],
+                "scope_status": str(
+                    metadata.get(
+                        "scope_status"
+                    )
+                    or ""
+                ),
+                "expires_at": str(
+                    metadata.get(
+                        "expires_at"
+                    )
+                    or ""
+                ),
+                "expiry_source": str(
+                    metadata.get(
+                        "expiry_source"
+                    )
+                    or ""
+                ),
+                "rotation_status": str(
+                    metadata.get(
+                        "rotation_status"
+                    )
+                    or ""
+                ),
+                "provider_identity_verified": bool(
+                    metadata.get(
+                        "provider_identity_verified"
+                    )
+                ),
+                "target_binding_verified": bool(
+                    metadata.get(
+                        "target_binding_verified"
+                    )
+                ),
+                "checked_at": checked_at,
+                "network_used": False,
+                "safe_error_code": str(
+                    safe_error_code or ""
+                ),
+            }
+
+        try:
+            resolved = (
+                self.credential_resolver.resolve(
+                    "FACEBOOK",
+                    credential_ref,
+                    metadata,
+                )
+            )
+        except ValueError as exc:
+            code = str(exc or "").strip()
+            return safe_result(
+                healthy=False,
+                secret_resolved=False,
+                safe_error_code=(
+                    code
+                    or
+                    "CREDENTIAL_RESOLUTION_FAILED"
+                ),
+            )
+
+        if not isinstance(
+            resolved,
+            dict,
+        ):
+            return safe_result(
+                healthy=False,
+                secret_resolved=False,
+                safe_error_code=(
+                    "CREDENTIAL_RESOLUTION_FAILED"
+                ),
+            )
+
+        credential = str(
+            resolved.get("secret")
+            or ""
+        ).strip()
+
+        if not credential:
+            return safe_result(
+                healthy=False,
+                secret_resolved=False,
+                safe_error_code=(
+                    "CREDENTIAL_RESOLUTION_FAILED"
+                ),
+            )
+
+        return safe_result(
+            healthy=True,
+            secret_resolved=True,
+        )
+
     def execute_live(
         self,
         request,
