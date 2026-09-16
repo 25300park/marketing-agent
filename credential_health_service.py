@@ -7,6 +7,15 @@ from credential_security_service import CredentialSecurityService, assert_no_raw
 
 _ALLOWED = {"HEALTHY","DEGRADED","INVALID","STALE"}
 
+
+VALID = "VALID"
+EXPIRING = "EXPIRING"
+EXPIRED = "EXPIRED"
+UNKNOWN = "UNKNOWN"
+
+DEFAULT_WARNING_THRESHOLD_DAYS = 7
+WARNING_ENV_NAME = "FACEBOOK_CREDENTIAL_EXPIRY_WARNING_DAYS"
+
 class CredentialHealthService:
     def __init__(self, store, ttl_seconds=900, security_service=None):
         self.store=store; self.ttl_seconds=int(ttl_seconds); self.security=security_service or CredentialSecurityService()
@@ -42,3 +51,201 @@ class CredentialHealthService:
         return item
     def revalidate_local(self, channel, credential_ref, credential_metadata):
         return self.security.validate(channel=channel,credential_ref=credential_ref,credential_metadata=credential_metadata)
+
+    @staticmethod
+    def _d21_warning_threshold_days(value=None):
+        if value is None:
+            raw = str(
+                __import__("os").environ.get(
+                    WARNING_ENV_NAME,
+                    "",
+                )
+            ).strip()
+            if raw:
+                try:
+                    value = int(raw)
+                except ValueError as exc:
+                    raise ValueError(
+                        "CREDENTIAL_WARNING_THRESHOLD_INVALID"
+                    ) from exc
+            else:
+                value = DEFAULT_WARNING_THRESHOLD_DAYS
+
+        try:
+            value = int(value)
+        except (TypeError, ValueError) as exc:
+            raise ValueError(
+                "CREDENTIAL_WARNING_THRESHOLD_INVALID"
+            ) from exc
+
+        if value < 0:
+            raise ValueError(
+                "CREDENTIAL_WARNING_THRESHOLD_INVALID"
+            )
+
+        return value
+
+    @staticmethod
+    def _d21_parse_expiry(value):
+        text = str(value or "").strip()
+
+        if not text:
+            return None
+
+        if text.endswith("Z"):
+            text = text[:-1] + "+00:00"
+
+        try:
+            parsed = datetime.fromisoformat(text)
+        except ValueError:
+            return None
+
+        if parsed.tzinfo is None:
+            return None
+
+        return parsed.astimezone(timezone.utc)
+
+    def evaluate_lifecycle(
+        self,
+        *,
+        channel,
+        credential_ref,
+        provider_identity_verified,
+        target_binding_verified,
+        secret_resolved,
+        scope_status,
+        expires_at,
+        expiry_source,
+        rotation_status,
+        checked_at=None,
+        warning_threshold_days=None,
+    ):
+        now = self._dt(checked_at)
+        warning_days = self._d21_warning_threshold_days(
+            warning_threshold_days
+        )
+
+        channel_norm = str(channel or "").strip().upper()
+        credential_ref_norm = str(
+            credential_ref or ""
+        ).strip()
+        scope_status_norm = str(
+            scope_status or ""
+        ).strip().upper()
+        expiry_source_norm = str(
+            expiry_source or ""
+        ).strip().lower()
+        rotation_status_norm = str(
+            rotation_status or ""
+        ).strip().upper()
+
+        expiry = self._d21_parse_expiry(
+            expires_at
+        )
+
+        evidence_complete = all(
+            (
+                channel_norm,
+                credential_ref_norm,
+                expiry_source_norm,
+                rotation_status_norm,
+            )
+        )
+
+        if not evidence_complete:
+            state = UNKNOWN
+        elif not (
+            bool(provider_identity_verified)
+            and bool(target_binding_verified)
+            and bool(secret_resolved)
+        ):
+            state = UNKNOWN
+        elif expiry is None:
+            state = UNKNOWN
+        elif now >= expiry:
+            state = EXPIRED
+        else:
+            seconds_left = (
+                expiry - now
+            ).total_seconds()
+            threshold_seconds = (
+                warning_days * 86400
+            )
+            state = (
+                EXPIRING
+                if seconds_left <= threshold_seconds
+                else VALID
+            )
+
+        warning_required = (
+            state == EXPIRING
+        )
+        live_allowed = state in {
+            VALID,
+            EXPIRING,
+        }
+
+        if state == EXPIRED:
+            block_code = "CREDENTIAL_EXPIRED"
+        elif state == UNKNOWN:
+            block_code = "CREDENTIAL_HEALTH_UNKNOWN"
+        else:
+            block_code = ""
+
+        return {
+            "channel": channel_norm,
+            "credential_ref": credential_ref_norm,
+            "health_state": state,
+            "provider_identity_verified": bool(
+                provider_identity_verified
+            ),
+            "target_binding_verified": bool(
+                target_binding_verified
+            ),
+            "secret_resolved": bool(
+                secret_resolved
+            ),
+            "scope_status": scope_status_norm,
+            "expires_at": (
+                expiry.isoformat()
+                if expiry is not None
+                else str(expires_at or "")
+            ),
+            "expiry_source": (
+                expiry_source_norm or "unknown"
+            ),
+            "rotation_status": rotation_status_norm,
+            "checked_at": now.isoformat(),
+            "warning_threshold_days": warning_days,
+            "warning_required": warning_required,
+            "live_allowed": live_allowed,
+            "block_code": block_code,
+        }
+
+    @staticmethod
+    def require_live_allowed(result):
+        item = dict(result or {})
+        state = str(
+            item.get("health_state")
+            or ""
+        ).strip().upper()
+
+        if state == EXPIRED:
+            raise ValueError(
+                "CREDENTIAL_EXPIRED"
+            )
+
+        if state == UNKNOWN:
+            raise ValueError(
+                "CREDENTIAL_HEALTH_UNKNOWN"
+            )
+
+        if state not in {
+            VALID,
+            EXPIRING,
+        }:
+            raise ValueError(
+                "CREDENTIAL_HEALTH_UNKNOWN"
+            )
+
+        return item
