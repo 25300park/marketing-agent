@@ -2,6 +2,7 @@
 """Phase 3-A publishing execution bridge (NO_NETWORK / MOCK-ONLY)."""
 
 from __future__ import annotations
+from credential_health_service import CredentialHealthService
 
 from publisher_job_service import PublisherJobService
 from publisher_adapter_registry import PublisherAdapterRegistry
@@ -311,8 +312,43 @@ class PublishingExecutionService:
         if str(adapter.execution_mode).strip().upper() != request["execution_mode"]:
             raise ValueError("NETWORK_MODE_FORBIDDEN")
 
+        credential_lifecycle = None
         try:
             if request["execution_mode"] == EXECUTION_MODE_LIVE and hasattr(adapter, "execute_live"):
+                if request["channel"] == "FACEBOOK":
+                    health_evidence = self.check_live_credential_health(
+                        request["channel"],
+                        credential_ref=credential_ref,
+                        credential_metadata=(credential_metadata or {}),
+                    )
+                    lifecycle_service = CredentialHealthService(self.store)
+                    credential_lifecycle = lifecycle_service.evaluate_lifecycle(
+                        channel=request["channel"],
+                        credential_ref=credential_ref,
+                        provider_identity_verified=bool(
+                            health_evidence.get("provider_identity_verified")
+                        ),
+                        target_binding_verified=bool(
+                            health_evidence.get("target_binding_verified")
+                        ),
+                        secret_resolved=bool(
+                            health_evidence.get("secret_resolved")
+                        ),
+                        scope_status=str(
+                            health_evidence.get("scope_status") or ""
+                        ),
+                        expires_at=health_evidence.get("expires_at"),
+                        expiry_source=str(
+                            health_evidence.get("expiry_source") or ""
+                        ),
+                        rotation_status=str(
+                            health_evidence.get("rotation_status") or ""
+                        ),
+                        checked_at=health_evidence.get("checked_at"),
+                    )
+                    lifecycle_service.require_live_allowed(
+                        credential_lifecycle
+                    )
                 raw_result = adapter.execute_live(
                     request,
                     credential_ref=credential_ref,
@@ -345,7 +381,7 @@ class PublishingExecutionService:
                 "ADAPTER_EXECUTION_FAILED"
             )
 
-        return {
+        response = {
             "request": request,
             "adapter": {
                 "adapter_id":
@@ -359,3 +395,6 @@ class PublishingExecutionService:
             },
             "result": result,
         }
+        if credential_lifecycle is not None:
+            response["credential_lifecycle"] = credential_lifecycle
+        return response
