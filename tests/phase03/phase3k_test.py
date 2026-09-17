@@ -260,11 +260,11 @@ def run_worker(db_path):
     # UI/source checks follow the existing single-file workspace pattern:
     # workspace.html owns active dashboard JavaScript; workspace.js is legacy.
     workspace = (
-        Path(__file__).with_name("workspace.html")
+        (Path(__file__).resolve().parents[2] / "workspace.html")
         .read_text(encoding="utf-8")
     )
     api_source = (
-        Path(__file__).with_name("api.py")
+        (Path(__file__).resolve().parents[2] / "api.py")
         .read_text(encoding="utf-8")
     )
 
