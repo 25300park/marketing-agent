@@ -96,3 +96,178 @@ class ProductionHealthService:
             e=self.production_eligibility(p,global_state=a.get('global_state','UNKNOWN'),provider_state=a.get('provider_state','UNKNOWN'),now=now);items.append({'provider':p,'credential_health':s.get('credential_health','UNKNOWN'),'provider_health':s.get('provider_health','UNKNOWN'),'identity_health':s.get('identity_health','UNVERIFIED'),'capability_health':s.get('capability_health','UNKNOWN'),'freshness':e['freshness'],'eligibility':e['state'],'last_check':s.get('checked_at'),'expiry':s.get('valid_until'),'suspension_recommended':self.suspension_recommendation(p,now=now)['recommended']})
         summary={'providers_healthy':sum(1 for x in items if x['provider_health']=='HEALTHY'),'production_eligible':sum(1 for x in items if x['eligibility']=='ELIGIBLE'),'credentials_expiring_soon':sum(1 for x in items if x['credential_health']=='EXPIRING_SOON'),'suspension_recommended':sum(1 for x in items if x['suspension_recommended']),'stale_snapshots':sum(1 for x in items if x['freshness']=='STALE')}
         return {'version':PRODUCTION_HEALTH_VERSION,'providers':items,'summary':summary,'automatic_reactivation':False}
+
+    def build_credential_operational_snapshot(
+        self,
+        *,
+        provider,
+        credential_ref,
+        lifecycle,
+        now=None,
+        freshness_ttl_seconds=900,
+    ):
+        from datetime import datetime, timezone
+
+        allowed_states = {
+            "VALID",
+            "EXPIRING",
+            "EXPIRED",
+            "UNKNOWN",
+        }
+
+        item = (
+            dict(lifecycle)
+            if isinstance(lifecycle, dict)
+            else {}
+        )
+
+        state = str(
+            item.get("health_state")
+            or "UNKNOWN"
+        ).strip().upper()
+
+        if state not in allowed_states:
+            state = "UNKNOWN"
+
+        provider_norm = str(
+            provider or ""
+        ).strip().upper()
+
+        credential_ref_norm = str(
+            credential_ref or ""
+        ).strip()
+
+        checked_at = str(
+            item.get("checked_at")
+            or ""
+        ).strip()
+
+        expires_at = str(
+            item.get("expires_at")
+            or ""
+        ).strip()
+
+        rotation_status = str(
+            item.get("rotation_status")
+            or ""
+        ).strip().upper()
+
+        warning_required = bool(
+            item.get("warning_required")
+            or state == "EXPIRING"
+        )
+
+        def parse_iso(value):
+            raw = str(value or "").strip()
+            if not raw:
+                return None
+
+            if raw.endswith("Z"):
+                raw = raw[:-1] + "+00:00"
+
+            try:
+                parsed = datetime.fromisoformat(raw)
+            except ValueError:
+                return None
+
+            if parsed.tzinfo is None:
+                return None
+
+            return parsed.astimezone(
+                timezone.utc
+            )
+
+        if now is None:
+            now_dt = datetime.now(
+                timezone.utc
+            )
+        elif isinstance(now, datetime):
+            if now.tzinfo is None:
+                now_dt = None
+            else:
+                now_dt = now.astimezone(
+                    timezone.utc
+                )
+        else:
+            now_dt = parse_iso(now)
+
+        checked_dt = parse_iso(
+            checked_at
+        )
+        expiry_dt = parse_iso(
+            expires_at
+        )
+
+        ttl = int(
+            freshness_ttl_seconds
+        )
+
+        if ttl < 0:
+            raise ValueError(
+                "CREDENTIAL_HEALTH_FRESHNESS_TTL_INVALID"
+            )
+
+        if (
+            checked_dt is None
+            or now_dt is None
+        ):
+            freshness = "UNKNOWN"
+        else:
+            age_seconds = (
+                now_dt - checked_dt
+            ).total_seconds()
+
+            if age_seconds < 0:
+                freshness = "UNKNOWN"
+            elif age_seconds <= ttl:
+                freshness = "FRESH"
+            else:
+                freshness = "STALE"
+
+        if (
+            expiry_dt is None
+            or now_dt is None
+        ):
+            remaining_seconds = None
+        else:
+            remaining_seconds = (
+                expiry_dt - now_dt
+            ).total_seconds()
+
+        policy = {
+            "VALID": (
+                "NONE",
+                "",
+            ),
+            "EXPIRING": (
+                "ROTATION_RECOMMENDED",
+                "CREDENTIAL_EXPIRING",
+            ),
+            "EXPIRED": (
+                "ROTATION_REQUIRED",
+                "CREDENTIAL_EXPIRED",
+            ),
+            "UNKNOWN": (
+                "INVESTIGATION_REQUIRED",
+                "CREDENTIAL_HEALTH_UNKNOWN",
+            ),
+        }
+
+        (
+            action_required,
+            safe_reason_code,
+        ) = policy[state]
+
+        return {
+            "provider": provider_norm,
+            "credential_ref": credential_ref_norm,
+            "health_state": state,
+            "warning_required": warning_required,
+            "expires_at": expires_at,
+            "remaining_seconds": remaining_seconds,
+            "rotation_status": rotation_status,
+            "checked_at": checked_at,
+            "freshness": freshness,
+            "action_required": action_required,
+            "safe_reason_code": safe_reason_code,
+        }
