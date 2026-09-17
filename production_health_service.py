@@ -271,3 +271,124 @@ class ProductionHealthService:
             "action_required": action_required,
             "safe_reason_code": safe_reason_code,
         }
+
+    def build_credential_expiry_alert(
+        self,
+        snapshot,
+    ):
+        item = (
+            dict(snapshot)
+            if isinstance(snapshot, dict)
+            else {}
+        )
+
+        allowed_states = {
+            "VALID",
+            "EXPIRING",
+            "EXPIRED",
+            "UNKNOWN",
+        }
+
+        state = str(
+            item.get("health_state")
+            or "UNKNOWN"
+        ).strip().upper()
+
+        if state not in allowed_states:
+            state = "UNKNOWN"
+
+        freshness = str(
+            item.get("freshness")
+            or "UNKNOWN"
+        ).strip().upper()
+
+        if freshness not in {
+            "FRESH",
+            "STALE",
+            "UNKNOWN",
+        }:
+            freshness = "UNKNOWN"
+
+        provider = str(
+            item.get("provider")
+            or ""
+        ).strip().upper()
+
+        credential_ref = str(
+            item.get("credential_ref")
+            or ""
+        ).strip()
+
+        warning_required = bool(
+            item.get("warning_required")
+        )
+
+        expires_at = str(
+            item.get("expires_at")
+            or ""
+        ).strip()
+
+        remaining_seconds = item.get(
+            "remaining_seconds"
+        )
+
+        rotation_status = str(
+            item.get("rotation_status")
+            or ""
+        ).strip().upper()
+
+        checked_at = str(
+            item.get("checked_at")
+            or ""
+        ).strip()
+
+        if state == "EXPIRED":
+            alert_state = "CRITICAL"
+            severity = "CRITICAL"
+            code = "CREDENTIAL_EXPIRED"
+            action_required = "ROTATION_REQUIRED"
+        elif state == "EXPIRING":
+            alert_state = "WARNING"
+            severity = "WARNING"
+            code = "CREDENTIAL_EXPIRING"
+            action_required = "ROTATION_RECOMMENDED"
+        elif state == "UNKNOWN":
+            alert_state = "WARNING"
+            severity = "WARNING"
+            code = "CREDENTIAL_HEALTH_UNKNOWN"
+            action_required = "INVESTIGATION_REQUIRED"
+        elif freshness in {"STALE", "UNKNOWN"}:
+            alert_state = "WARNING"
+            severity = "WARNING"
+            code = "CREDENTIAL_HEALTH_STALE"
+            action_required = "INVESTIGATION_REQUIRED"
+        else:
+            alert_state = "NONE"
+            severity = "NONE"
+            code = ""
+            action_required = "NONE"
+
+        acknowledgement_required = (
+            alert_state
+            in {
+                "WARNING",
+                "CRITICAL",
+            }
+        )
+
+        return {
+            "provider": provider,
+            "credential_ref": credential_ref,
+            "health_state": state,
+            "freshness": freshness,
+            "alert_state": alert_state,
+            "severity": severity,
+            "code": code,
+            "action_required": action_required,
+            "warning_required": warning_required,
+            "acknowledgement_required": acknowledgement_required,
+            "expires_at": expires_at,
+            "remaining_seconds": remaining_seconds,
+            "rotation_status": rotation_status,
+            "checked_at": checked_at,
+        }
