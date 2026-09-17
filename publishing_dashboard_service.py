@@ -162,6 +162,163 @@ class PublishingDashboardService:
         # attempt, so budget exhaustion is not a display-level block.
         return True, ""
 
+
+    def _credential_health_projection(
+        self,
+        item,
+        safe_metadata,
+        *,
+        now=None,
+    ):
+        from production_health_service import (
+            ProductionHealthService,
+        )
+
+        row = (
+            dict(item)
+            if isinstance(item, dict)
+            else dict(item or {})
+        )
+
+        metadata = (
+            dict(safe_metadata)
+            if isinstance(safe_metadata, dict)
+            else {}
+        )
+
+        forbidden = {
+            "secret",
+            "access_token",
+            "refresh_token",
+            "authorization",
+            "client_secret",
+            "raw_response",
+        }
+
+        safe_metadata_clean = {
+            key: value
+            for key, value in metadata.items()
+            if str(key).strip().lower()
+            not in forbidden
+        }
+
+        lifecycle = {
+            "health_state": str(
+                safe_metadata_clean.get(
+                    "health_state"
+                )
+                or "UNKNOWN"
+            ).strip().upper(),
+            "warning_required": bool(
+                safe_metadata_clean.get(
+                    "warning_required"
+                )
+            ),
+            "expires_at": (
+                row.get("expires_at")
+                or safe_metadata_clean.get(
+                    "expires_at"
+                )
+                or ""
+            ),
+            "rotation_status": str(
+                safe_metadata_clean.get(
+                    "rotation_status"
+                )
+                or ""
+            ).strip().upper(),
+            "checked_at": (
+                row.get("checked_at")
+                or safe_metadata_clean.get(
+                    "checked_at"
+                )
+                or ""
+            ),
+        }
+
+        health_service = object.__new__(
+            ProductionHealthService
+        )
+
+        snapshot = (
+            health_service
+            .build_credential_operational_snapshot(
+                provider=(
+                    row.get("channel")
+                    or safe_metadata_clean.get(
+                        "provider"
+                    )
+                    or ""
+                ),
+                credential_ref=(
+                    row.get("credential_ref")
+                    or ""
+                ),
+                lifecycle=lifecycle,
+                now=now,
+            )
+        )
+
+        alert = (
+            health_service
+            .build_credential_expiry_alert(
+                snapshot
+            )
+        )
+
+        return {
+            "credential_ref": row.get(
+                "credential_ref",
+                "",
+            ),
+            "channel": row.get(
+                "channel",
+                "",
+            ),
+            "status": row.get(
+                "status",
+                "",
+            ),
+            "checked_at": row.get(
+                "checked_at"
+            ),
+            "expires_at": row.get(
+                "expires_at"
+            ),
+            "safe_metadata": safe_metadata_clean,
+            "evidence_hash": row.get(
+                "evidence_hash",
+                "",
+            ),
+            "health_state": snapshot[
+                "health_state"
+            ],
+            "freshness": snapshot[
+                "freshness"
+            ],
+            "alert_state": alert[
+                "alert_state"
+            ],
+            "severity": alert[
+                "severity"
+            ],
+            "action_required": alert[
+                "action_required"
+            ],
+            "safe_reason_code": alert[
+                "code"
+            ],
+            "warning_required": snapshot[
+                "warning_required"
+            ],
+            "remaining_seconds": snapshot[
+                "remaining_seconds"
+            ],
+            "rotation_status": snapshot[
+                "rotation_status"
+            ],
+        }
+
     def build_dashboard(
         self,
         *,
@@ -343,15 +500,12 @@ class PublishingDashboardService:
                 safe_metadata = json.loads(item.pop("safe_metadata_json", "{}") or "{}")
             except Exception:
                 safe_metadata = {}
-            credential_health.append({
-                "credential_ref": item.get("credential_ref", ""),
-                "channel": item.get("channel", ""),
-                "status": item.get("status", ""),
-                "checked_at": item.get("checked_at"),
-                "expires_at": item.get("expires_at"),
-                "safe_metadata": safe_metadata,
-                "evidence_hash": item.get("evidence_hash", ""),
-            })
+            credential_health.append(
+                self._credential_health_projection(
+                    item,
+                    safe_metadata,
+                )
+            )
 
         live_confirms = [{
             "confirm_id": row["confirm_id"],
