@@ -19,6 +19,106 @@ PRODUCTION_SOURCE_IDS = [
 ]
 
 
+
+def _build_credential_monitoring_alerts(store):
+    import json
+
+    from publishing_dashboard_service import PublishingDashboardService
+
+    try:
+        with store._connect() as conn:
+            rows = conn.execute(
+                "SELECT * FROM marketing_credential_health "
+                "ORDER BY channel, credential_ref"
+            ).fetchall()
+    except Exception:
+        return []
+
+    projector = object.__new__(PublishingDashboardService)
+    alerts = []
+
+    for row in rows:
+        item = dict(row)
+
+        try:
+            safe_metadata = json.loads(
+                item.get("safe_metadata_json", "{}")
+                or "{}"
+            )
+        except Exception:
+            safe_metadata = {}
+
+        projected = projector._credential_health_projection(
+            item,
+            safe_metadata,
+        )
+        workflow = projector._credential_rotation_workflow_link(
+            projected
+        )
+
+        severity = str(
+            projected.get("severity")
+            or "NONE"
+        ).strip().upper()
+
+        if severity not in {"WARNING", "CRITICAL"}:
+            continue
+
+        provider = str(
+            projected.get("channel")
+            or ""
+        ).strip().upper()
+
+        alerts.append({
+            "source": "CREDENTIAL_HEALTH",
+            "provider": provider,
+            "credential_ref": str(
+                projected.get("credential_ref")
+                or ""
+            ),
+            "severity": severity,
+            "code": str(
+                projected.get("safe_reason_code")
+                or ""
+            ),
+            "alert_state": str(
+                projected.get("alert_state")
+                or ""
+            ),
+            "health_state": str(
+                projected.get("health_state")
+                or "UNKNOWN"
+            ),
+            "freshness": str(
+                projected.get("freshness")
+                or "UNKNOWN"
+            ),
+            "action_required": str(
+                projected.get("action_required")
+                or "INVESTIGATION_REQUIRED"
+            ),
+            "safe_reason_code": str(
+                projected.get("safe_reason_code")
+                or ""
+            ),
+            "rotation_workflow_state": str(
+                workflow.get("rotation_workflow_state")
+                or "INVESTIGATION_REQUIRED"
+            ),
+            "rotation_allowed": bool(
+                workflow.get("rotation_allowed")
+            ),
+            "rotation_priority": str(
+                workflow.get("rotation_priority")
+                or "NONE"
+            ),
+            "checked_at": projected.get("checked_at"),
+            "expires_at": projected.get("expires_at"),
+        })
+
+    return alerts
+
+
 def build_production_connector_monitoring():
     sources = {}
     alerts = []
@@ -238,6 +338,17 @@ def build_production_connector_monitoring():
         )
 
 
+    credential_alerts = (
+        _build_credential_monitoring_alerts(
+            memory_store
+        )
+    )
+
+    alerts.extend(
+        credential_alerts
+    )
+
+
     # -------------------------------------------------
     # Overall Severity
     # -------------------------------------------------
@@ -285,6 +396,9 @@ def build_production_connector_monitoring():
 
         "latest_run":
             latest_run,
+
+        "credential_alerts":
+            credential_alerts,
 
         "alerts":
             alerts,
