@@ -319,6 +319,94 @@ class PublishingDashboardService:
             ],
         }
 
+
+    def _credential_rotation_workflow_link(
+        self,
+        credential_row,
+    ):
+        item = (
+            dict(credential_row)
+            if isinstance(credential_row, dict)
+            else {}
+        )
+
+        provider = str(
+            item.get("provider")
+            or item.get("channel")
+            or ""
+        ).strip().upper()
+
+        credential_ref = str(
+            item.get("credential_ref")
+            or ""
+        ).strip()
+
+        health_state = str(
+            item.get("health_state")
+            or "UNKNOWN"
+        ).strip().upper()
+
+        freshness = str(
+            item.get("freshness")
+            or "UNKNOWN"
+        ).strip().upper()
+
+        alert_state = str(
+            item.get("alert_state")
+            or "NONE"
+        ).strip().upper()
+
+        action_required = str(
+            item.get("action_required")
+            or "NONE"
+        ).strip().upper()
+
+        safe_reason_code = str(
+            item.get("safe_reason_code")
+            or ""
+        ).strip().upper()
+
+        if freshness in {"STALE", "UNKNOWN"}:
+            workflow_state = "INVESTIGATION_REQUIRED"
+            rotation_allowed = False
+            rotation_priority = "NONE"
+        elif action_required == "ROTATION_REQUIRED":
+            workflow_state = "ROTATION_REQUIRED"
+            rotation_allowed = True
+            rotation_priority = "HIGH"
+        elif action_required == "ROTATION_RECOMMENDED":
+            workflow_state = "ROTATION_RECOMMENDED"
+            rotation_allowed = True
+            rotation_priority = "NORMAL"
+        elif action_required == "NONE":
+            workflow_state = "NONE"
+            rotation_allowed = False
+            rotation_priority = "NONE"
+        elif action_required == "INVESTIGATION_REQUIRED":
+            workflow_state = "INVESTIGATION_REQUIRED"
+            rotation_allowed = False
+            rotation_priority = "NONE"
+        else:
+            workflow_state = "INVESTIGATION_REQUIRED"
+            rotation_allowed = False
+            rotation_priority = "NONE"
+
+        return {
+            "provider": provider,
+            "credential_ref": credential_ref,
+            "health_state": health_state,
+            "alert_state": alert_state,
+            "action_required": action_required,
+            "rotation_workflow_state": workflow_state,
+            "rotation_allowed": rotation_allowed,
+            "rotation_priority": rotation_priority,
+            "workflow_type": "MANUAL_ROTATION",
+            "workflow_service": "credential_rotation_service",
+            "safe_reason_code": safe_reason_code,
+            "checked_at": item.get("checked_at"),
+            "expires_at": item.get("expires_at"),
+        }
+
     def build_dashboard(
         self,
         *,
@@ -500,11 +588,17 @@ class PublishingDashboardService:
                 safe_metadata = json.loads(item.pop("safe_metadata_json", "{}") or "{}")
             except Exception:
                 safe_metadata = {}
-            credential_health.append(
-                self._credential_health_projection(
-                    item,
-                    safe_metadata,
+            projected = self._credential_health_projection(
+                item,
+                safe_metadata,
+            )
+            projected["rotation_workflow"] = (
+                self._credential_rotation_workflow_link(
+                    projected
                 )
+            )
+            credential_health.append(
+                projected
             )
 
         live_confirms = [{
