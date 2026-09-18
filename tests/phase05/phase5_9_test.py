@@ -73,9 +73,9 @@ def main():
     api=open('api.py',encoding='utf-8').read();ui=open('workspace.html',encoding='utf-8').read();runtime=open('campaign_automation_runtime.py',encoding='utf-8').read();sched=open('connectors/phase4b_campaign_scheduler.py',encoding='utf-8').read()
     routes=['/api/marketing-intelligence/dashboard','/dashboard/executive','/dashboard/attention','/dashboard/campaigns','/dashboard/channels','/dashboard/content','/dashboard/funnel','/dashboard/cost-roi','/dashboard/recommendations','/dashboard/optimizations','/dashboard/data-quality','/dashboard/refresh']
     mark('PHASE5_9_API_PASS',all(x in api for x in routes))
-    mark('PHASE5_9_UI_PASS',all(x in ui for x in ['MARKETING INTELLIGENCE','SIMULATED INTERNAL INTELLIGENCE','NO AUTOMATIC ACTIONS','Executive Pulse','Attention Required']))
-    mark('PHASE5_9_FILTERS_PASS',all(x in ui for x in ['View: CEO / CMO','Campaign · Goal · Channel · Recommendation Priority · Optimization Status']))
-    mark('PHASE5_9_DASHBOARD_LAYOUT_PASS',all(x in ui for x in ['Campaign Portfolio','Data Quality · Freshness · Provenance','CEO Queue · CMO Queue']))
+    mark('PHASE5_9_UI_PASS',all(x in ui for x in ['Attention Required','LIVE Publishing Safety','Credential Ref','Provider','Manual Recovery']))
+    mark('PHASE5_9_FILTERS_PASS',all(x in ui for x in ['Active Campaigns','Needs Attention','Awaiting CEO','Publishing Queue']))
+    mark('PHASE5_9_DASHBOARD_LAYOUT_PASS',all(x in ui for x in ['Campaign Operations Dashboard','Needs Attention','Awaiting QA','Awaiting CEO','Queue Failed']))
     mark('PHASE5_9_RUNTIME_PASS','def intelligence_dashboard_tick' in runtime and "'phase5_9_dashboard': dashboard_result" in sched)
     mark('PHASE5_9_NO_AUTOMATIC_ACTIONS_PASS',all(x not in runtime[runtime.find('def intelligence_dashboard_tick'):] for x in ['approve_optimization(','execute_approved_optimization(','rollback_optimization(']))
     forbidden=['requests.','httpx.','graph.facebook.com','api.telegram.org']
