@@ -58,6 +58,26 @@ Before deployment:
 
 ## 4. Pre-Deployment Commands
 
+### Approved release candidate verification
+
+Before any production restart or cutover, run:
+
+```bash
+git status --short
+git rev-parse --short HEAD
+git log -1 --oneline --decorate
+git diff --check
+```
+
+Proceed only when:
+- the worktree is clean;
+- there are no staged or untracked deployment artifacts;
+- HEAD matches the explicitly approved release candidate;
+- `git diff --check` passes.
+
+If any condition fails, stop the deployment procedure.
+
+
 Working directory:
 
 D:\03. Marketing Agent\phase1\dashboard
