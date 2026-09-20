@@ -2,6 +2,10 @@ import hashlib
 import json
 
 from channel_content_adapter_service import SUPPORTED_CHANNELS
+from content_repurposing_service import (
+    REPURPOSING_CONTRACT_VERSION,
+    SUPPORTED_REPURPOSE_MODES,
+)
 
 
 class ComposerDraftService:
@@ -75,6 +79,94 @@ class ComposerDraftService:
         return normalized
 
     @staticmethod
+    def _normalize_repurposing_provenance(
+        value,
+        *,
+        content_id,
+        base_version,
+    ):
+        if value is None:
+            return None
+
+        if not isinstance(value, dict):
+            raise ValueError(
+                "REPURPOSING_PROVENANCE_INVALID"
+            )
+
+        contract_version = str(
+            value.get("contract_version") or ""
+        ).strip()
+
+        if contract_version != REPURPOSING_CONTRACT_VERSION:
+            raise ValueError(
+                "REPURPOSING_CONTRACT_VERSION_MISMATCH"
+            )
+
+        mode = str(
+            value.get("mode") or ""
+        ).strip().upper()
+
+        if mode not in SUPPORTED_REPURPOSE_MODES:
+            raise ValueError(
+                "REPURPOSING_MODE_UNSUPPORTED:" + mode
+            )
+
+        repurpose_hash = str(
+            value.get("repurpose_hash") or ""
+        ).strip()
+
+        if not repurpose_hash:
+            raise ValueError(
+                "REPURPOSING_HASH_REQUIRED"
+            )
+
+        source = value.get("source_binding")
+        if not isinstance(source, dict):
+            raise ValueError(
+                "REPURPOSING_SOURCE_BINDING_REQUIRED"
+            )
+
+        source_content_id = str(
+            source.get("content_id") or ""
+        ).strip()
+        source_version = int(
+            source.get("source_content_version") or 0
+        )
+        source_hash = str(
+            source.get("source_content_hash") or ""
+        ).strip()
+
+        if source_content_id != str(content_id):
+            raise ValueError(
+                "REPURPOSING_SOURCE_CONTENT_MISMATCH"
+            )
+
+        if source_version != int(base_version):
+            raise ValueError(
+                "REPURPOSING_SOURCE_VERSION_MISMATCH"
+            )
+
+        if not source_hash:
+            raise ValueError(
+                "REPURPOSING_SOURCE_HASH_REQUIRED"
+            )
+
+        return {
+            "contract_version": contract_version,
+            "mode": mode,
+            "repurpose_hash": repurpose_hash,
+            "source_binding": {
+                "content_id": source_content_id,
+                "source_content_version": source_version,
+                "source_content_hash": source_hash,
+            },
+            "loaded_from_preview": bool(
+                value.get("loaded_from_preview", True)
+            ),
+            "human_editable": True,
+        }
+
+    @staticmethod
     def _row_dict(row):
         return dict(row) if row is not None else None
 
@@ -85,6 +177,7 @@ class ComposerDraftService:
         base_version,
         master_content,
         channels,
+        repurposing_provenance=None,
         created_by="COMPOSER_UI",
     ):
         content_id = str(content_id or "").strip()
@@ -98,6 +191,12 @@ class ComposerDraftService:
 
         master = self._normalize_master_content(master_content)
         channel_payloads = self._normalize_channels(channels)
+
+        provenance = self._normalize_repurposing_provenance(
+            repurposing_provenance,
+            content_id=content_id,
+            base_version=base_version,
+        )
 
         with self.store._connect() as conn:
             workflow_row = conn.execute(
@@ -149,6 +248,29 @@ class ComposerDraftService:
                     f"latest={latest_version}"
                 )
 
+            if provenance is not None:
+                source_hash = str(
+                    provenance[
+                        "source_binding"
+                    ][
+                        "source_content_hash"
+                    ]
+                    or ""
+                ).strip()
+
+                current_source_hash = str(
+                    latest.get(
+                        "content_hash",
+                        "",
+                    )
+                    or ""
+                ).strip()
+
+                if source_hash != current_source_hash:
+                    raise ValueError(
+                        "REPURPOSING_SOURCE_HASH_MISMATCH"
+                    )
+
             publisher_job = conn.execute(
                 '''
                 SELECT job_id, status
@@ -175,6 +297,12 @@ class ComposerDraftService:
                 "master_content": master,
                 "channels": channel_payloads,
             }
+
+            if provenance is not None:
+                snapshot[
+                    "repurposing_provenance"
+                ] = provenance
+
             snapshot_hash = self._sha256_json(snapshot)
 
             try:
@@ -195,6 +323,14 @@ class ComposerDraftService:
                 "composer_snapshot_hash": snapshot_hash,
                 "composer_snapshot_schema": self.SCHEMA_VERSION,
             })
+
+            if provenance is not None:
+                metadata["repurposing"] = provenance
+            else:
+                metadata.pop(
+                    "repurposing",
+                    None,
+                )
 
             content_body = master["body"]
             content_hash = self._sha256_text(content_body)
@@ -264,6 +400,7 @@ class ComposerDraftService:
             "composer_snapshot_hash": snapshot_hash,
             "workflow_status": "DRAFT",
             "snapshot": snapshot,
+            "repurposing": provenance,
             "governance": {
                 "qa_created": False,
                 "ceo_approval_created": False,

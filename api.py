@@ -3553,6 +3553,97 @@ def reset_memory():
 # OPS-002 CHANNEL CONTENT ADAPTER ROUTES START
 
 
+
+# OPS-004C CONTENT REPURPOSING PREVIEW API
+@app.get(
+    "/api/content-repurposing/modes"
+)
+def content_repurposing_modes_api():
+    from content_repurposing_service import (
+        ContentRepurposingService,
+    )
+
+    return json_utf8_response({
+        "ok": True,
+        "contract_version":
+            "OPS004_REPURPOSING_CONTRACT_V1",
+        "modes":
+            ContentRepurposingService
+            .supported_modes(),
+        "provider_write_allowed":
+            False,
+        "publication_authority":
+            False,
+    })
+
+
+@app.post(
+    "/api/content-workflows/<content_id>/repurpose"
+)
+def content_repurposing_preview_api(
+    content_id,
+):
+    from content_repurposing_service import (
+        ContentRepurposingWorkflowService,
+    )
+
+    payload = (
+        request.get_json(
+            silent=True
+        )
+        or {}
+    )
+
+    try:
+        result = (
+            ContentRepurposingWorkflowService(
+                memory_store
+            )
+            .preview(
+                content_id,
+                mode=payload.get(
+                    "mode"
+                ),
+                source_content_version=
+                    payload.get(
+                        "source_content_version"
+                    ),
+            )
+        )
+
+        return json_utf8_response({
+            "ok": True,
+            "repurposed":
+                result,
+        })
+
+    except (
+        TypeError,
+        ValueError,
+    ) as exc:
+        code = str(exc)
+
+        status = 400
+
+        if code in {
+            "CONTENT_WORKFLOW_NOT_FOUND",
+            "CONTENT_VERSION_NOT_FOUND",
+        }:
+            status = 404
+        elif code.startswith(
+            "STALE_REPURPOSING_SOURCE_VERSION"
+        ):
+            status = 409
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            status=status,
+        )
+
+
 # OPS-003J COMPOSER QA HANDOFF API
 @app.post(
     "/api/content-workflows/<content_id>/composer-review-handoff"
@@ -3629,6 +3720,9 @@ def save_composer_draft_api(content_id):
             base_version=payload.get("base_version"),
             master_content=payload.get("master_content"),
             channels=payload.get("channels"),
+            repurposing_provenance=payload.get(
+                "repurposing_provenance"
+            ),
             created_by=payload.get(
                 "created_by",
                 "COMPOSER_UI",

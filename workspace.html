@@ -923,7 +923,78 @@
                             Generate channel previews
                         </button>
 
-                        <!-- OPS-003I GOVERNED DRAFT SAVE UI START -->
+
+                        <!-- OPS-004D REPURPOSING UI START -->
+                        <div class="mt-3 rounded-xl border border-amber-900/40 bg-amber-950/10 p-3">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-amber-300">Content Repurposing</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">Create a deterministic preview from the current canonical content version, then load it into Composer as editable master content.</p>
+                                </div>
+                                <span id="composer-repurpose-status" class="text-[10px] text-gray-500">Workflow load required</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                                <select id="composer-repurpose-mode" class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 focus:outline-none focus:border-amber-500">
+                                    <option value="SHORT_FORM">Short Form</option>
+                                    <option value="LONG_FORM">Long Form</option>
+                                    <option value="SOCIAL_CAPTION">Social Caption</option>
+                                    <option value="THREAD">Thread</option>
+                                    <option value="VIDEO_SCRIPT">Video Script</option>
+                                    <option value="SUMMARY">Summary</option>
+                                </select>
+
+                                <button
+                                    id="composer-repurpose-preview-btn"
+                                    onclick="previewComposerRepurpose()"
+                                    class="px-4 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-200 hover:text-white hover:bg-amber-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                    disabled
+                                >
+                                    Generate Repurposed Preview
+                                </button>
+                            </div>
+
+                            <div id="composer-repurpose-preview-panel" class="hidden rounded-lg border border-gray-800 bg-gray-950 p-3 mb-2">
+                                <div class="grid grid-cols-2 gap-2 text-[10px] mb-2">
+                                    <div>
+                                        <span class="text-gray-500">Mode</span>
+                                        <div id="composer-repurpose-preview-mode" class="mt-1 text-amber-200 font-semibold">-</div>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500">Source Version</span>
+                                        <div id="composer-repurpose-preview-version" class="mt-1 text-gray-200 font-mono">-</div>
+                                    </div>
+                                </div>
+
+                                <div class="mb-2">
+                                    <span class="text-gray-500 text-[10px] uppercase tracking-wider">Title</span>
+                                    <div id="composer-repurpose-preview-title" class="mt-1 text-xs text-gray-200">-</div>
+                                </div>
+
+                                <div class="mb-2">
+                                    <span class="text-gray-500 text-[10px] uppercase tracking-wider">Body</span>
+                                    <pre id="composer-repurpose-preview-body" class="mt-1 whitespace-pre-wrap break-words text-xs text-gray-300 font-sans">-</pre>
+                                </div>
+
+                                <div class="text-[10px] text-gray-600 font-mono break-all">
+                                    <span>hash: </span><span id="composer-repurpose-preview-hash">-</span>
+                                </div>
+                            </div>
+
+                            <button
+                                id="composer-repurpose-load-btn"
+                                onclick="loadRepurposedPreviewIntoComposer()"
+                                class="w-full px-4 py-2 rounded-lg border border-amber-500/40 bg-amber-500/10 text-amber-200 hover:text-white hover:bg-amber-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                disabled
+                            >
+                                Load Preview into Composer
+                            </button>
+
+                            <p class="text-[10px] text-gray-600 mt-2">Preview/load only · canonical content is not saved until the existing Governed Draft Save is used.</p>
+                        </div>
+                        <!-- OPS-004D REPURPOSING UI END -->
+
+<!-- OPS-003I GOVERNED DRAFT SAVE UI START -->
                         <div class="mt-3 rounded-xl border border-emerald-900/40 bg-emerald-950/10 p-3">
                             <div class="flex items-center justify-between gap-3 mb-2">
                                 <div>
@@ -1787,6 +1858,9 @@ const composerState = {
     ceoApprovalId: null,
     ceoDecision: null,
     publisherJobId: null,
+    repurposePreview: null,
+    repurposeSourceVersion: null,
+    repurposeLoadedProvenance: null,
     selectedChannel: null
 };
 
@@ -1839,6 +1913,8 @@ function clearMultiPlatformComposer() {
     composerState.overrides = {};
     composerState.workflowContentId = null;
     composerState.workflowBaseVersion = null;
+    composerState.repurposePreview = null;
+    composerState.repurposeSourceVersion = null;
     composerState.workflowStatus = null;
     composerState.qaReviewId = null;
     composerState.qaStatus = null;
@@ -1859,6 +1935,7 @@ function clearMultiPlatformComposer() {
     composerUpdateCeoDecisionButtons();
     composerSetPublisherHandoffStatus("CEO approval required", "neutral");
     composerUpdatePublisherControls();
+    resetComposerRepurposeState();
     composerSetSaveStatus("Workflow load required", "neutral");
 }
 
@@ -2256,6 +2333,8 @@ async function loadComposerWorkflow() {
         composerState.overrides = {};
         composerState.workflowContentId = contentId;
         composerState.workflowBaseVersion = version;
+        composerState.repurposePreview = null;
+        composerState.repurposeSourceVersion = null;
         composerState.workflowStatus = String(
             workflowRecord?.workflow_status
             || workflowRecord?.status
@@ -2275,6 +2354,7 @@ async function loadComposerWorkflow() {
         renderComposerOverrideEditor();
         composerUpdateSaveButton();
         composerUpdateQaHandoffButton();
+        resetComposerRepurposeState();
 
         if (
             composerState.workflowStatus === "DRAFT"
@@ -2589,6 +2669,8 @@ async function saveGovernedComposerDraft() {
                     base_version: baseVersion,
                     master_content: masterContent,
                     channels,
+                    repurposing_provenance:
+                        composerState.repurposeLoadedProvenance,
                     created_by: "COMPOSER_UI"
                 })
             }
@@ -2639,6 +2721,9 @@ async function saveGovernedComposerDraft() {
         composerState.workflowBaseVersion = Number(
             draft.saved_version || baseVersion
         );
+        composerState.repurposePreview = null;
+        composerState.repurposeSourceVersion = null;
+        composerState.repurposeLoadedProvenance = null;
         composerState.workflowStatus = "DRAFT";
         composerState.qaReviewId = null;
         composerState.qaStatus = null;
@@ -3651,6 +3736,316 @@ async function createComposerPublisherJob() {
     }
 }
 // OPS-003L-B CEO DECISION / PUBLISHER HANDOFF JS END
+
+// OPS-004D REPURPOSING JS START
+function composerSetRepurposeStatus(message, tone = "neutral") {
+    const el = document.getElementById("composer-repurpose-status");
+    if (!el) return;
+
+    el.textContent = String(message || "");
+    el.classList.remove(
+        "text-gray-500",
+        "text-amber-300",
+        "text-emerald-300",
+        "text-red-300"
+    );
+
+    const className = {
+        neutral: "text-gray-500",
+        loading: "text-amber-300",
+        success: "text-emerald-300",
+        error: "text-red-300"
+    }[tone] || "text-gray-500";
+
+    el.classList.add(className);
+}
+
+function composerUpdateRepurposeControls() {
+    const previewButton = document.getElementById(
+        "composer-repurpose-preview-btn"
+    );
+    const loadButton = document.getElementById(
+        "composer-repurpose-load-btn"
+    );
+
+    const hasWorkflow = Boolean(
+        composerState.workflowContentId
+        && Number(composerState.workflowBaseVersion || 0) >= 1
+    );
+
+    if (previewButton) {
+        previewButton.disabled = Boolean(
+            composerState.loading || !hasWorkflow
+        );
+    }
+
+    if (loadButton) {
+        loadButton.disabled = Boolean(
+            composerState.loading || !composerState.repurposePreview
+        );
+    }
+}
+
+function renderComposerRepurposePreview() {
+    const panel = document.getElementById(
+        "composer-repurpose-preview-panel"
+    );
+    const preview = composerState.repurposePreview;
+
+    if (!panel || !preview) {
+        if (panel) panel.classList.add("hidden");
+        return;
+    }
+
+    panel.classList.remove("hidden");
+
+    const mode = document.getElementById(
+        "composer-repurpose-preview-mode"
+    );
+    const version = document.getElementById(
+        "composer-repurpose-preview-version"
+    );
+    const title = document.getElementById(
+        "composer-repurpose-preview-title"
+    );
+    const body = document.getElementById(
+        "composer-repurpose-preview-body"
+    );
+    const hash = document.getElementById(
+        "composer-repurpose-preview-hash"
+    );
+
+    if (mode) mode.textContent = String(preview.mode || "-");
+    if (version) {
+        version.textContent = String(
+            preview.source_binding?.source_content_version || "-"
+        );
+    }
+    if (title) title.textContent = String(preview.title || "");
+    if (body) body.textContent = String(preview.body || "");
+    if (hash) hash.textContent = String(preview.repurpose_hash || "-");
+}
+
+async function previewComposerRepurpose() {
+    if (composerState.loading) return;
+
+    const contentId = String(
+        composerState.workflowContentId || ""
+    ).trim();
+
+    const sourceVersion = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    const mode = String(
+        document.getElementById("composer-repurpose-mode")?.value
+        || ""
+    ).trim().toUpperCase();
+
+    if (!contentId || sourceVersion < 1 || !mode) {
+        composerSetError("REPURPOSING_WORKFLOW_LOAD_REQUIRED");
+        return;
+    }
+
+    composerState.loading = true;
+    composerState.repurposePreview = null;
+    composerState.repurposeSourceVersion = sourceVersion;
+    composerState.repurposeLoadedProvenance = null;
+
+    composerSetError("");
+    composerSetRepurposeStatus(
+        "Generating preview...",
+        "loading"
+    );
+    composerUpdateRepurposeControls();
+
+    try {
+        const response = await fetch(
+            `/api/content-workflows/${encodeURIComponent(contentId)}/repurpose`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    mode,
+                    source_content_version: sourceVersion
+                })
+            }
+        );
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok || data.ok !== true) {
+            throw new Error(
+                data.error || "REPURPOSING_PREVIEW_FAILED"
+            );
+        }
+
+        const preview = data.repurposed || {};
+
+        if (
+            preview.preview_only !== true
+            || preview.persistence_write !== false
+            || preview.governance?.provider_write_allowed !== false
+            || preview.governance?.publication_authority !== false
+        ) {
+            throw new Error(
+                "REPURPOSING_PREVIEW_SAFETY_CONTRACT_INVALID"
+            );
+        }
+
+        const boundVersion = Number(
+            preview.source_binding?.source_content_version || 0
+        );
+
+        if (boundVersion !== sourceVersion) {
+            throw new Error(
+                "REPURPOSING_SOURCE_VERSION_MISMATCH"
+            );
+        }
+
+        composerState.repurposePreview = preview;
+
+        renderComposerRepurposePreview();
+
+        composerSetRepurposeStatus(
+            `${preview.mode || mode} preview ready`,
+            "success"
+        );
+
+        composerSetStatus(
+            "Repurposed preview ready · not saved"
+        );
+    } catch (err) {
+        const message = String(err?.message || err);
+        composerState.repurposePreview = null;
+        composerSetError(message);
+        composerSetRepurposeStatus(
+            "Preview failed",
+            "error"
+        );
+        renderComposerRepurposePreview();
+    } finally {
+        composerState.loading = false;
+        composerUpdateRepurposeControls();
+    }
+}
+
+function loadRepurposedPreviewIntoComposer() {
+    const preview = composerState.repurposePreview;
+
+    if (!preview) return;
+
+    const sourceVersion = Number(
+        preview.source_binding?.source_content_version || 0
+    );
+
+    const currentVersion = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    if (
+        sourceVersion < 1
+        || sourceVersion !== currentVersion
+    ) {
+        composerSetError("STALE_REPURPOSING_PREVIEW");
+        composerSetRepurposeStatus(
+            "Preview is stale · regenerate",
+            "error"
+        );
+        return;
+    }
+
+    const titleInput = document.getElementById(
+        "composer-master-title"
+    );
+    const bodyInput = document.getElementById(
+        "composer-master-body"
+    );
+    const ctaInput = document.getElementById(
+        "composer-master-cta"
+    );
+    const urlInput = document.getElementById(
+        "composer-master-url"
+    );
+    const hashtagInput = document.getElementById(
+        "composer-master-hashtags"
+    );
+
+    if (titleInput) titleInput.value = String(preview.title || "");
+    if (bodyInput) bodyInput.value = String(preview.body || "");
+    if (ctaInput) ctaInput.value = String(preview.cta || "");
+    if (urlInput) urlInput.value = String(preview.url || "");
+
+    if (hashtagInput) {
+        hashtagInput.value = Array.isArray(preview.hashtags)
+            ? preview.hashtags.join(" ")
+            : "";
+    }
+
+    composerState.repurposeLoadedProvenance = {
+        contract_version:
+            preview.contract_version,
+        mode:
+            preview.mode,
+        repurpose_hash:
+            preview.repurpose_hash,
+        source_binding: {
+            ...(
+                preview.source_binding
+                || {}
+            )
+        },
+        loaded_from_preview:
+            true
+    };
+
+    composerState.contents = {};
+    composerState.overrides = {};
+    composerState.channels = [];
+    composerState.selectedChannel = null;
+
+    renderComposerTabs();
+    renderComposerPreview();
+    renderComposerOverrideEditor();
+
+    composerSetRepurposeStatus(
+        `${preview.mode} loaded into Composer`,
+        "success"
+    );
+
+    composerSetStatus(
+        "Repurposed master loaded · generate channel previews next"
+    );
+
+    composerUpdateSaveButton();
+    composerUpdateQaHandoffButton();
+    composerUpdateQaResultButtons();
+    composerUpdateCeoDecisionButtons();
+    composerUpdatePublisherControls();
+}
+
+function resetComposerRepurposeState() {
+    composerState.repurposePreview = null;
+    composerState.repurposeSourceVersion = null;
+    composerState.repurposeLoadedProvenance = null;
+
+    renderComposerRepurposePreview();
+
+    composerSetRepurposeStatus(
+        composerState.workflowContentId
+            ? "Ready to repurpose current version"
+            : "Workflow load required",
+        "neutral"
+    );
+
+    composerUpdateRepurposeControls();
+}
+// OPS-004D REPURPOSING JS END
+
 
 
 
