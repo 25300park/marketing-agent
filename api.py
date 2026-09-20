@@ -3549,6 +3549,12 @@ def reset_memory():
     msg = clear_memory_logs()
     return json_utf8_response({'message': msg, 'status': 'success'})
 
+
+# OPS-002 CHANNEL CONTENT ADAPTER ROUTES START
+from channel_content_adapter_api import register_channel_content_adapter_routes
+register_channel_content_adapter_routes(app, memory_store)
+# OPS-002 CHANNEL CONTENT ADAPTER ROUTES END
+
 if __name__ == '__main__':
     import os
 
