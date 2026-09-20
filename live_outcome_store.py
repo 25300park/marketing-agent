@@ -30,6 +30,14 @@ class LiveOutcomeStore:
             if provider: q+=' WHERE provider=?'; args=[provider]
             q+=' ORDER BY created_at'
             return [json.loads(r['payload']) for r in c.execute(q,args)]
+    def snapshot_by_fingerprint(self,fingerprint):
+        with self.connect() as c:
+            row=c.execute(
+                'SELECT payload FROM live_outcome_snapshots WHERE fingerprint=?',
+                (str(fingerprint),),
+            ).fetchone()
+        return json.loads(row['payload']) if row else None
+
     def append_conversion(self,row):
         if row.get('value') is not None and not row.get('currency'): raise ValueError('CURRENCY_REQUIRED')
         with self.connect() as c:

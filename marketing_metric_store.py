@@ -2,7 +2,7 @@
 from __future__ import annotations
 import hashlib,json,sqlite3,uuid
 from datetime import datetime,timezone
-from src.foundations.marketing_metric_contracts import validate_metric_event,validate_intelligence_state
+from src.foundations.marketing_metric_contracts import validate_metric_event,validate_live_metric_event,validate_intelligence_state
 from memory_store import _AutoClosingConnection
 
 class MarketingMetricStore:
@@ -47,8 +47,8 @@ CREATE TABLE IF NOT EXISTS marketing_intelligence_audit_events (audit_event_id I
     def metric_event_idempotency_key(event):
         raw='|'.join(str(event.get(k,'')) for k in ('campaign_id','channel','content_ref','metric_type','occurred_at','simulation_run_id'))
         return hashlib.sha256(raw.encode()).hexdigest()
-    def append_metric_event(self,event):
-        e=validate_metric_event(event); key=e.get('idempotency_key') or self.metric_event_idempotency_key(e); eid=e.get('metric_event_id') or str(uuid.uuid4()); now=self._now()
+    def _append_metric_event_validated(self,event,validator):
+        e=validator(event); key=e.get('idempotency_key') or self.metric_event_idempotency_key(e); eid=e.get('metric_event_id') or str(uuid.uuid4()); now=self._now()
         payload=(eid,str(e['campaign_id']),e['channel'],str(e.get('content_ref') or ''),e['metric_type'],e['metric_value'],str(e['occurred_at']),e['source_type'],str(e.get('source_ref') or ''),str(e.get('simulation_run_id') or ''),e['confidence'],e['quality'],key,now)
         with self._connect() as conn:
             existing=conn.execute('SELECT * FROM marketing_metric_events WHERE idempotency_key=?',(key,)).fetchone()
@@ -57,8 +57,20 @@ CREATE TABLE IF NOT EXISTS marketing_intelligence_audit_events (audit_event_id I
                 if float(old['metric_value'])!=float(e['metric_value']) or old['metric_type']!=e['metric_type']: raise ValueError('METRIC_EVENT_IDEMPOTENCY_CONFLICT')
                 return old
             conn.execute('INSERT INTO marketing_metric_events VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)',payload); conn.commit(); row=conn.execute('SELECT * FROM marketing_metric_events WHERE metric_event_id=?',(eid,)).fetchone()
-        self.append_audit(str(e['campaign_id']),'METRIC_EVENT_RECORDED',{'metric_event_id':eid,'metric_type':e['metric_type']})
+        self.append_audit(str(e['campaign_id']),'METRIC_EVENT_RECORDED',{'metric_event_id':eid,'metric_type':e['metric_type'],'source_type':e['source_type']})
         return dict(row)
+
+    def append_metric_event(self,event):
+        return self._append_metric_event_validated(
+            event,
+            validate_metric_event,
+        )
+
+    def append_live_metric_event(self,event):
+        return self._append_metric_event_validated(
+            event,
+            validate_live_metric_event,
+        )
     def list_metric_events(self,*,campaign_id=None,channel=None,content_ref=None):
         clauses=[]; params=[]
         if campaign_id is not None: clauses.append('campaign_id=?'); params.append(str(campaign_id))

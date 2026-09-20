@@ -1,6 +1,27 @@
 VERSION='LIVE_OUTCOME_DATA_FOUNDATION/v1'
 PROVIDERS=('WORDPRESS','FACEBOOK','INSTAGRAM','TELEGRAM','YOUTUBE','TIKTOK')
-METRICS=('impressions','reach','views','engagements','reactions','likes','comments','shares','saves','clicks','link_clicks','leads','qualified_leads','appointments','conversions','cost','revenue')
+METRICS=(
+    'impressions',
+    'reach',
+    'views',
+    'engagements',
+    'reactions',
+    'likes',
+    'comments',
+    'shares',
+    'saves',
+    'clicks',
+    'link_clicks',
+    'leads',
+    'qualified_leads',
+    'appointments',
+    'conversions',
+    'cost',
+    'revenue',
+    'watch_time',
+    'inquiries',
+    'spend',
+)
 METRIC_STATES=('AVAILABLE','UNAVAILABLE','NOT_SUPPORTED','ESTIMATED','PARTIAL','STALE','INVALID')
 METRIC_KINDS=('CUMULATIVE','INCREMENTAL','POINT_IN_TIME')
 FRESHNESS=('FRESH','AGING','STALE')
