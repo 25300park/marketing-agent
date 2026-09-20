@@ -78,6 +78,40 @@ class QAProductionService:
             item["findings"] = []
         return item
 
+
+    def _composer_snapshot_binding(self, workflow):
+        metadata = workflow.get("metadata") or {}
+        if not isinstance(metadata, dict):
+            raise ValueError("CONTENT_METADATA_INVALID")
+
+        snapshot = metadata.get("composer_snapshot")
+        declared_hash = str(
+            metadata.get("composer_snapshot_hash") or ""
+        ).strip()
+
+        if snapshot is None:
+            if declared_hash:
+                raise ValueError("COMPOSER_SNAPSHOT_HASH_WITHOUT_SNAPSHOT")
+            return {
+                "present": False,
+                "snapshot": None,
+                "hash": "",
+            }
+
+        if not isinstance(snapshot, dict):
+            raise ValueError("COMPOSER_SNAPSHOT_INVALID")
+
+        actual_hash = self._sha256_json(snapshot)
+
+        if declared_hash and declared_hash != actual_hash:
+            raise ValueError("COMPOSER_SNAPSHOT_HASH_MISMATCH")
+
+        return {
+            "present": True,
+            "snapshot": snapshot,
+            "hash": actual_hash,
+        }
+
     def _build_snapshot(self, content_id, content_version=None):
         workflow = self.store.get_content_workflow(content_id)
         if workflow is None:
@@ -114,20 +148,34 @@ class QAProductionService:
         if not evidence.get("ready_for_qa"):
             raise ValueError("QA_EVIDENCE_NOT_READY")
 
+        composer_binding = self._composer_snapshot_binding(
+            workflow
+        )
+
         snapshot = {
             "content_id": content_id,
             "content_version": content_version,
             "content_hash": str(content.get("content_hash", "")),
             "campaign_id": str(workflow.get("campaign_id", "")),
             "evidence": evidence,
+            "composer_snapshot_hash": composer_binding["hash"],
         }
+
+        evidence_binding = evidence
+        if composer_binding["present"]:
+            evidence_binding = {
+                "evidence": evidence,
+                "composer_snapshot_hash": composer_binding["hash"],
+            }
 
         return {
             "workflow": workflow,
             "content": content,
             "evidence": evidence,
+            "composer_snapshot": composer_binding["snapshot"],
+            "composer_snapshot_hash": composer_binding["hash"],
             "snapshot": snapshot,
-            "evidence_hash": self._sha256_json(evidence),
+            "evidence_hash": self._sha256_json(evidence_binding),
         }
 
     def create_review(self, content_id, payload=None):

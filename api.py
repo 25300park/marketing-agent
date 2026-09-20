@@ -908,7 +908,7 @@ def chat():
     try:
         reply_text = bridge.chat_with_agent(agent_id, message)
         return json_utf8_response({
-            'reply': reply_text, 
+            'reply': reply_text,
             'status': 'success',
             'memory_logs': get_memory_logs()
         })
@@ -3551,6 +3551,116 @@ def reset_memory():
 
 
 # OPS-002 CHANNEL CONTENT ADAPTER ROUTES START
+
+
+# OPS-003J COMPOSER QA HANDOFF API
+@app.post(
+    "/api/content-workflows/<content_id>/composer-review-handoff"
+)
+def composer_review_handoff_api(content_id):
+    from composer_review_handoff_service import (
+        ComposerReviewHandoffService,
+    )
+
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        result = ComposerReviewHandoffService(
+            memory_store
+        ).handoff(
+            content_id,
+            base_version=payload.get(
+                "base_version"
+            ),
+            reviewer_agent_id=payload.get(
+                "reviewer_agent_id",
+                "09",
+            ),
+        )
+
+        return json_utf8_response({
+            "ok": True,
+            "handoff": result,
+        })
+
+    except (TypeError, ValueError) as exc:
+        code = str(exc)
+
+        status = 400
+
+        if code.startswith(
+            "STALE_CONTENT_BASE_VERSION"
+        ):
+            status = 409
+        elif code in {
+            "CONTENT_WORKFLOW_NOT_FOUND",
+            "CONTENT_VERSION_NOT_FOUND",
+        }:
+            status = 404
+        elif code in {
+            "QA_EVIDENCE_NOT_READY",
+            "QA_REQUIRES_REVIEW_READY_CONTENT",
+        }:
+            status = 409
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            status=status,
+        )
+
+
+# OPS-003I COMPOSER DRAFT SAVE API
+@app.post(
+    "/api/content-workflows/<content_id>/composer-draft"
+)
+def save_composer_draft_api(content_id):
+    from composer_draft_service import ComposerDraftService
+
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        result = ComposerDraftService(
+            memory_store
+        ).save_draft(
+            content_id,
+            base_version=payload.get("base_version"),
+            master_content=payload.get("master_content"),
+            channels=payload.get("channels"),
+            created_by=payload.get(
+                "created_by",
+                "COMPOSER_UI",
+            ),
+        )
+        return json_utf8_response({
+            "ok": True,
+            "draft": result,
+        })
+    except (TypeError, ValueError) as exc:
+        code = str(exc)
+
+        status = 409 if (
+            code.startswith("STALE_CONTENT_BASE_VERSION")
+            or code == "COMPOSER_DRAFT_PUBLISHER_JOB_EXISTS"
+        ) else 400
+
+        if code in {
+            "CONTENT_WORKFLOW_NOT_FOUND",
+            "CONTENT_VERSION_NOT_FOUND",
+        }:
+            status = 404
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            status=status,
+        )
+
+
 from channel_content_adapter_api import register_channel_content_adapter_routes
 register_channel_content_adapter_routes(app, memory_store)
 # OPS-002 CHANNEL CONTENT ADAPTER ROUTES END

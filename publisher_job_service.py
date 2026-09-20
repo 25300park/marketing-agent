@@ -236,7 +236,7 @@ class PublisherJobService:
         ).strip()
         return body[:80]
 
-    def _preview_payload(
+    def _preview_payload_base(
         self,
         channel,
         target_ref,
@@ -322,6 +322,84 @@ class PublisherJobService:
             "asset_ids": asset_ids,
             "execute": False,
         }
+
+
+    @staticmethod
+    def _composer_channel_payload(
+        workflow,
+        channel,
+    ):
+        metadata = workflow.get("metadata") or {}
+
+        if not isinstance(metadata, dict):
+            return None
+
+        snapshot = metadata.get("composer_snapshot")
+
+        if not isinstance(snapshot, dict):
+            return None
+
+        channels = snapshot.get("channels")
+
+        if not isinstance(channels, dict):
+            return None
+
+        payload = channels.get(
+            str(channel or "").strip().upper()
+        )
+
+        if not isinstance(payload, dict):
+            return None
+
+        return {
+            str(key): value
+            for key, value in payload.items()
+        }
+
+    def _preview_payload(
+        self,
+        channel,
+        target_ref,
+        workflow,
+        content,
+        assets,
+    ):
+        preview = self._preview_payload_base(
+            channel,
+            target_ref,
+            workflow,
+            content,
+            assets,
+        )
+
+        if not isinstance(preview, dict):
+            return preview
+
+        composer_payload = self._composer_channel_payload(
+            workflow,
+            channel,
+        )
+
+        if not composer_payload:
+            return preview
+
+        merged = dict(preview)
+        merged.update(composer_payload)
+
+        metadata = workflow.get("metadata") or {}
+
+        if isinstance(metadata, dict):
+            snapshot_hash = str(
+                metadata.get("composer_snapshot_hash")
+                or ""
+            ).strip()
+
+            if snapshot_hash:
+                merged["composer_snapshot_hash"] = snapshot_hash
+
+        merged["composer_snapshot_bound"] = True
+
+        return merged
 
     def create_job(self, approval_id, payload=None):
         payload = dict(payload or {})

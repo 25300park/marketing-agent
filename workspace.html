@@ -25,7 +25,20 @@
         </div>
         <div class="flex items-center gap-4">
 
+
+            <!-- OPS-003 MULTI-PLATFORM COMPOSER NAV START -->
             <button
+                id="open-composer-btn"
+                onclick="openMultiPlatformComposer()"
+                class="px-3 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 hover:text-white hover:bg-cyan-500/10 text-xs font-semibold transition"
+                title="Create channel-specific previews from one master content draft"
+            >
+                <i class="fa-solid fa-layer-group mr-1"></i>
+                Composer
+            </button>
+            <!-- OPS-003 MULTI-PLATFORM COMPOSER NAV END -->
+
+<button
                 onclick="openCampaignDashboard()"
                 class="text-xs bg-violet-600/10 text-violet-400 px-3 py-1.5 rounded-lg border border-violet-500/30 hover:bg-violet-600/20 transition flex items-center gap-2"
             >
@@ -826,7 +839,349 @@
         </section>
     </div>
 
-        <!-- =====================================================
+
+    <!-- OPS-003 MULTI-PLATFORM COMPOSER UI START -->
+    <div id="multi-platform-composer-overlay" class="fixed inset-0 z-[65] hidden">
+        <div class="absolute inset-0 bg-black/75 backdrop-blur-sm" onclick="closeMultiPlatformComposer()"></div>
+
+        <div class="relative h-full w-full flex items-center justify-center p-4">
+            <div class="w-full max-w-7xl max-h-[94vh] overflow-hidden rounded-2xl border border-gray-800 bg-gray-950 shadow-2xl flex flex-col">
+                <div class="flex items-center justify-between px-5 py-4 border-b border-gray-800 bg-gray-950">
+                    <div>
+                        <h2 class="text-lg font-bold text-white">Multi-platform Composer</h2>
+                        <p class="text-[11px] text-gray-500 mt-1">One master draft → Facebook · Instagram · TikTok · YouTube · Threads · X</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <span id="composer-status" class="text-[10px] text-gray-500">Preview only</span>
+                        <button onclick="closeMultiPlatformComposer()" class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800" aria-label="Close composer">
+                            <i class="fa-solid fa-xmark"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="px-5 py-3 border-b border-amber-900/40 bg-amber-950/20 text-[11px] text-amber-200">
+                    <i class="fa-solid fa-shield-halved mr-1"></i>
+                    Preview only · QA → CEO Approval → Publisher Gate remains mandatory · No external delivery is triggered here.
+                </div>
+
+                <div class="grid grid-cols-1 lg:grid-cols-[420px_minmax(0,1fr)] min-h-0 flex-1">
+                    <section class="p-5 border-r border-gray-800 overflow-y-auto">
+
+                        <!-- OPS-003C WORKFLOW LOADER START -->
+                        <div class="mb-4 rounded-xl border border-gray-800 bg-gray-900/60 p-3">
+                            <div class="flex items-center justify-between gap-3 mb-2">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-gray-500">Canonical Content Workflow</p>
+                                    <p class="text-[10px] text-gray-600 mt-1">Load the latest governed content version by content_id.</p>
+                                </div>
+                                <span id="composer-workflow-status" class="text-[10px] text-gray-500">Not loaded</span>
+                            </div>
+                            <div class="flex gap-2">
+                                <input
+                                    id="composer-content-id"
+                                    type="text"
+                                    class="min-w-0 flex-1 bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 font-mono focus:outline-none focus:border-cyan-500"
+                                    placeholder="content_id"
+                                >
+                                <button
+                                    id="composer-load-workflow-btn"
+                                    onclick="loadComposerWorkflow()"
+                                    class="shrink-0 px-3 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 hover:text-white hover:bg-cyan-500/10 text-xs font-semibold disabled:opacity-50 disabled:cursor-not-allowed"
+                                >
+                                    Load Current
+                                </button>
+                            </div>
+                        </div>
+                        <!-- OPS-003C WORKFLOW LOADER END -->
+
+                        <div class="flex items-center justify-between mb-4">
+                            <h3 class="text-xs font-bold uppercase tracking-wider text-gray-300">Master Content</h3>
+                            <button id="composer-clear-btn" onclick="clearMultiPlatformComposer()" class="text-[10px] px-2 py-1 rounded border border-gray-700 text-gray-400 hover:text-white">
+                                Clear
+                            </button>
+                        </div>
+
+                        <label class="block text-[10px] text-gray-500 mb-1">Title</label>
+                        <input id="composer-title" type="text" class="w-full mb-3 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-cyan-500" placeholder="Campaign/content title">
+
+                        <label class="block text-[10px] text-gray-500 mb-1">Body</label>
+                        <textarea id="composer-body" rows="9" class="w-full mb-3 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-100 resize-y focus:outline-none focus:border-cyan-500" placeholder="Write the master content here..."></textarea>
+
+                        <label class="block text-[10px] text-gray-500 mb-1">CTA</label>
+                        <input id="composer-cta" type="text" class="w-full mb-3 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-cyan-500" placeholder="e.g. Message MRHOMES for details.">
+
+                        <label class="block text-[10px] text-gray-500 mb-1">URL</label>
+                        <input id="composer-url" type="url" class="w-full mb-3 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-cyan-500" placeholder="https://rbs-homes.com/...">
+
+                        <label class="block text-[10px] text-gray-500 mb-1">Hashtags</label>
+                        <input id="composer-hashtags" type="text" class="w-full mb-4 bg-gray-900 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-100 focus:outline-none focus:border-cyan-500" placeholder="#BGC #Condo #MRHOMES">
+
+                        <div id="composer-error" class="hidden mb-3 text-xs text-red-300 bg-red-950/30 border border-red-900/50 rounded-lg px-3 py-2"></div>
+
+                        <button id="composer-generate-btn" onclick="generateMultiPlatformPreviews()" class="w-full px-4 py-2.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-sm font-semibold disabled:opacity-50 disabled:cursor-not-allowed">
+                            <i class="fa-solid fa-wand-magic-sparkles mr-1"></i>
+                            Generate channel previews
+                        </button>
+
+                        <!-- OPS-003I GOVERNED DRAFT SAVE UI START -->
+                        <div class="mt-3 rounded-xl border border-emerald-900/40 bg-emerald-950/10 p-3">
+                            <div class="flex items-center justify-between gap-3 mb-2">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-emerald-300">Governed Draft Save</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">Creates a new canonical content version and saves the 6-channel Composer snapshot.</p>
+                                </div>
+                                <span id="composer-save-status" class="text-[10px] text-gray-500">Workflow load required</span>
+                            </div>
+                            <button
+                                id="composer-save-draft-btn"
+                                onclick="saveGovernedComposerDraft()"
+                                class="w-full px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:text-white hover:bg-emerald-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                disabled
+                            >
+                                Save as new governed draft version
+                            </button>
+                            <p class="text-[10px] text-gray-600 mt-2">Save only · QA, CEO approval, Publisher Job and external delivery are not triggered.</p>
+                        </div>
+                        <!-- OPS-003I GOVERNED DRAFT SAVE UI END -->
+
+                        <!-- OPS-003J QA HANDOFF UI START -->
+                        <div class="mt-3 rounded-xl border border-blue-900/40 bg-blue-950/10 p-3">
+                            <div class="flex items-center justify-between gap-3 mb-2">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-blue-300">QA Handoff</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">Moves the saved draft to REVIEW_READY and creates the Agent 09 QA Review object.</p>
+                                </div>
+                                <span id="composer-qa-handoff-status" class="text-[10px] text-gray-500">Draft save required</span>
+                            </div>
+                            <button
+                                id="composer-qa-handoff-btn"
+                                onclick="submitComposerForQaReview()"
+                                class="w-full px-4 py-2 rounded-lg border border-blue-500/40 bg-blue-500/10 text-blue-200 hover:text-white hover:bg-blue-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                disabled
+                            >
+                                Submit current version to QA
+                            </button>
+                            <p class="text-[10px] text-gray-600 mt-2">Creates QA Review only · QA execution, CEO approval, Publisher Job and external delivery remain separate.</p>
+                        </div>
+                        <!-- OPS-003J QA HANDOFF UI END -->
+
+                        <!-- OPS-003K QA RESULT / CEO HANDOFF UI START -->
+                        <div class="mt-3 rounded-xl border border-violet-900/40 bg-violet-950/10 p-3">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-violet-300">QA Result / CEO Handoff</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">Run Agent 09 QA, inspect the result, then create a pending CEO Approval object only after QA PASS.</p>
+                                </div>
+                                <span id="composer-qa-result-status" class="text-[10px] text-gray-500">QA Review required</span>
+                            </div>
+
+                            <div id="composer-qa-result-panel" class="hidden mb-3 rounded-lg border border-gray-800 bg-gray-950 p-3">
+                                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                                    <div>
+                                        <span class="text-gray-500">Review</span>
+                                        <div id="composer-qa-result-review-id" class="mt-1 font-mono text-gray-200 break-all">-</div>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500">Decision</span>
+                                        <div id="composer-qa-result-decision" class="mt-1 font-semibold text-gray-200">-</div>
+                                    </div>
+                                </div>
+                                <div class="mt-3">
+                                    <span class="text-gray-500 text-[10px] uppercase tracking-wider">Summary</span>
+                                    <pre id="composer-qa-result-summary" class="mt-1 whitespace-pre-wrap break-words text-xs text-gray-300 font-sans">-</pre>
+                                </div>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2">
+                                <button
+                                    id="composer-run-qa-btn"
+                                    onclick="runComposerQaReview()"
+                                    class="px-4 py-2 rounded-lg border border-violet-500/40 bg-violet-500/10 text-violet-200 hover:text-white hover:bg-violet-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                    disabled
+                                >
+                                    Run Agent 09 QA
+                                </button>
+
+                                <button
+                                    id="composer-create-ceo-approval-btn"
+                                    onclick="createComposerCeoApproval()"
+                                    class="px-4 py-2 rounded-lg border border-fuchsia-500/40 bg-fuchsia-500/10 text-fuchsia-200 hover:text-white hover:bg-fuchsia-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                    disabled
+                                >
+                                    Create CEO Approval Request
+                                </button>
+                            </div>
+
+                            <p class="text-[10px] text-gray-600 mt-2">Creating the CEO Approval object does not approve or reject it. Publisher Job and external delivery remain separate.</p>
+                        </div>
+                        <!-- OPS-003K QA RESULT / CEO HANDOFF UI END -->
+
+                        <!-- OPS-003L-B CEO DECISION / PUBLISHER HANDOFF UI START -->
+                        <div class="mt-3 rounded-xl border border-fuchsia-900/40 bg-fuchsia-950/10 p-3">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-fuchsia-300">CEO Decision</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">The CEO explicitly approves or rejects the pending approval object.</p>
+                                </div>
+                                <span id="composer-ceo-decision-status" class="text-[10px] text-gray-500">CEO Approval required</span>
+                            </div>
+
+                            <textarea
+                                id="composer-ceo-decision-note"
+                                rows="2"
+                                class="w-full mb-2 bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 resize-y focus:outline-none focus:border-fuchsia-500"
+                                placeholder="CEO decision note"
+                            ></textarea>
+
+                            <div class="grid grid-cols-2 gap-2">
+                                <button
+                                    id="composer-ceo-approve-btn"
+                                    onclick="decideComposerCeoApproval(true)"
+                                    class="px-4 py-2 rounded-lg border border-emerald-500/40 bg-emerald-500/10 text-emerald-200 hover:text-white hover:bg-emerald-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                    disabled
+                                >
+                                    CEO Approve
+                                </button>
+
+                                <button
+                                    id="composer-ceo-reject-btn"
+                                    onclick="decideComposerCeoApproval(false)"
+                                    class="px-4 py-2 rounded-lg border border-red-500/40 bg-red-500/10 text-red-200 hover:text-white hover:bg-red-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                    disabled
+                                >
+                                    CEO Reject
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="mt-3 rounded-xl border border-cyan-900/40 bg-cyan-950/10 p-3">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-cyan-300">Publisher Job Handoff</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">Current production Publisher supports Facebook / Instagram for Composer channels. TikTok / YouTube / Threads / X remain preview-only.</p>
+                                </div>
+                                <span id="composer-publisher-handoff-status" class="text-[10px] text-gray-500">CEO approval required</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2">
+                                <select
+                                    id="composer-publisher-channel"
+                                    onchange="composerUpdatePublisherControls()"
+                                    class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 focus:outline-none focus:border-cyan-500"
+                                >
+                                    <option value="FACEBOOK">Facebook</option>
+                                    <option value="INSTAGRAM">Instagram</option>
+                                </select>
+
+                                <input
+                                    id="composer-publisher-target-ref"
+                                    type="text"
+                                    class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 font-mono focus:outline-none focus:border-cyan-500"
+                                    placeholder="target_ref (Page / Account ref)"
+                                >
+                            </div>
+
+                            <div id="composer-instagram-assets-row" class="hidden mb-2">
+                                <input
+                                    id="composer-publisher-asset-ids"
+                                    type="text"
+                                    class="w-full bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 font-mono focus:outline-none focus:border-cyan-500"
+                                    placeholder="Instagram asset_ids, comma separated"
+                                >
+                                <p class="text-[10px] text-gray-600 mt-1">Instagram requires at least one ready asset under the current Publisher contract.</p>
+                            </div>
+
+                            <button
+                                id="composer-create-publisher-job-btn"
+                                onclick="createComposerPublisherJob()"
+                                class="w-full px-4 py-2 rounded-lg border border-cyan-500/40 bg-cyan-500/10 text-cyan-200 hover:text-white hover:bg-cyan-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                disabled
+                            >
+                                Create Publisher Job
+                            </button>
+
+                            <div class="mt-3 grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]">
+                                <div class="rounded-lg bg-gray-950 p-2"><span class="text-gray-500">TikTok</span><div class="text-amber-300 mt-1">PREVIEW_ONLY</div></div>
+                                <div class="rounded-lg bg-gray-950 p-2"><span class="text-gray-500">YouTube</span><div class="text-amber-300 mt-1">PREVIEW_ONLY</div></div>
+                                <div class="rounded-lg bg-gray-950 p-2"><span class="text-gray-500">Threads</span><div class="text-amber-300 mt-1">PREVIEW_ONLY</div></div>
+                                <div class="rounded-lg bg-gray-950 p-2"><span class="text-gray-500">X</span><div class="text-amber-300 mt-1">PREVIEW_ONLY</div></div>
+                            </div>
+
+                            <p class="text-[10px] text-gray-600 mt-2">Publisher Job creation does not queue, dispatch or externally publish content.</p>
+                        </div>
+                        <!-- OPS-003L-B CEO DECISION / PUBLISHER HANDOFF UI END -->
+
+                    </section>
+
+                    <section class="min-w-0 flex flex-col">
+                        <div id="composer-channel-tabs" class="flex gap-2 overflow-x-auto px-5 py-3 border-b border-gray-800 bg-gray-950/80">
+                            <span class="text-xs text-gray-600">Generate previews to load channels.</span>
+                        </div>
+
+                        <div class="flex-1 min-h-0 overflow-y-auto p-5">
+                            <div id="composer-preview-empty" class="h-full min-h-[320px] flex flex-col items-center justify-center text-center text-gray-600">
+                                <i class="fa-solid fa-layer-group text-4xl mb-3"></i>
+                                <p class="text-sm font-semibold text-gray-500">No preview generated</p>
+                                <p class="text-xs mt-1 max-w-md">Enter one master draft and generate channel-specific previews. This screen does not publish content.</p>
+                            </div>
+
+                            <div id="composer-preview-panel" class="hidden space-y-4">
+                                <div class="flex items-center justify-between">
+                                    <div>
+                                        <p class="text-[10px] uppercase tracking-wider text-gray-500">Selected Channel</p>
+                                        <h3 id="composer-preview-channel" class="text-xl font-bold text-white mt-1">-</h3>
+                                    </div>
+                                    <div class="text-right">
+                                        <p class="text-[10px] uppercase tracking-wider text-gray-500">Governance</p>
+                                        <p class="text-xs text-emerald-300 mt-1">READY FOR GOVERNED REVIEW</p>
+                                    </div>
+                                </div>
+
+                                <div id="composer-preview-fields" class="grid grid-cols-1 gap-3"></div>
+
+
+                                <!-- OPS-003D CHANNEL OVERRIDE UI START -->
+                                <div class="rounded-xl border border-cyan-900/40 bg-cyan-950/10 p-4">
+                                    <div class="flex items-center justify-between gap-3 mb-3">
+                                        <div>
+                                            <p class="text-[10px] uppercase tracking-wider text-cyan-300">Channel Override</p>
+                                            <p class="text-[10px] text-gray-500 mt-1">Local editor only · not persisted · no publish action</p>
+                                        </div>
+                                        <div class="flex items-center gap-2">
+                                            <span id="composer-override-status" class="text-[10px] text-gray-500">Base preview</span>
+                                            <button
+                                                id="composer-reset-override-btn"
+                                                onclick="resetComposerChannelOverride()"
+                                                class="text-[10px] px-2 py-1 rounded border border-gray-700 text-gray-400 hover:text-white disabled:opacity-40"
+                                                disabled
+                                            >
+                                                Reset
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div id="composer-override-editor" class="space-y-3"></div>
+                                </div>
+                                <!-- OPS-003D CHANNEL OVERRIDE UI END -->
+
+                                <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4">
+                                    <p class="text-[10px] uppercase tracking-wider text-gray-500 mb-2">Safety / Authority</p>
+                                    <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[11px]">
+                                        <div class="rounded-lg bg-gray-950 p-2"><span class="text-gray-500">QA</span><div class="text-white mt-1">Required</div></div>
+                                        <div class="rounded-lg bg-gray-950 p-2"><span class="text-gray-500">CEO</span><div class="text-white mt-1">Required</div></div>
+                                        <div class="rounded-lg bg-gray-950 p-2"><span class="text-gray-500">Publisher</span><div class="text-white mt-1">Gate required</div></div>
+                                        <div class="rounded-lg bg-gray-950 p-2"><span class="text-gray-500">External delivery</span><div class="text-amber-300 mt-1">Not requested</div></div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- OPS-003 MULTI-PLATFORM COMPOSER UI END -->
+
+<!-- =====================================================
          Phase 2-K Campaign Dashboard
          ===================================================== -->
     <div id="campaign-dashboard-overlay" class="fixed inset-0 z-[60] hidden">
@@ -1415,6 +1770,1894 @@ async function reconcilePublishingUnknown(queueId, delivered) {
     }
 }
 
+
+
+// OPS-003 MULTI-PLATFORM COMPOSER JS START
+const composerState = {
+    loading: false,
+    channels: ["FACEBOOK", "INSTAGRAM", "TIKTOK", "YOUTUBE", "THREADS", "X"],
+    contents: {},
+    overrides: {},
+    workflowContentId: null,
+    workflowBaseVersion: null,
+    workflowStatus: null,
+    qaReviewId: null,
+    qaStatus: null,
+    qaResult: null,
+    ceoApprovalId: null,
+    ceoDecision: null,
+    publisherJobId: null,
+    selectedChannel: null
+};
+
+function composerEscapeHtml(value) {
+    return String(value ?? "")
+        .replaceAll("&", "&amp;")
+        .replaceAll("<", "&lt;")
+        .replaceAll(">", "&gt;")
+        .replaceAll('"', "&quot;")
+        .replaceAll("'", "&#039;");
+}
+
+function composerSetError(message) {
+    const box = document.getElementById("composer-error");
+    if (!box) return;
+    const text = String(message || "").trim();
+    box.textContent = text;
+    box.classList.toggle("hidden", !text);
+}
+
+function composerSetStatus(message) {
+    const el = document.getElementById("composer-status");
+    if (el) el.textContent = String(message || "");
+}
+
+function openMultiPlatformComposer() {
+    const overlay = document.getElementById("multi-platform-composer-overlay");
+    if (!overlay) return;
+    overlay.classList.remove("hidden");
+    composerSetError("");
+    composerSetStatus("Preview only");
+}
+
+function closeMultiPlatformComposer() {
+    if (composerState.loading) return;
+    const overlay = document.getElementById("multi-platform-composer-overlay");
+    if (overlay) overlay.classList.add("hidden");
+}
+
+function clearMultiPlatformComposer() {
+    if (composerState.loading) return;
+
+    ["composer-title", "composer-body", "composer-cta", "composer-url", "composer-hashtags"]
+        .forEach(id => {
+            const el = document.getElementById(id);
+            if (el) el.value = "";
+        });
+
+    composerState.contents = {};
+    composerState.overrides = {};
+    composerState.workflowContentId = null;
+    composerState.workflowBaseVersion = null;
+    composerState.workflowStatus = null;
+    composerState.qaReviewId = null;
+    composerState.qaStatus = null;
+    composerState.qaResult = null;
+    composerState.ceoApprovalId = null;
+    composerState.selectedChannel = null;
+    composerSetError("");
+    composerSetStatus("Preview only");
+    renderComposerTabs();
+    renderComposerPreview();
+    composerUpdateSaveButton();
+    composerUpdateQaHandoffButton();
+    composerSetQaHandoffStatus("Draft save required", "neutral");
+    composerSetQaResultStatus("QA Review required", "neutral");
+    renderComposerQaResult();
+    composerUpdateQaResultButtons();
+    composerSetCeoDecisionStatus("CEO Approval required", "neutral");
+    composerUpdateCeoDecisionButtons();
+    composerSetPublisherHandoffStatus("CEO approval required", "neutral");
+    composerUpdatePublisherControls();
+    composerSetSaveStatus("Workflow load required", "neutral");
+}
+
+function collectComposerMasterContent() {
+    const title = String(document.getElementById("composer-title")?.value || "").trim();
+    const body = String(document.getElementById("composer-body")?.value || "").trim();
+    const cta = String(document.getElementById("composer-cta")?.value || "").trim();
+    const url = String(document.getElementById("composer-url")?.value || "").trim();
+    const hashtagRaw = String(document.getElementById("composer-hashtags")?.value || "").trim();
+
+    if (!body && !title) {
+        throw new Error("COMPOSER_MASTER_CONTENT_REQUIRED");
+    }
+
+    const hashtags = hashtagRaw
+        .split(/[\s,]+/)
+        .map(value => value.trim())
+        .filter(Boolean);
+
+    return {
+        content_id: "CONSOLE-COMPOSER",
+        version: "draft",
+        title,
+        body,
+        cta,
+        url,
+        hashtags
+    };
+}
+
+function renderComposerTabs() {
+    const container = document.getElementById("composer-channel-tabs");
+    if (!container) return;
+
+    const available = composerState.channels.filter(channel => composerState.contents[channel]);
+
+    if (!available.length) {
+        container.innerHTML = '<span class="text-xs text-gray-600">Generate previews to load channels.</span>';
+        return;
+    }
+
+    container.innerHTML = available.map(channel => {
+        const active = channel === composerState.selectedChannel;
+        return `
+            <button
+                type="button"
+                data-composer-channel="${composerEscapeHtml(channel)}"
+                onclick="selectComposerChannel('${composerEscapeHtml(channel)}')"
+                class="shrink-0 px-3 py-1.5 rounded-lg border text-xs font-semibold transition ${
+                    active
+                        ? "border-cyan-400 bg-cyan-500/10 text-cyan-200"
+                        : "border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800"
+                }"
+            >
+                ${composerEscapeHtml(channel)}
+            </button>
+        `;
+    }).join("");
+}
+
+function selectComposerChannel(channel) {
+    if (!composerState.contents[channel]) return;
+    composerState.selectedChannel = channel;
+    renderComposerTabs();
+    renderComposerPreview();
+    renderComposerOverrideEditor();
+}
+
+function composerFieldLabel(key) {
+    const labels = {
+        message: "Message",
+        title: "Title",
+        caption: "Caption",
+        description: "Description",
+        text: "Text",
+        link: "Link",
+        hashtags: "Hashtags"
+    };
+    return labels[key] || key;
+}
+
+function composerFieldValue(value) {
+    if (Array.isArray(value)) return value.join(" ");
+    if (value && typeof value === "object") return JSON.stringify(value, null, 2);
+    return String(value ?? "");
+}
+
+function renderComposerPreview() {
+    const empty = document.getElementById("composer-preview-empty");
+    const panel = document.getElementById("composer-preview-panel");
+    const channelEl = document.getElementById("composer-preview-channel");
+    const fieldsEl = document.getElementById("composer-preview-fields");
+
+    const item = composerState.selectedChannel
+        ? composerState.contents[composerState.selectedChannel]
+        : null;
+
+    if (!item || !panel || !fieldsEl) {
+        if (empty) empty.classList.remove("hidden");
+        if (panel) panel.classList.add("hidden");
+        return;
+    }
+
+    if (empty) empty.classList.add("hidden");
+    panel.classList.remove("hidden");
+    if (channelEl) channelEl.textContent = composerState.selectedChannel;
+
+    const payload = composerEffectivePayload(composerState.selectedChannel);
+    fieldsEl.innerHTML = Object.entries(payload).map(([key, value]) => `
+        <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4">
+            <p class="text-[10px] uppercase tracking-wider text-gray-500 mb-2">${composerEscapeHtml(composerFieldLabel(key))}</p>
+            <pre class="whitespace-pre-wrap break-words text-sm text-gray-100 font-sans">${composerEscapeHtml(composerFieldValue(value))}</pre>
+        </div>
+    `).join("");
+}
+
+async function generateMultiPlatformPreviews() {
+    if (composerState.loading) return;
+
+    const button = document.getElementById("composer-generate-btn");
+
+    try {
+        composerSetError("");
+        const masterContent = collectComposerMasterContent();
+
+        composerState.loading = true;
+        if (button) button.disabled = true;
+        composerSetStatus("Generating previews...");
+
+        const response = await fetch("/api/channel-content/adapt-all", {
+            method: "POST",
+            headers: {"Content-Type": "application/json", "Accept": "application/json"},
+            body: JSON.stringify({master_content: masterContent})
+        });
+
+        const data = await response.json().catch(() => ({}));
+        if (!response.ok || data.ok !== true) {
+            throw new Error(data.error || "COMPOSER_PREVIEW_GENERATION_FAILED");
+        }
+
+        if (data.handoff?.publisher_execution_requested === true ||
+            data.handoff?.provider_write_requested === true) {
+            throw new Error("COMPOSER_UNSAFE_HANDOFF_STATE");
+        }
+
+        composerState.contents = data.contents || {};
+        composerState.overrides = {};
+        composerState.workflowContentId = null;
+        composerState.workflowBaseVersion = null;
+        composerState.workflowStatus = null;
+        composerState.qaReviewId = null;
+        composerState.qaStatus = null;
+        composerState.qaResult = null;
+        composerState.ceoApprovalId = null;
+        composerState.ceoDecision = null;
+        composerState.publisherJobId = null;
+        composerState.channels = Object.keys(composerState.contents);
+        composerState.selectedChannel = composerState.channels[0] || null;
+
+        renderComposerTabs();
+        renderComposerPreview();
+        renderComposerOverrideEditor();
+        composerUpdateSaveButton();
+        composerSetSaveStatus("Workflow load required", "neutral");
+        composerSetStatus(`${data.count ?? composerState.channels.length} previews · governed review required`);
+    } catch (err) {
+        composerState.contents = {};
+        composerState.selectedChannel = null;
+        renderComposerTabs();
+        renderComposerPreview();
+        composerSetError(String(err?.message || err));
+        composerSetStatus("Preview failed");
+    } finally {
+        composerState.loading = false;
+        if (button) button.disabled = false;
+    }
+}
+
+// OPS-003C WORKFLOW LOADER JS START
+function composerWorkflowStatus(message, tone = "neutral") {
+    const el = document.getElementById("composer-workflow-status");
+    if (!el) return;
+
+    el.textContent = String(message || "");
+
+    el.classList.remove(
+        "text-gray-500",
+        "text-cyan-300",
+        "text-emerald-300",
+        "text-red-300",
+        "text-amber-300"
+    );
+
+    const toneClass = {
+        neutral: "text-gray-500",
+        loading: "text-cyan-300",
+        success: "text-emerald-300",
+        error: "text-red-300",
+        warning: "text-amber-300"
+    }[tone] || "text-gray-500";
+
+    el.classList.add(toneClass);
+}
+
+function extractComposerWorkflowRecord(data) {
+    if (!data || typeof data !== "object") return {};
+
+    return (
+        data.workflow ||
+        data.content_workflow ||
+        data.content ||
+        data.data?.workflow ||
+        data.data?.content_workflow ||
+        data.data?.content ||
+        data.data ||
+        data
+    );
+}
+
+function extractComposerWorkflowMetadata(record) {
+    const metadata = (
+        record?.metadata ||
+        record?.content_metadata ||
+        record?.current_content?.metadata ||
+        {}
+    );
+
+    return metadata && typeof metadata === "object" ? metadata : {};
+}
+
+function applyWorkflowRecordToComposer(record, contentId) {
+    const metadata = extractComposerWorkflowMetadata(record);
+
+    const title = (
+        record?.title ||
+        record?.content_title ||
+        record?.current_content?.title ||
+        metadata?.title ||
+        ""
+    );
+
+    const body = (
+        record?.content_body ||
+        record?.body ||
+        record?.copy ||
+        record?.text ||
+        record?.current_content?.content_body ||
+        record?.current_content?.body ||
+        record?.current_content?.copy ||
+        ""
+    );
+
+    const cta = (
+        record?.cta ||
+        record?.call_to_action ||
+        metadata?.cta ||
+        metadata?.call_to_action ||
+        ""
+    );
+
+    const url = (
+        record?.url ||
+        record?.link ||
+        metadata?.url ||
+        metadata?.link ||
+        ""
+    );
+
+    const hashtagsRaw = (
+        record?.hashtags ||
+        metadata?.hashtags ||
+        []
+    );
+
+    const hashtags = Array.isArray(hashtagsRaw)
+        ? hashtagsRaw.join(" ")
+        : String(hashtagsRaw || "");
+
+    const assignments = {
+        "composer-content-id": contentId,
+        "composer-title": title,
+        "composer-body": body,
+        "composer-cta": cta,
+        "composer-url": url,
+        "composer-hashtags": hashtags
+    };
+
+    Object.entries(assignments).forEach(([id, value]) => {
+        const el = document.getElementById(id);
+        if (el) el.value = String(value ?? "");
+    });
+}
+
+function extractComposerAdaptedContents(data) {
+    if (!data || typeof data !== "object") return {};
+
+    const candidates = [
+        data.contents,
+        data.channel_contents,
+        data.adapted_contents,
+        data.adapted,
+        data.result?.contents,
+        data.data?.contents,
+        data.data?.channel_contents
+    ];
+
+    for (const value of candidates) {
+        if (value && typeof value === "object" && !Array.isArray(value)) {
+            return value;
+        }
+    }
+
+    return {};
+}
+
+async function loadComposerWorkflow() {
+    if (composerState.loading) return;
+
+    const input = document.getElementById("composer-content-id");
+    const button = document.getElementById("composer-load-workflow-btn");
+    const contentId = String(input?.value || "").trim();
+
+    if (!contentId) {
+        composerSetError("COMPOSER_CONTENT_ID_REQUIRED");
+        composerWorkflowStatus("Content ID required", "error");
+        return;
+    }
+
+    composerState.loading = true;
+    if (button) button.disabled = true;
+    composerSetError("");
+    composerSetStatus("Loading governed workflow...");
+    composerWorkflowStatus("Loading...", "loading");
+
+    try {
+        const workflowResponse = await fetch(
+            `/api/content-workflows/${encodeURIComponent(contentId)}`,
+            {
+                method: "GET",
+                headers: {"Accept": "application/json"}
+            }
+        );
+
+        const workflowData = await workflowResponse.json().catch(() => ({}));
+        if (!workflowResponse.ok) {
+            throw new Error(
+                workflowData.error ||
+                workflowData.message ||
+                "COMPOSER_WORKFLOW_LOAD_FAILED"
+            );
+        }
+
+        const workflowRecord = extractComposerWorkflowRecord(workflowData);
+        applyWorkflowRecordToComposer(workflowRecord, contentId);
+
+        const adaptResponse = await fetch(
+            `/api/content-workflows/${encodeURIComponent(contentId)}/channel-content/adapt-all`,
+            {
+                method: "POST",
+                headers: {"Accept": "application/json"}
+            }
+        );
+
+        const adaptData = await adaptResponse.json().catch(() => ({}));
+        if (!adaptResponse.ok || adaptData.ok !== true) {
+            throw new Error(
+                adaptData.error ||
+                adaptData.message ||
+                "COMPOSER_WORKFLOW_ADAPT_FAILED"
+            );
+        }
+
+        if (
+            adaptData.handoff?.publisher_execution_requested === true ||
+            adaptData.handoff?.provider_write_requested === true
+        ) {
+            throw new Error("COMPOSER_UNSAFE_WORKFLOW_HANDOFF_STATE");
+        }
+
+        const contents = extractComposerAdaptedContents(adaptData);
+        const channels = Object.keys(contents);
+
+        if (!channels.length) {
+            throw new Error("COMPOSER_WORKFLOW_CHANNEL_CONTENT_EMPTY");
+        }
+
+        const version = Number(
+            workflowRecord?.current_version ??
+            workflowRecord?.content_version ??
+            workflowRecord?.version ??
+            0
+        );
+
+        composerState.contents = contents;
+        composerState.overrides = {};
+        composerState.workflowContentId = contentId;
+        composerState.workflowBaseVersion = version;
+        composerState.workflowStatus = String(
+            workflowRecord?.workflow_status
+            || workflowRecord?.status
+            || ""
+        ).toUpperCase();
+        composerState.qaReviewId = null;
+        composerState.qaStatus = null;
+        composerState.qaResult = null;
+        composerState.ceoApprovalId = null;
+        composerState.ceoDecision = null;
+        composerState.publisherJobId = null;
+        composerState.channels = channels;
+        composerState.selectedChannel = channels[0];
+
+        renderComposerTabs();
+        renderComposerPreview();
+        renderComposerOverrideEditor();
+        composerUpdateSaveButton();
+        composerUpdateQaHandoffButton();
+
+        if (
+            composerState.workflowStatus === "DRAFT"
+            || composerState.workflowStatus === "REVIEW_READY"
+        ) {
+            composerSetQaHandoffStatus(
+                composerState.workflowStatus === "DRAFT"
+                    ? "Ready for QA handoff"
+                    : "Review-ready · QA review may already exist",
+                "neutral"
+            );
+        }
+
+        composerWorkflowStatus(`Loaded · v${composerState.workflowBaseVersion}`, "success");
+        composerSetStatus(`${channels.length} workflow previews · governed review required`);
+    } catch (err) {
+        composerState.contents = {};
+        composerState.selectedChannel = null;
+        renderComposerTabs();
+        renderComposerPreview();
+
+        const message = String(err?.message || err);
+        composerSetError(message);
+        composerWorkflowStatus("Load failed", "error");
+        composerSetStatus("Workflow load failed");
+    } finally {
+        composerState.loading = false;
+        if (button) button.disabled = false;
+    }
+}
+// OPS-003C WORKFLOW LOADER JS END
+
+
+
+// OPS-003D CHANNEL OVERRIDE JS START
+function composerCloneValue(value) {
+    if (Array.isArray(value)) return [...value];
+    if (value && typeof value === "object") {
+        return JSON.parse(JSON.stringify(value));
+    }
+    return value;
+}
+
+function composerBasePayload(channel) {
+    const item = composerState.contents[channel] || {};
+    const payload = item.payload || {};
+    return Object.fromEntries(
+        Object.entries(payload).map(([key, value]) => [key, composerCloneValue(value)])
+    );
+}
+
+function composerEffectivePayload(channel) {
+    const base = composerBasePayload(channel);
+    const overrides = composerState.overrides[channel] || {};
+
+    return {
+        ...base,
+        ...Object.fromEntries(
+            Object.entries(overrides).map(([key, value]) => [key, composerCloneValue(value)])
+        )
+    };
+}
+
+function composerOverrideValueToString(value) {
+    if (Array.isArray(value)) return value.join(" ");
+    if (value && typeof value === "object") return JSON.stringify(value, null, 2);
+    return String(value ?? "");
+}
+
+function composerParseOverrideValue(key, raw, baseValue) {
+    if (Array.isArray(baseValue)) {
+        return String(raw || "")
+            .split(/[\s,]+/)
+            .map(value => value.trim())
+            .filter(Boolean);
+    }
+
+    if (baseValue && typeof baseValue === "object") {
+        try {
+            return JSON.parse(String(raw || "{}"));
+        } catch {
+            throw new Error(`COMPOSER_OVERRIDE_INVALID_JSON:${key}`);
+        }
+    }
+
+    return String(raw ?? "");
+}
+
+function composerSetChannelOverride(channel, key, rawValue) {
+    const base = composerBasePayload(channel);
+    if (!(key in base)) return;
+
+    const parsed = composerParseOverrideValue(key, rawValue, base[key]);
+
+    composerState.overrides[channel] = {
+        ...(composerState.overrides[channel] || {}),
+        [key]: parsed
+    };
+
+    renderComposerOverrideEditor();
+    renderComposerPreview();
+}
+
+function resetComposerChannelOverride() {
+    const channel = composerState.selectedChannel;
+    if (!channel) return;
+
+    delete composerState.overrides[channel];
+    renderComposerOverrideEditor();
+    renderComposerPreview();
+}
+
+function renderComposerOverrideEditor() {
+    const container = document.getElementById("composer-override-editor");
+    const status = document.getElementById("composer-override-status");
+    const resetButton = document.getElementById("composer-reset-override-btn");
+
+    if (!container) return;
+
+    const channel = composerState.selectedChannel;
+    const item = channel ? composerState.contents[channel] : null;
+
+    if (!channel || !item) {
+        container.innerHTML = '<p class="text-xs text-gray-600">Select a channel preview first.</p>';
+        if (status) status.textContent = "Base preview";
+        if (resetButton) resetButton.disabled = true;
+        return;
+    }
+
+    const base = composerBasePayload(channel);
+    const overrides = composerState.overrides[channel] || {};
+    const hasOverride = Object.keys(overrides).length > 0;
+
+    if (status) {
+        status.textContent = hasOverride ? "Edited locally" : "Base preview";
+        status.classList.toggle("text-amber-300", hasOverride);
+        status.classList.toggle("text-gray-500", !hasOverride);
+    }
+
+    if (resetButton) {
+        resetButton.disabled = !hasOverride;
+    }
+
+    container.innerHTML = Object.entries(base).map(([key, baseValue]) => {
+        const effectiveValue = key in overrides ? overrides[key] : baseValue;
+        const edited = key in overrides;
+
+        return `
+            <div>
+                <div class="flex items-center justify-between mb-1">
+                    <label class="text-[10px] uppercase tracking-wider text-gray-500">
+                        ${composerEscapeHtml(composerFieldLabel(key))}
+                    </label>
+                    <span class="text-[9px] ${edited ? "text-amber-300" : "text-gray-600"}">
+                        ${edited ? "OVERRIDDEN" : "BASE"}
+                    </span>
+                </div>
+                <textarea
+                    rows="${key === "description" || key === "message" || key === "caption" || key === "text" ? 5 : 2}"
+                    data-composer-override-field="${composerEscapeHtml(key)}"
+                    oninput="handleComposerOverrideInput('${composerEscapeHtml(channel)}','${composerEscapeHtml(key)}',this.value)"
+                    class="w-full bg-gray-950 border ${edited ? "border-amber-500/50" : "border-gray-700"} rounded-lg px-3 py-2 text-xs text-gray-100 resize-y focus:outline-none focus:border-cyan-500"
+                >${composerEscapeHtml(composerOverrideValueToString(effectiveValue))}</textarea>
+            </div>
+        `;
+    }).join("");
+}
+
+function handleComposerOverrideInput(channel, key, value) {
+    try {
+        composerSetError("");
+        composerSetChannelOverride(channel, key, value);
+    } catch (err) {
+        composerSetError(String(err?.message || err));
+    }
+}
+
+function resetAllComposerOverrides() {
+    composerState.overrides = {};
+    renderComposerOverrideEditor();
+    renderComposerPreview();
+}
+// OPS-003D CHANNEL OVERRIDE JS END
+
+// OPS-003I GOVERNED DRAFT SAVE JS START
+function composerSetSaveStatus(message, tone = "neutral") {
+    const el = document.getElementById("composer-save-status");
+    if (!el) return;
+
+    el.textContent = String(message || "");
+    el.classList.remove(
+        "text-gray-500",
+        "text-cyan-300",
+        "text-emerald-300",
+        "text-red-300",
+        "text-amber-300"
+    );
+
+    const className = {
+        neutral: "text-gray-500",
+        loading: "text-cyan-300",
+        success: "text-emerald-300",
+        error: "text-red-300",
+        warning: "text-amber-300"
+    }[tone] || "text-gray-500";
+
+    el.classList.add(className);
+}
+
+function composerUpdateSaveButton() {
+    const button = document.getElementById(
+        "composer-save-draft-btn"
+    );
+    if (!button) return;
+
+    const baseVersion = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    const hasWorkflow = Boolean(
+        composerState.workflowContentId
+        && Number.isInteger(baseVersion)
+        && baseVersion >= 1
+    );
+
+    const hasChannels = Object.keys(
+        composerState.contents || {}
+    ).length > 0;
+
+    button.disabled = (
+        composerState.loading
+        || !hasWorkflow
+        || !hasChannels
+    );
+}
+
+function composerEffectiveChannelsSnapshot() {
+    return Object.fromEntries(
+        Object.keys(
+            composerState.contents || {}
+        ).map(channel => [
+            channel,
+            composerEffectivePayload(channel)
+        ])
+    );
+}
+
+async function saveGovernedComposerDraft() {
+    if (composerState.loading) return;
+
+    const contentId = String(
+        composerState.workflowContentId || ""
+    ).trim();
+
+    const baseVersion = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    if (!contentId || baseVersion < 1) {
+        composerSetError(
+            "COMPOSER_WORKFLOW_LOAD_REQUIRED"
+        );
+        composerSetSaveStatus(
+            "Workflow load required",
+            "error"
+        );
+        return;
+    }
+
+    let masterContent;
+
+    try {
+        masterContent = collectComposerMasterContent();
+    } catch (err) {
+        composerSetError(String(err?.message || err));
+        return;
+    }
+
+    const channels = composerEffectiveChannelsSnapshot();
+
+    if (!Object.keys(channels).length) {
+        composerSetError("COMPOSER_CHANNELS_REQUIRED");
+        return;
+    }
+
+    const button = document.getElementById(
+        "composer-save-draft-btn"
+    );
+
+    composerState.loading = true;
+    if (button) button.disabled = true;
+
+    composerSetError("");
+    composerSetSaveStatus(
+        "Saving new version...",
+        "loading"
+    );
+    composerSetStatus(
+        "Saving governed draft..."
+    );
+
+    try {
+        const response = await fetch(
+            `/api/content-workflows/${encodeURIComponent(contentId)}/composer-draft`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Accept": "application/json"
+                },
+                body: JSON.stringify({
+                    base_version: baseVersion,
+                    master_content: masterContent,
+                    channels,
+                    created_by: "COMPOSER_UI"
+                })
+            }
+        );
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok || data.ok !== true) {
+            throw new Error(
+                data.error
+                || "COMPOSER_DRAFT_SAVE_FAILED"
+            );
+        }
+
+        const draft = data.draft || {};
+        const governance = draft.governance || {};
+
+        if (
+            governance.qa_created === true
+            || governance.ceo_approval_created === true
+            || governance.publisher_job_created === true
+            || governance.provider_write_requested === true
+            || governance.publisher_execution_requested === true
+        ) {
+            throw new Error(
+                "COMPOSER_DRAFT_UNSAFE_GOVERNANCE_STATE"
+            );
+        }
+
+        const savedChannels =
+            draft.snapshot?.channels || channels;
+
+        composerState.contents = Object.fromEntries(
+            Object.entries(
+                savedChannels
+            ).map(([channel, payload]) => [
+                channel,
+                {
+                    ...(composerState.contents[channel] || {}),
+                    payload
+                }
+            ])
+        );
+
+        composerState.overrides = {};
+        composerState.workflowContentId = contentId;
+        composerState.workflowBaseVersion = Number(
+            draft.saved_version || baseVersion
+        );
+        composerState.workflowStatus = "DRAFT";
+        composerState.qaReviewId = null;
+        composerState.qaStatus = null;
+        composerState.qaResult = null;
+        composerState.ceoApprovalId = null;
+        composerState.channels = Object.keys(
+            composerState.contents
+        );
+
+        if (
+            !composerState.channels.includes(
+                composerState.selectedChannel
+            )
+        ) {
+            composerState.selectedChannel =
+                composerState.channels[0] || null;
+        }
+
+        renderComposerTabs();
+        renderComposerPreview();
+        renderComposerOverrideEditor();
+
+        composerWorkflowStatus(
+            `Loaded · v${composerState.workflowBaseVersion}`,
+            "success"
+        );
+        composerSetSaveStatus(
+            `Saved · v${composerState.workflowBaseVersion}`,
+            "success"
+        );
+        composerSetStatus(
+            `${composerState.channels.length} saved previews · QA submission not started`
+        );
+        composerSetQaHandoffStatus(
+            "Ready for QA handoff",
+            "neutral"
+        );
+        composerUpdateQaHandoffButton();
+    } catch (err) {
+        const message = String(err?.message || err);
+
+        composerSetError(message);
+        composerSetSaveStatus(
+            "Save failed",
+            "error"
+        );
+        composerSetStatus(
+            "Draft save failed"
+        );
+    } finally {
+        composerState.loading = false;
+        composerUpdateSaveButton();
+    }
+}
+// OPS-003I GOVERNED DRAFT SAVE JS END
+
+// OPS-003J QA HANDOFF JS START
+function composerSetQaHandoffStatus(
+    message,
+    tone = "neutral"
+) {
+    const el = document.getElementById(
+        "composer-qa-handoff-status"
+    );
+    if (!el) return;
+
+    el.textContent = String(message || "");
+    el.classList.remove(
+        "text-gray-500",
+        "text-blue-300",
+        "text-emerald-300",
+        "text-red-300",
+        "text-amber-300"
+    );
+
+    const className = {
+        neutral: "text-gray-500",
+        loading: "text-blue-300",
+        success: "text-emerald-300",
+        error: "text-red-300",
+        warning: "text-amber-300"
+    }[tone] || "text-gray-500";
+
+    el.classList.add(className);
+}
+
+function composerUpdateQaHandoffButton() {
+    const button = document.getElementById(
+        "composer-qa-handoff-btn"
+    );
+    if (!button) return;
+
+    const status = String(
+        composerState.workflowStatus || ""
+    ).toUpperCase();
+
+    const version = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    const eligible = Boolean(
+        composerState.workflowContentId
+        && version >= 1
+        && (
+            status === "DRAFT"
+            || status === "REVIEW_READY"
+        )
+        && !composerState.qaReviewId
+    );
+
+    button.disabled = (
+        composerState.loading
+        || !eligible
+    );
+}
+
+async function submitComposerForQaReview() {
+    if (composerState.loading) return;
+
+    const contentId = String(
+        composerState.workflowContentId || ""
+    ).trim();
+
+    const baseVersion = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    if (!contentId || baseVersion < 1) {
+        composerSetError(
+            "COMPOSER_WORKFLOW_LOAD_REQUIRED"
+        );
+        return;
+    }
+
+    const button = document.getElementById(
+        "composer-qa-handoff-btn"
+    );
+
+    composerState.loading = true;
+    if (button) button.disabled = true;
+
+    composerSetError("");
+    composerSetQaHandoffStatus(
+        "Creating Agent 09 QA Review...",
+        "loading"
+    );
+    composerSetStatus(
+        "QA handoff in progress..."
+    );
+
+    try {
+        const response = await fetch(
+            `/api/content-workflows/${encodeURIComponent(contentId)}/composer-review-handoff`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/json",
+                    "Accept":
+                        "application/json"
+                },
+                body: JSON.stringify({
+                    base_version:
+                        baseVersion,
+                    reviewer_agent_id:
+                        "09"
+                })
+            }
+        );
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok || data.ok !== true) {
+            throw new Error(
+                data.error
+                || "COMPOSER_QA_HANDOFF_FAILED"
+            );
+        }
+
+        const handoff = data.handoff || {};
+        const governance =
+            handoff.governance || {};
+
+        if (
+            governance.qa_executed === true
+            || governance.ceo_approval_created
+                === true
+            || governance.publisher_job_created
+                === true
+            || governance.provider_write_requested
+                === true
+            || governance.publisher_execution_requested
+                === true
+        ) {
+            throw new Error(
+                "COMPOSER_QA_HANDOFF_UNSAFE_STATE"
+            );
+        }
+
+        composerState.workflowStatus =
+            "REVIEW_READY";
+
+        composerState.qaReviewId =
+            handoff.qa_review?.review_id
+            || handoff.qa_review?.id
+            || null;
+        composerState.qaStatus = null;
+        composerState.qaResult = null;
+        composerState.ceoApprovalId = null;
+
+        composerSetQaHandoffStatus(
+            composerState.qaReviewId
+                ? `QA Review created · ${composerState.qaReviewId}`
+                : "QA Review ready",
+            "success"
+        );
+
+        composerSetStatus(
+            "REVIEW_READY · QA execution not started"
+        );
+
+        composerUpdateQaHandoffButton();
+        composerUpdateSaveButton();
+        renderComposerQaResult();
+        composerSetQaResultStatus(
+            composerState.qaReviewId
+                ? "QA Review ready"
+                : "QA Review unavailable",
+            composerState.qaReviewId
+                ? "neutral"
+                : "warning"
+        );
+        composerUpdateQaResultButtons();
+    } catch (err) {
+        const message = String(
+            err?.message || err
+        );
+
+        composerSetError(message);
+        composerSetQaHandoffStatus(
+            "QA handoff failed",
+            "error"
+        );
+        composerSetStatus(
+            "QA handoff failed"
+        );
+    } finally {
+        composerState.loading = false;
+        composerUpdateQaHandoffButton();
+        composerUpdateSaveButton();
+    }
+}
+// OPS-003J QA HANDOFF JS END
+
+// OPS-003K QA RESULT / CEO HANDOFF JS START
+function composerNormalizeQaDecision(review) {
+    const candidates = [
+        review?.decision,
+        review?.qa_status,
+        review?.result?.decision,
+        review?.result?.status,
+        review?.status
+    ];
+
+    for (const value of candidates) {
+        const normalized = String(
+            value || ""
+        ).trim().toUpperCase();
+
+        if (
+            normalized === "PASS"
+            || normalized === "REVISE"
+            || normalized === "FAIL"
+            || normalized === "REJECT"
+        ) {
+            return normalized;
+        }
+    }
+
+    return String(
+        review?.decision
+        || review?.qa_status
+        || review?.status
+        || ""
+    ).trim().toUpperCase();
+}
+
+function composerQaSummary(review) {
+    const candidates = [
+        review?.summary,
+        review?.reason,
+        review?.notes,
+        review?.result?.summary,
+        review?.result?.reason,
+        review?.decision_reason
+    ];
+
+    for (const value of candidates) {
+        if (
+            value !== undefined
+            && value !== null
+            && String(value).trim()
+        ) {
+            return String(value);
+        }
+    }
+
+    return "No QA summary returned.";
+}
+
+function composerSetQaResultStatus(
+    message,
+    tone = "neutral"
+) {
+    const el = document.getElementById(
+        "composer-qa-result-status"
+    );
+    if (!el) return;
+
+    el.textContent = String(message || "");
+    el.classList.remove(
+        "text-gray-500",
+        "text-violet-300",
+        "text-emerald-300",
+        "text-red-300",
+        "text-amber-300"
+    );
+
+    const className = {
+        neutral: "text-gray-500",
+        loading: "text-violet-300",
+        success: "text-emerald-300",
+        error: "text-red-300",
+        warning: "text-amber-300"
+    }[tone] || "text-gray-500";
+
+    el.classList.add(className);
+}
+
+function renderComposerQaResult() {
+    const panel = document.getElementById(
+        "composer-qa-result-panel"
+    );
+    const reviewId = document.getElementById(
+        "composer-qa-result-review-id"
+    );
+    const decision = document.getElementById(
+        "composer-qa-result-decision"
+    );
+    const summary = document.getElementById(
+        "composer-qa-result-summary"
+    );
+
+    const review = composerState.qaResult;
+
+    if (!panel || !review) {
+        if (panel) panel.classList.add("hidden");
+        return;
+    }
+
+    panel.classList.remove("hidden");
+
+    if (reviewId) {
+        reviewId.textContent = String(
+            review?.review_id
+            || review?.id
+            || composerState.qaReviewId
+            || "-"
+        );
+    }
+
+    if (decision) {
+        decision.textContent =
+            composerState.qaStatus || "-";
+    }
+
+    if (summary) {
+        summary.textContent =
+            composerQaSummary(review);
+    }
+}
+
+function composerUpdateQaResultButtons() {
+    const runButton = document.getElementById(
+        "composer-run-qa-btn"
+    );
+    const ceoButton = document.getElementById(
+        "composer-create-ceo-approval-btn"
+    );
+
+    if (runButton) {
+        runButton.disabled = Boolean(
+            composerState.loading
+            || !composerState.qaReviewId
+            || composerState.qaStatus === "PASS"
+            || composerState.qaStatus === "REVISE"
+            || composerState.qaStatus === "FAIL"
+            || composerState.qaStatus === "REJECT"
+        );
+    }
+
+    if (ceoButton) {
+        ceoButton.disabled = Boolean(
+            composerState.loading
+            || composerState.qaStatus !== "PASS"
+            || !composerState.qaReviewId
+            || composerState.ceoApprovalId
+        );
+    }
+}
+
+async function runComposerQaReview() {
+    if (
+        composerState.loading
+        || !composerState.qaReviewId
+    ) {
+        return;
+    }
+
+    const reviewId = String(
+        composerState.qaReviewId
+    );
+
+    composerState.loading = true;
+    composerSetError("");
+    composerSetQaResultStatus(
+        "Running Agent 09 QA...",
+        "loading"
+    );
+    composerSetStatus(
+        "Agent 09 QA in progress..."
+    );
+    composerUpdateQaResultButtons();
+
+    try {
+        const response = await fetch(
+            `/api/qa-reviews/${encodeURIComponent(reviewId)}/run`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/json",
+                    "Accept":
+                        "application/json"
+                },
+                body: JSON.stringify({})
+            }
+        );
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok || data.ok !== true) {
+            throw new Error(
+                data.error
+                || "COMPOSER_QA_RUN_FAILED"
+            );
+        }
+
+        const review = (
+            data.review
+            || data.qa_review
+            || data.qa
+            || data.result
+            || {}
+        );
+
+        composerState.qaResult = review;
+        composerState.qaStatus =
+            composerNormalizeQaDecision(review);
+
+        renderComposerQaResult();
+
+        if (composerState.qaStatus === "PASS") {
+            composerSetQaResultStatus(
+                "QA PASS · CEO handoff available",
+                "success"
+            );
+            composerSetStatus(
+                "QA PASS · CEO Approval not created yet"
+            );
+        } else {
+            composerSetQaResultStatus(
+                `QA ${composerState.qaStatus || "RESULT"}`,
+                composerState.qaStatus === "REVISE"
+                    ? "warning"
+                    : "error"
+            );
+            composerSetStatus(
+                `QA ${composerState.qaStatus || "completed"} · CEO handoff blocked`
+            );
+        }
+    } catch (err) {
+        const message = String(
+            err?.message || err
+        );
+
+        composerSetError(message);
+        composerSetQaResultStatus(
+            "QA execution failed",
+            "error"
+        );
+        composerSetStatus(
+            "QA execution failed"
+        );
+    } finally {
+        composerState.loading = false;
+        composerUpdateQaResultButtons();
+        composerUpdateQaHandoffButton();
+        composerUpdateSaveButton();
+    }
+}
+
+async function createComposerCeoApproval() {
+    if (
+        composerState.loading
+        || composerState.qaStatus !== "PASS"
+        || !composerState.qaReviewId
+        || composerState.ceoApprovalId
+    ) {
+        return;
+    }
+
+    const reviewId = String(
+        composerState.qaReviewId
+    );
+
+    const contentId = String(
+        composerState.workflowContentId || ""
+    ).trim();
+
+    const version = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    const approvalId = (
+        `CEO-COMPOSER-${contentId}-V${version}`
+    );
+
+    composerState.loading = true;
+    composerSetError("");
+    composerSetQaResultStatus(
+        "Creating pending CEO Approval...",
+        "loading"
+    );
+    composerSetStatus(
+        "CEO Approval handoff in progress..."
+    );
+    composerUpdateQaResultButtons();
+
+    try {
+        const response = await fetch(
+            `/api/qa-reviews/${encodeURIComponent(reviewId)}/ceo-approvals`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/json",
+                    "Accept":
+                        "application/json"
+                },
+                body: JSON.stringify({
+                    approval_id:
+                        approvalId,
+                    actor:
+                        "CEO"
+                })
+            }
+        );
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok || data.ok !== true) {
+            throw new Error(
+                data.error
+                || "COMPOSER_CEO_HANDOFF_FAILED"
+            );
+        }
+
+        const approval = (
+            data.approval
+            || data.ceo_approval
+            || data.result
+            || {}
+        );
+
+        composerState.ceoApprovalId = String(
+            approval?.approval_id
+            || approval?.id
+            || approvalId
+        );
+        composerState.ceoDecision = null;
+        composerState.publisherJobId = null;
+
+        composerSetQaResultStatus(
+            `CEO Approval pending · ${composerState.ceoApprovalId}`,
+            "success"
+        );
+        composerSetStatus(
+            "CEO Approval object created · decision not made"
+        );
+        composerSetCeoDecisionStatus(
+            "Pending CEO decision",
+            "neutral"
+        );
+        composerUpdateCeoDecisionButtons();
+        composerSetPublisherHandoffStatus(
+            "CEO approval required",
+            "neutral"
+        );
+        composerUpdatePublisherControls();
+    } catch (err) {
+        const message = String(
+            err?.message || err
+        );
+
+        composerSetError(message);
+        composerSetQaResultStatus(
+            "CEO handoff failed",
+            "error"
+        );
+        composerSetStatus(
+            "CEO handoff failed"
+        );
+    } finally {
+        composerState.loading = false;
+        composerUpdateQaResultButtons();
+        composerUpdateQaHandoffButton();
+        composerUpdateSaveButton();
+    }
+}
+// OPS-003K QA RESULT / CEO HANDOFF JS END
+
+// OPS-003L-B CEO DECISION / PUBLISHER HANDOFF JS START
+function composerSetCeoDecisionStatus(
+    message,
+    tone = "neutral"
+) {
+    const el = document.getElementById(
+        "composer-ceo-decision-status"
+    );
+    if (!el) return;
+
+    el.textContent = String(message || "");
+    el.classList.remove(
+        "text-gray-500",
+        "text-emerald-300",
+        "text-red-300",
+        "text-fuchsia-300",
+        "text-amber-300"
+    );
+
+    const className = {
+        neutral: "text-gray-500",
+        loading: "text-fuchsia-300",
+        success: "text-emerald-300",
+        error: "text-red-300",
+        warning: "text-amber-300"
+    }[tone] || "text-gray-500";
+
+    el.classList.add(className);
+}
+
+function composerSetPublisherHandoffStatus(
+    message,
+    tone = "neutral"
+) {
+    const el = document.getElementById(
+        "composer-publisher-handoff-status"
+    );
+    if (!el) return;
+
+    el.textContent = String(message || "");
+    el.classList.remove(
+        "text-gray-500",
+        "text-cyan-300",
+        "text-emerald-300",
+        "text-red-300",
+        "text-amber-300"
+    );
+
+    const className = {
+        neutral: "text-gray-500",
+        loading: "text-cyan-300",
+        success: "text-emerald-300",
+        error: "text-red-300",
+        warning: "text-amber-300"
+    }[tone] || "text-gray-500";
+
+    el.classList.add(className);
+}
+
+function composerUpdateCeoDecisionButtons() {
+    const approve = document.getElementById(
+        "composer-ceo-approve-btn"
+    );
+    const reject = document.getElementById(
+        "composer-ceo-reject-btn"
+    );
+
+    const eligible = Boolean(
+        composerState.ceoApprovalId
+        && !composerState.ceoDecision
+        && !composerState.loading
+    );
+
+    if (approve) approve.disabled = !eligible;
+    if (reject) reject.disabled = !eligible;
+}
+
+function composerPublisherChannel() {
+    return String(
+        document.getElementById(
+            "composer-publisher-channel"
+        )?.value
+        || ""
+    ).trim().toUpperCase();
+}
+
+function composerUpdatePublisherControls() {
+    const channel = composerPublisherChannel();
+
+    const assetRow = document.getElementById(
+        "composer-instagram-assets-row"
+    );
+    const button = document.getElementById(
+        "composer-create-publisher-job-btn"
+    );
+
+    if (assetRow) {
+        assetRow.classList.toggle(
+            "hidden",
+            channel !== "INSTAGRAM"
+        );
+    }
+
+    const supported = (
+        channel === "FACEBOOK"
+        || channel === "INSTAGRAM"
+    );
+
+    const eligible = Boolean(
+        composerState.ceoDecision === "APPROVED"
+        && !composerState.publisherJobId
+        && supported
+        && !composerState.loading
+    );
+
+    if (button) {
+        button.disabled = !eligible;
+    }
+}
+
+async function decideComposerCeoApproval(approved) {
+    if (
+        composerState.loading
+        || !composerState.ceoApprovalId
+        || composerState.ceoDecision
+    ) {
+        return;
+    }
+
+    const approvalId = String(
+        composerState.ceoApprovalId
+    );
+
+    const note = String(
+        document.getElementById(
+            "composer-ceo-decision-note"
+        )?.value
+        || ""
+    ).trim();
+
+    const action = approved
+        ? "approve"
+        : "reject";
+
+    composerState.loading = true;
+    composerSetError("");
+    composerSetCeoDecisionStatus(
+        approved
+            ? "Approving..."
+            : "Rejecting...",
+        "loading"
+    );
+    composerUpdateCeoDecisionButtons();
+    composerUpdatePublisherControls();
+
+    try {
+        const response = await fetch(
+            `/api/ceo-approvals/${encodeURIComponent(approvalId)}/${action}`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/json",
+                    "Accept":
+                        "application/json"
+                },
+                body: JSON.stringify({
+                    note,
+                    actor: "CEO"
+                })
+            }
+        );
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok || data.ok !== true) {
+            throw new Error(
+                data.error
+                || "COMPOSER_CEO_DECISION_FAILED"
+            );
+        }
+
+        const approval = data.approval || {};
+        const status = String(
+            approval?.status
+            || (approved
+                ? "APPROVED"
+                : "REJECTED")
+        ).toUpperCase();
+
+        composerState.ceoDecision = status;
+
+        composerSetCeoDecisionStatus(
+            `CEO ${status}`,
+            status === "APPROVED"
+                ? "success"
+                : "error"
+        );
+
+        composerSetStatus(
+            status === "APPROVED"
+                ? "CEO APPROVED · Publisher Job handoff available for Facebook / Instagram"
+                : "CEO REJECTED · Publisher handoff blocked"
+        );
+
+        composerSetPublisherHandoffStatus(
+            status === "APPROVED"
+                ? "Select Facebook or Instagram"
+                : "CEO approval required",
+            status === "APPROVED"
+                ? "neutral"
+                : "warning"
+        );
+    } catch (err) {
+        const message = String(
+            err?.message || err
+        );
+
+        composerSetError(message);
+        composerSetCeoDecisionStatus(
+            "CEO decision failed",
+            "error"
+        );
+    } finally {
+        composerState.loading = false;
+        composerUpdateCeoDecisionButtons();
+        composerUpdatePublisherControls();
+    }
+}
+
+function composerPublisherAssetIds() {
+    const raw = String(
+        document.getElementById(
+            "composer-publisher-asset-ids"
+        )?.value
+        || ""
+    );
+
+    return raw
+        .split(",")
+        .map(value => value.trim())
+        .filter(Boolean);
+}
+
+async function createComposerPublisherJob() {
+    if (
+        composerState.loading
+        || composerState.ceoDecision !== "APPROVED"
+        || !composerState.ceoApprovalId
+        || composerState.publisherJobId
+    ) {
+        return;
+    }
+
+    const channel = composerPublisherChannel();
+
+    if (
+        channel !== "FACEBOOK"
+        && channel !== "INSTAGRAM"
+    ) {
+        composerSetError(
+            `COMPOSER_PUBLISHER_NOT_IMPLEMENTED:${channel}`
+        );
+        composerSetPublisherHandoffStatus(
+            "PREVIEW_ONLY / PUBLISHER_NOT_IMPLEMENTED",
+            "warning"
+        );
+        return;
+    }
+
+    const targetRef = String(
+        document.getElementById(
+            "composer-publisher-target-ref"
+        )?.value
+        || ""
+    ).trim();
+
+    const assetIds =
+        composerPublisherAssetIds();
+
+    if (
+        channel === "INSTAGRAM"
+        && assetIds.length < 1
+    ) {
+        composerSetError(
+            "PUBLISHER_INSTAGRAM_ASSET_REQUIRED"
+        );
+        composerSetPublisherHandoffStatus(
+            "Instagram asset required",
+            "error"
+        );
+        return;
+    }
+
+    const approvalId = String(
+        composerState.ceoApprovalId
+    );
+
+    composerState.loading = true;
+    composerSetError("");
+    composerSetPublisherHandoffStatus(
+        "Creating Publisher Job...",
+        "loading"
+    );
+    composerUpdatePublisherControls();
+
+    try {
+        const response = await fetch(
+            `/api/ceo-approvals/${encodeURIComponent(approvalId)}/publisher-jobs`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/json",
+                    "Accept":
+                        "application/json"
+                },
+                body: JSON.stringify({
+                    channel,
+                    target_ref: targetRef,
+                    asset_ids: assetIds,
+                    require_asset:
+                        channel === "INSTAGRAM",
+                    metadata: {
+                        source:
+                            "OPS003_COMPOSER"
+                    }
+                })
+            }
+        );
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (!response.ok || data.ok !== true) {
+            throw new Error(
+                data.error
+                || "COMPOSER_PUBLISHER_JOB_CREATE_FAILED"
+            );
+        }
+
+        const job = data.job || {};
+
+        composerState.publisherJobId = String(
+            job?.job_id
+            || job?.id
+            || ""
+        );
+
+        composerSetPublisherHandoffStatus(
+            composerState.publisherJobId
+                ? `Publisher Job ready · ${composerState.publisherJobId}`
+                : "Publisher Job created",
+            "success"
+        );
+
+        composerSetStatus(
+            "Publisher Job created · not queued or dispatched"
+        );
+    } catch (err) {
+        const message = String(
+            err?.message || err
+        );
+
+        composerSetError(message);
+        composerSetPublisherHandoffStatus(
+            "Publisher Job creation failed",
+            "error"
+        );
+    } finally {
+        composerState.loading = false;
+        composerUpdatePublisherControls();
+        composerUpdateCeoDecisionButtons();
+    }
+}
+// OPS-003L-B CEO DECISION / PUBLISHER HANDOFF JS END
+
+
+
+
+
+
+// OPS-003 MULTI-PLATFORM COMPOSER JS END
 
 function openCampaignDashboard() {
             const overlay = document.getElementById("campaign-dashboard-overlay");
