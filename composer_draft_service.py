@@ -6,6 +6,11 @@ from content_repurposing_service import (
     REPURPOSING_CONTRACT_VERSION,
     SUPPORTED_REPURPOSE_MODES,
 )
+from creative_variant_service import (
+    CREATIVE_VARIANT_CONTRACT_VERSION,
+    DIMENSION_CHANGED_FIELDS,
+    SUPPORTED_VARIANT_DIMENSIONS,
+)
 
 
 class ComposerDraftService:
@@ -167,6 +172,215 @@ class ComposerDraftService:
         }
 
     @staticmethod
+    def _normalize_creative_variant_provenance(
+        value,
+        *,
+        content_id,
+        base_version,
+    ):
+        if value is None:
+            return None
+
+        if not isinstance(value, dict):
+            raise ValueError(
+                "CREATIVE_VARIANT_PROVENANCE_INVALID"
+            )
+
+        contract_version = str(
+            value.get("contract_version") or ""
+        ).strip()
+
+        if (
+            contract_version
+            != CREATIVE_VARIANT_CONTRACT_VERSION
+        ):
+            raise ValueError(
+                "CREATIVE_VARIANT_CONTRACT_VERSION_MISMATCH"
+            )
+
+        dimension = str(
+            value.get("dimension") or ""
+        ).strip().upper()
+
+        if dimension not in SUPPORTED_VARIANT_DIMENSIONS:
+            raise ValueError(
+                "CREATIVE_VARIANT_DIMENSION_UNSUPPORTED:"
+                + dimension
+            )
+
+        variant_set_id = str(
+            value.get("variant_set_id") or ""
+        ).strip()
+
+        variant_set_hash = str(
+            value.get("variant_set_hash") or ""
+        ).strip()
+
+        selected_variant_id = str(
+            value.get("selected_variant_id") or ""
+        ).strip()
+
+        selected_variant_hash = str(
+            value.get("selected_variant_hash") or ""
+        ).strip()
+
+        selected_label = str(
+            value.get("selected_label") or ""
+        ).strip()
+
+        selected_role = str(
+            value.get("selected_role") or ""
+        ).strip().upper()
+
+        changed_fields = [
+            str(item).strip()
+            for item in (
+                value.get("changed_fields") or []
+            )
+            if str(item).strip()
+        ]
+
+        experiment_mapping = str(
+            value.get("experiment_mapping") or ""
+        ).strip().upper()
+
+        if not variant_set_id:
+            raise ValueError(
+                "CREATIVE_VARIANT_SET_ID_REQUIRED"
+            )
+
+        if not variant_set_hash:
+            raise ValueError(
+                "CREATIVE_VARIANT_SET_HASH_REQUIRED"
+            )
+
+        if not selected_variant_id:
+            raise ValueError(
+                "CREATIVE_VARIANT_SELECTED_ID_REQUIRED"
+            )
+
+        if not selected_variant_hash:
+            raise ValueError(
+                "CREATIVE_VARIANT_SELECTED_HASH_REQUIRED"
+            )
+
+        if selected_role not in {
+            "CONTROL",
+            "TREATMENT",
+        }:
+            raise ValueError(
+                "CREATIVE_VARIANT_SELECTED_ROLE_INVALID"
+            )
+
+        expected_field = (
+            DIMENSION_CHANGED_FIELDS[
+                dimension
+            ][0]
+        )
+
+        if selected_role == "CONTROL":
+            if changed_fields:
+                raise ValueError(
+                    "CREATIVE_VARIANT_CONTROL_CHANGED_FIELDS_INVALID"
+                )
+        else:
+            if changed_fields != [
+                expected_field
+            ]:
+                raise ValueError(
+                    "CREATIVE_VARIANT_SINGLE_VARIABLE_GUARD_FAILED:"
+                    + ",".join(
+                        changed_fields
+                    )
+                )
+
+        source = value.get(
+            "source_binding"
+        )
+
+        if not isinstance(source, dict):
+            raise ValueError(
+                "CREATIVE_VARIANT_SOURCE_BINDING_REQUIRED"
+            )
+
+        source_content_id = str(
+            source.get("content_id") or ""
+        ).strip()
+
+        source_version = int(
+            source.get(
+                "source_content_version"
+            )
+            or 0
+        )
+
+        source_hash = str(
+            source.get(
+                "source_content_hash"
+            )
+            or ""
+        ).strip()
+
+        if source_content_id != str(content_id):
+            raise ValueError(
+                "CREATIVE_VARIANT_SOURCE_CONTENT_MISMATCH"
+            )
+
+        if source_version != int(base_version):
+            raise ValueError(
+                "CREATIVE_VARIANT_SOURCE_VERSION_MISMATCH"
+            )
+
+        if not source_hash:
+            raise ValueError(
+                "CREATIVE_VARIANT_SOURCE_HASH_REQUIRED"
+            )
+
+        return {
+            "contract_version":
+                contract_version,
+            "variant_set_id":
+                variant_set_id,
+            "variant_set_hash":
+                variant_set_hash,
+            "dimension":
+                dimension,
+            "experiment_mapping":
+                experiment_mapping,
+            "selected_variant_id":
+                selected_variant_id,
+            "selected_variant_hash":
+                selected_variant_hash,
+            "selected_label":
+                selected_label,
+            "selected_role":
+                selected_role,
+            "changed_fields":
+                changed_fields,
+            "source_binding": {
+                "content_id":
+                    source_content_id,
+                "source_content_version":
+                    source_version,
+                "source_content_hash":
+                    source_hash,
+            },
+            "loaded_from_preview":
+                bool(
+                    value.get(
+                        "loaded_from_preview",
+                        True,
+                    )
+                ),
+            "human_editable":
+                True,
+            "experiment_authority":
+                False,
+            "winner_auto_deployment":
+                False,
+        }
+
+    @staticmethod
     def _row_dict(row):
         return dict(row) if row is not None else None
 
@@ -178,6 +392,7 @@ class ComposerDraftService:
         master_content,
         channels,
         repurposing_provenance=None,
+        creative_variant_provenance=None,
         created_by="COMPOSER_UI",
     ):
         content_id = str(content_id or "").strip()
@@ -196,6 +411,14 @@ class ComposerDraftService:
             repurposing_provenance,
             content_id=content_id,
             base_version=base_version,
+        )
+
+        creative_variant = (
+            self._normalize_creative_variant_provenance(
+                creative_variant_provenance,
+                content_id=content_id,
+                base_version=base_version,
+            )
         )
 
         with self.store._connect() as conn:
@@ -271,6 +494,32 @@ class ComposerDraftService:
                         "REPURPOSING_SOURCE_HASH_MISMATCH"
                     )
 
+            if creative_variant is not None:
+                variant_source_hash = str(
+                    creative_variant[
+                        "source_binding"
+                    ][
+                        "source_content_hash"
+                    ]
+                    or ""
+                ).strip()
+
+                current_source_hash = str(
+                    latest.get(
+                        "content_hash",
+                        "",
+                    )
+                    or ""
+                ).strip()
+
+                if (
+                    variant_source_hash
+                    != current_source_hash
+                ):
+                    raise ValueError(
+                        "CREATIVE_VARIANT_SOURCE_HASH_MISMATCH"
+                    )
+
             publisher_job = conn.execute(
                 '''
                 SELECT job_id, status
@@ -303,6 +552,11 @@ class ComposerDraftService:
                     "repurposing_provenance"
                 ] = provenance
 
+            if creative_variant is not None:
+                snapshot[
+                    "creative_variant_provenance"
+                ] = creative_variant
+
             snapshot_hash = self._sha256_json(snapshot)
 
             try:
@@ -329,6 +583,16 @@ class ComposerDraftService:
             else:
                 metadata.pop(
                     "repurposing",
+                    None,
+                )
+
+            if creative_variant is not None:
+                metadata[
+                    "creative_variant"
+                ] = creative_variant
+            else:
+                metadata.pop(
+                    "creative_variant",
                     None,
                 )
 
@@ -401,6 +665,7 @@ class ComposerDraftService:
             "workflow_status": "DRAFT",
             "snapshot": snapshot,
             "repurposing": provenance,
+            "creative_variant": creative_variant,
             "governance": {
                 "qa_created": False,
                 "ceo_approval_created": False,

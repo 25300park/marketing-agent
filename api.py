@@ -3554,6 +3554,83 @@ def reset_memory():
 
 
 
+
+# OPS-005C CREATIVE VARIANT PREVIEW API
+@app.get(
+    "/api/creative-variants/dimensions"
+)
+def creative_variant_dimensions_api():
+    from creative_variant_service import (
+        CREATIVE_VARIANT_CONTRACT_VERSION,
+        CreativeVariantService,
+    )
+
+    return json_utf8_response({
+        "ok": True,
+        "contract_version":
+            CREATIVE_VARIANT_CONTRACT_VERSION,
+        "dimensions":
+            CreativeVariantService.supported_dimensions(),
+        "deferred_dimensions":
+            CreativeVariantService.deferred_dimensions(),
+        "minimum_variants": 2,
+        "maximum_variants": 5,
+        "provider_write_allowed": False,
+        "publication_authority": False,
+        "experiment_authority": False,
+    })
+
+
+@app.post(
+    "/api/content-workflows/<content_id>/creative-variants/preview"
+)
+def creative_variant_preview_api(content_id):
+    from creative_variant_service import (
+        CreativeVariantWorkflowService,
+    )
+
+    payload = request.get_json(silent=True) or {}
+
+    try:
+        result = CreativeVariantWorkflowService(
+            memory_store
+        ).preview(
+            content_id,
+            dimension=payload.get("dimension"),
+            variant_count=payload.get("variant_count", 3),
+            source_content_version=payload.get(
+                "source_content_version"
+            ),
+        )
+
+        return json_utf8_response({
+            "ok": True,
+            "variant_set": result,
+        })
+
+    except (TypeError, ValueError) as exc:
+        code = str(exc)
+        status = 400
+
+        if code in {
+            "CONTENT_WORKFLOW_NOT_FOUND",
+            "CONTENT_VERSION_NOT_FOUND",
+        }:
+            status = 404
+        elif code.startswith(
+            "STALE_CREATIVE_VARIANT_SOURCE_VERSION"
+        ):
+            status = 409
+
+        return json_utf8_response(
+            {
+                "ok": False,
+                "error": code,
+            },
+            status=status,
+        )
+
+
 # OPS-004C CONTENT REPURPOSING PREVIEW API
 @app.get(
     "/api/content-repurposing/modes"
@@ -3722,6 +3799,9 @@ def save_composer_draft_api(content_id):
             channels=payload.get("channels"),
             repurposing_provenance=payload.get(
                 "repurposing_provenance"
+            ),
+            creative_variant_provenance=payload.get(
+                "creative_variant_provenance"
             ),
             created_by=payload.get(
                 "created_by",

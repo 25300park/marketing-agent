@@ -924,7 +924,80 @@
                         </button>
 
 
-                        <!-- OPS-004D REPURPOSING UI START -->
+
+                        <!-- OPS-005D CREATIVE VARIANT UI START -->
+                        <div class="mt-3 rounded-xl border border-violet-900/40 bg-violet-950/10 p-3">
+                            <div class="flex items-center justify-between gap-3 mb-3">
+                                <div>
+                                    <p class="text-[10px] uppercase tracking-wider text-violet-300">Creative Variants</p>
+                                    <p class="text-[10px] text-gray-500 mt-1">Generate single-variable Control/Treatment previews from the current canonical content version.</p>
+                                </div>
+                                <span id="composer-variant-status" class="text-[10px] text-gray-500">Workflow load required</span>
+                            </div>
+
+                            <div class="grid grid-cols-1 md:grid-cols-3 gap-2 mb-2">
+                                <select id="composer-variant-dimension" class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 focus:outline-none focus:border-violet-500">
+                                    <option value="HOOK">Hook</option>
+                                    <option value="HEADLINE">Headline</option>
+                                    <option value="BODY">Body</option>
+                                    <option value="CTA">CTA</option>
+                                    <option value="HASHTAG">Hashtag</option>
+                                </select>
+
+                                <select id="composer-variant-count" class="bg-gray-950 border border-gray-700 rounded-lg px-3 py-2 text-xs text-gray-100 focus:outline-none focus:border-violet-500">
+                                    <option value="2">2 variants</option>
+                                    <option value="3" selected>3 variants</option>
+                                    <option value="4">4 variants</option>
+                                    <option value="5">5 variants</option>
+                                </select>
+
+                                <button
+                                    id="composer-variant-generate-btn"
+                                    onclick="generateCreativeVariantPreview()"
+                                    class="px-4 py-2 rounded-lg border border-violet-500/40 bg-violet-500/10 text-violet-200 hover:text-white hover:bg-violet-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                    disabled
+                                >
+                                    Generate Variants
+                                </button>
+                            </div>
+
+                            <div id="composer-variant-summary" class="hidden rounded-lg border border-gray-800 bg-gray-950 p-3 mb-2">
+                                <div class="grid grid-cols-2 md:grid-cols-4 gap-2 text-[10px]">
+                                    <div>
+                                        <span class="text-gray-500">Dimension</span>
+                                        <div id="composer-variant-summary-dimension" class="mt-1 text-violet-200 font-semibold">-</div>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500">Source Version</span>
+                                        <div id="composer-variant-summary-version" class="mt-1 text-gray-200 font-mono">-</div>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500">Variant Set</span>
+                                        <div id="composer-variant-summary-id" class="mt-1 text-gray-200 font-mono break-all">-</div>
+                                    </div>
+                                    <div>
+                                        <span class="text-gray-500">Experiment</span>
+                                        <div id="composer-variant-summary-experiment" class="mt-1 text-gray-300">Preview only</div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div id="composer-variant-cards" class="grid grid-cols-1 md:grid-cols-2 gap-2 mb-2"></div>
+
+                            <button
+                                id="composer-variant-load-btn"
+                                onclick="loadSelectedCreativeVariantIntoComposer()"
+                                class="w-full px-4 py-2 rounded-lg border border-violet-500/40 bg-violet-500/10 text-violet-200 hover:text-white hover:bg-violet-500/20 text-xs font-semibold disabled:opacity-40 disabled:cursor-not-allowed"
+                                disabled
+                            >
+                                Load Selected Variant into Composer
+                            </button>
+
+                            <p class="text-[10px] text-gray-600 mt-2">Preview/load only · no Experiment is created, approved, started, or deployed here.</p>
+                        </div>
+                        <!-- OPS-005D CREATIVE VARIANT UI END -->
+
+<!-- OPS-004D REPURPOSING UI START -->
                         <div class="mt-3 rounded-xl border border-amber-900/40 bg-amber-950/10 p-3">
                             <div class="flex items-center justify-between gap-3 mb-3">
                                 <div>
@@ -1861,6 +1934,9 @@ const composerState = {
     repurposePreview: null,
     repurposeSourceVersion: null,
     repurposeLoadedProvenance: null,
+    creativeVariantSet: null,
+    creativeVariantSelectedId: null,
+    creativeVariantLoadedProvenance: null,
     selectedChannel: null
 };
 
@@ -2671,6 +2747,8 @@ async function saveGovernedComposerDraft() {
                     channels,
                     repurposing_provenance:
                         composerState.repurposeLoadedProvenance,
+                    creative_variant_provenance:
+                        composerState.creativeVariantLoadedProvenance,
                     created_by: "COMPOSER_UI"
                 })
             }
@@ -2724,6 +2802,9 @@ async function saveGovernedComposerDraft() {
         composerState.repurposePreview = null;
         composerState.repurposeSourceVersion = null;
         composerState.repurposeLoadedProvenance = null;
+        composerState.creativeVariantSet = null;
+        composerState.creativeVariantSelectedId = null;
+        composerState.creativeVariantLoadedProvenance = null;
         composerState.workflowStatus = "DRAFT";
         composerState.qaReviewId = null;
         composerState.qaStatus = null;
@@ -4045,6 +4126,609 @@ function resetComposerRepurposeState() {
     composerUpdateRepurposeControls();
 }
 // OPS-004D REPURPOSING JS END
+
+// OPS-005D CREATIVE VARIANT JS START
+function composerSetVariantStatus(
+    message,
+    tone = "neutral"
+) {
+    const el = document.getElementById(
+        "composer-variant-status"
+    );
+
+    if (!el) return;
+
+    el.textContent = String(message || "");
+
+    el.classList.remove(
+        "text-gray-500",
+        "text-violet-300",
+        "text-emerald-300",
+        "text-red-300"
+    );
+
+    const cls = {
+        neutral: "text-gray-500",
+        loading: "text-violet-300",
+        success: "text-emerald-300",
+        error: "text-red-300"
+    }[tone] || "text-gray-500";
+
+    el.classList.add(cls);
+}
+
+function composerUpdateVariantControls() {
+    const generateButton = document.getElementById(
+        "composer-variant-generate-btn"
+    );
+
+    const loadButton = document.getElementById(
+        "composer-variant-load-btn"
+    );
+
+    const hasWorkflow = Boolean(
+        composerState.workflowContentId
+        && Number(
+            composerState.workflowBaseVersion || 0
+        ) >= 1
+    );
+
+    if (generateButton) {
+        generateButton.disabled = Boolean(
+            composerState.loading
+            || !hasWorkflow
+        );
+    }
+
+    if (loadButton) {
+        loadButton.disabled = Boolean(
+            composerState.loading
+            || !composerState.creativeVariantSet
+            || !composerState.creativeVariantSelectedId
+        );
+    }
+}
+
+function resetCreativeVariantState() {
+    composerState.creativeVariantSet = null;
+    composerState.creativeVariantSelectedId = null;
+    composerState.creativeVariantLoadedProvenance = null;
+
+    const cards = document.getElementById(
+        "composer-variant-cards"
+    );
+
+    if (cards) {
+        cards.innerHTML = "";
+    }
+
+    const summary = document.getElementById(
+        "composer-variant-summary"
+    );
+
+    if (summary) {
+        summary.classList.add("hidden");
+    }
+
+    composerSetVariantStatus(
+        composerState.workflowContentId
+            ? "Ready to generate variants"
+            : "Workflow load required",
+        "neutral"
+    );
+
+    composerUpdateVariantControls();
+}
+
+function selectCreativeVariant(
+    variantId
+) {
+    const set = composerState.creativeVariantSet;
+
+    if (!set) {
+        return;
+    }
+
+    const exists = (set.variants || []).some(
+        item => item.variant_id === variantId
+    );
+
+    if (!exists) {
+        return;
+    }
+
+    composerState.creativeVariantSelectedId = variantId;
+    renderCreativeVariantCards();
+    composerUpdateVariantControls();
+}
+
+function renderCreativeVariantCards() {
+    const container = document.getElementById(
+        "composer-variant-cards"
+    );
+
+    const set = composerState.creativeVariantSet;
+
+    if (!container) return;
+
+    if (!set) {
+        container.innerHTML = "";
+        return;
+    }
+
+    const selectedId =
+        composerState.creativeVariantSelectedId;
+
+    container.innerHTML = (set.variants || []).map(
+        variant => {
+            const selected = (
+                variant.variant_id === selectedId
+            );
+
+            const master = (
+                variant.master_content || {}
+            );
+
+            const changed = (
+                variant.changed_fields || []
+            ).join(", ") || "CONTROL";
+
+            return `
+                <button
+                    type="button"
+                    onclick="selectCreativeVariant('${String(variant.variant_id || "").replace(/'/g, "\\'")}')"
+                    class="text-left rounded-lg border p-3 transition ${
+                        selected
+                            ? "border-violet-400 bg-violet-500/10"
+                            : "border-gray-800 bg-gray-950 hover:border-gray-700"
+                    }"
+                >
+                    <div class="flex items-center justify-between gap-2 mb-2">
+                        <span class="text-xs font-semibold ${
+                            variant.role === "CONTROL"
+                                ? "text-sky-300"
+                                : "text-violet-300"
+                        }">
+                            ${variant.label || "-"} · ${variant.role || "-"}
+                        </span>
+                        <span class="text-[10px] text-gray-500">
+                            ${changed}
+                        </span>
+                    </div>
+
+                    <div class="text-[11px] text-gray-200 font-semibold mb-1">
+                        ${String(master.title || "")
+                            .replace(/&/g, "&amp;")
+                            .replace(/</g, "&lt;")
+                            .replace(/>/g, "&gt;")}
+                    </div>
+
+                    <div class="text-[10px] text-gray-400 whitespace-pre-wrap line-clamp-5">
+                        ${String(master.body || "")
+                            .replace(/&/g, "&amp;")
+                            .replace(/</g, "&lt;")
+                            .replace(/>/g, "&gt;")}
+                    </div>
+
+                    <div class="text-[10px] text-gray-500 mt-2">
+                        CTA: ${String(master.cta || "-")
+                            .replace(/&/g, "&amp;")
+                            .replace(/</g, "&lt;")
+                            .replace(/>/g, "&gt;")}
+                    </div>
+                </button>
+            `;
+        }
+    ).join("");
+}
+
+function renderCreativeVariantSummary() {
+    const set = composerState.creativeVariantSet;
+
+    const panel = document.getElementById(
+        "composer-variant-summary"
+    );
+
+    if (!panel || !set) {
+        if (panel) {
+            panel.classList.add("hidden");
+        }
+        return;
+    }
+
+    panel.classList.remove("hidden");
+
+    const dimension = document.getElementById(
+        "composer-variant-summary-dimension"
+    );
+
+    const version = document.getElementById(
+        "composer-variant-summary-version"
+    );
+
+    const setId = document.getElementById(
+        "composer-variant-summary-id"
+    );
+
+    const experiment = document.getElementById(
+        "composer-variant-summary-experiment"
+    );
+
+    if (dimension) {
+        dimension.textContent = String(
+            set.dimension || "-"
+        );
+    }
+
+    if (version) {
+        version.textContent = String(
+            set.source_binding
+                ?.source_content_version
+            || "-"
+        );
+    }
+
+    if (setId) {
+        setId.textContent = String(
+            set.variant_set_id || "-"
+        );
+    }
+
+    if (experiment) {
+        experiment.textContent = (
+            "No automatic experiment"
+        );
+    }
+}
+
+async function generateCreativeVariantPreview() {
+    if (composerState.loading) {
+        return;
+    }
+
+    const contentId = String(
+        composerState.workflowContentId || ""
+    ).trim();
+
+    const sourceVersion = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    const dimension = String(
+        document.getElementById(
+            "composer-variant-dimension"
+        )?.value || ""
+    ).trim().toUpperCase();
+
+    const variantCount = Number(
+        document.getElementById(
+            "composer-variant-count"
+        )?.value || 3
+    );
+
+    if (
+        !contentId
+        || sourceVersion < 1
+        || !dimension
+        || variantCount < 2
+        || variantCount > 5
+    ) {
+        composerSetError(
+            "CREATIVE_VARIANT_INPUT_INVALID"
+        );
+        return;
+    }
+
+    composerState.loading = true;
+    composerState.creativeVariantSet = null;
+    composerState.creativeVariantSelectedId = null;
+    composerState.creativeVariantLoadedProvenance = null;
+
+    composerSetError("");
+    composerSetVariantStatus(
+        "Generating variants...",
+        "loading"
+    );
+    composerUpdateVariantControls();
+
+    try {
+        const response = await fetch(
+            `/api/content-workflows/${encodeURIComponent(contentId)}/creative-variants/preview`,
+            {
+                method: "POST",
+                headers: {
+                    "Content-Type":
+                        "application/json",
+                    "Accept":
+                        "application/json"
+                },
+                body: JSON.stringify({
+                    dimension,
+                    variant_count:
+                        variantCount,
+                    source_content_version:
+                        sourceVersion
+                })
+            }
+        );
+
+        const data = await response.json()
+            .catch(() => ({}));
+
+        if (
+            !response.ok
+            || data.ok !== true
+        ) {
+            throw new Error(
+                data.error
+                || "CREATIVE_VARIANT_PREVIEW_FAILED"
+            );
+        }
+
+        const set = data.variant_set || {};
+
+        if (
+            set.preview_only !== true
+            || set.persistence_write !== false
+            || set.governance
+                ?.provider_write_allowed !== false
+            || set.governance
+                ?.publication_authority !== false
+            || set.governance
+                ?.experiment_authority !== false
+            || set.governance
+                ?.auto_experiment_creation !== false
+            || set.governance
+                ?.auto_experiment_approval !== false
+            || set.governance
+                ?.auto_experiment_start !== false
+            || set.governance
+                ?.winner_auto_deployment !== false
+        ) {
+            throw new Error(
+                "CREATIVE_VARIANT_SAFETY_CONTRACT_INVALID"
+            );
+        }
+
+        const boundContentId = String(
+            set.source_binding
+                ?.content_id || ""
+        );
+
+        const boundVersion = Number(
+            set.source_binding
+                ?.source_content_version || 0
+        );
+
+        if (
+            boundContentId !== contentId
+            || boundVersion !== sourceVersion
+        ) {
+            throw new Error(
+                "CREATIVE_VARIANT_SOURCE_BINDING_MISMATCH"
+            );
+        }
+
+        composerState.creativeVariantSet = set;
+        composerState.creativeVariantSelectedId =
+            set.control || "variant-A";
+
+        renderCreativeVariantSummary();
+        renderCreativeVariantCards();
+
+        composerSetVariantStatus(
+            `${set.dimension || dimension} variants ready`,
+            "success"
+        );
+
+        composerSetStatus(
+            "Creative variants ready · preview only"
+        );
+    } catch (err) {
+        composerState.creativeVariantSet = null;
+        composerState.creativeVariantSelectedId = null;
+
+        composerSetError(
+            String(err?.message || err)
+        );
+
+        composerSetVariantStatus(
+            "Variant preview failed",
+            "error"
+        );
+
+        renderCreativeVariantSummary();
+        renderCreativeVariantCards();
+    } finally {
+        composerState.loading = false;
+        composerUpdateVariantControls();
+    }
+}
+
+function loadSelectedCreativeVariantIntoComposer() {
+    const set = composerState.creativeVariantSet;
+
+    if (!set) {
+        return;
+    }
+
+    const selectedId =
+        composerState.creativeVariantSelectedId;
+
+    const variant = (
+        set.variants || []
+    ).find(
+        item => (
+            item.variant_id === selectedId
+        )
+    );
+
+    if (!variant) {
+        return;
+    }
+
+    const currentContentId = String(
+        composerState.workflowContentId || ""
+    );
+
+    const currentVersion = Number(
+        composerState.workflowBaseVersion || 0
+    );
+
+    const sourceContentId = String(
+        set.source_binding
+            ?.content_id || ""
+    );
+
+    const sourceVersion = Number(
+        set.source_binding
+            ?.source_content_version || 0
+    );
+
+    if (
+        sourceContentId !== currentContentId
+        || sourceVersion !== currentVersion
+    ) {
+        composerSetError(
+            "STALE_CREATIVE_VARIANT_PREVIEW"
+        );
+
+        composerSetVariantStatus(
+            "Variant set is stale · regenerate",
+            "error"
+        );
+
+        return;
+    }
+
+    const master = (
+        variant.master_content || {}
+    );
+
+    const titleInput = document.getElementById(
+        "composer-master-title"
+    );
+
+    const bodyInput = document.getElementById(
+        "composer-master-body"
+    );
+
+    const ctaInput = document.getElementById(
+        "composer-master-cta"
+    );
+
+    const urlInput = document.getElementById(
+        "composer-master-url"
+    );
+
+    const hashtagInput = document.getElementById(
+        "composer-master-hashtags"
+    );
+
+    if (titleInput) {
+        titleInput.value = String(
+            master.title || ""
+        );
+    }
+
+    if (bodyInput) {
+        bodyInput.value = String(
+            master.body || ""
+        );
+    }
+
+    if (ctaInput) {
+        ctaInput.value = String(
+            master.cta || ""
+        );
+    }
+
+    if (urlInput) {
+        urlInput.value = String(
+            master.url || ""
+        );
+    }
+
+    if (hashtagInput) {
+        hashtagInput.value = (
+            Array.isArray(
+                master.hashtags
+            )
+            ? master.hashtags.join(" ")
+            : ""
+        );
+    }
+
+    if (
+        set.repurposing_provenance
+        && typeof set.repurposing_provenance
+            === "object"
+    ) {
+        composerState.repurposeLoadedProvenance = {
+            ...set.repurposing_provenance
+        };
+    }
+
+    composerState.creativeVariantLoadedProvenance = {
+        contract_version:
+            set.contract_version,
+        variant_set_id:
+            set.variant_set_id,
+        variant_set_hash:
+            set.variant_set_hash,
+        dimension:
+            set.dimension,
+        experiment_mapping:
+            set.experiment_mapping,
+        selected_variant_id:
+            variant.variant_id,
+        selected_variant_hash:
+            variant.variant_hash,
+        selected_label:
+            variant.label,
+        selected_role:
+            variant.role,
+        changed_fields:
+            Array.isArray(
+                variant.changed_fields
+            )
+            ? [...variant.changed_fields]
+            : [],
+        source_binding: {
+            ...(
+                set.source_binding
+                || {}
+            )
+        },
+        loaded_from_preview:
+            true
+    };
+
+    composerState.contents = {};
+    composerState.overrides = {};
+    composerState.channels = [];
+    composerState.selectedChannel = null;
+
+    renderComposerTabs();
+    renderComposerPreview();
+    renderComposerOverrideEditor();
+
+    composerSetVariantStatus(
+        `${variant.label} loaded into Composer`,
+        "success"
+    );
+
+    composerSetStatus(
+        "Creative variant loaded · generate channel previews next"
+    );
+
+    composerUpdateSaveButton();
+    composerUpdateQaHandoffButton();
+    composerUpdateQaResultButtons();
+    composerUpdateCeoDecisionButtons();
+    composerUpdatePublisherControls();
+}
+// OPS-005D CREATIVE VARIANT JS END
 
 
 
