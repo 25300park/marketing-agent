@@ -89,10 +89,45 @@
         <div id="ops010-workspace-body" class="flex-1 overflow-y-auto p-5">
             <div id="ops010-panel-APPROVALS" data-ops010-panel="APPROVALS" class="hidden space-y-4">
                 <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4">
-                    <h3 class="text-sm font-semibold text-white">Approvals</h3>
-                    <p class="mt-2 text-xs leading-relaxed text-gray-400">Existing QA → CEO Approval → Publisher gates remain canonical. This surface does not create a new approval path.</p>
-                    <button type="button" onclick="ops010FocusExistingApprovalWorkflow()" class="mt-4 rounded-lg border border-violet-500/40 px-3 py-2 text-xs text-violet-300 hover:bg-violet-500/10">Open existing approval workflow</button>
+                    <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
+                        <div>
+                            <h3 class="text-sm font-semibold text-white">Approvals / Governance</h3>
+                            <p class="mt-2 text-xs leading-relaxed text-gray-400">Existing QA → CEO Approval → Publisher and other domain gates remain canonical. The Governance Decision Queue is read-model only and does not own domain state.</p>
+                        </div>
+                        <div class="flex gap-2">
+                            <button type="button" onclick="loadOps011GovernanceQueue()" class="rounded-lg border border-cyan-500/40 px-3 py-2 text-xs text-cyan-300 hover:bg-cyan-500/10">Refresh Queue</button>
+                            <button type="button" onclick="ops010FocusExistingApprovalWorkflow()" class="rounded-lg border border-violet-500/40 px-3 py-2 text-xs text-violet-300 hover:bg-violet-500/10">Open existing approval workflow</button>
+                        </div>
+                    </div>
                 </div>
+
+                <!-- OPS-011 GOVERNANCE DECISION QUEUE START -->
+                <section id="ops011-governance-decision-queue" data-ops011-governance-queue="READ_MODEL_ONLY" data-ops011-contract="OPS011_GOVERNANCE_COORDINATION_CONTRACT_V1" class="space-y-3">
+                    <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
+                        <label class="text-[11px] text-gray-400">Domain
+                            <select id="ops011-governance-domain-filter" onchange="renderOps011GovernanceQueue()" class="mt-1 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-200"><option value="">All domains</option></select>
+                        </label>
+                        <label class="text-[11px] text-gray-400">Status
+                            <select id="ops011-governance-status-filter" onchange="renderOps011GovernanceQueue()" class="mt-1 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-200"><option value="">All statuses</option></select>
+                        </label>
+                        <label class="text-[11px] text-gray-400">Required role
+                            <select id="ops011-governance-role-filter" onchange="renderOps011GovernanceQueue()" class="mt-1 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-200"><option value="">All roles</option></select>
+                        </label>
+                        <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-3">
+                            <p class="text-[10px] uppercase tracking-wider text-gray-500">Queue items</p>
+                            <p id="ops011-governance-count" class="mt-1 text-xl font-bold text-white">-</p>
+                        </div>
+                    </div>
+                    <div id="ops011-governance-state" class="text-xs text-gray-500" aria-live="polite">Queue not loaded.</div>
+                    <div class="overflow-x-auto rounded-xl border border-gray-800">
+                        <table class="min-w-full text-left text-[11px]">
+                            <thead class="bg-gray-900 text-gray-500"><tr><th class="px-3 py-2">Domain</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Required Role</th><th class="px-3 py-2">Source</th><th class="px-3 py-2">Campaign / Content</th><th class="px-3 py-2">Available Actions</th></tr></thead>
+                            <tbody id="ops011-governance-body" class="divide-y divide-gray-900"><tr><td colspan="6" class="px-3 py-6 text-center text-gray-600">Queue not loaded.</td></tr></tbody>
+                        </table>
+                    </div>
+                    <p class="text-[10px] text-gray-600">Read-model only · No auto approval · No auto publish · No auto optimization · No direct provider control · Actions remain owned by existing canonical APIs.</p>
+                </section>
+                <!-- OPS-011 GOVERNANCE DECISION QUEUE END -->
             </div>
 
             <div id="ops010-panel-PERFORMANCE" data-ops010-panel="PERFORMANCE" class="hidden space-y-4">
@@ -6781,6 +6816,157 @@ if (document.readyState === "loading") {
 })();
 </script>
 <!-- OPS-010 UNIFIED CONSOLE SCRIPT END -->
+
+<!-- OPS-011 GOVERNANCE DECISION QUEUE SCRIPT START -->
+<script data-ops011-contract="OPS011_GOVERNANCE_COORDINATION_CONTRACT_V1">
+(() => {
+    "use strict";
+
+    const ops011GovernanceState = { items: [] };
+
+    function ops011Escape(value) {
+        return String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function ops011FillFilter(id, values, label) {
+        const node = document.getElementById(id);
+        if (!node) return;
+        const current = node.value;
+        const unique = [...new Set(
+            (values || [])
+                .map((value) => String(value || "").trim())
+                .filter(Boolean)
+        )].sort();
+
+        node.innerHTML =
+            `<option value="">${ops011Escape(label)}</option>`
+            + unique.map((value) =>
+                `<option value="${ops011Escape(value)}">${ops011Escape(value)}</option>`
+            ).join("");
+
+        if (unique.includes(current)) node.value = current;
+    }
+
+    function renderOps011GovernanceQueue() {
+        const body = document.getElementById("ops011-governance-body");
+        const count = document.getElementById("ops011-governance-count");
+        if (!body) return;
+
+        const domain = String(document.getElementById("ops011-governance-domain-filter")?.value || "");
+        const status = String(document.getElementById("ops011-governance-status-filter")?.value || "");
+        const role = String(document.getElementById("ops011-governance-role-filter")?.value || "");
+
+        const items = (ops011GovernanceState.items || []).filter((item) => (
+            (!domain || item.domain === domain)
+            && (!status || item.status === status)
+            && (!role || item.required_role === role)
+        ));
+
+        if (count) count.textContent = String(items.length);
+
+        if (!items.length) {
+            body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-gray-600">No governance decisions for the current filters.</td></tr>';
+            return;
+        }
+
+        body.innerHTML = items.map((item) => {
+            const source = item.source_ref || item.decision_id || "-";
+            const scope = [item.campaign_id, item.content_id].filter(Boolean).join(" / ") || "-";
+            const actions = Array.isArray(item.available_actions)
+                ? item.available_actions.join(", ")
+                : "VIEW";
+            return `
+                <tr class="bg-gray-950/50">
+                    <td class="px-3 py-2">${ops011Escape(item.domain || "-")}</td>
+                    <td class="px-3 py-2">${ops011Escape(item.status || "-")}</td>
+                    <td class="px-3 py-2">${ops011Escape(item.required_role || "-")}</td>
+                    <td class="px-3 py-2 font-mono text-gray-300">${ops011Escape(source)}</td>
+                    <td class="px-3 py-2">${ops011Escape(scope)}</td>
+                    <td class="px-3 py-2 text-gray-400">${ops011Escape(actions)}</td>
+                </tr>
+            `;
+        }).join("");
+    }
+
+    async function loadOps011GovernanceQueue() {
+        const state = document.getElementById("ops011-governance-state");
+        if (state) state.textContent = "Loading canonical governance sources…";
+
+        try {
+            const response = await fetch(
+                "/api/governance/decision-queue",
+                {
+                    method: "GET",
+                    headers: { "Accept": "application/json" },
+                }
+            );
+            const data = await response.json();
+
+            if (!response.ok || data?.ok === false) {
+                throw new Error(
+                    data?.error || "GOVERNANCE_QUEUE_LOAD_FAILED"
+                );
+            }
+
+            const items = Array.isArray(data?.queue?.items)
+                ? data.queue.items
+                : [];
+
+            ops011GovernanceState.items = items;
+
+            ops011FillFilter(
+                "ops011-governance-domain-filter",
+                items.map((item) => item.domain),
+                "All domains",
+            );
+            ops011FillFilter(
+                "ops011-governance-status-filter",
+                items.map((item) => item.status),
+                "All statuses",
+            );
+            ops011FillFilter(
+                "ops011-governance-role-filter",
+                items.map((item) => item.required_role),
+                "All roles",
+            );
+
+            renderOps011GovernanceQueue();
+
+            if (state) {
+                state.textContent =
+                    `${items.length} governance decision(s) · read-model only · canonical APIs remain authoritative`;
+            }
+        } catch (error) {
+            ops011GovernanceState.items = [];
+            renderOps011GovernanceQueue();
+            if (state) {
+                state.textContent =
+                    `Governance queue unavailable: ${String(error?.message || error)}`;
+            }
+        }
+    }
+
+    window.loadOps011GovernanceQueue = loadOps011GovernanceQueue;
+    window.renderOps011GovernanceQueue = renderOps011GovernanceQueue;
+
+    const originalNavigate = window.ops010Navigate;
+    if (typeof originalNavigate === "function") {
+        window.ops010Navigate = async function(area) {
+            await originalNavigate(area);
+            if (String(area || "").toUpperCase() === "APPROVALS") {
+                await loadOps011GovernanceQueue();
+            }
+        };
+    }
+})();
+</script>
+<!-- OPS-011 GOVERNANCE DECISION QUEUE SCRIPT END -->
+
 
 </body>
 </html>

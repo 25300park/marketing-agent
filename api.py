@@ -5411,6 +5411,96 @@ def _phase5_9_service():
     from intelligence_dashboard_service import IntelligenceDashboardService
     return IntelligenceDashboardService(memory_store, IntelligenceDashboardStore(memory_store))
 
+
+# OPS-011 GOVERNANCE COORDINATION API START
+def _ops011_call_canonical_get(path):
+    selected = None
+    for rule in app.url_map.iter_rules():
+        if rule.rule == path and "GET" in (rule.methods or set()):
+            selected = rule
+            break
+
+    if selected is None:
+        raise RuntimeError(
+            "OPS011_CANONICAL_GET_ROUTE_NOT_FOUND:" + str(path)
+        )
+
+    view = app.view_functions.get(selected.endpoint)
+    if view is None:
+        raise RuntimeError(
+            "OPS011_CANONICAL_VIEW_NOT_FOUND:" + str(selected.endpoint)
+        )
+
+    with app.test_request_context(path, method="GET"):
+        response = app.make_response(view())
+        payload = response.get_json(silent=True)
+        if response.status_code >= 400 or payload is None:
+            raise RuntimeError(
+                "OPS011_CANONICAL_GET_FAILED:"
+                + str(path)
+                + ":"
+                + str(response.status_code)
+            )
+        return payload
+
+
+@app.route(
+    '/api/governance/decision-queue',
+    methods=['GET'],
+)
+def ops011_governance_decision_queue_api():
+    from governance_coordination_service import (
+        GovernanceCoordinationService,
+    )
+    from src.foundations.governance_coordination_contracts import (
+        CANONICAL_SOURCE_PATHS,
+    )
+
+    source_payloads = {}
+
+    for source_name, source_path in CANONICAL_SOURCE_PATHS.items():
+        try:
+            source_payloads[source_name] = (
+                _ops011_call_canonical_get(source_path)
+            )
+        except Exception as exc:
+            source_payloads[source_name] = {
+                "ok": False,
+                "source_error": str(exc),
+            }
+
+    result = GovernanceCoordinationService().build_decision_queue(
+        campaign_dashboard=source_payloads.get("CAMPAIGN_DASHBOARD"),
+        optimization_dashboard=source_payloads.get("OPTIMIZATION_DASHBOARD"),
+        comments=source_payloads.get("COMMENT_CENTER"),
+        lead_candidates=source_payloads.get("LEAD_CANDIDATES"),
+    )
+
+    result["sources"] = {
+        name: {
+            "ok": bool(payload.get("ok", True))
+            if isinstance(payload, dict)
+            else True,
+            "path": CANONICAL_SOURCE_PATHS[name],
+        }
+        for name, payload in source_payloads.items()
+    }
+
+    result["governance"] = {
+        "domain_state_owned": False,
+        "direct_db_mutation": False,
+        "direct_state_mutation": False,
+        "direct_connector_call": False,
+        "direct_secret_access": False,
+        "cross_role_authority": False,
+        "human_authority_bypass": False,
+        "actions_executed_by_queue": False,
+    }
+
+    return json_utf8_response(result)
+# OPS-011 GOVERNANCE COORDINATION API END
+
+
 @app.route('/api/marketing-intelligence/dashboard', methods=['GET'])
 def phase5_9_dashboard_api():
     return json_utf8_response({'ok':True,'dashboard':_phase5_9_service().build_intelligence_dashboard()})
