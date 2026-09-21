@@ -4728,6 +4728,205 @@ def phase5_7_dismiss_recommendation_api(recommendation_id):
 
 
 
+
+# OPS-009 Comment → Lead — governed lead-candidate bridge only.
+def _ops009_comment_lead_candidate_service():
+    from comment_center_store import CommentCenterStore
+    from comment_center_service import CommentCenterService
+    from comment_lead_candidate_store import (
+        CommentLeadCandidateStore,
+    )
+    from comment_lead_candidate_service import (
+        CommentLeadCandidateService,
+    )
+
+    comment_service = CommentCenterService(
+        CommentCenterStore(
+            memory_store
+        )
+    )
+
+    return CommentLeadCandidateService(
+        store=CommentLeadCandidateStore(
+            memory_store
+        ),
+        comment_service=comment_service,
+    )
+
+
+@app.route(
+    '/api/comment-lead-candidates',
+    methods=['GET'],
+)
+def ops009_comment_lead_candidate_list_api():
+    try:
+        service = (
+            _ops009_comment_lead_candidate_service()
+        )
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_lead_candidates':
+                    service.list_candidates(
+                        state=request.args.get(
+                            'state'
+                        ),
+                        campaign_id=request.args.get(
+                            'campaign_id'
+                        ),
+                        content_id=request.args.get(
+                            'content_id'
+                        ),
+                        provider=request.args.get(
+                            'provider'
+                        ),
+                        comment_id=request.args.get(
+                            'comment_id'
+                        ),
+                    ),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-center/comments/<comment_id>/lead-candidate',
+    methods=['POST'],
+)
+def ops009_comment_lead_candidate_create_api(comment_id):
+    try:
+        result = (
+            _ops009_comment_lead_candidate_service()
+            .create_from_comment(
+                comment_id
+            )
+        )
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_lead_candidate':
+                    result,
+            },
+            (
+                201
+                if result.get(
+                    'result'
+                )
+                == 'CREATED'
+                else 200
+            ),
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-lead-candidates/<candidate_id>',
+    methods=['GET'],
+)
+def ops009_comment_lead_candidate_get_api(candidate_id):
+    try:
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_lead_candidate':
+                    _ops009_comment_lead_candidate_service()
+                    .get_candidate(
+                        candidate_id
+                    ),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            404,
+        )
+
+
+@app.route(
+    '/api/comment-lead-candidates/<candidate_id>/reviews',
+    methods=['POST'],
+)
+def ops009_comment_lead_candidate_review_api(candidate_id):
+    try:
+        payload = (
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_lead_candidate':
+                    _ops009_comment_lead_candidate_service()
+                    .review_candidate(
+                        candidate_id,
+                        payload,
+                    ),
+            },
+            201,
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-lead-candidates/<candidate_id>/promotion-readiness',
+    methods=['GET'],
+)
+def ops009_comment_lead_candidate_promotion_readiness_api(candidate_id):
+    try:
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_lead_candidate':
+                    _ops009_comment_lead_candidate_service()
+                    .promotion_readiness(
+                        candidate_id
+                    ),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            404,
+        )
+
+
 # OPS-008 Comment Center — internal operational core only.
 def _ops008_comment_center_service():
     from comment_center_store import CommentCenterStore
