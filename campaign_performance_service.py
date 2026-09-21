@@ -144,6 +144,35 @@ class CampaignPerformanceService:
     def __init__(self,base_store,metric_store,performance_store,campaign_store=None):
         self.base_store=base_store; self.metric_store=metric_store; self.performance_store=performance_store; self.campaign_store=campaign_store or base_store
     def get_state(self,campaign_id): return self.performance_store.get_state(campaign_id)
+    @staticmethod
+    def _source_mode(source_type):
+        value=str(source_type or 'SIMULATED').upper()
+        return value if value in {'REAL','IMPORTED','SIMULATED','DERIVED'} else 'UNKNOWN'
+
+    @classmethod
+    def _source_disclaimer(cls,source_type):
+        mode=cls._source_mode(source_type)
+        return 'NOT REAL MARKETING PERFORMANCE' if mode=='SIMULATED' else 'SOURCE-BOUND MARKETING PERFORMANCE'
+
+    def _metric_source_type(self,campaign_id):
+        events=self.metric_store.list_metric_events(campaign_id=campaign_id)
+        source_types=sorted({
+            str(e.get('source_type') or '').upper()
+            for e in events
+            if str(e.get('source_type') or '').strip()
+        })
+        if not source_types:
+            return 'SIMULATED'
+        if len(source_types)==1:
+            return source_types[0]
+        if 'REAL' in source_types:
+            return 'REAL'
+        if 'IMPORTED' in source_types:
+            return 'IMPORTED'
+        if 'DERIVED' in source_types:
+            return 'DERIVED'
+        return 'SIMULATED'
+
     def _campaign(self,campaign_id):
         campaign=self.base_store.get_campaign(campaign_id) if hasattr(self.base_store,'get_campaign') else None
         if campaign is None: raise ValueError('CAMPAIGN_NOT_FOUND')
@@ -212,7 +241,7 @@ class CampaignPerformanceService:
             actual_target=self._actual_for_metric(target.get('metric'),kpi_snapshot,metrics) if target.get('metric') else None
             progress=calculate_goal_progress(actual=actual_target,target=target.get('target'))
             primary=goal_kpis['primary']; template_version=self._template_version_id(campaign_id)
-            provisional={'campaign_id':str(campaign_id),'goal_type':goal,'primary_kpi':primary['name'],'primary_kpi_value':primary.get('value'),'source_type':kpi_snapshot.get('source_type','SIMULATED'),'metric_definition_version':kpi_snapshot.get('definition_version','v1'),'analysis_version':ANALYSIS_VERSION,'template_version_id':template_version,'calculated_at':calculated_at or datetime.now(timezone.utc).isoformat()}
+            provisional={'campaign_id':str(campaign_id),'goal_type':goal,'primary_kpi':primary['name'],'primary_kpi_value':primary.get('value'),'source_type':self._metric_source_type(campaign_id),'metric_definition_version':kpi_snapshot.get('definition_version','v1'),'analysis_version':ANALYSIS_VERSION,'template_version_id':template_version,'calculated_at':calculated_at or datetime.now(timezone.utc).isoformat()}
             history=self.performance_store.list_snapshots()
             from campaign_performance_comparator import compare_previous_campaign,historical_median_baseline
             prev=compare_previous_campaign(provisional,history)
@@ -244,14 +273,87 @@ class CampaignPerformanceService:
     def reanalyze_campaign(self,campaign_id,*,calculated_at=None): return self.analyze_campaign(campaign_id,calculated_at=calculated_at)
     def get_campaign_performance(self,campaign_id):
         snap=self.performance_store.latest_snapshot(campaign_id)
-        return {'campaign_id':str(campaign_id),'state':self.performance_store.get_state(campaign_id),'snapshot':snap,'performance_mode':'SIMULATED','disclaimer':'NOT REAL MARKETING PERFORMANCE','external_delivery':'NO_EXTERNAL_DELIVERY'}
+        mode=self._source_mode((snap or {}).get('source_type'))
+        return {
+            'campaign_id':str(campaign_id),
+            'state':self.performance_store.get_state(campaign_id),
+            'snapshot':snap,
+            'performance_mode':mode,
+            'disclaimer':self._source_disclaimer(mode),
+            'external_delivery':'NO_EXTERNAL_DELIVERY',
+        }
+
     def get_campaign_trend(self,campaign_id):
-        snap=self.performance_store.latest_snapshot(campaign_id); return {'campaign_id':str(campaign_id),'trend':snap.get('trend') if snap else 'INSUFFICIENT_DATA','performance_mode':'SIMULATED','disclaimer':'NOT REAL MARKETING PERFORMANCE'}
+        snap=self.performance_store.latest_snapshot(campaign_id)
+        mode=self._source_mode((snap or {}).get('source_type'))
+        return {
+            'campaign_id':str(campaign_id),
+            'trend':snap.get('trend') if snap else 'INSUFFICIENT_DATA',
+            'performance_mode':mode,
+            'disclaimer':self._source_disclaimer(mode),
+        }
+
     def get_campaign_comparison(self,campaign_id):
-        return {'campaign_id':str(campaign_id),'items':self.performance_store.list_comparisons(campaign_id),'baseline_label':'SIMULATED INTERNAL BASELINE','performance_mode':'SIMULATED','disclaimer':'NOT REAL MARKETING PERFORMANCE'}
+        snap=self.performance_store.latest_snapshot(campaign_id)
+        mode=self._source_mode((snap or {}).get('source_type'))
+        baseline=(
+            'SIMULATED INTERNAL BASELINE'
+            if mode=='SIMULATED'
+            else 'SOURCE-BOUND INTERNAL BASELINE'
+        )
+        return {
+            'campaign_id':str(campaign_id),
+            'items':self.performance_store.list_comparisons(campaign_id),
+            'baseline_label':baseline,
+            'performance_mode':mode,
+            'disclaimer':self._source_disclaimer(mode),
+        }
+
     def get_performance_overview(self):
         latest={}
-        for row in self.performance_store.list_snapshots(): latest[row['campaign_id']]=row
-        counts={k:0 for k in ('EXCEEDING','ON_TRACK','WATCH','UNDERPERFORMING','INSUFFICIENT_DATA')}
-        for row in latest.values(): counts[row['classification']]=counts.get(row['classification'],0)+1
-        return {'total_analyzed_campaigns':len(latest),'classification_counts':counts,'performance_mode':'SIMULATED','disclaimer':'NOT REAL MARKETING PERFORMANCE'}
+        for row in self.performance_store.list_snapshots():
+            latest[row['campaign_id']]=row
+        counts={
+            k:0
+            for k in (
+                'UNDERPERFORMING',
+                'ON_TRACK',
+                'OUTPERFORMING',
+                'INSUFFICIENT_DATA',
+            )
+        }
+        for row in latest.values():
+            classification=row.get(
+                'classification',
+                'INSUFFICIENT_DATA',
+            )
+            counts[classification]=counts.get(
+                classification,
+                0,
+            )+1
+
+        source_types=sorted({
+            self._source_mode(row.get('source_type'))
+            for row in latest.values()
+        })
+
+        if not source_types:
+            mode='SIMULATED'
+        elif len(source_types)==1:
+            mode=source_types[0]
+        elif 'REAL' in source_types:
+            mode='REAL'
+        elif 'IMPORTED' in source_types:
+            mode='IMPORTED'
+        elif 'DERIVED' in source_types:
+            mode='DERIVED'
+        else:
+            mode='SIMULATED'
+
+        return {
+            'total_analyzed_campaigns':len(latest),
+            'classification_counts':counts,
+            'performance_mode':mode,
+            'source_types':source_types,
+            'disclaimer':self._source_disclaimer(mode),
+        }

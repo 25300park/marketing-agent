@@ -4726,6 +4726,107 @@ def phase5_7_dismiss_recommendation_api(recommendation_id):
         return json_utf8_response({'ok':True,'recommendation':_phase5_7_service().dismiss_recommendation(recommendation_id,actor=actor,note=note)})
     except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
 
+
+# OPS-007 Feedback Loop — explicit advisory orchestration only.
+def _ops007_feedback_loop_service():
+    from pathlib import Path
+    from feedback_loop_service import FeedbackLoopService
+    from marketing_metric_store import MarketingMetricStore
+    from content_performance_learning_store import (
+        ContentPerformanceLearningStore,
+    )
+    from content_performance_learning_service import (
+        ContentPerformanceLearningService,
+    )
+
+    learning_db = Path(__file__).with_name(
+        'content_learning.db'
+    )
+
+    learning_service = None
+
+    if learning_db.exists():
+        learning_service = ContentPerformanceLearningService(
+            ContentPerformanceLearningStore(
+                learning_db
+            )
+        )
+
+    return FeedbackLoopService(
+        metric_store=MarketingMetricStore(memory_store),
+        intelligence_service=_phase5_1_service(),
+        performance_service=_phase5_2_service(),
+        learning_service=learning_service,
+        recommendation_service=_phase5_7_service(),
+    )
+
+
+@app.route(
+    '/api/marketing-intelligence/campaigns/<campaign_id>/feedback-loop',
+    methods=['GET'],
+)
+def ops007_feedback_loop_read_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None:
+            raise ValueError('CAMPAIGN_NOT_FOUND')
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'feedback_loop':
+                    _ops007_feedback_loop_service()
+                    .read(campaign_id),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            404,
+        )
+
+
+@app.route(
+    '/api/marketing-intelligence/campaigns/<campaign_id>/feedback-loop/run',
+    methods=['POST'],
+)
+def ops007_feedback_loop_run_api(campaign_id):
+    try:
+        if memory_store.get_campaign(campaign_id) is None:
+            raise ValueError('CAMPAIGN_NOT_FOUND')
+
+        result = (
+            _ops007_feedback_loop_service()
+            .run(campaign_id)
+        )
+
+        status_code = (
+            409
+            if result.get('result') == 'BLOCKED'
+            else 200
+        )
+
+        return json_utf8_response(
+            {
+                'ok':result.get('result') != 'BLOCKED',
+                'feedback_loop':result,
+            },
+            status_code,
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
 # Phase 5-8 Governed Optimization Loop — human approval, internal-only execution.
 def _phase5_8_service():
     from recommendation_store import RecommendationStore

@@ -71,6 +71,63 @@ def derive_recommendation_analysis_state(*,phase5_2_available,available_optional
 class RecommendationService:
     def __init__(self,base_store,recommendation_store,performance_store=None,channel_store=None,content_store=None,funnel_store=None,cost_store=None):
         self.base_store=base_store;self.store=recommendation_store;self.performance_store=performance_store;self.channel_store=channel_store;self.content_store=content_store;self.funnel_store=funnel_store;self.cost_store=cost_store
+
+    @staticmethod
+    def _source_mode(source_type):
+        value=str(source_type or 'SIMULATED').upper()
+        return value if value in {'REAL','IMPORTED','SIMULATED','DERIVED'} else 'UNKNOWN'
+
+    @classmethod
+    def _mode_disclaimer(cls,mode):
+        return (
+            DISCLAIMER
+            if cls._source_mode(mode)=='SIMULATED'
+            else 'SOURCE-BOUND MARKETING RECOMMENDATIONS'
+        )
+
+    def _performance_mode(self,cid=None):
+        if not self.performance_store:
+            return 'SIMULATED'
+
+        if cid is not None and hasattr(
+            self.performance_store,
+            'latest_snapshot',
+        ):
+            snap=self.performance_store.latest_snapshot(cid)
+            return self._source_mode(
+                (snap or {}).get('source_type')
+            )
+
+        rows=(
+            self.performance_store.list_snapshots()
+            if hasattr(
+                self.performance_store,
+                'list_snapshots',
+            )
+            else []
+        )
+
+        latest={}
+        for row in rows:
+            latest[str(row.get('campaign_id'))]=row
+
+        source_types=sorted({
+            self._source_mode(row.get('source_type'))
+            for row in latest.values()
+        })
+
+        if not source_types:
+            return 'SIMULATED'
+        if len(source_types)==1:
+            return source_types[0]
+        if 'REAL' in source_types:
+            return 'REAL'
+        if 'IMPORTED' in source_types:
+            return 'IMPORTED'
+        if 'DERIVED' in source_types:
+            return 'DERIVED'
+        return 'SIMULATED'
+
     def _campaign(self,cid):
         c=self.base_store.get_campaign(cid) if hasattr(self.base_store,'get_campaign') else None
         if c is None:raise ValueError('CAMPAIGN_NOT_FOUND')
@@ -134,7 +191,8 @@ class RecommendationService:
             for x in cands:saved.append(self.store.append_snapshot(x))
             optional=sum(bool(ctx.get(k)) for k in ('channels','contents','funnel','cost_roi'));missing=sum(not bool(ctx.get(k)) for k in ('channels','contents','funnel','cost_roi'))
             state='PARTIAL' if optional and missing else ('AVAILABLE' if optional else 'READY');self.store.set_analysis_state(cid,state);self.store.append_audit(cid,'RECOMMENDATION_ANALYSIS_COMPLETED',{'generated':len(saved),'state':state})
-            return {'campaign_id':str(cid),'state':state,'items':saved,'performance_mode':'SIMULATED','disclaimer':DISCLAIMER,'advisory':ADVISORY,'optimization':NO_OPTIMIZATION,'external_delivery':'NO_EXTERNAL_DELIVERY'}
+            mode=self._performance_mode(cid)
+            return {'campaign_id':str(cid),'state':state,'items':saved,'performance_mode':mode,'disclaimer':self._mode_disclaimer(mode),'advisory':ADVISORY,'optimization':NO_OPTIMIZATION,'external_delivery':'NO_EXTERNAL_DELIVERY'}
         except Exception as exc:
             self.store.set_analysis_state(cid,'FAILED',last_error=type(exc).__name__);self.store.append_audit(cid,'RECOMMENDATION_ANALYSIS_FAILED',{'error_code':type(exc).__name__});raise
     def acknowledge_recommendation(self,recommendation_id,*,actor,note=''):
@@ -164,10 +222,18 @@ class RecommendationService:
         for x in snaps:latest[x['recommendation_id']]=x
         items=[]
         for rid,x in latest.items():y=dict(x);y['status']=states.get(rid,{}).get('status',y['status']);items.append(y)
-        return {'campaign_id':str(cid),'state':self.store.get_analysis_state(cid),'items':items,'performance_mode':'SIMULATED','disclaimer':DISCLAIMER,'advisory':ADVISORY,'optimization':NO_OPTIMIZATION}
+        mode=self._performance_mode(cid)
+        return {'campaign_id':str(cid),'state':self.store.get_analysis_state(cid),'items':items,'performance_mode':mode,'disclaimer':self._mode_disclaimer(mode),'advisory':ADVISORY,'optimization':NO_OPTIMIZATION}
     def get_recommendation_detail(self,cid,rid):
         items=[x for x in self.get_campaign_recommendations(cid)['items'] if x['recommendation_id']==str(rid)]
         if not items:raise ValueError('RECOMMENDATION_NOT_FOUND')
         return items[-1]
     def get_recommendation_overview(self):
-        return {'items':self.store.list_current(),'performance_mode':'SIMULATED','disclaimer':DISCLAIMER,'advisory':ADVISORY,'optimization':NO_OPTIMIZATION}
+        mode=self._performance_mode()
+        return {
+            'items':self.store.list_current(),
+            'performance_mode':mode,
+            'disclaimer':self._mode_disclaimer(mode),
+            'advisory':ADVISORY,
+            'optimization':NO_OPTIMIZATION,
+        }
