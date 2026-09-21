@@ -4727,6 +4727,302 @@ def phase5_7_dismiss_recommendation_api(recommendation_id):
     except ValueError as exc:return json_utf8_response({'ok':False,'error':str(exc)},400)
 
 
+
+# OPS-008 Comment Center — internal operational core only.
+def _ops008_comment_center_service():
+    from comment_center_store import CommentCenterStore
+    from comment_center_service import CommentCenterService
+
+    return CommentCenterService(
+        CommentCenterStore(
+            memory_store
+        )
+    )
+
+
+@app.route(
+    '/api/comment-center/comments',
+    methods=['GET'],
+)
+def ops008_comment_center_list_api():
+    try:
+        service = _ops008_comment_center_service()
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_center':
+                    service.list_comments(
+                        provider=request.args.get(
+                            'provider'
+                        ),
+                        state=request.args.get(
+                            'state'
+                        ),
+                        campaign_id=request.args.get(
+                            'campaign_id'
+                        ),
+                        content_id=request.args.get(
+                            'content_id'
+                        ),
+                    ),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-center/comments',
+    methods=['POST'],
+)
+def ops008_comment_center_receive_api():
+    try:
+        payload = (
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
+
+        result = (
+            _ops008_comment_center_service()
+            .receive_comment(
+                payload
+            )
+        )
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_center':
+                    result,
+            },
+            (
+                201
+                if result.get(
+                    'result'
+                )
+                == 'CREATED'
+                else 200
+            ),
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-center/comments/<comment_id>',
+    methods=['GET'],
+)
+def ops008_comment_center_get_api(comment_id):
+    try:
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_center':
+                    _ops008_comment_center_service()
+                    .get_comment(
+                        comment_id
+                    ),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            404,
+        )
+
+
+@app.route(
+    '/api/comment-center/comments/<comment_id>/classifications',
+    methods=['POST'],
+)
+def ops008_comment_center_classify_api(comment_id):
+    try:
+        payload = (
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_center':
+                    _ops008_comment_center_service()
+                    .classify_comment(
+                        comment_id,
+                        payload,
+                    ),
+            },
+            201,
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-center/comments/<comment_id>/reply-drafts',
+    methods=['POST'],
+)
+def ops008_comment_center_reply_draft_api(comment_id):
+    try:
+        payload = (
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_center':
+                    _ops008_comment_center_service()
+                    .create_reply_draft(
+                        comment_id,
+                        payload,
+                    ),
+            },
+            201,
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-center/reply-drafts/<draft_id>',
+    methods=['PATCH'],
+)
+def ops008_comment_center_reply_draft_state_api(draft_id):
+    try:
+        payload = (
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_center':
+                    _ops008_comment_center_service()
+                    .set_reply_draft_state(
+                        draft_id,
+                        payload,
+                    ),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-center/comments/<comment_id>/state',
+    methods=['PATCH'],
+)
+def ops008_comment_center_state_api(comment_id):
+    try:
+        payload = (
+            request.get_json(
+                silent=True
+            )
+            or {}
+        )
+
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_center':
+                    _ops008_comment_center_service()
+                    .set_comment_state(
+                        comment_id,
+                        payload.get(
+                            'state'
+                        ),
+                    ),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            400,
+        )
+
+
+@app.route(
+    '/api/comment-center/comments/<comment_id>/downstream-advisory',
+    methods=['GET'],
+)
+def ops008_comment_center_downstream_advisory_api(comment_id):
+    try:
+        return json_utf8_response(
+            {
+                'ok':True,
+                'comment_center':
+                    _ops008_comment_center_service()
+                    .downstream_advisory(
+                        comment_id
+                    ),
+            }
+        )
+
+    except ValueError as exc:
+        return json_utf8_response(
+            {
+                'ok':False,
+                'error':str(exc),
+            },
+            404,
+        )
+
+
 # OPS-007 Feedback Loop — explicit advisory orchestration only.
 def _ops007_feedback_loop_service():
     from pathlib import Path
