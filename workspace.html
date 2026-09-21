@@ -37,31 +37,24 @@
                 Composer
             </button>
             <!-- OPS-003 MULTI-PLATFORM COMPOSER NAV END -->
+<!-- OPS-010 UNIFIED PRIMARY NAV START -->
+<nav
+    id="ops010-primary-nav"
+    data-ops010-contract="OPS010_UNIFIED_CONSOLE_UX_CONTRACT_V1"
+    aria-label="Primary operations navigation"
+    class="px-2 pb-2 space-y-1"
+>
+    <button type="button" data-ops010-area="OVERVIEW" onclick="ops010Navigate('OVERVIEW')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-gauge-high w-4 text-center"></i><span>Overview</span></button>
+    <button type="button" data-ops010-area="CAMPAIGNS" onclick="ops010Navigate('CAMPAIGNS')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-bullhorn w-4 text-center"></i><span>Campaigns</span></button>
+    <button type="button" data-ops010-area="APPROVALS" onclick="ops010Navigate('APPROVALS')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-user-check w-4 text-center"></i><span>Approvals</span></button>
+    <button type="button" data-ops010-area="PUBLISHING" onclick="ops010Navigate('PUBLISHING')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-paper-plane w-4 text-center"></i><span>Publishing</span></button>
+    <button type="button" data-ops010-area="PERFORMANCE" onclick="ops010Navigate('PERFORMANCE')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-chart-line w-4 text-center"></i><span>Performance</span></button>
+    <button type="button" data-ops010-area="COMMENTS" onclick="ops010Navigate('COMMENTS')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-comments w-4 text-center"></i><span>Comments</span></button>
+    <button type="button" data-ops010-area="LEAD_CANDIDATES" onclick="ops010Navigate('LEAD_CANDIDATES')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-user-plus w-4 text-center"></i><span>Lead Candidates</span></button>
+    <button type="button" data-ops010-area="SYSTEM" onclick="ops010Navigate('SYSTEM')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-server w-4 text-center"></i><span>System</span></button>
+</nav>
+<!-- OPS-010 UNIFIED PRIMARY NAV END -->
 
-<button
-                onclick="openCampaignDashboard()"
-                class="text-xs bg-violet-600/10 text-violet-400 px-3 py-1.5 rounded-lg border border-violet-500/30 hover:bg-violet-600/20 transition flex items-center gap-2"
-            >
-                <i class="fa-solid fa-diagram-project"></i>
-                Campaign
-            </button>
-
-            <button
-                onclick="openPublishingDashboard()"
-                class="text-xs bg-cyan-600/10 text-cyan-400 px-3 py-1.5 rounded-lg border border-cyan-500/30 hover:bg-cyan-600/20 transition flex items-center gap-2"
-            >
-                <i class="fa-solid fa-tower-broadcast"></i>
-                Publishing
-            </button>
-
-            <button
-                id="dashboard-open-btn"
-                onclick="openSystemDashboard()"
-                class="text-xs bg-blue-600/10 text-blue-400 px-3 py-1.5 rounded-lg border border-blue-500/30 hover:bg-blue-600/20 transition flex items-center gap-2"
-            >
-                <i class="fa-solid fa-chart-line"></i>
-                System
-            </button>
             <span class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1.5">
                 <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Executive Board Active
             </span>
@@ -72,6 +65,87 @@
     </header>
 
     <div class="flex flex-1 overflow-hidden">
+<!-- OPS-010 OPERATIONS WORKSPACE HOST START -->
+<section
+    id="phase23-operations-workspace"
+    data-ops010-role="operations-workspace"
+    data-ops010-active-area=""
+    class="hidden fixed inset-0 z-[55] bg-black/70 backdrop-blur-sm p-4 md:p-8"
+    aria-hidden="true"
+>
+    <div class="mx-auto flex h-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-gray-800 bg-gray-950 shadow-2xl">
+        <header class="flex items-center justify-between gap-4 border-b border-gray-800 px-5 py-4">
+            <div class="min-w-0">
+                <p class="text-[10px] uppercase tracking-[0.18em] text-cyan-400">Operations Console</p>
+                <h2 id="ops010-workspace-title" class="mt-1 truncate text-base font-bold text-white">Overview</h2>
+                <p id="ops010-workspace-subtitle" class="mt-1 text-[11px] text-gray-500">Read-first unified operations surface</p>
+            </div>
+            <div class="flex items-center gap-2">
+                <span id="ops010-workspace-state" class="rounded-full border border-gray-700 px-2 py-1 text-[10px] text-gray-400">READY</span>
+                <button type="button" onclick="closeOps010Workspace()" class="h-8 w-8 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/60" aria-label="Close operations workspace"><i class="fa-solid fa-xmark"></i></button>
+            </div>
+        </header>
+
+        <div id="ops010-workspace-body" class="flex-1 overflow-y-auto p-5">
+            <div id="ops010-panel-APPROVALS" data-ops010-panel="APPROVALS" class="hidden space-y-4">
+                <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4">
+                    <h3 class="text-sm font-semibold text-white">Approvals</h3>
+                    <p class="mt-2 text-xs leading-relaxed text-gray-400">Existing QA → CEO Approval → Publisher gates remain canonical. This surface does not create a new approval path.</p>
+                    <button type="button" onclick="ops010FocusExistingApprovalWorkflow()" class="mt-4 rounded-lg border border-violet-500/40 px-3 py-2 text-xs text-violet-300 hover:bg-violet-500/10">Open existing approval workflow</button>
+                </div>
+            </div>
+
+            <div id="ops010-panel-PERFORMANCE" data-ops010-panel="PERFORMANCE" class="hidden space-y-4">
+                <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
+                    <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4"><p class="text-[10px] uppercase tracking-wider text-gray-500">Metric Events</p><p id="ops010-performance-metric-count" class="mt-2 text-2xl font-bold text-white">-</p></div>
+                    <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4"><p class="text-[10px] uppercase tracking-wider text-gray-500">Feedback Loop</p><p class="mt-2 text-sm font-semibold text-cyan-300">Advisory only</p></div>
+                    <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4"><p class="text-[10px] uppercase tracking-wider text-gray-500">Auto Optimization</p><p class="mt-2 text-sm font-semibold text-gray-300">Disabled</p></div>
+                </div>
+                <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4">
+                    <div class="flex flex-col gap-3 md:flex-row md:items-end">
+                        <label class="flex-1 text-xs text-gray-400">Campaign ID for feedback advisory
+                            <input id="ops010-feedback-campaign-id" type="text" class="mt-2 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-100 focus:border-cyan-500 focus:outline-none" placeholder="campaign_id">
+                        </label>
+                        <button type="button" onclick="loadOps010FeedbackLoop()" class="rounded-lg border border-cyan-500/40 px-3 py-2 text-xs text-cyan-300 hover:bg-cyan-500/10">Load feedback</button>
+                    </div>
+                    <div id="ops010-feedback-state" class="mt-3 text-[11px] text-gray-500">No campaign selected. Feedback Loop is never auto-run from this console.</div>
+                    <pre id="ops010-feedback-summary" class="mt-3 hidden max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-gray-950 p-3 text-[10px] leading-relaxed text-gray-300"></pre>
+                </div>
+                <div id="ops010-performance-state" class="text-xs text-gray-500" aria-live="polite">Loading…</div>
+            </div>
+
+            <div id="ops010-panel-COMMENTS" data-ops010-panel="COMMENTS" class="hidden space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div><h3 class="text-sm font-semibold text-white">Comment Center</h3><p class="mt-1 text-xs text-gray-500">Operational metadata only. Raw comment text and author reference are not rendered in this unified summary.</p></div>
+                    <button type="button" onclick="loadOps010Comments()" class="rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-300 hover:bg-gray-800">Refresh</button>
+                </div>
+                <div id="ops010-comments-state" class="text-xs text-gray-500" aria-live="polite">Loading…</div>
+                <div class="overflow-x-auto rounded-xl border border-gray-800">
+                    <table class="min-w-full text-left text-[11px]">
+                        <thead class="bg-gray-900 text-gray-500"><tr><th class="px-3 py-2">Provider</th><th class="px-3 py-2">Comment ID</th><th class="px-3 py-2">Campaign</th><th class="px-3 py-2">Content</th><th class="px-3 py-2">State</th><th class="px-3 py-2">Observed</th></tr></thead>
+                        <tbody id="ops010-comments-body" class="divide-y divide-gray-900"></tbody>
+                    </table>
+                </div>
+            </div>
+
+            <div id="ops010-panel-LEAD_CANDIDATES" data-ops010-panel="LEAD_CANDIDATES" class="hidden space-y-4">
+                <div class="flex items-start justify-between gap-4">
+                    <div><h3 class="text-sm font-semibold text-white">Lead Candidates</h3><p class="mt-1 text-xs text-gray-500">Human review boundary only. CRM lead creation and attribution write remain non-executable.</p></div>
+                    <button type="button" onclick="loadOps010LeadCandidates()" class="rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-300 hover:bg-gray-800">Refresh</button>
+                </div>
+                <div id="ops010-leads-state" class="text-xs text-gray-500" aria-live="polite">Loading…</div>
+                <div class="overflow-x-auto rounded-xl border border-gray-800">
+                    <table class="min-w-full text-left text-[11px]">
+                        <thead class="bg-gray-900 text-gray-500"><tr><th class="px-3 py-2">State</th><th class="px-3 py-2">Provider</th><th class="px-3 py-2">Candidate ID</th><th class="px-3 py-2">Campaign</th><th class="px-3 py-2">Intent</th><th class="px-3 py-2">Urgency</th></tr></thead>
+                        <tbody id="ops010-leads-body" class="divide-y divide-gray-900"></tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+<!-- OPS-010 OPERATIONS WORKSPACE HOST END -->
+
         <aside class="w-80 bg-gray-900/50 border-r border-gray-800 flex flex-col">
             <div class="p-4 border-b border-gray-800 flex justify-between items-center">
                 <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Board Members (10)</h2>
@@ -6432,5 +6506,281 @@ if (document.readyState === "loading") {
     refreshPhase23PerformanceKpi();
 }
 </script>
+
+<!-- OPS-010 UNIFIED CONSOLE SCRIPT START -->
+<script data-ops010-contract="OPS010_UNIFIED_CONSOLE_UX_CONTRACT_V1">
+(() => {
+    "use strict";
+
+    const OPS010_AREAS = ["OVERVIEW","CAMPAIGNS","APPROVALS","PUBLISHING","PERFORMANCE","COMMENTS","LEAD_CANDIDATES","SYSTEM"];
+    const OPS010_TITLES = {
+        APPROVALS: ["Approvals", "Existing QA / CEO governance path"],
+        PERFORMANCE: ["Performance", "Metrics and advisory feedback"],
+        COMMENTS: ["Comments", "Internal governed Comment Center"],
+        LEAD_CANDIDATES: ["Lead Candidates", "Human review boundary only"],
+    };
+
+    function ops010Escape(value) {
+        return String(value ?? "")
+            .replaceAll("&", "&amp;")
+            .replaceAll("<", "&lt;")
+            .replaceAll(">", "&gt;")
+            .replaceAll('"', "&quot;")
+            .replaceAll("'", "&#039;");
+    }
+
+    function ops010SetPrimaryActive(area) {
+        document.querySelectorAll("#ops010-primary-nav [data-ops010-area]").forEach((button) => {
+            const active = button.getAttribute("data-ops010-area") === area;
+            button.setAttribute("aria-current", active ? "page" : "false");
+            button.classList.toggle("bg-cyan-500/10", active);
+            button.classList.toggle("text-cyan-300", active);
+            button.classList.toggle("border", active);
+            button.classList.toggle("border-cyan-500/30", active);
+        });
+    }
+
+    function closeOps010Workspace() {
+        const host = document.getElementById("phase23-operations-workspace");
+        if (!host) return;
+        host.classList.add("hidden");
+        host.setAttribute("aria-hidden", "true");
+        host.setAttribute("data-ops010-active-area", "");
+    }
+
+    function ops010ShowPanel(area) {
+        const host = document.getElementById("phase23-operations-workspace");
+        if (!host) return;
+        host.querySelectorAll("[data-ops010-panel]").forEach((panel) => panel.classList.add("hidden"));
+
+        const panel = document.getElementById(`ops010-panel-${area}`);
+        if (!panel) return;
+
+        const [title, subtitle] = OPS010_TITLES[area] || [area, ""];
+        const titleNode = document.getElementById("ops010-workspace-title");
+        const subtitleNode = document.getElementById("ops010-workspace-subtitle");
+
+        if (titleNode) titleNode.textContent = title;
+        if (subtitleNode) subtitleNode.textContent = subtitle;
+
+        panel.classList.remove("hidden");
+        host.classList.remove("hidden");
+        host.setAttribute("aria-hidden", "false");
+        host.setAttribute("data-ops010-active-area", area);
+    }
+
+    function ops010CloseExistingOverlays() {
+        [window.closeCampaignDashboard, window.closePublishingDashboard, window.closeSystemDashboard].forEach((fn) => {
+            if (typeof fn === "function") {
+                try { fn(); } catch (_) {}
+            }
+        });
+    }
+
+    async function ops010Navigate(area) {
+        area = String(area || "").toUpperCase();
+        if (!OPS010_AREAS.includes(area)) return;
+        ops010SetPrimaryActive(area);
+
+        if (area === "OVERVIEW") {
+            closeOps010Workspace();
+            ops010CloseExistingOverlays();
+            document.getElementById("phase23-executive-summary")?.scrollIntoView({ behavior: "smooth", block: "start" });
+            return;
+        }
+
+        if (area === "CAMPAIGNS") {
+            closeOps010Workspace();
+            if (typeof window.openCampaignDashboard === "function") window.openCampaignDashboard();
+            return;
+        }
+
+        if (area === "PUBLISHING") {
+            closeOps010Workspace();
+            if (typeof window.openPublishingDashboard === "function") window.openPublishingDashboard();
+            return;
+        }
+
+        if (area === "SYSTEM") {
+            closeOps010Workspace();
+            if (typeof window.openSystemDashboard === "function") window.openSystemDashboard();
+            return;
+        }
+
+        ops010CloseExistingOverlays();
+        ops010ShowPanel(area);
+
+        if (area === "PERFORMANCE") await loadOps010Performance();
+        if (area === "COMMENTS") await loadOps010Comments();
+        if (area === "LEAD_CANDIDATES") await loadOps010LeadCandidates();
+    }
+
+    function ops010FocusExistingApprovalWorkflow() {
+        closeOps010Workspace();
+        const target =
+            document.getElementById("composer-create-ceo-approval-btn")
+            || document.querySelector('[data-ceo-status]')
+            || document.querySelector('[data-qa-status]');
+
+        target?.scrollIntoView({ behavior: "smooth", block: "center" });
+        if (typeof target?.focus === "function") target.focus();
+    }
+
+    function ops010ExtractItems(payload) {
+        const candidates = [
+            payload?.items,
+            payload?.metrics?.items,
+            payload?.comment_center?.items,
+            payload?.comment_lead_candidates?.items,
+        ];
+        for (const value of candidates) {
+            if (Array.isArray(value)) return value;
+        }
+        return [];
+    }
+
+    async function loadOps010Performance() {
+        const state = document.getElementById("ops010-performance-state");
+        const count = document.getElementById("ops010-performance-metric-count");
+        if (state) state.textContent = "Loading metrics…";
+        if (count) count.textContent = "-";
+
+        try {
+            const response = await fetch("/api/marketing-intelligence/metrics", { method: "GET", headers: { "Accept": "application/json" } });
+            const data = await response.json();
+            if (!response.ok || data?.ok === false) throw new Error(data?.error || "METRICS_LOAD_FAILED");
+
+            const items = ops010ExtractItems(data);
+            const fallbackCount = Number(data?.count) || Number(data?.metrics?.count) || Number(data?.metrics?.total) || 0;
+            if (count) count.textContent = String(items.length || fallbackCount);
+            if (state) state.textContent = items.length || fallbackCount ? "Metrics loaded · read-first" : "No metric events available.";
+        } catch (error) {
+            if (state) state.textContent = `Metrics unavailable: ${String(error?.message || error)}`;
+        }
+    }
+
+    async function loadOps010FeedbackLoop() {
+        const campaignId = String(document.getElementById("ops010-feedback-campaign-id")?.value || "").trim();
+        const state = document.getElementById("ops010-feedback-state");
+        const summary = document.getElementById("ops010-feedback-summary");
+
+        if (!campaignId) {
+            if (state) state.textContent = "Campaign ID is required.";
+            if (summary) summary.classList.add("hidden");
+            return;
+        }
+
+        if (state) state.textContent = "Loading advisory feedback…";
+
+        try {
+            const response = await fetch(
+                `/api/marketing-intelligence/campaigns/${encodeURIComponent(campaignId)}/feedback-loop`,
+                { method: "GET", headers: { "Accept": "application/json" } }
+            );
+            const data = await response.json();
+            if (!response.ok || data?.ok === false) throw new Error(data?.error || "FEEDBACK_LOOP_LOAD_FAILED");
+
+            if (summary) {
+                summary.textContent = JSON.stringify(data?.feedback_loop || data, null, 2);
+                summary.classList.remove("hidden");
+            }
+            if (state) state.textContent = "Advisory loaded · no optimization proposal or execution triggered.";
+        } catch (error) {
+            if (summary) summary.classList.add("hidden");
+            if (state) state.textContent = `Feedback unavailable: ${String(error?.message || error)}`;
+        }
+    }
+
+    async function loadOps010Comments() {
+        const state = document.getElementById("ops010-comments-state");
+        const body = document.getElementById("ops010-comments-body");
+        if (state) state.textContent = "Loading comments…";
+        if (body) body.innerHTML = "";
+
+        try {
+            const response = await fetch("/api/comment-center/comments", { method: "GET", headers: { "Accept": "application/json" } });
+            const data = await response.json();
+            if (!response.ok || data?.ok === false) throw new Error(data?.error || "COMMENT_CENTER_LOAD_FAILED");
+            const items = ops010ExtractItems(data);
+
+            if (!items.length) {
+                if (state) state.textContent = "No comments available.";
+                if (body) body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-gray-600">No comment records.</td></tr>';
+                return;
+            }
+
+            if (state) state.textContent = `${items.length} comment record(s) · raw text hidden`;
+            if (body) {
+                body.innerHTML = items.map((item) => `
+                    <tr class="bg-gray-950/50">
+                        <td class="px-3 py-2">${ops010Escape(item.provider || "-")}</td>
+                        <td class="px-3 py-2 font-mono text-gray-300">${ops010Escape(item.comment_id || "-")}</td>
+                        <td class="px-3 py-2">${ops010Escape(item.campaign_id || "-")}</td>
+                        <td class="px-3 py-2">${ops010Escape(item.content_id || "-")}</td>
+                        <td class="px-3 py-2">${ops010Escape(item.state || "-")}</td>
+                        <td class="px-3 py-2 text-gray-500">${ops010Escape(item.observed_at || "-")}</td>
+                    </tr>
+                `).join("");
+            }
+        } catch (error) {
+            if (state) state.textContent = `Comments unavailable: ${String(error?.message || error)}`;
+            if (body) body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-red-400">Comment Center unavailable.</td></tr>';
+        }
+    }
+
+    async function loadOps010LeadCandidates() {
+        const state = document.getElementById("ops010-leads-state");
+        const body = document.getElementById("ops010-leads-body");
+        if (state) state.textContent = "Loading lead candidates…";
+        if (body) body.innerHTML = "";
+
+        try {
+            const response = await fetch("/api/comment-lead-candidates", { method: "GET", headers: { "Accept": "application/json" } });
+            const data = await response.json();
+            if (!response.ok || data?.ok === false) throw new Error(data?.error || "LEAD_CANDIDATE_LOAD_FAILED");
+            const items = ops010ExtractItems(data);
+
+            if (!items.length) {
+                if (state) state.textContent = "No lead candidates available.";
+                if (body) body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-gray-600">No lead candidate records.</td></tr>';
+                return;
+            }
+
+            if (state) state.textContent = `${items.length} lead candidate(s) · review boundary only`;
+            if (body) {
+                body.innerHTML = items.map((item) => `
+                    <tr class="bg-gray-950/50">
+                        <td class="px-3 py-2">${ops010Escape(item.state || "-")}</td>
+                        <td class="px-3 py-2">${ops010Escape(item.provider || "-")}</td>
+                        <td class="px-3 py-2 font-mono text-gray-300">${ops010Escape(item.candidate_id || "-")}</td>
+                        <td class="px-3 py-2">${ops010Escape(item.campaign_id || "-")}</td>
+                        <td class="px-3 py-2">${ops010Escape(item.intent || "-")}</td>
+                        <td class="px-3 py-2">${ops010Escape(item.urgency || "-")}</td>
+                    </tr>
+                `).join("");
+            }
+        } catch (error) {
+            if (state) state.textContent = `Lead Candidates unavailable: ${String(error?.message || error)}`;
+            if (body) body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-red-400">Lead Candidate service unavailable.</td></tr>';
+        }
+    }
+
+    window.ops010Navigate = ops010Navigate;
+    window.closeOps010Workspace = closeOps010Workspace;
+    window.ops010FocusExistingApprovalWorkflow = ops010FocusExistingApprovalWorkflow;
+    window.loadOps010Performance = loadOps010Performance;
+    window.loadOps010FeedbackLoop = loadOps010FeedbackLoop;
+    window.loadOps010Comments = loadOps010Comments;
+    window.loadOps010LeadCandidates = loadOps010LeadCandidates;
+
+    if (document.readyState === "loading") {
+        document.addEventListener("DOMContentLoaded", () => ops010SetPrimaryActive("OVERVIEW"));
+    } else {
+        ops010SetPrimaryActive("OVERVIEW");
+    }
+})();
+</script>
+<!-- OPS-010 UNIFIED CONSOLE SCRIPT END -->
+
 </body>
 </html>
