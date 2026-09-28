@@ -1,13 +1,14 @@
-import sqlite3, json, copy
+import json, copy
 from pathlib import Path
 from contextlib import contextmanager
 
+from database_sql import PortableIntegrityError, open_store_connection
 class ExperimentStore:
     def __init__(self,path):
         self.path=str(path); self._init()
     @contextmanager
     def connect(self):
-        c=sqlite3.connect(self.path)
+        c=open_store_connection(self.path)
         try:
             yield c; c.commit()
         finally: c.close()
@@ -28,7 +29,7 @@ class ExperimentStore:
         try:
             with self.connect() as c: c.execute('insert into results(experiment_id,fingerprint,payload) values(?,?,?)',(eid,fp,json.dumps(r,sort_keys=True)))
             return True
-        except sqlite3.IntegrityError: return False
+        except PortableIntegrityError: return False
     def append_event(self,eid,t,p=None):
         with self.connect() as c: c.execute('insert into events(experiment_id,event_type,payload) values(?,?,?)',(eid,t,json.dumps(p or {},sort_keys=True)))
     def _rows(self,table,eid=None):

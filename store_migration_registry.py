@@ -4,6 +4,7 @@ from dataclasses import dataclass
 
 
 NOT_MIGRATED = "NOT_MIGRATED"
+ADAPTED_PENDING_POSTGRES_VALIDATION = "ADAPTED_PENDING_POSTGRES_VALIDATION"
 
 BUSINESS_OR_INTELLIGENCE_STATE = "BUSINESS_OR_INTELLIGENCE_STATE"
 OPERATIONAL_RUNTIME_STATE = "OPERATIONAL_RUNTIME_STATE"
@@ -30,7 +31,7 @@ STORE_MIGRATION_TARGETS = (
     StoreMigrationTarget("controlled_optimization_execution_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("cost_roi_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("cross_channel_intelligence_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
-    StoreMigrationTarget("experiment_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("experiment_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("intelligence_dashboard_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("lead_conversion_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("learning_memory_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
