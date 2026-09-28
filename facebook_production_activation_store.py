@@ -1,3 +1,4 @@
+from database_sql import open_store_connection
 # -*- coding: utf-8 -*-
 import json,sqlite3,uuid
 from datetime import datetime,timezone
@@ -7,7 +8,7 @@ class FacebookProductionActivationStore:
         self.base_store=db_or_store if hasattr(db_or_store,'_connect') else None; self.db_path=getattr(db_or_store,'db_path',str(db_or_store)); self.initialize()
     def _connect(self):
         if self.base_store is not None:return self.base_store._connect()
-        c=sqlite3.connect(self.db_path,factory=_AutoClosingConnection);c.row_factory=sqlite3.Row;return c
+        c=open_store_connection(self.db_path);return c
     @staticmethod
     def _now():return datetime.now(timezone.utc).isoformat()
     def initialize(self):

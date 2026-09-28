@@ -1,3 +1,4 @@
+from database_sql import open_store_connection
 # -*- coding: utf-8 -*-
 import json, sqlite3, uuid
 from datetime import datetime, timezone
@@ -6,6 +7,25 @@ try:
 except Exception:
     _AutoClosingConnection = sqlite3.Connection
 
+
+class _PortableAutoClosingConnection:
+    def __init__(self, path):
+        self._c = open_store_connection(path)
+
+    def __enter__(self):
+        return self
+
+    def __exit__(self, *args):
+        try:
+            self._c.commit()
+        finally:
+            self._c.close()
+
+    def __getattr__(self, name):
+        return getattr(self._c, name)
+
+
+_PortableAutoClosingConnection.__name__ = "_AutoClosingConnection"
 class WordPressProductionActivationStore:
     def __init__(self, db_or_store):
         self.base_store = db_or_store if hasattr(db_or_store, '_connect') else None
@@ -13,7 +33,7 @@ class WordPressProductionActivationStore:
         self.initialize()
     def _connect(self):
         if self.base_store is not None: return self.base_store._connect()
-        c=sqlite3.connect(self.db_path,factory=_AutoClosingConnection); c.row_factory=sqlite3.Row; return c
+        return _PortableAutoClosingConnection(self.db_path)
     @staticmethod
     def _now(): return datetime.now(timezone.utc).isoformat()
     def initialize(self):

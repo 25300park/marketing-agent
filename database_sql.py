@@ -136,24 +136,163 @@ def _is_integrity_error(
     return False
 
 
+class PortableRow:
+    def __init__(
+        self,
+        row: Any,
+        columns: Sequence[str],
+    ) -> None:
+        if isinstance(row, Mapping):
+            self._mapping = dict(row)
+            if columns:
+                self._sequence = tuple(
+                    self._mapping.get(column)
+                    for column in columns
+                )
+            else:
+                self._sequence = tuple(
+                    self._mapping.values()
+                )
+        else:
+            self._sequence = tuple(row)
+            self._mapping = {
+                column: self._sequence[index]
+                for index, column in enumerate(columns)
+                if column and index < len(self._sequence)
+            }
+
+    def __getitem__(self, key: Any) -> Any:
+        if isinstance(key, (int, slice)):
+            return self._sequence[key]
+        return self._mapping[key]
+
+    def __iter__(self):
+        return iter(self._sequence)
+
+    def __len__(self) -> int:
+        return len(self._sequence)
+
+    def keys(self):
+        return self._mapping.keys()
+
+    def items(self):
+        return self._mapping.items()
+
+    def values(self):
+        return self._mapping.values()
+
+    def get(self, key: str, default: Any = None) -> Any:
+        return self._mapping.get(key, default)
+
+
+class PortableCursor:
+    def __init__(self, cursor: Any) -> None:
+        self._cursor = cursor
+
+    def _columns(self) -> tuple[str, ...]:
+        description = getattr(
+            self._cursor,
+            "description",
+            None,
+        )
+        if not description:
+            return ()
+
+        columns = []
+        for item in description:
+            name = getattr(item, "name", None)
+            if name is None:
+                try:
+                    name = item[0]
+                except Exception:
+                    name = None
+            columns.append(
+                str(name)
+                if name is not None
+                else ""
+            )
+        return tuple(columns)
+
+    def _wrap(self, row: Any) -> Any:
+        if row is None:
+            return None
+        if isinstance(row, PortableRow):
+            return row
+        return PortableRow(
+            row,
+            self._columns(),
+        )
+
+    def fetchone(self) -> Any:
+        return self._wrap(
+            self._cursor.fetchone()
+        )
+
+    def fetchmany(self, size: int | None = None) -> list[Any]:
+        rows = (
+            self._cursor.fetchmany()
+            if size is None
+            else self._cursor.fetchmany(size)
+        )
+        return [
+            self._wrap(row)
+            for row in rows
+        ]
+
+    def fetchall(self) -> list[Any]:
+        return [
+            self._wrap(row)
+            for row in self._cursor.fetchall()
+        ]
+
+    def __iter__(self):
+        for row in self._cursor:
+            yield self._wrap(row)
+
+    def __getattr__(self, name: str) -> Any:
+        return getattr(self._cursor, name)
+
+
 class StoreConnectionAdapter:
     def __init__(self, config: DatabaseProviderConfig, **connect_kwargs: Any) -> None:
         self.config = config
         self.connection = connect_database(config, **connect_kwargs)
 
-    def execute(self, sql: str, parameters: Sequence[Any] | Mapping[str, Any] = ()) -> Any:
-        statement = convert_portable_sql(sql, self.config)
+    def execute(
+        self,
+        sql: str,
+        parameters: Sequence[Any] | Mapping[str, Any] = (),
+    ) -> Any:
+        statement = convert_portable_sql(
+            sql,
+            self.config,
+        )
         try:
-            return self.connection.execute(statement, parameters)
+            cursor = self.connection.execute(
+                statement,
+                parameters,
+            )
+            return PortableCursor(cursor)
         except Exception as exc:
             if _is_integrity_error(exc, self.config):
                 raise PortableIntegrityError(str(exc)) from exc
             raise
 
-    def executemany(self, sql: str, parameter_sets: Iterable[Sequence[Any]]) -> Any:
-        statement = convert_portable_sql(sql, self.config)
+    def executemany(
+        self,
+        sql: str,
+        parameter_sets: Iterable[Sequence[Any]],
+    ) -> Any:
+        statement = convert_portable_sql(
+            sql,
+            self.config,
+        )
         try:
-            return self.connection.executemany(statement, parameter_sets)
+            cursor = self.connection.executemany(
+                statement,
+                parameter_sets,
+            )
+            return PortableCursor(cursor)
         except Exception as exc:
             if _is_integrity_error(exc, self.config):
                 raise PortableIntegrityError(str(exc)) from exc

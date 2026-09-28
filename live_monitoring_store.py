@@ -1,7 +1,8 @@
+from database_sql import open_store_connection
 # -*- coding: utf-8 -*-
 import sqlite3,time,uuid,json
 class _AutoClosingConnection:
-    def __init__(self,path): self._c=sqlite3.connect(path)
+    def __init__(self,path): self._c=open_store_connection(path)
     def __enter__(self): return self._c
     def __exit__(self,*a): self._c.commit(); self._c.close()
 class LiveMonitoringStore:

@@ -1,3 +1,4 @@
+from database_sql import open_store_connection
 # -*- coding: utf-8 -*-
 import sqlite3,json,time,uuid
 class _AutoClosingConnection(sqlite3.Connection):
@@ -9,7 +10,7 @@ class ProductionPromotionStore:
     def __init__(self,path):
         self.path=str(path);self._init()
     def _conn(self):
-        c=sqlite3.connect(self.path,factory=_AutoClosingConnection);c.row_factory=sqlite3.Row;return c
+        c=open_store_connection(self.path);return c
     def _init(self):
         with self._conn() as c:
             c.execute('CREATE TABLE IF NOT EXISTS promotion_events (id TEXT PRIMARY KEY, provider TEXT, kind TEXT, event TEXT, created_at REAL, data TEXT)')
