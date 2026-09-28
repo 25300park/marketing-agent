@@ -19,7 +19,7 @@ class StoreMigrationTarget:
 
 
 STORE_MIGRATION_TARGETS = (
-    StoreMigrationTarget("attribution_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("attribution_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("audience_lead_quality_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("budget_resource_optimization_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("campaign_performance_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
@@ -42,7 +42,7 @@ STORE_MIGRATION_TARGETS = (
     StoreMigrationTarget("recommendation_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
 
     StoreMigrationTarget("facebook_production_activation_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
-    StoreMigrationTarget("instagram_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("instagram_production_activation_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("live_monitoring_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
     StoreMigrationTarget("production_health_store.py", OPERATIONAL_RUNTIME_STATE),
@@ -52,7 +52,7 @@ STORE_MIGRATION_TARGETS = (
     StoreMigrationTarget("wordpress_production_activation_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("youtube_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
 
-    StoreMigrationTarget("live_outcome_store.py", OTHER_ACTIVE_STATE),
+    StoreMigrationTarget("live_outcome_store.py", OTHER_ACTIVE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
 )
 
 

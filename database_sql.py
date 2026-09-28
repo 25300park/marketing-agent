@@ -114,6 +114,26 @@ def convert_portable_sql(
     )
 
 
+def split_sql_script(sql: str) -> list[str]:
+    statements=[]; current=[]; in_single=False; in_double=False; i=0
+    while i < len(sql):
+        ch=sql[i]
+        if ch == "\'" and not in_double:
+            if in_single and i+1 < len(sql) and sql[i+1] == "\'":
+                current.extend(["\'","\'"]); i += 2; continue
+            in_single = not in_single; current.append(ch); i += 1; continue
+        if ch == '"' and not in_single:
+            in_double = not in_double; current.append(ch); i += 1; continue
+        if ch == ';' and not in_single and not in_double:
+            stmt=''.join(current).strip()
+            if stmt: statements.append(stmt)
+            current=[]; i += 1; continue
+        current.append(ch); i += 1
+    stmt=''.join(current).strip()
+    if stmt: statements.append(stmt)
+    return statements
+
+
 class PortableIntegrityError(Exception):
     pass
 
@@ -297,6 +317,14 @@ class StoreConnectionAdapter:
             if _is_integrity_error(exc, self.config):
                 raise PortableIntegrityError(str(exc)) from exc
             raise
+
+    def executescript(self, sql: str) -> Any:
+        if self.config.is_sqlite:
+            return self.connection.executescript(sql)
+        result = None
+        for statement in split_sql_script(sql):
+            result = self.execute(statement)
+        return result
 
     def commit(self) -> None:
         self.connection.commit()

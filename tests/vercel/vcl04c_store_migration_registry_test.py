@@ -18,6 +18,9 @@ EXPECTED_ADAPTED = {
     "production_promotion_store.py",
     "facebook_production_activation_store.py",
     "wordpress_production_activation_store.py",
+    "attribution_store.py",
+    "instagram_production_activation_store.py",
+    "live_outcome_store.py",
 }
 
 assert target_count() == 32
@@ -65,11 +68,11 @@ pending = {
 }
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 27
+assert len(pending) == 24
 assert migration_started() is True
 
 print("VCL04C_STORE_REGISTRY_COUNT_PASS = True")
-print("VCL04C_ADAPTED_PENDING_POSTGRES_COUNT = 5")
-print("VCL04C_NOT_MIGRATED_COUNT = 27")
+print("VCL04C_ADAPTED_PENDING_POSTGRES_COUNT = 8")
+print("VCL04C_NOT_MIGRATED_COUNT = 24")
 print("VCL04C_MIGRATION_STARTED_PASS = True")
 print("VCL04C_STORE_MIGRATION_REGISTRY_TEST = PASS")

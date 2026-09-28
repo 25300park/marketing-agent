@@ -2,12 +2,13 @@ import json,sqlite3,uuid
 from contextlib import contextmanager
 from datetime import datetime,timezone
 
+from database_sql import PortableIntegrityError, open_store_connection
 class LiveOutcomeStore:
     def __init__(self,path): self.path=str(path); self._init()
     @contextmanager
     def connect(self):
-        c=sqlite3.connect(self.path)
-        c.row_factory=sqlite3.Row
+        c=open_store_connection(self.path)
+
         try: yield c; c.commit()
         finally: c.close()
     def _init(self):
@@ -23,7 +24,7 @@ class LiveOutcomeStore:
                 c.execute('INSERT INTO live_outcome_snapshots VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?,?)',(
                     row['outcome_snapshot_id'],row['fingerprint'],row['provider'],row['provider_object_id'],row.get('campaign_id'),row.get('content_id'),row.get('execution_id'),row.get('receipt_id'),row['lineage_type'],row['observed_at'],row['freshness'],row['quality'],json.dumps(row,sort_keys=True),datetime.now(timezone.utc).isoformat()))
                 return True
-            except sqlite3.IntegrityError: return False
+            except PortableIntegrityError: return False
     def snapshots(self, provider=None):
         with self.connect() as c:
             q='SELECT payload FROM live_outcome_snapshots'; args=[]
