@@ -12,29 +12,905 @@
     outline-offset: 2px;
 }
 </style>
+<style>
+/* ==========================================================================
+   Lean-AX Intranet Design System — Mocaccino Warm Light Brown Theme
+   Tokens: Warm light brown surfaces (#f4eee5 / #ece2d4), crisp white cards (#ffffff),
+   Stone/black typography (#1c1917 / #292524), and rich mocha accent (#8b5e3c).
+   ========================================================================== */
+:root {
+    --background: #f4eee5;          /* warm light brown / creamy latte */
+    --foreground: #1c1917;          /* deep stone black */
+    --card: #ffffff;                /* crisp elevated white */
+    --card-foreground: #1c1917;
+    --primary: #8b5e3c;             /* rich mocaccino brown */
+    --primary-foreground: #ffffff;
+    --secondary: #ece2d4;           /* warm beige secondary */
+    --secondary-foreground: #292524;
+    --muted: #e7dcce;
+    --muted-foreground: #78716c;    /* warm muted stone */
+    --border: rgba(139, 94, 60, 0.16); /* warm subtle mocha border */
+    --ring: #8b5e3c;
+}
+
+/* Global Border Fallback Normalization - Warm subtle brown */
+*, ::before, ::after {
+    border-color: rgba(139, 94, 60, 0.16);
+}
+
+/* Smooth Scrollbar for Warm Light Brown */
+::-webkit-scrollbar { width: 6px; height: 6px; }
+::-webkit-scrollbar-track { background: #f4eee5; }
+::-webkit-scrollbar-thumb { background: rgba(139, 94, 60, 0.25); border-radius: 9999px; }
+::-webkit-scrollbar-thumb:hover { background: rgba(139, 94, 60, 0.42); }
+
+/* Typography & Base Body */
+body {
+    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
+    background-color: #f4eee5 !important;
+    color: #1c1917 !important;
+    letter-spacing: -0.011em;
+}
+
+/* Inverted Typography for Light Background */
+h1, h2, h3, h4, h5, h6 {
+    color: #1c1917 !important;
+}
+.text-gray-100, .text-zinc-100 { color: #1c1917 !important; }
+.text-gray-200, .text-zinc-200 { color: #292524 !important; }
+.text-gray-300, .text-zinc-300 { color: #44403c !important; }
+.text-gray-400, .text-zinc-400 { color: #78716c !important; }
+.text-gray-500, .text-zinc-500 { color: #a8a29e !important; }
+
+/* Inverted text-white only for elements on light surfaces */
+header h1.text-white,
+header h2.text-white,
+main h3.text-white,
+main h2.text-white,
+#active-agent-name.text-white,
+#ops010-workspace-title.text-white,
+#phase23-operations-workspace h3.text-white {
+    color: #1c1917 !important;
+}
+
+/* Elements with filled primary/dark backgrounds must maintain white text */
+.bg-blue-600, .bg-blue-600 *,
+.btn-send, .btn-send *,
+.brand-logo, .brand-logo *,
+button[onclick="sendMessage()"], button[onclick="sendMessage()"] * {
+    color: #ffffff !important;
+}
+
+/* Primitives: Focus Ring */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+    outline: none !important;
+    box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.28) !important;
+}
+
+/* ==========================================================================
+   Top Global Header - Expanded Height & Vertical Padding
+   ========================================================================== */
+header {
+    background-color: #e8ddcf !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.18) !important;
+    padding-top: 0.95rem !important;
+    padding-bottom: 0.95rem !important;
+    padding-left: 1.75rem !important;
+    padding-right: 1.75rem !important;
+    box-shadow: 0 2px 4px rgba(120, 90, 60, 0.05) !important;
+}
+
+/* Logo & Badges */
+.brand-logo {
+    background-color: #8b5e3c !important;
+    color: #ffffff !important;
+    border-radius: 0.85rem !important;
+    font-weight: 700 !important;
+    padding: 0.5rem 0.95rem !important;
+    box-shadow: 0 2px 6px rgba(139, 94, 60, 0.25) !important;
+    border: 1px solid rgba(139, 94, 60, 0.4) !important;
+}
+.brand-badge {
+    background-color: rgba(139, 94, 60, 0.12) !important;
+    color: #6d3a19 !important;
+    border: 1px solid rgba(139, 94, 60, 0.26) !important;
+    border-radius: 9999px !important;
+    padding: 0.25rem 0.75rem !important;
+}
+#open-composer-btn {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.20) !important;
+    color: #292524 !important;
+    border-radius: 0.875rem !important;
+    padding: 0.5rem 0.95rem !important;
+    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.06) !important;
+}
+#open-composer-btn:hover {
+    background-color: #fdfaf6 !important;
+    color: #8b5e3c !important;
+    border-color: rgba(139, 94, 60, 0.35) !important;
+}
+
+/* Primary Navigation Bar */
+#ops010-primary-nav {
+    background-color: #ded1c1 !important;
+    border: 1px solid rgba(139, 94, 60, 0.18) !important;
+    border-radius: 1.1rem !important;
+    padding: 0.3rem !important;
+}
+#ops010-primary-nav .ops010-primary-nav-item {
+    border-radius: 0.85rem !important;
+    border: 1px solid transparent !important;
+    color: #57534e !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    padding: 0.5rem 0.8rem !important;
+    transition: all 0.15s ease !important;
+}
+#ops010-primary-nav .ops010-primary-nav-item:hover {
+    color: #1c1917 !important;
+    background-color: rgba(255, 255, 255, 0.6) !important;
+}
+#ops010-primary-nav .ops010-primary-nav-item[aria-current="page"] {
+    background-color: #ffffff !important;
+    color: #6b3e1f !important;
+    border-color: rgba(139, 94, 60, 0.3) !important;
+    font-weight: 600 !important;
+    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.14) !important;
+}
+#ops010-primary-nav .ops010-primary-nav-item[aria-current="page"] i {
+    color: #8b5e3c !important;
+}
+
+/* ==========================================================================
+   Left Sidebar: Board Members List
+   ========================================================================== */
+aside {
+    background-color: #ece2d4 !important;
+    border-color: rgba(139, 94, 60, 0.16) !important;
+}
+aside > div:first-child {
+    background-color: #e3d7c5 !important;
+    border-color: rgba(139, 94, 60, 0.16) !important;
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+}
+#agent-list {
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+    padding-left: 0.85rem !important;
+    padding-right: 0.85rem !important;
+}
+#agent-list > div {
+    border-radius: 0.85rem !important;
+    padding-top: 0.85rem !important;
+    padding-bottom: 0.85rem !important;
+    padding-left: 0.95rem !important;
+    padding-right: 0.95rem !important;
+    margin-bottom: 0.4rem !important;
+    transition: all 0.15s ease !important;
+}
+#agent-list > div:hover {
+    background-color: rgba(255, 255, 255, 0.65) !important;
+}
+#agent-list > div.bg-blue-600\/10,
+#agent-list > div[class*="bg-blue-600"] {
+    background-color: #ffffff !important;
+    border-color: rgba(139, 94, 60, 0.3) !important;
+    box-shadow: 0 2px 5px rgba(120, 90, 60, 0.10) !important;
+}
+#agent-list > div.bg-blue-600\/10 span,
+#agent-list > div[class*="bg-blue-600"] span {
+    color: #8b5e3c !important;
+    font-weight: 700 !important;
+}
+#agent-list > div.bg-blue-600\/10 h4,
+#agent-list > div[class*="bg-blue-600"] h4 {
+    color: #1c1917 !important;
+    font-weight: 700 !important;
+}
+
+/* ==========================================================================
+   Main Content Area & Active Agent Bar
+   ========================================================================== */
+main {
+    background-color: #f5eee5 !important;
+    border-color: rgba(139, 94, 60, 0.16) !important;
+}
+main > div:first-of-type, .active-agent-header {
+    background-color: #ece2d4 !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.16) !important;
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+    padding-left: 1.75rem !important;
+    padding-right: 1.75rem !important;
+}
+#active-agent-icon {
+    background-color: rgba(139, 94, 60, 0.12) !important;
+    color: #8b5e3c !important;
+    border: 1px solid rgba(139, 94, 60, 0.3) !important;
+    border-radius: 0.85rem !important;
+    font-weight: 700 !important;
+}
+#active-agent-name {
+    color: #1c1917 !important;
+    font-weight: 600 !important;
+}
+#active-agent-role {
+    color: #78716c !important;
+}
+
+/* Quick Feedback Action Buttons */
+button[onclick*="quickFeedback"] {
+    border-radius: 0.85rem !important;
+    padding-top: 0.55rem !important;
+    padding-bottom: 0.55rem !important;
+    padding-left: 0.95rem !important;
+    padding-right: 0.95rem !important;
+    font-size: 12px !important;
+    font-weight: 500 !important;
+    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.08) !important;
+    background-color: #ffffff !important;
+}
+
+/* ==========================================================================
+   Chat Stream & Conversation Bubbles
+   ========================================================================== */
+#chat-stream {
+    padding-top: 1.5rem !important;
+    padding-bottom: 1.5rem !important;
+    padding-left: 1.75rem !important;
+    padding-right: 1.75rem !important;
+    background-color: #f5eee5 !important;
+    gap: 1.25rem !important;
+}
+#chat-stream > div {
+    margin-bottom: 1.25rem !important;
+}
+#chat-stream .bg-gray-900,
+#chat-stream [class*="bg-gray-900"] {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.14) !important;
+    border-radius: 1.25rem !important;
+    padding: 1.15rem 1.35rem !important;
+    color: #1c1917 !important;
+    box-shadow: 0 2px 5px rgba(120, 90, 60, 0.05) !important;
+}
+#chat-stream .bg-blue-600,
+#chat-stream [class*="bg-blue-600"] {
+    background-color: #8b5e3c !important;
+    color: #ffffff !important;
+    border-radius: 1.25rem !important;
+    padding: 1.15rem 1.35rem !important;
+    box-shadow: 0 3px 8px rgba(139, 94, 60, 0.22) !important;
+}
+#chat-stream .bg-blue-600 * {
+    color: #ffffff !important;
+}
+#chat-stream [class*="bg-blue-600\/20"] {
+    background-color: rgba(139, 94, 60, 0.12) !important;
+    color: #8b5e3c !important;
+    border-color: rgba(139, 94, 60, 0.28) !important;
+}
+#chat-stream .text-blue-400 {
+    color: #8b5e3c !important;
+}
+
+/* ==========================================================================
+   Executive Operations Summary Container - Expanded Height & Vertical Padding
+   ========================================================================== */
+#phase23-executive-summary {
+    background-color: #ede2d4 !important;
+    border-top: 1px solid rgba(139, 94, 60, 0.16) !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.16) !important;
+    padding-top: 1.5rem !important;     /* 24px vertical padding */
+    padding-bottom: 1.5rem !important;
+    padding-left: 1.75rem !important;
+    padding-right: 1.75rem !important;
+}
+#phase23-executive-summary > div {
+    background-color: #fbf8f3 !important;
+    border: 1px solid rgba(139, 94, 60, 0.18) !important;
+    border-radius: 1.25rem !important;
+    padding-top: 1.35rem !important;     /* 22px internal vertical padding */
+    padding-bottom: 1.35rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+    box-shadow: 0 3px 8px rgba(120, 90, 60, 0.07) !important;
+}
+#phase23-executive-summary > div > div:first-child {
+    margin-bottom: 1rem !important;
+}
+
+/* FORCE 6 COLUMNS on Executive Summary Grid */
+#phase23-executive-summary .grid {
+    display: grid !important;
+    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
+    gap: 0.85rem !important;
+}
+@media (max-width: 1200px) {
+    #phase23-executive-summary .grid {
+        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+    }
+}
+
+/* 6 KPI Cards: Crisp White Surface, Stone Black Numbers, Generous Padding */
+#phase23-executive-summary .grid > div {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.16) !important;
+    border-radius: 0.95rem !important;
+    padding-top: 1.1rem !important;       /* 18px top & bottom padding */
+    padding-bottom: 1.1rem !important;
+    padding-left: 1rem !important;
+    padding-right: 1rem !important;
+    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.05) !important;
+    transition: all 0.15s ease !important;
+}
+#phase23-executive-summary .grid > div:hover {
+    background-color: #ffffff !important;
+    border-color: rgba(139, 94, 60, 0.45) !important;
+    box-shadow: 0 4px 14px rgba(120, 90, 60, 0.14) !important;
+    transform: translateY(-1px) !important;
+}
+#phase23-executive-summary [data-phase23-metric] {
+    color: #78716c !important;
+    font-size: 11px !important;
+    font-weight: 500 !important;
+}
+#phase23-executive-summary .font-mono,
+#phase23-executive-summary [id^="phase23-summary-"] {
+    color: #1c1917 !important;
+    font-size: 1.15rem !important;
+    font-weight: 700 !important;
+    margin-top: 0.35rem !important;
+}
+
+/* Recent Activity Bar */
+section#phase23-recent-activity, section#phase23-performance-kpi {
+    color: #57534e !important;
+}
+#phase23-recent-activity + section, div:has(> #phase23-recent-activity) {
+    background-color: #ede2d4 !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.12) !important;
+    padding-top: 0.75rem !important;
+    padding-bottom: 0.75rem !important;
+    padding-left: 1.75rem !important;
+    padding-right: 1.75rem !important;
+}
+
+/* ==========================================================================
+   Bottom Input Area & Textarea - Generous Vertical Padding
+   ========================================================================== */
+main > div:last-child {
+    background-color: #ece2d4 !important;
+    border-top: 1px solid rgba(139, 94, 60, 0.16) !important;
+}
+main > div:last-child > div:last-child {
+    padding-top: 1.35rem !important;      /* 22px top & bottom padding */
+    padding-bottom: 1.35rem !important;
+    padding-left: 1.75rem !important;
+    padding-right: 1.75rem !important;
+}
+#user-input {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.25) !important;
+    border-radius: 1.1rem !important;
+    color: #1c1917 !important;
+    padding-top: 1rem !important;
+    padding-bottom: 1rem !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+    min-height: 68px !important;
+    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.06) !important;
+    resize: none !important;
+}
+#user-input::placeholder {
+    color: #a8a29e !important;
+}
+#user-input:focus {
+    border-color: #8b5e3c !important;
+    box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.25) !important;
+}
+
+/* Send Button Solid Styling */
+button[onclick="sendMessage()"], .btn-send {
+    background-color: #8b5e3c !important;
+    color: #ffffff !important;
+    border: none !important;
+    border-radius: 1.1rem !important;
+    height: 64px !important;
+    min-width: 64px !important;
+    padding: 0 1.35rem !important;
+    display: flex !important;
+    align-items: center !important;
+    justify-content: center !important;
+    box-shadow: 0 3px 10px rgba(139, 94, 60, 0.28) !important;
+    cursor: pointer !important;
+    transition: all 0.15s ease !important;
+}
+button[onclick="sendMessage()"]:hover, .btn-send:hover {
+    background-color: #704729 !important;
+    box-shadow: 0 6px 16px rgba(139, 94, 60, 0.38) !important;
+}
+button[onclick="sendMessage()"]:active, .btn-send:active {
+    transform: scale(0.97) !important;
+}
+button[onclick="sendMessage()"] i, .btn-send i {
+    color: #ffffff !important;
+    font-size: 1.2rem !important;
+}
+
+/* ==========================================================================
+   Shared Memory Right Sidebar
+   ========================================================================== */
+section.w-\[420px\], section.xl\:w-\[450px\] {
+    background-color: #ece2d4 !important;
+    border-color: rgba(139, 94, 60, 0.16) !important;
+}
+section.w-\[420px\] > div:first-child, section.xl\:w-\[450px\] > div:first-child {
+    background-color: #e3d7c5 !important;
+    border-color: rgba(139, 94, 60, 0.16) !important;
+    padding-top: 1.25rem !important;
+    padding-bottom: 1.25rem !important;
+    padding-left: 1.25rem !important;
+    padding-right: 1.25rem !important;
+}
+#shared-memory-preview {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.14) !important;
+    border-radius: 0.95rem !important;
+    margin: 1.25rem !important;
+    padding: 1.35rem !important;
+    color: #292524 !important;
+    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.05) !important;
+}
+
+/* ==========================================================================
+   Comprehensive Subpage / Modal Overlays — Warm Light Brown System
+   Applies to:
+   1. Operations Workspace (#phase23-operations-workspace)
+   2. Campaign Operations Dashboard (#campaign-dashboard-overlay)
+   3. Publishing Operations Dashboard (#publishing-dashboard-overlay)
+   4. Publishing Manual Recovery Modal (#publishing-recovery-modal)
+   5. System Observability Dashboard (#system-dashboard-overlay)
+   6. Multi-Platform Composer Modal (#multi-platform-composer-overlay)
+   ========================================================================== */
+
+/* 1. Modal Dialog Outer Windows */
+#phase23-operations-workspace > div,
+#campaign-dashboard-overlay section,
+#publishing-dashboard-overlay section,
+#publishing-recovery-modal section,
+#system-dashboard-overlay section,
+#multi-platform-composer-overlay .max-w-7xl {
+    background-color: #f6efe7 !important;
+    border: 1px solid rgba(139, 94, 60, 0.22) !important;
+    box-shadow: 0 24px 60px rgba(60, 40, 20, 0.25) !important;
+    color: #1c1917 !important;
+}
+
+/* 2. Modal Headers */
+#phase23-operations-workspace header,
+#campaign-dashboard-overlay section > div:first-child,
+#publishing-dashboard-overlay section > div:first-child,
+#publishing-recovery-modal section > div:first-child,
+#system-dashboard-overlay section > div:first-child,
+#multi-platform-composer-overlay .max-w-7xl > div:first-child {
+    background-color: #e8ddcf !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.18) !important;
+    padding-top: 1.15rem !important;
+    padding-bottom: 1.15rem !important;
+    padding-left: 1.5rem !important;
+    padding-right: 1.5rem !important;
+}
+
+#phase23-operations-workspace header h2,
+#phase23-operations-workspace header h3,
+#campaign-dashboard-overlay section > div:first-child h2,
+#publishing-dashboard-overlay section > div:first-child h2,
+#publishing-recovery-modal section > div:first-child h3,
+#system-dashboard-overlay section > div:first-child h2,
+#multi-platform-composer-overlay .max-w-7xl > div:first-child h2 {
+    color: #1c1917 !important;
+    font-weight: 700 !important;
+}
+
+#phase23-operations-workspace header p,
+#campaign-dashboard-overlay section > div:first-child p,
+#publishing-dashboard-overlay section > div:first-child p,
+#publishing-recovery-modal section > div:first-child p,
+#system-dashboard-overlay section > div:first-child p,
+#multi-platform-composer-overlay .max-w-7xl > div:first-child p {
+    color: #78716c !important;
+}
+
+/* 3. Modal Sub-headers, KPI summary bars, and Toolbars */
+#campaign-dashboard-overlay .grid,
+#publishing-dashboard-overlay .grid:first-of-type,
+#multi-platform-composer-overlay #composer-channel-tabs {
+    background-color: #ede2d4 !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.16) !important;
+    padding: 1.15rem 1.5rem !important;
+}
+
+/* Notice banner in composer */
+#multi-platform-composer-overlay .bg-amber-950\/20 {
+    background-color: #fdf5ea !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.15) !important;
+    color: #7c4422 !important;
+    padding: 0.75rem 1.5rem !important;
+}
+
+/* 4. Subpage Body / Scroll Areas */
+#phase23-operations-workspace #ops010-workspace-body,
+#campaign-dashboard-overlay .flex-1,
+#publishing-dashboard-overlay .flex-1,
+#publishing-recovery-modal .p-5,
+#system-dashboard-overlay #dashboard-scroll,
+#multi-platform-composer-overlay .grid-cols-1,
+#multi-platform-composer-overlay section {
+    background-color: #f6efe7 !important;
+    border-color: rgba(139, 94, 60, 0.16) !important;
+    color: #1c1917 !important;
+}
+
+/* 5. Subpage Cards, Stat Boxes, Panels & Sections */
+#phase23-operations-workspace .rounded-xl,
+#phase23-operations-workspace .rounded-lg,
+#campaign-dashboard-overlay .rounded-xl,
+#campaign-dashboard-overlay .rounded-lg,
+#publishing-dashboard-overlay .rounded-xl,
+#publishing-dashboard-overlay .rounded-lg,
+#publishing-recovery-modal .rounded-lg,
+#system-dashboard-overlay .rounded-xl,
+#system-dashboard-overlay .rounded-lg,
+#multi-platform-composer-overlay .rounded-xl,
+#multi-platform-composer-overlay .rounded-lg,
+#multi-platform-composer-overlay .rounded-2xl {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.14) !important;
+    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.05) !important;
+    color: #1c1917 !important;
+}
+
+/* Inner panels with special tinted background */
+#multi-platform-composer-overlay [class*="bg-amber-950"],
+#multi-platform-composer-overlay [class*="bg-blue-950"],
+#multi-platform-composer-overlay [class*="bg-violet-950"],
+#multi-platform-composer-overlay [class*="bg-emerald-950"],
+#multi-platform-composer-overlay [class*="bg-cyan-950"],
+#publishing-dashboard-overlay [class*="bg-cyan-950"],
+#phase23-operations-workspace [class*="bg-cyan-950"],
+#phase23-operations-workspace [class*="bg-violet-950"] {
+    background-color: #fcfbf9 !important;
+    border: 1px solid rgba(139, 94, 60, 0.16) !important;
+}
+
+/* Number / Stat highlights inside cards */
+#campaign-dashboard-overlay .text-xl,
+#publishing-dashboard-overlay .text-xl,
+#phase23-operations-workspace .text-2xl {
+    color: #1c1917 !important;
+    font-weight: 700 !important;
+}
+#campaign-dashboard-overlay .text-amber-400,
+#publishing-dashboard-overlay .text-amber-300 {
+    color: #b45309 !important;
+}
+#campaign-dashboard-overlay .text-blue-400,
+#publishing-dashboard-overlay .text-blue-300 {
+    color: #1d4ed8 !important;
+}
+#campaign-dashboard-overlay .text-violet-400,
+#publishing-dashboard-overlay .text-violet-300 {
+    color: #6d28d9 !important;
+}
+#campaign-dashboard-overlay .text-red-400,
+#publishing-dashboard-overlay .text-red-400 {
+    color: #dc2626 !important;
+}
+#publishing-dashboard-overlay .text-emerald-400 {
+    color: #059669 !important;
+}
+
+/* Campaign dashboard dynamic cards */
+#campaign-dashboard-list > div {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.16) !important;
+    border-radius: 0.85rem !important;
+    padding: 1.15rem !important;
+    color: #1c1917 !important;
+    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.05) !important;
+}
+
+/* 6. Form Controls: Inputs, Selects, Textareas */
+#phase23-operations-workspace input,
+#phase23-operations-workspace select,
+#phase23-operations-workspace textarea,
+#campaign-dashboard-overlay input,
+#campaign-dashboard-overlay select,
+#campaign-dashboard-overlay textarea,
+#publishing-dashboard-overlay input,
+#publishing-dashboard-overlay select,
+#publishing-dashboard-overlay textarea,
+#publishing-recovery-modal input,
+#publishing-recovery-modal select,
+#publishing-recovery-modal textarea,
+#system-dashboard-overlay input,
+#system-dashboard-overlay select,
+#system-dashboard-overlay textarea,
+#multi-platform-composer-overlay input,
+#multi-platform-composer-overlay select,
+#multi-platform-composer-overlay textarea {
+    background-color: #ffffff !important;
+    color: #1c1917 !important;
+    border: 1px solid rgba(139, 94, 60, 0.25) !important;
+    border-radius: 0.65rem !important;
+    padding: 0.55rem 0.85rem !important;
+    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.05) !important;
+}
+
+#phase23-operations-workspace input:focus,
+#phase23-operations-workspace select:focus,
+#phase23-operations-workspace textarea:focus,
+#campaign-dashboard-overlay input:focus,
+#campaign-dashboard-overlay select:focus,
+#campaign-dashboard-overlay textarea:focus,
+#publishing-dashboard-overlay input:focus,
+#publishing-dashboard-overlay select:focus,
+#publishing-dashboard-overlay textarea:focus,
+#system-dashboard-overlay input:focus,
+#system-dashboard-overlay select:focus,
+#system-dashboard-overlay textarea:focus,
+#multi-platform-composer-overlay input:focus,
+#multi-platform-composer-overlay select:focus,
+#multi-platform-composer-overlay textarea:focus {
+    border-color: #8b5e3c !important;
+    box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.25) !important;
+    outline: none !important;
+}
+
+/* 7. Tables Across All Subpages */
+#phase23-operations-workspace table,
+#campaign-dashboard-overlay table,
+#publishing-dashboard-overlay table,
+#system-dashboard-overlay table {
+    background-color: #ffffff !important;
+    color: #1c1917 !important;
+    width: 100% !important;
+    border-collapse: separate !important;
+    border-spacing: 0 !important;
+}
+
+#phase23-operations-workspace table thead,
+#campaign-dashboard-overlay table thead,
+#publishing-dashboard-overlay table thead,
+#system-dashboard-overlay table thead,
+#phase23-operations-workspace table thead tr,
+#campaign-dashboard-overlay table thead tr,
+#publishing-dashboard-overlay table thead tr,
+#system-dashboard-overlay table thead tr {
+    background-color: #ede2d4 !important;
+    color: #57534e !important;
+}
+
+#phase23-operations-workspace table thead th,
+#campaign-dashboard-overlay table thead th,
+#publishing-dashboard-overlay table thead th,
+#system-dashboard-overlay table thead th {
+    background-color: #ede2d4 !important;
+    color: #57534e !important;
+    font-weight: 600 !important;
+    font-size: 11px !important;
+    text-transform: uppercase !important;
+    letter-spacing: 0.05em !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.16) !important;
+    padding: 0.75rem 1rem !important;
+}
+
+#phase23-operations-workspace table tbody tr,
+#campaign-dashboard-overlay table tbody tr,
+#publishing-dashboard-overlay table tbody tr,
+#system-dashboard-overlay table tbody tr {
+    background-color: #ffffff !important;
+    border-bottom: 1px solid rgba(139, 94, 60, 0.08) !important;
+    color: #292524 !important;
+}
+
+#phase23-operations-workspace table tbody tr:hover,
+#campaign-dashboard-overlay table tbody tr:hover,
+#publishing-dashboard-overlay table tbody tr:hover,
+#system-dashboard-overlay table tbody tr:hover,
+#phase23-operations-workspace table tbody tr:hover td,
+#campaign-dashboard-overlay table tbody tr:hover td,
+#publishing-dashboard-overlay table tbody tr:hover td,
+#system-dashboard-overlay table tbody tr:hover td {
+    background-color: #fbf8f3 !important;
+}
+
+#phase23-operations-workspace table td,
+#campaign-dashboard-overlay table td,
+#publishing-dashboard-overlay table td,
+#system-dashboard-overlay table td {
+    border-bottom: 1px solid rgba(139, 94, 60, 0.08) !important;
+    padding: 0.75rem 1rem !important;
+    color: #292524 !important;
+}
+
+#phase23-operations-workspace .overflow-x-auto,
+#campaign-dashboard-overlay .overflow-x-auto,
+#publishing-dashboard-overlay .overflow-x-auto,
+#system-dashboard-overlay .overflow-x-auto {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.16) !important;
+    border-radius: 0.85rem !important;
+    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.04) !important;
+}
+
+/* 8. Code & Pre Blocks inside Subpages */
+#phase23-operations-workspace pre,
+#system-dashboard-overlay pre,
+#multi-platform-composer-overlay pre {
+    background-color: #fcfbf9 !important;
+    border: 1px solid rgba(139, 94, 60, 0.16) !important;
+    border-radius: 0.75rem !important;
+    color: #292524 !important;
+    padding: 1rem !important;
+}
+
+/* 9. Buttons inside Subpages */
+#phase23-operations-workspace button,
+#campaign-dashboard-overlay button,
+#publishing-dashboard-overlay button,
+#publishing-recovery-modal button,
+#system-dashboard-overlay button,
+#multi-platform-composer-overlay button {
+    border-radius: 0.65rem !important;
+    transition: all 0.15s ease !important;
+}
+
+/* Action buttons with colored borders in modals */
+#phase23-operations-workspace button[class*="border-cyan"],
+#phase23-operations-workspace button[class*="border-violet"],
+#multi-platform-composer-overlay button[class*="border-cyan"],
+#multi-platform-composer-overlay button[class*="border-violet"],
+#multi-platform-composer-overlay button[class*="border-amber"],
+#multi-platform-composer-overlay button[class*="border-emerald"] {
+    background-color: #ffffff !important;
+    border-width: 1px !important;
+    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.06) !important;
+}
+
+#phase23-operations-workspace button[class*="border-cyan"]:hover,
+#multi-platform-composer-overlay button[class*="border-cyan"]:hover {
+    background-color: #ecfeff !important;
+}
+#phase23-operations-workspace button[class*="border-violet"]:hover,
+#multi-platform-composer-overlay button[class*="border-violet"]:hover {
+    background-color: #f5f3ff !important;
+}
+#multi-platform-composer-overlay button[class*="border-amber"]:hover {
+    background-color: #fffbeb !important;
+}
+#multi-platform-composer-overlay button[class*="border-emerald"]:hover {
+    background-color: #ecfdf5 !important;
+}
+
+/* Standard icon buttons in headers */
+#campaign-dashboard-overlay button:has(i),
+#publishing-dashboard-overlay button:has(i),
+#publishing-recovery-modal button:has(i),
+#system-dashboard-overlay button:has(i),
+#multi-platform-composer-overlay button:has(i),
+.w-8.h-8.rounded-lg.border.border-gray-700 {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.20) !important;
+    color: #57534e !important;
+}
+
+#campaign-dashboard-overlay button:has(i):hover,
+#publishing-dashboard-overlay button:has(i):hover,
+#publishing-recovery-modal button:has(i):hover,
+#system-dashboard-overlay button:has(i):hover,
+#multi-platform-composer-overlay button:has(i):hover,
+.w-8.h-8.rounded-lg.border.border-gray-700:hover {
+    background-color: #fbf8f3 !important;
+    color: #1c1917 !important;
+    border-color: rgba(139, 94, 60, 0.40) !important;
+}
+
+/* Composer channel tab buttons */
+#composer-channel-tabs button {
+    background-color: #ffffff !important;
+    border: 1px solid rgba(139, 94, 60, 0.20) !important;
+    color: #57534e !important;
+    border-radius: 0.65rem !important;
+    padding: 0.4rem 0.8rem !important;
+}
+#composer-channel-tabs button.active,
+#composer-channel-tabs button[class*="border-blue"],
+#composer-channel-tabs button[class*="border-cyan"] {
+    background-color: #8b5e3c !important;
+    color: #ffffff !important;
+    border-color: #8b5e3c !important;
+}
+
+/* 10. Labels and text inside Subpages */
+#phase23-operations-workspace label,
+#campaign-dashboard-overlay label,
+#publishing-dashboard-overlay label,
+#system-dashboard-overlay label,
+#multi-platform-composer-overlay label {
+    color: #57534e !important;
+    font-weight: 500 !important;
+}
+
+/* ==========================================================================
+   Sidebar Drag Resizers
+   ========================================================================== */
+.resizer-col {
+    width: 6px;
+    cursor: col-resize;
+    position: relative;
+    z-index: 25;
+    background-color: transparent;
+    transition: background-color 0.15s ease;
+    user-select: none;
+    -webkit-user-select: none;
+    flex-shrink: 0;
+}
+.resizer-col:hover,
+.resizer-col.resizing {
+    background-color: rgba(139, 94, 60, 0.45) !important;
+}
+.resizer-col::after {
+    content: "";
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: -4px;
+    right: -4px;
+}
+.resizer-left-col {
+    margin-left: -3px;
+    margin-right: -3px;
+}
+.resizer-right-col {
+    margin-left: -3px;
+    margin-right: -3px;
+}
+
+.font-mono {
+    font-feature-settings: "tnum" on, "zero" on;
+}
+</style>
 </head>
 <body class="bg-gray-950 text-gray-100 h-screen flex flex-col font-sans overflow-hidden">
 
-    <header class="bg-gray-900 border-b border-gray-800 px-6 py-3 flex justify-between items-center z-10">
+    <header class="bg-gray-900 border-b border-gray-800 px-6 py-2 flex justify-between items-center z-20 shadow-xs">
         <div class="flex items-center gap-3">
-            <div class="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-bold text-lg">MR</div>
+            <div class="brand-logo px-3 py-1 text-sm shadow-xs flex items-center justify-center">MR</div>
             <div>
-                <h1 class="font-bold text-lg text-white leading-none">MRHOMES INC</h1>
-                <p class="text-xs text-gray-400 mt-1">10인 AI 마케팅 이사회 커맨드 센터 (CEO Directing)</p>
+                <div class="flex items-center gap-2">
+                    <h1 class="font-heading font-medium text-base text-white leading-none tracking-tight">MRHOMES INC</h1>
+                    <span class="brand-badge px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider">COMMAND CENTER</span>
+                </div>
+                <p class="text-[11px] text-gray-400 mt-0.5">10인 AI 마케팅 이사회 커맨드 센터 (CEO Directing)</p>
             </div>
         </div>
-        <div class="flex items-center gap-4">
-
+        <div class="flex items-center gap-3">
 
             <!-- OPS-003 MULTI-PLATFORM COMPOSER NAV START -->
             <button
                 id="open-composer-btn"
                 onclick="openMultiPlatformComposer()"
-                class="px-3 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 hover:text-white hover:bg-cyan-500/10 text-xs font-semibold transition"
+                class="flex items-center gap-1.5 px-3 h-8 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-200 hover:text-white hover:bg-gray-700 text-xs font-medium shadow-sm transition"
                 title="Create channel-specific previews from one master content draft"
             >
-                <i class="fa-solid fa-layer-group mr-1"></i>
-                Composer
+                <i class="fa-solid fa-layer-group text-xs text-[#9f9ff8]"></i>
+                <span>Composer</span>
             </button>
             <!-- OPS-003 MULTI-PLATFORM COMPOSER NAV END -->
 <!-- OPS-010 UNIFIED PRIMARY NAV START -->
@@ -42,24 +918,25 @@
     id="ops010-primary-nav"
     data-ops010-contract="OPS010_UNIFIED_CONSOLE_UX_CONTRACT_V1"
     aria-label="Primary operations navigation"
-    class="px-2 pb-2 space-y-1"
+    class="flex items-center gap-0.5 bg-zinc-900/90 p-1 rounded-2xl border border-white/10 shadow-xs"
 >
-    <button type="button" data-ops010-area="OVERVIEW" onclick="ops010Navigate('OVERVIEW')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-gauge-high w-4 text-center"></i><span>Overview</span></button>
-    <button type="button" data-ops010-area="CAMPAIGNS" onclick="ops010Navigate('CAMPAIGNS')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-bullhorn w-4 text-center"></i><span>Campaigns</span></button>
-    <button type="button" data-ops010-area="APPROVALS" onclick="ops010Navigate('APPROVALS')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-user-check w-4 text-center"></i><span>Approvals</span></button>
-    <button type="button" data-ops010-area="PUBLISHING" onclick="ops010Navigate('PUBLISHING')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-paper-plane w-4 text-center"></i><span>Publishing</span></button>
-    <button type="button" data-ops010-area="PERFORMANCE" onclick="ops010Navigate('PERFORMANCE')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-chart-line w-4 text-center"></i><span>Performance</span></button>
-    <button type="button" data-ops010-area="COMMENTS" onclick="ops010Navigate('COMMENTS')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-comments w-4 text-center"></i><span>Comments</span></button>
-    <button type="button" data-ops010-area="LEAD_CANDIDATES" onclick="ops010Navigate('LEAD_CANDIDATES')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-user-plus w-4 text-center"></i><span>Lead Candidates</span></button>
-    <button type="button" data-ops010-area="SYSTEM" onclick="ops010Navigate('SYSTEM')" class="ops010-primary-nav-item w-full flex items-center gap-2 rounded-lg px-3 py-2 text-left text-xs text-gray-300 hover:bg-gray-800/70 focus:outline-none focus:ring-2 focus:ring-cyan-500/60"><i class="fa-solid fa-server w-4 text-center"></i><span>System</span></button>
+    <button type="button" data-ops010-area="OVERVIEW" onclick="ops010Navigate('OVERVIEW')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-gauge-high w-3.5 text-center text-zinc-400"></i><span>Overview</span></button>
+    <button type="button" data-ops010-area="CAMPAIGNS" onclick="ops010Navigate('CAMPAIGNS')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-bullhorn w-3.5 text-center text-zinc-400"></i><span>Campaigns</span></button>
+    <button type="button" data-ops010-area="APPROVALS" onclick="ops010Navigate('APPROVALS')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-user-check w-3.5 text-center text-zinc-400"></i><span>Approvals</span></button>
+    <button type="button" data-ops010-area="PUBLISHING" onclick="ops010Navigate('PUBLISHING')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-paper-plane w-3.5 text-center text-zinc-400"></i><span>Publishing</span></button>
+    <button type="button" data-ops010-area="PERFORMANCE" onclick="ops010Navigate('PERFORMANCE')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-chart-line w-3.5 text-center text-zinc-400"></i><span>Performance</span></button>
+    <button type="button" data-ops010-area="COMMENTS" onclick="ops010Navigate('COMMENTS')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-comments w-3.5 text-center text-zinc-400"></i><span>Comments</span></button>
+    <button type="button" data-ops010-area="LEAD_CANDIDATES" onclick="ops010Navigate('LEAD_CANDIDATES')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-user-plus w-3.5 text-center text-zinc-400"></i><span>Lead Candidates</span></button>
+    <button type="button" data-ops010-area="SYSTEM" onclick="ops010Navigate('SYSTEM')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-server w-3.5 text-center text-zinc-400"></i><span>System</span></button>
 </nav>
 <!-- OPS-010 UNIFIED PRIMARY NAV END -->
 
-            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1.5">
-                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Executive Board Active
+            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2.5 h-7 rounded-full border border-emerald-500/20 flex items-center gap-1.5 shrink-0">
+                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                <span class="font-medium text-[11px]">Executive Board Active</span>
             </span>
-            <div class="text-xs text-gray-400 border-l border-gray-800 pl-4">
-                주간 목표: <span class="text-blue-400 font-semibold">블로그 3회 | FB/IG 3회 | 숏폼 1~2회 | 유튜브 1회</span>
+            <div class="text-[11px] text-zinc-400 border-l border-white/10 pl-3 shrink-0 hidden xl:block">
+                주간 목표: <span class="text-[#9f9ff8] font-medium">블로그 3회 | FB/IG 3회 | 숏폼 1~2회 | 유튜브 1회</span>
             </div>
         </div>
     </header>
@@ -70,109 +947,176 @@
     id="phase23-operations-workspace"
     data-ops010-role="operations-workspace"
     data-ops010-active-area=""
-    class="hidden fixed inset-0 z-[55] bg-black/70 backdrop-blur-sm p-4 md:p-8"
+    class="hidden fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm p-4 md:p-6 lg:p-8"
     aria-hidden="true"
 >
-    <div class="mx-auto flex h-full max-w-7xl flex-col overflow-hidden rounded-2xl border border-gray-800 bg-gray-950 shadow-2xl">
-        <header class="flex items-center justify-between gap-4 border-b border-gray-800 px-5 py-4">
+    <div class="mx-auto flex h-full max-w-7xl flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#1e1e21] shadow-2xl ring-1 ring-white/10">
+        <header class="flex items-center justify-between gap-4 border-b border-white/10 bg-[#232327] px-6 py-3.5">
             <div class="min-w-0">
-                <p class="text-[10px] uppercase tracking-[0.18em] text-cyan-400">Operations Console</p>
-                <h2 id="ops010-workspace-title" class="mt-1 truncate text-base font-bold text-white">Overview</h2>
-                <p id="ops010-workspace-subtitle" class="mt-1 text-[11px] text-gray-500">Read-first unified operations surface</p>
+                <div class="flex items-center gap-2">
+                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-medium uppercase tracking-[0.12em] bg-[#9f9ff8]/15 text-[#9f9ff8] border border-[#9f9ff8]/30">OPERATIONS CONSOLE</span>
+                    <span id="ops010-workspace-state" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono text-emerald-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>READY</span>
+                </div>
+                <h2 id="ops010-workspace-title" class="mt-1 truncate font-heading text-base font-medium text-white tracking-tight">Overview</h2>
+                <p id="ops010-workspace-subtitle" class="mt-0.5 text-[11px] text-zinc-400">Read-first unified operations surface</p>
             </div>
             <div class="flex items-center gap-2">
-                <span id="ops010-workspace-state" class="rounded-full border border-gray-700 px-2 py-1 text-[10px] text-gray-400">READY</span>
-                <button type="button" onclick="closeOps010Workspace()" class="h-8 w-8 rounded-lg border border-gray-700 text-gray-400 hover:bg-gray-800 hover:text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/60" aria-label="Close operations workspace"><i class="fa-solid fa-xmark"></i></button>
+                <button type="button" onclick="closeOps010Workspace()" class="h-8 w-8 rounded-2xl border border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white transition flex items-center justify-center focus:outline-none" aria-label="Close operations workspace"><i class="fa-solid fa-xmark text-sm"></i></button>
             </div>
         </header>
 
-        <div id="ops010-workspace-body" class="flex-1 overflow-y-auto p-5">
-            <div id="ops010-panel-APPROVALS" data-ops010-panel="APPROVALS" class="hidden space-y-4">
-                <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4">
+        <div id="ops010-workspace-body" class="flex-1 overflow-y-auto p-6 space-y-6">
+            <div id="ops010-panel-APPROVALS" data-ops010-panel="APPROVALS" class="hidden space-y-5">
+                <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
                     <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                        <div>
-                            <h3 class="text-sm font-semibold text-white">Approvals / Governance</h3>
-                            <p class="mt-2 text-xs leading-relaxed text-gray-400">Existing QA → CEO Approval → Publisher and other domain gates remain canonical. The Governance Decision Queue is read-model only and does not own domain state.</p>
+                        <div class="flex items-start gap-3">
+                            <div class="w-8 h-8 rounded-lg bg-violet-950/80 border border-violet-800/50 text-violet-400 flex items-center justify-center shrink-0 mt-0.5">
+                                <i class="fa-solid fa-shield-halved text-xs"></i>
+                            </div>
+                            <div>
+                                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                                    <span>Approvals / Governance Coordination</span>
+                                    <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-violet-900/30 text-violet-300 border border-violet-700/40">READ-MODEL ONLY</span>
+                                </h3>
+                                <p class="mt-1.5 text-xs leading-relaxed text-gray-400 max-w-3xl">Existing QA → CEO Approval → Publisher and other domain gates remain canonical. The Governance Decision Queue is read-model only and does not own domain state.</p>
+                            </div>
                         </div>
-                        <div class="flex gap-2">
-                            <button type="button" onclick="loadOps011GovernanceQueue()" class="rounded-lg border border-cyan-500/40 px-3 py-2 text-xs text-cyan-300 hover:bg-cyan-500/10">Refresh Queue</button>
-                            <button type="button" onclick="ops010FocusExistingApprovalWorkflow()" class="rounded-lg border border-violet-500/40 px-3 py-2 text-xs text-violet-300 hover:bg-violet-500/10">Open existing approval workflow</button>
+                        <div class="flex gap-2 shrink-0">
+                            <button type="button" onclick="loadOps011GovernanceQueue()" class="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-950/20 px-3 py-2 text-xs font-medium text-cyan-300 hover:bg-cyan-500/15 transition shadow-sm">
+                                <i class="fa-solid fa-rotate text-[11px]"></i>
+                                <span>Refresh Queue</span>
+                            </button>
+                            <button type="button" onclick="ops010FocusExistingApprovalWorkflow()" class="flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-950/20 px-3 py-2 text-xs font-medium text-violet-300 hover:bg-violet-500/15 transition shadow-sm">
+                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
+                                <span>Open existing approval workflow</span>
+                            </button>
                         </div>
                     </div>
                 </div>
 
                 <!-- OPS-011 GOVERNANCE DECISION QUEUE START -->
-                <section id="ops011-governance-decision-queue" data-ops011-governance-queue="READ_MODEL_ONLY" data-ops011-contract="OPS011_GOVERNANCE_COORDINATION_CONTRACT_V1" class="space-y-3">
-                    <div class="grid grid-cols-1 gap-3 md:grid-cols-4">
-                        <label class="text-[11px] text-gray-400">Domain
-                            <select id="ops011-governance-domain-filter" onchange="renderOps011GovernanceQueue()" class="mt-1 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-200"><option value="">All domains</option></select>
+                <section id="ops011-governance-decision-queue" data-ops011-governance-queue="READ_MODEL_ONLY" data-ops011-contract="OPS011_GOVERNANCE_COORDINATION_CONTRACT_V1" class="space-y-4">
+                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
+                        <label class="block text-[11px] font-medium text-gray-400">Domain
+                            <select id="ops011-governance-domain-filter" onchange="renderOps011GovernanceQueue()" class="mt-1.5 w-full rounded-lg border border-gray-700/80 bg-gray-950 px-3 py-2 text-xs text-gray-200 focus:border-cyan-500 focus:outline-none"><option value="">All domains</option></select>
                         </label>
-                        <label class="text-[11px] text-gray-400">Status
-                            <select id="ops011-governance-status-filter" onchange="renderOps011GovernanceQueue()" class="mt-1 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-200"><option value="">All statuses</option></select>
+                        <label class="block text-[11px] font-medium text-gray-400">Status
+                            <select id="ops011-governance-status-filter" onchange="renderOps011GovernanceQueue()" class="mt-1.5 w-full rounded-lg border border-gray-700/80 bg-gray-950 px-3 py-2 text-xs text-gray-200 focus:border-cyan-500 focus:outline-none"><option value="">All statuses</option></select>
                         </label>
-                        <label class="text-[11px] text-gray-400">Required role
-                            <select id="ops011-governance-role-filter" onchange="renderOps011GovernanceQueue()" class="mt-1 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-200"><option value="">All roles</option></select>
+                        <label class="block text-[11px] font-medium text-gray-400">Required role
+                            <select id="ops011-governance-role-filter" onchange="renderOps011GovernanceQueue()" class="mt-1.5 w-full rounded-lg border border-gray-700/80 bg-gray-950 px-3 py-2 text-xs text-gray-200 focus:border-cyan-500 focus:outline-none"><option value="">All roles</option></select>
                         </label>
-                        <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-3">
-                            <p class="text-[10px] uppercase tracking-wider text-gray-500">Queue items</p>
-                            <p id="ops011-governance-count" class="mt-1 text-xl font-bold text-white">-</p>
+                        <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-3 flex flex-col justify-between">
+                            <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Queue items</p>
+                            <p id="ops011-governance-count" class="mt-1 text-2xl font-bold font-mono text-white">-</p>
                         </div>
                     </div>
-                    <div id="ops011-governance-state" class="text-xs text-gray-500" aria-live="polite">Queue not loaded.</div>
-                    <div class="overflow-x-auto rounded-xl border border-gray-800">
-                        <table class="min-w-full text-left text-[11px]">
-                            <thead class="bg-gray-900 text-gray-500"><tr><th class="px-3 py-2">Domain</th><th class="px-3 py-2">Status</th><th class="px-3 py-2">Required Role</th><th class="px-3 py-2">Source</th><th class="px-3 py-2">Campaign / Content</th><th class="px-3 py-2">Available Actions</th></tr></thead>
-                            <tbody id="ops011-governance-body" class="divide-y divide-gray-900"><tr><td colspan="6" class="px-3 py-6 text-center text-gray-600">Queue not loaded.</td></tr></tbody>
+                    <div id="ops011-governance-state" class="text-xs text-gray-400 font-medium" aria-live="polite">Queue not loaded.</div>
+                    <div class="overflow-x-auto rounded-xl border border-gray-800 shadow-sm bg-gray-950/40">
+                        <table class="min-w-full text-left text-xs divide-y divide-gray-800/80 ops-table">
+                            <thead class="bg-gray-900/90 text-gray-400 text-[10px] uppercase tracking-wider font-semibold">
+                                <tr>
+                                    <th class="px-4 py-3">Domain</th>
+                                    <th class="px-4 py-3">Status</th>
+                                    <th class="px-4 py-3">Required Role</th>
+                                    <th class="px-4 py-3">Source</th>
+                                    <th class="px-4 py-3">Campaign / Content</th>
+                                    <th class="px-4 py-3">Available Actions</th>
+                                </tr>
+                            </thead>
+                            <tbody id="ops011-governance-body" class="divide-y divide-gray-900/80 text-gray-300 font-normal">
+                                <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Queue not loaded.</td></tr>
+                            </tbody>
                         </table>
                     </div>
-                    <p class="text-[10px] text-gray-600">Read-model only · No auto approval · No auto publish · No auto optimization · No direct provider control · Actions remain owned by existing canonical APIs.</p>
+                    <div class="flex items-center gap-2 text-[10px] text-gray-500 bg-gray-950/60 border border-gray-800/60 rounded-lg px-3 py-2">
+                        <i class="fa-solid fa-circle-info text-cyan-400"></i>
+                        <span>Read-model only · No auto approval · No auto publish · No auto optimization · No direct provider control · Actions remain owned by existing canonical APIs.</span>
+                    </div>
                 </section>
                 <!-- OPS-011 GOVERNANCE DECISION QUEUE END -->
             </div>
 
-            <div id="ops010-panel-PERFORMANCE" data-ops010-panel="PERFORMANCE" class="hidden space-y-4">
+            <div id="ops010-panel-PERFORMANCE" data-ops010-panel="PERFORMANCE" class="hidden space-y-5">
                 <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4"><p class="text-[10px] uppercase tracking-wider text-gray-500">Metric Events</p><p id="ops010-performance-metric-count" class="mt-2 text-2xl font-bold text-white">-</p></div>
-                    <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4"><p class="text-[10px] uppercase tracking-wider text-gray-500">Feedback Loop</p><p class="mt-2 text-sm font-semibold text-cyan-300">Advisory only</p></div>
-                    <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4"><p class="text-[10px] uppercase tracking-wider text-gray-500">Auto Optimization</p><p class="mt-2 text-sm font-semibold text-gray-300">Disabled</p></div>
-                </div>
-                <div class="rounded-xl border border-gray-800 bg-gray-900/60 p-4">
-                    <div class="flex flex-col gap-3 md:flex-row md:items-end">
-                        <label class="flex-1 text-xs text-gray-400">Campaign ID for feedback advisory
-                            <input id="ops010-feedback-campaign-id" type="text" class="mt-2 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-100 focus:border-cyan-500 focus:outline-none" placeholder="campaign_id">
-                        </label>
-                        <button type="button" onclick="loadOps010FeedbackLoop()" class="rounded-lg border border-cyan-500/40 px-3 py-2 text-xs text-cyan-300 hover:bg-cyan-500/10">Load feedback</button>
+                    <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
+                        <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Metric Events</p>
+                        <p id="ops010-performance-metric-count" class="mt-2 text-2xl font-bold font-mono text-white">-</p>
                     </div>
-                    <div id="ops010-feedback-state" class="mt-3 text-[11px] text-gray-500">No campaign selected. Feedback Loop is never auto-run from this console.</div>
-                    <pre id="ops010-feedback-summary" class="mt-3 hidden max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-gray-950 p-3 text-[10px] leading-relaxed text-gray-300"></pre>
+                    <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
+                        <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Feedback Loop</p>
+                        <div class="mt-2 flex items-center gap-2">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-cyan-950/60 text-cyan-300 border border-cyan-800/40">Advisory only</span>
+                        </div>
+                    </div>
+                    <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
+                        <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Auto Optimization</p>
+                        <div class="mt-2 flex items-center gap-2">
+                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-800 text-gray-300 border border-gray-700">Disabled</span>
+                        </div>
+                    </div>
                 </div>
-                <div id="ops010-performance-state" class="text-xs text-gray-500" aria-live="polite">Loading…</div>
+                <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
+                    <div class="flex flex-col gap-3 md:flex-row md:items-end">
+                        <label class="flex-1 text-xs font-medium text-gray-300">Campaign ID for feedback advisory
+                            <input id="ops010-feedback-campaign-id" type="text" class="mt-2 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-100 font-mono focus:border-cyan-500 focus:outline-none" placeholder="campaign_id">
+                        </label>
+                        <button type="button" onclick="loadOps010FeedbackLoop()" class="rounded-lg border border-cyan-500/40 bg-cyan-950/20 px-4 py-2 text-xs font-medium text-cyan-300 hover:bg-cyan-500/15 transition shadow-sm">Load feedback</button>
+                    </div>
+                    <div id="ops010-feedback-state" class="mt-3 text-[11px] text-gray-400">No campaign selected. Feedback Loop is never auto-run from this console.</div>
+                    <pre id="ops010-feedback-summary" class="mt-3 hidden max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-gray-950 border border-gray-800/80 p-3 text-[11px] leading-relaxed text-gray-300 font-mono"></pre>
+                </div>
+                <div id="ops010-performance-state" class="text-xs text-gray-400 font-medium" aria-live="polite">Loading…</div>
             </div>
 
-            <div id="ops010-panel-COMMENTS" data-ops010-panel="COMMENTS" class="hidden space-y-4">
-                <div class="flex items-start justify-between gap-4">
-                    <div><h3 class="text-sm font-semibold text-white">Comment Center</h3><p class="mt-1 text-xs text-gray-500">Operational metadata only. Raw comment text and author reference are not rendered in this unified summary.</p></div>
-                    <button type="button" onclick="loadOps010Comments()" class="rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-300 hover:bg-gray-800">Refresh</button>
+            <div id="ops010-panel-COMMENTS" data-ops010-panel="COMMENTS" class="hidden space-y-5">
+                <div class="flex items-start justify-between gap-4 rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">Comment Center</h3>
+                        <p class="mt-1 text-xs text-gray-400">Operational metadata only. Raw comment text and author reference are not rendered in this unified summary.</p>
+                    </div>
+                    <button type="button" onclick="loadOps010Comments()" class="rounded-lg border border-gray-700 bg-gray-800/80 px-3 py-1.5 text-xs text-gray-300 hover:text-white hover:bg-gray-700 transition">Refresh</button>
                 </div>
-                <div id="ops010-comments-state" class="text-xs text-gray-500" aria-live="polite">Loading…</div>
-                <div class="overflow-x-auto rounded-xl border border-gray-800">
-                    <table class="min-w-full text-left text-[11px]">
-                        <thead class="bg-gray-900 text-gray-500"><tr><th class="px-3 py-2">Provider</th><th class="px-3 py-2">Comment ID</th><th class="px-3 py-2">Campaign</th><th class="px-3 py-2">Content</th><th class="px-3 py-2">State</th><th class="px-3 py-2">Observed</th></tr></thead>
-                        <tbody id="ops010-comments-body" class="divide-y divide-gray-900"></tbody>
+                <div id="ops010-comments-state" class="text-xs text-gray-400 font-medium" aria-live="polite">Loading…</div>
+                <div class="overflow-x-auto rounded-xl border border-gray-800 shadow-sm bg-gray-950/40">
+                    <table class="min-w-full text-left text-xs divide-y divide-gray-800/80 ops-table">
+                        <thead class="bg-gray-900/90 text-gray-400 text-[10px] uppercase tracking-wider font-semibold">
+                            <tr>
+                                <th class="px-4 py-3">Provider</th>
+                                <th class="px-4 py-3">Comment ID</th>
+                                <th class="px-4 py-3">Campaign</th>
+                                <th class="px-4 py-3">Content</th>
+                                <th class="px-4 py-3">State</th>
+                                <th class="px-4 py-3">Observed</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ops010-comments-body" class="divide-y divide-gray-900/80 text-gray-300 font-normal"></tbody>
                     </table>
                 </div>
             </div>
 
-            <div id="ops010-panel-LEAD_CANDIDATES" data-ops010-panel="LEAD_CANDIDATES" class="hidden space-y-4">
-                <div class="flex items-start justify-between gap-4">
-                    <div><h3 class="text-sm font-semibold text-white">Lead Candidates</h3><p class="mt-1 text-xs text-gray-500">Human review boundary only. CRM lead creation and attribution write remain non-executable.</p></div>
-                    <button type="button" onclick="loadOps010LeadCandidates()" class="rounded-lg border border-gray-700 px-3 py-2 text-xs text-gray-300 hover:bg-gray-800">Refresh</button>
+            <div id="ops010-panel-LEAD_CANDIDATES" data-ops010-panel="LEAD_CANDIDATES" class="hidden space-y-5">
+                <div class="flex items-start justify-between gap-4 rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
+                    <div>
+                        <h3 class="text-sm font-semibold text-white">Lead Candidates</h3>
+                        <p class="mt-1 text-xs text-gray-400">Human review boundary only. CRM lead creation and attribution write remain non-executable.</p>
+                    </div>
+                    <button type="button" onclick="loadOps010LeadCandidates()" class="rounded-lg border border-gray-700 bg-gray-800/80 px-3 py-1.5 text-xs text-gray-300 hover:text-white hover:bg-gray-700 transition">Refresh</button>
                 </div>
-                <div id="ops010-leads-state" class="text-xs text-gray-500" aria-live="polite">Loading…</div>
-                <div class="overflow-x-auto rounded-xl border border-gray-800">
-                    <table class="min-w-full text-left text-[11px]">
-                        <thead class="bg-gray-900 text-gray-500"><tr><th class="px-3 py-2">State</th><th class="px-3 py-2">Provider</th><th class="px-3 py-2">Candidate ID</th><th class="px-3 py-2">Campaign</th><th class="px-3 py-2">Intent</th><th class="px-3 py-2">Urgency</th></tr></thead>
-                        <tbody id="ops010-leads-body" class="divide-y divide-gray-900"></tbody>
+                <div id="ops010-leads-state" class="text-xs text-gray-400 font-medium" aria-live="polite">Loading…</div>
+                <div class="overflow-x-auto rounded-xl border border-gray-800 shadow-sm bg-gray-950/40">
+                    <table class="min-w-full text-left text-xs divide-y divide-gray-800/80 ops-table">
+                        <thead class="bg-gray-900/90 text-gray-400 text-[10px] uppercase tracking-wider font-semibold">
+                            <tr>
+                                <th class="px-4 py-3">State</th>
+                                <th class="px-4 py-3">Provider</th>
+                                <th class="px-4 py-3">Candidate ID</th>
+                                <th class="px-4 py-3">Campaign</th>
+                                <th class="px-4 py-3">Intent</th>
+                                <th class="px-4 py-3">Urgency</th>
+                            </tr>
+                        </thead>
+                        <tbody id="ops010-leads-body" class="divide-y divide-gray-900/80 text-gray-300 font-normal"></tbody>
                     </table>
                 </div>
             </div>
@@ -181,15 +1125,20 @@
 </section>
 <!-- OPS-010 OPERATIONS WORKSPACE HOST END -->
 
-        <aside class="w-80 bg-gray-900/50 border-r border-gray-800 flex flex-col">
-            <div class="p-4 border-b border-gray-800 flex justify-between items-center">
-                <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Board Members (10)</h2>
-                <button onclick="clearMemory()" class="text-[10px] bg-red-900/30 text-red-400 border border-red-700/50 px-2 py-0.5 rounded hover:bg-red-800/40">회의록 리셋</button>
+        <aside id="left-sidebar" class="w-80 bg-gray-900 border-r border-gray-800 flex flex-col shrink-0">
+            <div class="p-3.5 border-b border-gray-800 flex justify-between items-center bg-gray-900/80">
+                <div class="flex items-center gap-2">
+                    <i class="fa-solid fa-users text-[#9f9ff8] text-xs"></i>
+                    <h2 class="text-xs font-medium text-gray-200 uppercase tracking-wider">Board Members (10)</h2>
+                </div>
+                <button onclick="clearMemory()" class="text-[10px] font-medium bg-red-950/30 text-red-400 border border-red-800/40 px-2.5 h-6 rounded-xl hover:bg-red-900/40 transition">회의록 리셋</button>
             </div>
             <div class="flex-1 overflow-y-auto p-2 space-y-1" id="agent-list"></div>
         </aside>
 
-        <main class="flex-1 bg-gray-950 flex flex-col border-r border-gray-800">
+        <div id="left-resizer" class="resizer-col resizer-left-col" title="드래그하여 사이드바 폭 조절"></div>
+
+        <main class="flex-1 bg-gray-950 flex flex-col border-r border-gray-800 overflow-hidden">
 
 
         <!-- Phase 23-0E5: formal in-console Operations workspace host.
@@ -198,102 +1147,125 @@
 
 
 
-            <div class="p-4 border-b border-gray-800 bg-gray-900/30 flex justify-between items-center">
+            <div class="p-3.5 border-b border-gray-800 bg-gray-900/50 flex justify-between items-center shrink-0">
                 <div class="flex items-center gap-3">
-                    <div class="w-9 h-9 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-sm border border-blue-500/30" id="active-agent-icon">01</div>
+                    <div class="w-8 h-8 rounded-xl bg-violet-600/15 text-[#9f9ff8] flex items-center justify-center font-bold text-xs border border-violet-500/30 shadow-xs" id="active-agent-icon">01</div>
                     <div>
-                        <h3 class="font-bold text-sm text-white" id="active-agent-name">01번 총괄 이사 (CMO)</h3>
-                        <p class="text-xs text-gray-400" id="active-agent-role">주간 마케팅 전략 수립 및 전체 마케팅 이사회 주관</p>
+                        <h3 class="font-heading font-medium text-sm text-white" id="active-agent-name">01번 총괄 이사 (CMO)</h3>
+                        <p class="text-xs text-gray-400 mt-0.5" id="active-agent-role">주간 마케팅 전략 수립 및 전체 마케팅 이사회 주관</p>
                     </div>
                 </div>
-                <div class="flex gap-2">
-                    <button onclick="quickFeedback('이 제시안 그대로 최종 승인합니다. 다음 단계 진행하세요.')" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 text-xs px-3 py-1.5 rounded border border-emerald-500/30">
-                        <i class="fa-solid fa-check mr-1"></i> 그대로 승인
+                <div class="flex items-center gap-2">
+                    <button onclick="quickFeedback('이 제시안 그대로 최종 승인합니다. 다음 단계 진행하세요.')" class="bg-emerald-500/10 hover:bg-emerald-600/20 text-emerald-400 text-xs px-3 h-8 rounded-xl border border-emerald-500/20 font-medium transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-check text-[11px]"></i>
+                        <span>그대로 승인</span>
                     </button>
-                    <button onclick="quickFeedback('제시안에 일부 수정이 필요합니다. BGC High Street South 시세를 강조하여 다시 보완하세요.')" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 text-xs px-3 py-1.5 rounded border border-amber-500/30">
-                        <i class="fa-solid fa-pen-to-square mr-1"></i> 일부 수정
+                    <button onclick="quickFeedback('제시안에 일부 수정이 필요합니다. BGC High Street South 시세를 강조하여 다시 보완하세요.')" class="bg-amber-500/10 hover:bg-amber-600/20 text-amber-400 text-xs px-3 h-8 rounded-xl border border-amber-500/20 font-medium transition flex items-center gap-1.5 shadow-xs">
+                        <i class="fa-solid fa-pen-to-square text-[11px]"></i>
+                        <span>일부 수정</span>
                     </button>
                 </div>
             </div>
 
             <div class="flex-1 overflow-y-auto p-4 space-y-4" id="chat-stream"></div>
 
-            <div class="p-4 border-t border-gray-800 bg-gray-900/50">
-                <div class="flex gap-2">
+            <div class="border-t border-gray-800 bg-gray-900/40 flex flex-col shrink-0">
+                <section
+                  id="phase23-executive-summary"
+                  data-phase23-role="executive-summary"
+                  class="px-4 pt-3 pb-2 border-b border-gray-800 bg-gray-950/60"
+                  aria-label="Executive Operations Summary"
+                  data-phase23-read-state="INITIAL"
+                  data-phase23-last-refreshed=""
+                >
+                  <div class="rounded-2xl border border-gray-800 bg-gray-900/70 p-3.5 shadow-sm">
+                    <div class="flex items-center justify-between gap-3 mb-2.5">
+                      <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-chart-pie text-[#9f9ff8] text-xs"></i>
+                        <div class="font-heading text-xs font-medium text-white">Executive Operations Summary</div>
+                        <span class="text-[11px] text-gray-400 font-normal">| Read-only operational snapshot</span>
+                      </div>
+                      <div data-phase23-role="executive-summary-read-meta" aria-live="polite" class="flex items-center gap-3 text-[10px] text-gray-400">
+                        <span>Read state: <strong data-phase23-role="executive-summary-read-status" class="font-mono text-[#9f9ff8]">INITIAL</strong></span>
+                        <span>Last refreshed: <strong data-phase23-role="executive-summary-last-refreshed" class="font-mono text-gray-300">—</strong></span>
+                        <span class="bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full text-[9px] border border-gray-700">No execution authority</span>
+                      </div>
+                    </div>
+                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
+                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5 hover:border-violet-500/40 hover:bg-gray-900 transition-all group cursor-pointer" data-phase23-drilldown="campaign-dashboard" onclick="openCampaignDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openCampaignDashboard)" aria-label="Open Campaign Dashboard">
+                        <div class="flex items-center justify-between text-[10px] text-gray-400 group-hover:text-[#9f9ff8]" data-phase23-metric="active-campaigns">
+                          <span>Active Campaigns</span>
+                          <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-60"></i>
+                        </div>
+                        <div id="phase23-summary-active-campaigns" class="mt-1 text-base font-bold text-white font-mono">-</div>
+                      </div>
+                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5">
+                        <div class="text-[10px] text-gray-400" data-phase23-metric="needs-attention">Needs Attention</div>
+                        <div id="phase23-summary-needs-attention" class="mt-1 text-base font-bold text-amber-400 font-mono">-</div>
+                      </div>
+                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5">
+                        <div class="text-[10px] text-gray-400" data-phase23-metric="awaiting-approval">Awaiting QA</div>
+                        <div id="phase23-summary-awaiting-qa" class="mt-1 text-base font-bold text-[#9f9ff8] font-mono">-</div>
+                      </div>
+                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5">
+                        <div class="text-[10px] text-gray-400">Awaiting CEO</div>
+                        <div id="phase23-summary-awaiting-ceo" class="mt-1 text-base font-bold text-purple-400 font-mono">-</div>
+                      </div>
+                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5 hover:border-cyan-500/40 hover:bg-gray-900 transition-all group cursor-pointer" data-phase23-drilldown="publishing-dashboard" onclick="openPublishingDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openPublishingDashboard)" aria-label="Open Publishing Dashboard">
+                        <div class="flex items-center justify-between text-[10px] text-gray-400 group-hover:text-cyan-300" data-phase23-metric="publishing-queue">
+                          <span>Publishing Queue</span>
+                          <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-60"></i>
+                        </div>
+                        <div id="phase23-summary-publishing-queue" class="mt-1 text-base font-bold text-cyan-300 font-mono">-</div>
+                      </div>
+                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5 hover:border-emerald-500/40 hover:bg-gray-900 transition-all group cursor-pointer" data-phase23-drilldown="system-dashboard" onclick="openSystemDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openSystemDashboard)" aria-label="Open System Dashboard">
+                        <div class="flex items-center justify-between text-[10px] text-gray-400 group-hover:text-emerald-300" data-phase23-metric="system-health">
+                          <span>System Health</span>
+                          <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-60"></i>
+                        </div>
+                        <div id="phase23-summary-system-health" class="mt-1 text-base font-bold text-emerald-400 font-mono">-</div>
+                      </div>
+                    </div>
+                  </div>
+                </section>
 
-<section
-  id="phase23-executive-summary"
-  data-phase23-role="executive-summary"
-  class="px-4 pt-4"
-  aria-label="Executive Operations Summary"
- data-phase23-read-state="INITIAL" data-phase23-last-refreshed="">
-<div data-phase23-role="executive-summary-read-meta" aria-live="polite">
-    <span>Read state: <strong data-phase23-role="executive-summary-read-status">INITIAL</strong></span>
-    <span>Last refreshed: <strong data-phase23-role="executive-summary-last-refreshed">—</strong></span>
-</div>
-  <div class="rounded-lg border border-gray-800 bg-gray-900/60 p-3">
-    <div class="flex items-center justify-between gap-3 mb-3">
-      <div>
-        <div class="text-xs font-bold text-gray-100">Executive Operations Summary</div>
-        <div class="text-[11px] text-gray-500">Read-only operational snapshot</div>
-      </div>
-      <span class="text-[10px] text-gray-500">No execution authority</span>
-    </div>
-    <div class="grid grid-cols-6 gap-2">
-      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
-        <div class="text-[10px] text-gray-500" data-phase23-metric="active-campaigns" data-phase23-drilldown="campaign-dashboard" onclick="openCampaignDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openCampaignDashboard)" aria-label="Open Campaign Dashboard">Active Campaigns</div>
-        <div id="phase23-summary-active-campaigns" class="mt-1 text-sm font-bold text-gray-100">-</div>
-      </div>
-      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
-        <div class="text-[10px] text-gray-500" data-phase23-metric="needs-attention">Needs Attention</div>
-        <div id="phase23-summary-needs-attention" class="mt-1 text-sm font-bold text-gray-100">-</div>
-      </div>
-      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
-        <div class="text-[10px] text-gray-500" data-phase23-metric="awaiting-approval">Awaiting QA</div>
-        <div id="phase23-summary-awaiting-qa" class="mt-1 text-sm font-bold text-gray-100">-</div>
-      </div>
-      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
-        <div class="text-[10px] text-gray-500">Awaiting CEO</div>
-        <div id="phase23-summary-awaiting-ceo" class="mt-1 text-sm font-bold text-gray-100">-</div>
-      </div>
-      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
-        <div class="text-[10px] text-gray-500" data-phase23-metric="publishing-queue" data-phase23-drilldown="publishing-dashboard" onclick="openPublishingDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openPublishingDashboard)" aria-label="Open Publishing Dashboard">Publishing Queue</div>
-        <div id="phase23-summary-publishing-queue" class="mt-1 text-sm font-bold text-gray-100">-</div>
-      </div>
-      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
-        <div class="text-[10px] text-gray-500" data-phase23-metric="system-health" data-phase23-drilldown="system-dashboard" onclick="openSystemDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openSystemDashboard)" aria-label="Open System Dashboard">System Health</div>
-        <div id="phase23-summary-system-health" class="mt-1 text-sm font-bold text-gray-100">-</div>
-      </div>
-    </div>
-  </div>
-</section>
-<section id="phase23-recent-activity" data-phase23-role="recent-activity" data-phase23-activity-state="INITIAL">
-    <h2>Recent Activity</h2>
-    <div data-phase23-role="recent-activity-list" aria-live="polite"></div>
-</section>
-<section id="phase23-performance-kpi" data-phase23-role="performance-kpi" data-phase23-kpi-state="INITIAL">
-    <h2>Performance / KPI</h2>
-    <div data-phase23-kpi="active-campaigns">Active Campaigns: <strong data-phase23-kpi-value>0</strong></div>
-    <div data-phase23-kpi="needs-attention">Needs Attention: <strong data-phase23-kpi-value>0</strong></div>
-    <div data-phase23-kpi="publishing-queue">Publishing Queue: <strong data-phase23-kpi-value>0</strong></div>
-    <div data-phase23-kpi="system-health">System Health: <strong data-phase23-kpi-value>UNKNOWN</strong></div>
-</section>
-<textarea id="user-input" rows="2" placeholder="대표님의 지시사항이나 수정 요구를 입력하세요... (Shift+Enter 줄바꿈, Enter 전송)" class="flex-1 bg-gray-900 border border-gray-700 rounded-lg p-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 transition resize-none" onkeydown="handleKeyPress(event)"></textarea>
-                    <button onclick="sendMessage()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 rounded-lg text-sm font-semibold transition flex items-center justify-center">
+                <div class="px-5 py-1.5 bg-gray-950 border-b border-gray-800/60 flex items-center justify-between text-[10px] text-gray-400">
+                    <section id="phase23-recent-activity" data-phase23-role="recent-activity" data-phase23-activity-state="INITIAL" class="flex items-center gap-2">
+                        <h2 class="font-medium text-gray-400 uppercase tracking-wider text-[9px]">Recent Activity:</h2>
+                        <div data-phase23-role="recent-activity-list" aria-live="polite" class="inline-flex items-center gap-2 text-gray-300"></div>
+                    </section>
+                    <section id="phase23-performance-kpi" data-phase23-role="performance-kpi" data-phase23-kpi-state="INITIAL" class="flex items-center gap-3 font-mono">
+                        <h2 class="sr-only">Performance / KPI</h2>
+                        <span class="text-gray-500">KPI:</span>
+                        <div data-phase23-kpi="active-campaigns" class="inline-flex items-center gap-1">Active: <strong data-phase23-kpi-value class="text-gray-300">0</strong></div>
+                        <div data-phase23-kpi="needs-attention" class="inline-flex items-center gap-1">Attention: <strong data-phase23-kpi-value class="text-amber-400">0</strong></div>
+                        <div data-phase23-kpi="publishing-queue" class="inline-flex items-center gap-1">Queue: <strong data-phase23-kpi-value class="text-cyan-300">0</strong></div>
+                        <div data-phase23-kpi="system-health" class="inline-flex items-center gap-1">Health: <strong data-phase23-kpi-value class="text-emerald-400">UNKNOWN</strong></div>
+                    </section>
+                </div>
+
+                <div class="p-3.5 flex gap-3 items-end bg-gray-900/60">
+                    <div class="flex-1 relative">
+                        <textarea id="user-input" rows="2" placeholder="대표님의 지시사항이나 수정 요구를 입력하세요... (Shift+Enter 줄바꿈, Enter 전송)" class="w-full bg-gray-950 border border-gray-700/80 rounded-2xl p-3 text-xs text-gray-100 placeholder-gray-500 focus:outline-none transition resize-none leading-relaxed shadow-inner" onkeydown="handleKeyPress(event)"></textarea>
+                    </div>
+                    <button onclick="sendMessage()" class="btn-send px-5 h-[52px] rounded-2xl text-sm font-semibold transition flex items-center justify-center shrink-0" title="지시사항 전송">
                         <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </div>
             </div>
         </main>
 
-        <section class="w-[450px] bg-gray-900/30 flex flex-col">
-            <div class="p-4 border-b border-gray-800 flex justify-between items-center bg-gray-900/50">
-                <h3 class="font-bold text-sm text-gray-200 flex items-center gap-2">
-                    <i class="fa-solid fa-clipboard-list text-blue-400"></i> 실시간 회의록 (Shared Memory)
+        <div id="right-resizer" class="resizer-col resizer-right-col" title="드래그하여 회의록 폭 조절"></div>
+
+        <section id="right-sidebar" class="w-[420px] xl:w-[450px] bg-gray-900 border-l border-gray-800 flex flex-col shrink-0">
+            <div class="p-3.5 border-b border-gray-800 flex justify-between items-center bg-gray-900/80">
+                <h3 class="font-medium text-xs text-gray-200 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-[#9f9ff8]"></i>
+                    <span>실시간 회의록 (Shared Memory)</span>
                 </h3>
-                <span class="text-xs text-emerald-400 font-mono">Live Sync</span>
+                <span class="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live Sync</span>
             </div>
-            <div class="flex-1 overflow-y-auto p-4 font-mono text-xs text-gray-300 bg-gray-950/70" id="shared-memory-preview">
+            <div class="flex-1 overflow-y-auto p-4 font-mono text-xs text-gray-300 bg-gray-950 leading-relaxed" id="shared-memory-preview">
                 <p class="text-gray-500">// 아직 진행된 회의록이 없습니다.</p>
             </div>
         </section>
@@ -6967,6 +7939,66 @@ if (document.readyState === "loading") {
 </script>
 <!-- OPS-011 GOVERNANCE DECISION QUEUE SCRIPT END -->
 
+
+<!-- SIDEBAR DRAG RESIZERS SCRIPT START -->
+<script id="sidebar-drag-resizers-script">
+(function() {
+    function setupResizer(resizerId, targetElement, isLeft) {
+        const resizer = document.getElementById(resizerId);
+        if (!resizer || !targetElement) return;
+
+        let startX = 0;
+        let startWidth = 0;
+
+        function onMouseDown(e) {
+            e.preventDefault();
+            startX = e.clientX;
+            startWidth = targetElement.getBoundingClientRect().width;
+            resizer.classList.add('resizing');
+            document.body.style.cursor = 'col-resize';
+            document.body.style.userSelect = 'none';
+
+            function onMouseMove(moveEvent) {
+                moveEvent.preventDefault();
+                const diff = isLeft ? (moveEvent.clientX - startX) : (startX - moveEvent.clientX);
+                const minWidth = isLeft ? 200 : 260;
+                const maxWidth = isLeft ? 600 : 750;
+                const newWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + diff));
+                targetElement.style.width = newWidth + 'px';
+                targetElement.style.minWidth = newWidth + 'px';
+                targetElement.style.maxWidth = newWidth + 'px';
+            }
+
+            function onMouseUp() {
+                resizer.classList.remove('resizing');
+                document.body.style.cursor = '';
+                document.body.style.userSelect = '';
+                window.removeEventListener('mousemove', onMouseMove);
+                window.removeEventListener('mouseup', onMouseUp);
+            }
+
+            window.addEventListener('mousemove', onMouseMove);
+            window.addEventListener('mouseup', onMouseUp);
+        }
+
+        resizer.addEventListener('mousedown', onMouseDown);
+    }
+
+    function init() {
+        const leftSidebar = document.getElementById('left-sidebar') || document.querySelector('aside');
+        const rightSidebar = document.getElementById('right-sidebar') || document.querySelector('section.w-\\[420px\\], section.xl\\:w-\\[450px\\]');
+        if (leftSidebar) setupResizer('left-resizer', leftSidebar, true);
+        if (rightSidebar) setupResizer('right-resizer', rightSidebar, false);
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+    } else {
+        init();
+    }
+})();
+</script>
+<!-- SIDEBAR DRAG RESIZERS SCRIPT END -->
 
 </body>
 </html>
