@@ -1,0 +1,76 @@
+from __future__ import annotations
+
+from dataclasses import dataclass
+
+
+NOT_MIGRATED = "NOT_MIGRATED"
+
+BUSINESS_OR_INTELLIGENCE_STATE = "BUSINESS_OR_INTELLIGENCE_STATE"
+OPERATIONAL_RUNTIME_STATE = "OPERATIONAL_RUNTIME_STATE"
+OTHER_ACTIVE_STATE = "OTHER_ACTIVE_STATE"
+
+
+@dataclass(frozen=True)
+class StoreMigrationTarget:
+    module: str
+    category: str
+    status: str = NOT_MIGRATED
+
+
+STORE_MIGRATION_TARGETS = (
+    StoreMigrationTarget("attribution_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("audience_lead_quality_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("budget_resource_optimization_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("campaign_performance_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("channel_intelligence_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("comment_center_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("comment_lead_candidate_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("content_intelligence_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("content_performance_learning_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("controlled_optimization_execution_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("cost_roi_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("cross_channel_intelligence_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("experiment_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("intelligence_dashboard_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("lead_conversion_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("learning_memory_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("marketing_metric_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("memory_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("optimization_proposal_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("optimization_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("recommendation_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+
+    StoreMigrationTarget("facebook_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("instagram_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("live_monitoring_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("production_health_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("production_promotion_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("telegram_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("tiktok_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("wordpress_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("youtube_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+
+    StoreMigrationTarget("live_outcome_store.py", OTHER_ACTIVE_STATE),
+)
+
+
+def target_count() -> int:
+    return len(STORE_MIGRATION_TARGETS)
+
+
+def targets_by_category(
+    category: str,
+) -> tuple[StoreMigrationTarget, ...]:
+    return tuple(
+        target
+        for target in STORE_MIGRATION_TARGETS
+        if target.category == category
+    )
+
+
+def migration_started() -> bool:
+    return any(
+        target.status != NOT_MIGRATED
+        for target in STORE_MIGRATION_TARGETS
+    )
