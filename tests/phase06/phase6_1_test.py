@@ -56,7 +56,7 @@ def main():
   try:os.unlink(p)
   except OSError:pass
  mark('PHASE6_1_WINDOWS_DB_CLEANUP_PASS',not os.path.exists(p))
- root=Path(__file__).resolve().parent
+ root=Path(__file__).resolve().parents[2]
  api=((root/'api.py').read_text(encoding='utf-8',errors='replace')+'\n'+(root/'production_activation_api.py').read_text(encoding='utf-8',errors='replace'));ui=(root/'workspace.html').read_text(encoding='utf-8',errors='replace')
  mark('PHASE6_1_API_PASS',"/api/production-activation" in api and 'PRODUCTION_ACTIVATION_ACTOR_IDENTITY_REQUIRED' in api)
  mark('PHASE6_1_UI_PASS',all(x in ui for x in ['PRODUCTION ACTIVATION','LIVE EXTERNAL DELIVERY','HUMAN AUTHORITY REQUIRED','CANARY-FIRST','FAIL-CLOSED']))
