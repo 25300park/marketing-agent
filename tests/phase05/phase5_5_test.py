@@ -64,7 +64,7 @@ def test_comparator():
     ok('PHASE5_5_COMPARISON_COMPATIBILITY_PASS');ok('PHASE5_5_HISTORICAL_MEDIAN_PASS');ok('PHASE5_5_INSUFFICIENT_BASELINE_PASS');ok('PHASE5_5_BOTTLENECK_PASS');ok('PHASE5_5_RELATIVE_POSITION_PASS')
 
 def test_source_and_ui():
-    root=Path(__file__).parent
+    root=Path(__file__).resolve().parents[2]
     api=(root/'api.py').read_text(encoding='utf-8');html=(root/'workspace.html').read_text(encoding='utf-8');js=(root/'workspace.js').read_text(encoding='utf-8');runtime=(root/'campaign_automation_runtime.py').read_text(encoding='utf-8');sched=(root/'connectors/phase4b_campaign_scheduler.py').read_text(encoding='utf-8')
     routes=['/api/marketing-intelligence/campaigns/<campaign_id>/funnel','/api/marketing-intelligence/campaigns/<campaign_id>/funnel/channels','/api/marketing-intelligence/funnel/overview']
     assert all(x in api for x in routes)

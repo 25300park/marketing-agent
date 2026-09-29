@@ -65,7 +65,7 @@ def test_snapshot_state_audit():
     ok('PHASE5_3_SNAPSHOT_PASS'); ok('PHASE5_3_APPEND_ONLY_PASS'); ok('PHASE5_3_ANALYSIS_VERSION_PASS'); ok('PHASE5_3_CHANNEL_STATE_PASS'); ok('PHASE5_3_PARTIAL_STATE_PASS'); ok('PHASE5_3_AUDIT_PASS')
 
 def test_source_contracts():
-    root=Path(__file__).parent
+    root=Path(__file__).resolve().parents[2]
     api=(root/'api.py').read_text(encoding='utf-8')
     html=(root/'workspace.html').read_text(encoding='utf-8')
     js=(root/'workspace.js').read_text(encoding='utf-8')

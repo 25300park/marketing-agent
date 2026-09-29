@@ -57,7 +57,7 @@ def test_comparator():
     ok('PHASE5_6_COMPARISON_COMPATIBILITY_PASS');ok('PHASE5_6_HISTORICAL_MEDIAN_PASS');ok('PHASE5_6_INSUFFICIENT_BASELINE_PASS');ok('PHASE5_6_COST_DIRECTION_PASS');ok('PHASE5_6_RETURN_DIRECTION_PASS');ok('PHASE5_6_RELATIVE_POSITION_PASS')
 
 def test_source_and_ui():
-    root=Path(__file__).parent;api=(root/'api.py').read_text(encoding='utf-8');html=(root/'workspace.html').read_text(encoding='utf-8');js=(root/'workspace.js').read_text(encoding='utf-8');runtime=(root/'campaign_automation_runtime.py').read_text(encoding='utf-8');sched=(root/'connectors/phase4b_campaign_scheduler.py').read_text(encoding='utf-8')
+    root=Path(__file__).resolve().parents[2];api=(root/'api.py').read_text(encoding='utf-8');html=(root/'workspace.html').read_text(encoding='utf-8');js=(root/'workspace.js').read_text(encoding='utf-8');runtime=(root/'campaign_automation_runtime.py').read_text(encoding='utf-8');sched=(root/'connectors/phase4b_campaign_scheduler.py').read_text(encoding='utf-8')
     assert all(x in api for x in ['/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi','/api/marketing-intelligence/campaigns/<campaign_id>/cost-roi/channels','/api/marketing-intelligence/cost-roi/overview']);ok('PHASE5_6_API_PASS')
     assert all(x in html for x in ['Cost &amp; ROI Intelligence','SIMULATED COST &amp; ROI INTELLIGENCE','NOT REAL ADVERTISING SPEND OR REVENUE','SIMULATED INTERNAL COST BASELINE','Cost Efficiency','Break-even']) and 'cost-roi-scope-matrix' in html and 'loadCostROIIntelligenceOverview' in html
     section=html[html.index('Cost &amp; ROI Intelligence'):]

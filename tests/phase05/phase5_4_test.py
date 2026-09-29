@@ -63,7 +63,7 @@ def test_snapshot_state():
     ok('PHASE5_4_SNAPSHOT_PASS');ok('PHASE5_4_APPEND_ONLY_PASS');ok('PHASE5_4_ANALYSIS_VERSION_PASS');ok('PHASE5_4_CONTENT_STATE_PASS');ok('PHASE5_4_PARTIAL_STATE_PASS');ok('PHASE5_4_AUDIT_PASS')
 
 def test_source():
-    root=Path(__file__).parent;api=(root/'api.py').read_text(encoding='utf-8');html=(root/'workspace.html').read_text(encoding='utf-8');js=(root/'workspace.js').read_text(encoding='utf-8');runtime=(root/'campaign_automation_runtime.py').read_text(encoding='utf-8');sched=(root/'connectors/phase4b_campaign_scheduler.py').read_text(encoding='utf-8')
+    root=Path(__file__).resolve().parents[2];api=(root/'api.py').read_text(encoding='utf-8');html=(root/'workspace.html').read_text(encoding='utf-8');js=(root/'workspace.js').read_text(encoding='utf-8');runtime=(root/'campaign_automation_runtime.py').read_text(encoding='utf-8');sched=(root/'connectors/phase4b_campaign_scheduler.py').read_text(encoding='utf-8')
     routes=['/api/marketing-intelligence/campaigns/<campaign_id>/contents','/api/marketing-intelligence/content/overview']
     assert all(x in api for x in routes)
     try:
