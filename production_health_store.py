@@ -1,6 +1,7 @@
 # -*- coding: utf-8 -*-
 import sqlite3,json,uuid,time
 from pathlib import Path
+from database_sql import open_store_connection
 class _AutoClosingConnection(sqlite3.Connection):
     def __enter__(self): return self
     def __exit__(self,*args):
@@ -10,7 +11,7 @@ class ProductionHealthStore:
     def __init__(self,base_store_or_path):
         self.base_store=base_store_or_path if not isinstance(base_store_or_path,(str,Path)) else None
         self.db_path=str(base_store_or_path if isinstance(base_store_or_path,(str,Path)) else getattr(base_store_or_path,'db_path','production_health.db'));self._init()
-    def _connect(self): return sqlite3.connect(self.db_path,factory=_AutoClosingConnection)
+    def _connect(self): return open_store_connection(self.db_path, factory=_AutoClosingConnection)
     def _init(self):
         with self._connect() as c:c.execute('CREATE TABLE IF NOT EXISTS production_health_evidence (seq INTEGER PRIMARY KEY AUTOINCREMENT,evidence_id TEXT UNIQUE,provider TEXT,kind TEXT,status TEXT,created_at REAL,payload TEXT)')
     def append(self,provider,kind,status='',**fields):

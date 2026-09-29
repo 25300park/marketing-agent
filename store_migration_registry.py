@@ -45,12 +45,12 @@ STORE_MIGRATION_TARGETS = (
     StoreMigrationTarget("instagram_production_activation_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("live_monitoring_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
-    StoreMigrationTarget("production_health_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("production_health_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("production_promotion_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
-    StoreMigrationTarget("telegram_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
-    StoreMigrationTarget("tiktok_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("telegram_production_activation_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
+    StoreMigrationTarget("tiktok_production_activation_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("wordpress_production_activation_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
-    StoreMigrationTarget("youtube_production_activation_store.py", OPERATIONAL_RUNTIME_STATE),
+    StoreMigrationTarget("youtube_production_activation_store.py", OPERATIONAL_RUNTIME_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
 
     StoreMigrationTarget("live_outcome_store.py", OTHER_ACTIVE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
 )
