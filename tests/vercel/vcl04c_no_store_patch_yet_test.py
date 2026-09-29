@@ -9,11 +9,15 @@ from store_migration_registry import (
 EXPECTED_ADAPTED = {
     "attribution_store.py",
     "campaign_performance_store.py",
+    "channel_intelligence_store.py",
+    "content_intelligence_store.py",
+    "cost_roi_store.py",
     "cross_channel_intelligence_store.py",
     "experiment_store.py",
     "facebook_production_activation_store.py",
     "instagram_production_activation_store.py",
     "intelligence_dashboard_store.py",
+    "lead_conversion_store.py",
     "live_monitoring_store.py",
     "live_outcome_store.py",
     "production_health_store.py",
@@ -45,9 +49,9 @@ for target in STORE_MIGRATION_TARGETS:
     assert "open_store_connection" not in text
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 16
+assert len(pending) == 12
 
-print("VCL04C_ADAPTED_STORE_COUNT = 16")
-print("VCL04C_PENDING_STORE_COUNT = 16")
+print("VCL04C_ADAPTED_STORE_COUNT = 20")
+print("VCL04C_PENDING_STORE_COUNT = 12")
 print("VCL04C_STORE_PATCH_BOUNDARY_PASS = True")
 print("VCL04C_NO_UNPLANNED_STORE_PATCH_TEST = PASS")

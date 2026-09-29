@@ -3,6 +3,7 @@ from __future__ import annotations
 import json,sqlite3,uuid
 from datetime import datetime,timezone
 from memory_store import _AutoClosingConnection
+from database_sql import open_store_connection, execute_insert_returning_id
 from src.foundations.cost_roi_contracts import validate_scope_type,validate_scope_state
 
 class CostROIStore:
@@ -14,7 +15,7 @@ class CostROIStore:
     def _now():return datetime.now(timezone.utc).isoformat()
     def _connect(self):
         if self.base_store is not None:return self.base_store._connect()
-        c=sqlite3.connect(self.db_path,factory=_AutoClosingConnection);c.row_factory=sqlite3.Row;return c
+        return open_store_connection(self.db_path, factory=_AutoClosingConnection)
     def initialize(self):
         with self._connect() as c:
             c.executescript('''
@@ -73,7 +74,7 @@ CREATE TABLE IF NOT EXISTS cost_roi_intelligence_audit_events (
         for r in rows:d=dict(r);d['baseline']=json.loads(d.pop('baseline_json'));d['relative_positions']=json.loads(d.pop('relative_positions_json'));out.append(d)
         return out
     def append_audit(self,campaign_id,scope_type,scope_ref,event_type,payload=None):
-        with self._connect() as c:cur=c.execute('INSERT INTO cost_roi_intelligence_audit_events(campaign_id,scope_type,scope_ref,event_type,payload_json,created_at) VALUES (?,?,?,?,?,?)',(str(campaign_id),validate_scope_type(scope_type),str(scope_ref),str(event_type),json.dumps(payload or {},sort_keys=True),self._now()));c.commit();return cur.lastrowid
+        with self._connect() as c:audit_event_id=execute_insert_returning_id(c,'INSERT INTO cost_roi_intelligence_audit_events(campaign_id,scope_type,scope_ref,event_type,payload_json,created_at) VALUES (?,?,?,?,?,?)',(str(campaign_id),validate_scope_type(scope_type),str(scope_ref),str(event_type),json.dumps(payload or {},sort_keys=True),self._now()),'audit_event_id');c.commit();return audit_event_id
     def list_audit(self,campaign_id):
         with self._connect() as c:rows=c.execute('SELECT * FROM cost_roi_intelligence_audit_events WHERE campaign_id=? ORDER BY audit_event_id',(str(campaign_id),)).fetchall()
         return [dict(r) for r in rows]

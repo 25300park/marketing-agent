@@ -15,11 +15,15 @@ from store_migration_registry import (
 EXPECTED_ADAPTED = {
     "attribution_store.py",
     "campaign_performance_store.py",
+    "channel_intelligence_store.py",
+    "content_intelligence_store.py",
+    "cost_roi_store.py",
     "cross_channel_intelligence_store.py",
     "experiment_store.py",
     "facebook_production_activation_store.py",
     "instagram_production_activation_store.py",
     "intelligence_dashboard_store.py",
+    "lead_conversion_store.py",
     "live_monitoring_store.py",
     "live_outcome_store.py",
     "production_health_store.py",
@@ -57,11 +61,11 @@ pending = {
 }
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 16
+assert len(pending) == 12
 assert migration_started() is True
 
 print("VCL04C_STORE_REGISTRY_COUNT_PASS = True")
-print("VCL04C_ADAPTED_PENDING_POSTGRES_COUNT = 16")
-print("VCL04C_NOT_MIGRATED_COUNT = 16")
+print("VCL04C_ADAPTED_PENDING_POSTGRES_COUNT = 20")
+print("VCL04C_NOT_MIGRATED_COUNT = 12")
 print("VCL04C_MIGRATION_STARTED_PASS = True")
 print("VCL04C_STORE_MIGRATION_REGISTRY_TEST = PASS")

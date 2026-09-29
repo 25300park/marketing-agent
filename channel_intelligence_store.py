@@ -3,6 +3,7 @@ from __future__ import annotations
 import json, sqlite3, uuid
 from datetime import datetime, timezone
 from memory_store import _AutoClosingConnection
+from database_sql import open_store_connection, execute_insert_returning_id
 from src.foundations.channel_intelligence_contracts import validate_channel, validate_channel_state
 
 class ChannelIntelligenceStore:
@@ -16,7 +17,7 @@ class ChannelIntelligenceStore:
     def _now(): return datetime.now(timezone.utc).isoformat()
     def _connect(self):
         if self.base_store is not None: return self.base_store._connect()
-        conn=sqlite3.connect(self.db_path,factory=_AutoClosingConnection); conn.row_factory=sqlite3.Row; return conn
+        return open_store_connection(self.db_path, factory=_AutoClosingConnection)
     def initialize(self):
         with self._connect() as conn:
             conn.executescript('''
@@ -83,7 +84,7 @@ CREATE TABLE IF NOT EXISTS channel_intelligence_audit_events (
     def append_audit(self,campaign_id,channel,event_type,payload=None):
         channel=validate_channel(channel)
         with self._connect() as conn:
-            cur=conn.execute('INSERT INTO channel_intelligence_audit_events(campaign_id,channel,event_type,payload_json,created_at) VALUES (?,?,?,?,?)',(str(campaign_id),channel,str(event_type),json.dumps(payload or {},sort_keys=True),self._now())); conn.commit(); return cur.lastrowid
+            audit_event_id=execute_insert_returning_id(conn,'INSERT INTO channel_intelligence_audit_events(campaign_id,channel,event_type,payload_json,created_at) VALUES (?,?,?,?,?)',(str(campaign_id),channel,str(event_type),json.dumps(payload or {},sort_keys=True),self._now()),'audit_event_id'); conn.commit(); return audit_event_id
     def list_audit(self,campaign_id,channel=None):
         clauses=['campaign_id=?']; params=[str(campaign_id)]
         if channel is not None: clauses.append('channel=?'); params.append(validate_channel(channel))
