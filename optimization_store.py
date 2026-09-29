@@ -4,6 +4,7 @@ import json, sqlite3, uuid
 from datetime import datetime, timezone
 from memory_store import _AutoClosingConnection
 from src.foundations.optimization_contracts import validate_optimization_state, validate_approval_decision
+from database_sql import open_store_connection, execute_insert_returning_id
 
 class OptimizationStore:
     def __init__(self, db_or_store):
@@ -20,7 +21,7 @@ class OptimizationStore:
 
     def _connect(self):
         if self.base_store is not None: return self.base_store._connect()
-        c = sqlite3.connect(self.db_path, factory=_AutoClosingConnection); c.row_factory = sqlite3.Row; return c
+        c = open_store_connection(self.db_path, factory=_AutoClosingConnection); c.row_factory = sqlite3.Row; return c
 
     def initialize(self):
         with self._connect() as c:
@@ -141,9 +142,11 @@ CREATE TABLE IF NOT EXISTS governed_optimization_internal_targets (
         with self._connect() as c: c.execute('UPDATE governed_optimization_internal_targets SET '+','.join(parts)+' WHERE campaign_id=? AND scope_type=? AND scope_ref=?',vals); c.commit()
         return self.get_internal_target(campaign_id,scope_type,scope_ref)
 
-    def append_audit(self,optimization_id,campaign_id,event_type,payload=None):
+    def append_audit(self, optimization_id, campaign_id, event_type, payload=None):
         with self._connect() as c:
-            cur=c.execute('INSERT INTO governed_optimization_audit_events(optimization_id,campaign_id,event_type,payload_json,created_at) VALUES (?,?,?,?,?)',(str(optimization_id),str(campaign_id),str(event_type),json.dumps(payload or {},sort_keys=True,default=str),self._now())); c.commit(); return cur.lastrowid
+            _portable_audit_event_id = execute_insert_returning_id(c, 'INSERT INTO governed_optimization_audit_events(optimization_id,campaign_id,event_type,payload_json,created_at) VALUES (?,?,?,?,?)', (str(optimization_id), str(campaign_id), str(event_type), json.dumps(payload or {}, sort_keys=True, default=str), self._now()), identity_column='audit_event_id')
+            c.commit()
+            return _portable_audit_event_id
 
     def list_audit(self,optimization_id):
         with self._connect() as c: rows=c.execute('SELECT * FROM governed_optimization_audit_events WHERE optimization_id=? ORDER BY audit_event_id',(str(optimization_id),)).fetchall()

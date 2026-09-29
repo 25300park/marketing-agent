@@ -4,6 +4,7 @@ import hashlib,json,sqlite3,uuid
 from datetime import datetime,timezone
 from src.foundations.marketing_metric_contracts import validate_metric_event,validate_live_metric_event,validate_intelligence_state
 from memory_store import _AutoClosingConnection
+from database_sql import open_store_connection, execute_insert_returning_id
 
 class MarketingMetricStore:
     def __init__(self, db_or_store):
@@ -16,7 +17,7 @@ class MarketingMetricStore:
     def _now(): return datetime.now(timezone.utc).isoformat()
     def _connect(self):
         if self.base_store is not None: return self.base_store._connect()
-        conn=sqlite3.connect(self.db_path, factory=_AutoClosingConnection); conn.row_factory=sqlite3.Row; return conn
+        conn=open_store_connection(self.db_path, factory=_AutoClosingConnection); conn.row_factory=sqlite3.Row; return conn
     def initialize(self):
         with self._connect() as conn:
             conn.executescript('''
@@ -100,10 +101,11 @@ CREATE TABLE IF NOT EXISTS marketing_intelligence_audit_events (audit_event_id I
     def get_state(self,campaign_id):
         with self._connect() as conn: row=conn.execute('SELECT * FROM marketing_intelligence_state WHERE campaign_id=?',(str(campaign_id),)).fetchone()
         return dict(row) if row else {'campaign_id':str(campaign_id),'state':'NOT_READY','last_error':''}
-    def append_audit(self,campaign_id,event_type,payload=None):
+    def append_audit(self, campaign_id, event_type, payload=None):
         with self._connect() as conn:
-            cur=conn.execute('INSERT INTO marketing_intelligence_audit_events(campaign_id,event_type,payload_json,created_at) VALUES (?,?,?,?)',(str(campaign_id),event_type,json.dumps(payload or {},sort_keys=True),self._now())); conn.commit()
-        return cur.lastrowid
+            _portable_audit_event_id = execute_insert_returning_id(conn, 'INSERT INTO marketing_intelligence_audit_events(campaign_id,event_type,payload_json,created_at) VALUES (?,?,?,?)', (str(campaign_id), event_type, json.dumps(payload or {}, sort_keys=True), self._now()), identity_column='audit_event_id')
+            conn.commit()
+        return _portable_audit_event_id
     def list_audit(self,campaign_id):
         with self._connect() as conn: rows=conn.execute('SELECT * FROM marketing_intelligence_audit_events WHERE campaign_id=? ORDER BY audit_event_id',(str(campaign_id),)).fetchall()
         return [dict(r) for r in rows]

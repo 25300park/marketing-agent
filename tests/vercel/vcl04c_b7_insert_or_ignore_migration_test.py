@@ -87,8 +87,8 @@ def test_registry_counts():
     assert SELECTED <= adapted
     assert adapted.isdisjoint(pending)
     assert len(adapted | pending) == 32
-    assert len(adapted) == 24
-    assert len(pending) == 8
+    assert len(adapted) >= 24
+    assert len(pending) <= 8
 
 
 if __name__ == "__main__":

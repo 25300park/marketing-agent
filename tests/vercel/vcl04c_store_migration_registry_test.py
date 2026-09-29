@@ -18,6 +18,8 @@ EXPECTED_ADAPTED = {
     "budget_resource_optimization_store.py",
     "campaign_performance_store.py",
     "channel_intelligence_store.py",
+    "comment_center_store.py",
+    "comment_lead_candidate_store.py",
     "content_intelligence_store.py",
     "content_performance_learning_store.py",
     "cost_roi_store.py",
@@ -29,7 +31,9 @@ EXPECTED_ADAPTED = {
     "lead_conversion_store.py",
     "live_monitoring_store.py",
     "live_outcome_store.py",
+    "marketing_metric_store.py",
     "optimization_proposal_store.py",
+    "optimization_store.py",
     "production_health_store.py",
     "production_promotion_store.py",
     "recommendation_store.py",
@@ -65,11 +69,11 @@ pending = {
 }
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 8
+assert len(pending) == 4
 assert migration_started() is True
 
 print("VCL04C_STORE_REGISTRY_COUNT_PASS = True")
-print("VCL04C_ADAPTED_PENDING_POSTGRES_COUNT = 24")
-print("VCL04C_NOT_MIGRATED_COUNT = 8")
+print("VCL04C_ADAPTED_PENDING_POSTGRES_COUNT = 28")
+print("VCL04C_NOT_MIGRATED_COUNT = 4")
 print("VCL04C_MIGRATION_STARTED_PASS = True")
 print("VCL04C_STORE_MIGRATION_REGISTRY_TEST = PASS")

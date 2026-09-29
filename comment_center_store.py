@@ -10,6 +10,7 @@ from src.foundations.comment_center_contracts import (
     validate_comment_state,
     validate_reply_draft_state,
 )
+from database_sql import open_store_connection, execute_insert_returning_id
 
 
 class CommentCenterStore:
@@ -30,9 +31,7 @@ class CommentCenterStore:
         ):
             conn = self.db_or_store._connect()
         else:
-            conn = sqlite3.connect(
-                str(self.db_or_store)
-            )
+            conn = open_store_connection(self.db_or_store)
 
         try:
             conn.row_factory = sqlite3.Row
@@ -525,49 +524,14 @@ class CommentCenterStore:
 
         return self.get_reply_draft(draft_id)
 
-    def append_audit(
-        self,
-        comment_id,
-        event_type,
-        payload=None,
-    ):
+    def append_audit(self, comment_id, event_type, payload=None):
         safe = dict(payload or {})
-
-        for key in (
-            "comment_text",
-            "author_ref",
-            "message_body",
-            "message_text",
-            "personal_message",
-            "email",
-            "phone",
-            "viewer_identity",
-            "viewer_profile",
-            "social_username",
-        ):
+        for key in ('comment_text', 'author_ref', 'message_body', 'message_text', 'personal_message', 'email', 'phone', 'viewer_identity', 'viewer_profile', 'social_username'):
             safe.pop(key, None)
-
         with self._connect() as conn:
-            cur = conn.execute(
-                '''
-                INSERT INTO comment_center_audit_events (
-                    comment_id,event_type,payload_json,created_at
-                )
-                VALUES (?,?,?,?)
-                ''',
-                (
-                    str(comment_id or ""),
-                    str(event_type),
-                    json.dumps(
-                        safe,
-                        sort_keys=True,
-                    ),
-                    self._now(),
-                ),
-            )
+            _portable_audit_event_id = execute_insert_returning_id(conn, '\n                INSERT INTO comment_center_audit_events (\n                    comment_id,event_type,payload_json,created_at\n                )\n                VALUES (?,?,?,?)\n                ', (str(comment_id or ''), str(event_type), json.dumps(safe, sort_keys=True), self._now()), identity_column='audit_event_id')
             conn.commit()
-
-        return cur.lastrowid
+        return _portable_audit_event_id
 
     def list_audit(self, comment_id):
         with self._connect() as conn:
