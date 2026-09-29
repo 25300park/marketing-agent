@@ -111,7 +111,7 @@ def test_concurrency_supersession_high_authority():
 
 
 def test_read_models_source_ui_runtime():
-    root=Path(__file__).parent;api=(root/'api.py').read_text(encoding='utf-8');html=(root/'workspace.html').read_text(encoding='utf-8');runtime=(root/'campaign_automation_runtime.py').read_text(encoding='utf-8');sched=(root/'connectors/phase4b_campaign_scheduler.py').read_text(encoding='utf-8')
+    root=Path(__file__).resolve().parents[2];api=(root/'api.py').read_text(encoding='utf-8');html=(root/'workspace.html').read_text(encoding='utf-8');runtime=(root/'campaign_automation_runtime.py').read_text(encoding='utf-8');sched=(root/'connectors/phase4b_campaign_scheduler.py').read_text(encoding='utf-8')
     for x in ['/api/marketing-intelligence/campaigns/<campaign_id>/optimizations','/impact-preview','/request-approval','/approve','/reject','/revoke-approval','/execute','/verify','/rollback']:assert x in api
     ok('PHASE5_8_API_PASS');ok('PHASE5_8_READ_MODEL_PASS')
     section=html[html.index('<section id="governed-optimization"'):html.index('</section>',html.index('<section id="governed-optimization"'))+10]
