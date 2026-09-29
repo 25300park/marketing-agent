@@ -1,10 +1,11 @@
 import json, sqlite3
+from database_sql import open_store_connection, execute_insert_or_replace
 
 class ControlledOptimizationExecutionStore:
     def __init__(self,db_path='controlled_optimization_executions.db'):
         self.db_path=str(db_path); self._init()
     def _connect(self):
-        con=sqlite3.connect(self.db_path); con.row_factory=sqlite3.Row; return con
+        con=open_store_connection(self.db_path); con.row_factory=sqlite3.Row; return con
     def _init(self):
         con=self._connect()
         try:
@@ -45,10 +46,14 @@ class ControlledOptimizationExecutionStore:
             con.execute('INSERT INTO optimization_execution_attempts(id,execution_id,request_fingerprint,payload) VALUES(?,?,?,?)',(rec['attempt_id'],rec['execution_id'],rec['request_fingerprint'],json.dumps(rec,sort_keys=True))); con.commit(); return dict(rec)
         finally: con.close()
     def attempts_for(self,execution_id): return self._where('optimization_execution_attempts','execution_id',execution_id)
-    def append_receipt(self,rec):
-        con=self._connect()
-        try: con.execute('INSERT OR REPLACE INTO optimization_execution_receipts(id,execution_id,payload) VALUES(?,?,?)',(rec['receipt_id'],rec['execution_id'],json.dumps(rec,sort_keys=True))); con.commit(); return dict(rec)
-        finally: con.close()
+    def append_receipt(self, rec):
+        con = self._connect()
+        try:
+            execute_insert_or_replace(con, table='optimization_execution_receipts', columns=('id', 'execution_id', 'payload'), values=(rec['receipt_id'], rec['execution_id'], json.dumps(rec, sort_keys=True)), conflict_columns=('id',))
+            con.commit()
+            return dict(rec)
+        finally:
+            con.close()
     def latest_receipt(self,execution_id):
         items=self._where('optimization_execution_receipts','execution_id',execution_id); return items[-1] if items else None
     def append_verification(self,execution_id,payload):
@@ -57,10 +62,14 @@ class ControlledOptimizationExecutionStore:
         finally: con.close()
     def latest_verification(self,execution_id):
         items=self._where('optimization_execution_verifications','execution_id',execution_id); return items[-1] if items else None
-    def append_rollback(self,rec):
-        con=self._connect()
-        try: con.execute('INSERT OR REPLACE INTO optimization_execution_rollbacks(id,execution_id,payload) VALUES(?,?,?)',(rec['rollback_execution_id'],rec['original_execution_id'],json.dumps(rec,sort_keys=True))); con.commit(); return dict(rec)
-        finally: con.close()
+    def append_rollback(self, rec):
+        con = self._connect()
+        try:
+            execute_insert_or_replace(con, table='optimization_execution_rollbacks', columns=('id', 'execution_id', 'payload'), values=(rec['rollback_execution_id'], rec['original_execution_id'], json.dumps(rec, sort_keys=True)), conflict_columns=('id',))
+            con.commit()
+            return dict(rec)
+        finally:
+            con.close()
     def latest_rollback(self,execution_id):
         items=self._where('optimization_execution_rollbacks','execution_id',execution_id); return items[-1] if items else None
     def append_event(self,event_type,payload):
@@ -68,10 +77,14 @@ class ControlledOptimizationExecutionStore:
         con=self._connect()
         try: con.execute('INSERT INTO optimization_execution_events(event_type,payload) VALUES(?,?)',(event_type,json.dumps(data,sort_keys=True))); con.commit()
         finally: con.close()
-    def append_measurement_handoff(self,rec):
-        con=self._connect()
-        try: con.execute('INSERT OR REPLACE INTO optimization_measurement_handoffs(id,execution_id,payload) VALUES(?,?,?)',(rec['execution_id'],rec['execution_id'],json.dumps(rec,sort_keys=True))); con.commit(); return dict(rec)
-        finally: con.close()
+    def append_measurement_handoff(self, rec):
+        con = self._connect()
+        try:
+            execute_insert_or_replace(con, table='optimization_measurement_handoffs', columns=('id', 'execution_id', 'payload'), values=(rec['execution_id'], rec['execution_id'], json.dumps(rec, sort_keys=True)), conflict_columns=('id',))
+            con.commit()
+            return dict(rec)
+        finally:
+            con.close()
     def measurement_handoff(self,execution_id):
         items=self._where('optimization_measurement_handoffs','execution_id',execution_id); return items[-1] if items else None
     def _where(self,table,col,val):

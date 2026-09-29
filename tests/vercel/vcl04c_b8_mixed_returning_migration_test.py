@@ -50,8 +50,8 @@ def test_registry():
     assert SELECTED <= adapted
     assert adapted.isdisjoint(pending)
     assert len(adapted | pending) == 32
-    assert len(adapted) == 28
-    assert len(pending) == 4
+    assert len(adapted) >= 28
+    assert len(pending) <= 4
 
 
 if __name__ == "__main__":

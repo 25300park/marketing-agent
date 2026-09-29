@@ -16,6 +16,7 @@ EXPECTED_ADAPTED = {
     "comment_lead_candidate_store.py",
     "content_intelligence_store.py",
     "content_performance_learning_store.py",
+    "controlled_optimization_execution_store.py",
     "cost_roi_store.py",
     "cross_channel_intelligence_store.py",
     "experiment_store.py",
@@ -28,6 +29,7 @@ EXPECTED_ADAPTED = {
     "marketing_metric_store.py",
     "optimization_proposal_store.py",
     "optimization_store.py",
+    "production_activation_store.py",
     "production_health_store.py",
     "production_promotion_store.py",
     "recommendation_store.py",
@@ -57,9 +59,9 @@ for target in STORE_MIGRATION_TARGETS:
     assert "open_store_connection" not in text
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 4
+assert len(pending) == 2
 
-print("VCL04C_ADAPTED_STORE_COUNT = 28")
-print("VCL04C_PENDING_STORE_COUNT = 4")
+print("VCL04C_ADAPTED_STORE_COUNT = 30")
+print("VCL04C_PENDING_STORE_COUNT = 2")
 print("VCL04C_STORE_PATCH_BOUNDARY_PASS = True")
 print("VCL04C_NO_UNPLANNED_STORE_PATCH_TEST = PASS")

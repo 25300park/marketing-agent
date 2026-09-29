@@ -2,12 +2,13 @@
 import json,sqlite3,uuid
 from datetime import datetime,timezone
 from memory_store import _AutoClosingConnection
+from database_sql import open_store_connection, execute_insert_or_replace
 class ProductionActivationStore:
  def __init__(self,db_or_store):
   self.base_store=db_or_store if hasattr(db_or_store,'_connect') else None; self.db_path=getattr(db_or_store,'db_path',str(db_or_store)); self.initialize()
  def _connect(self):
   if self.base_store is not None:return self.base_store._connect()
-  c=sqlite3.connect(self.db_path,factory=_AutoClosingConnection);c.row_factory=sqlite3.Row;return c
+  c=open_store_connection(self.db_path,factory=_AutoClosingConnection);c.row_factory=sqlite3.Row;return c
  @staticmethod
  def _now():return datetime.now(timezone.utc).isoformat()
  def initialize(self):
@@ -31,11 +32,13 @@ CREATE TABLE IF NOT EXISTS production_activation_audit_events (audit_event_id IN
   return self.global_state()
  def provider_state(self,p):
   with self._connect() as c:r=c.execute('SELECT * FROM provider_activation_state WHERE provider=?',(p,)).fetchone();return dict(r) if r else None
- def upsert_provider(self,p,state=None,credential_health=None,provider_health=None,promotion_id=None,last_preflight=None):
-  old=self.provider_state(p) or {'state':'NOT_CONFIGURED','credential_health':'UNKNOWN','provider_health':'UNKNOWN','current_promotion_approval_id':'','last_preflight':''}
-  vals=(p,state or old['state'],credential_health or old['credential_health'],provider_health or old['provider_health'],promotion_id if promotion_id is not None else old['current_promotion_approval_id'],last_preflight if last_preflight is not None else old['last_preflight'],self._now())
-  with self._connect() as c:c.execute('INSERT OR REPLACE INTO provider_activation_state VALUES(?,?,?,?,?,?,?)',vals);c.commit()
-  return self.provider_state(p)
+ def upsert_provider(self, p, state=None, credential_health=None, provider_health=None, promotion_id=None, last_preflight=None):
+     old = self.provider_state(p) or {'state': 'NOT_CONFIGURED', 'credential_health': 'UNKNOWN', 'provider_health': 'UNKNOWN', 'current_promotion_approval_id': '', 'last_preflight': ''}
+     vals = (p, state or old['state'], credential_health or old['credential_health'], provider_health or old['provider_health'], promotion_id if promotion_id is not None else old['current_promotion_approval_id'], last_preflight if last_preflight is not None else old['last_preflight'], self._now())
+     with self._connect() as c:
+         execute_insert_or_replace(c, table='provider_activation_state', columns=('provider', 'state', 'credential_health', 'provider_health', 'current_promotion_approval_id', 'last_preflight', 'updated_at'), values=vals, conflict_columns=('provider',))
+         c.commit()
+     return self.provider_state(p)
  def append(self,table,row,id_field):
   r=dict(row);r[id_field]=r.get(id_field) or str(uuid.uuid4());r['created_at']=r.get('created_at') or self._now(); cols=','.join(r);qs=','.join('?' for _ in r)
   with self._connect() as c:c.execute(f'INSERT INTO {table}({cols}) VALUES({qs})',tuple(r.values()));c.commit()

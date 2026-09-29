@@ -507,3 +507,166 @@ class StoreDatabaseSession:
         else:
             self.rollback()
         self.close()
+
+def _portable_connection_uses_postgres(connection):
+    pending = [connection]
+    seen = set()
+
+    while pending:
+        current = pending.pop(0)
+        if current is None:
+            continue
+
+        marker = id(current)
+        if marker in seen:
+            continue
+        seen.add(marker)
+
+        for attr in (
+            "backend",
+            "_backend",
+            "provider",
+            "_provider",
+            "database_provider",
+            "_database_provider",
+        ):
+            try:
+                value = getattr(current, attr, None)
+            except Exception:
+                value = None
+
+            if value is None:
+                continue
+
+            token = str(getattr(value, "value", value)).upper()
+            if "POSTGRES" in token or "PSYCOPG" in token:
+                return True
+            if "SQLITE" in token:
+                return False
+
+        type_token = (
+            f"{type(current).__module__}.{type(current).__name__}"
+        ).upper()
+
+        if "PSYCOPG" in type_token or "POSTGRES" in type_token:
+            return True
+        if "SQLITE3" in type_token:
+            return False
+
+        for attr in (
+            "raw_connection",
+            "_raw_connection",
+            "connection",
+            "_connection",
+            "conn",
+            "_conn",
+        ):
+            try:
+                nested = getattr(current, attr, None)
+            except Exception:
+                nested = None
+
+            if nested is not None and nested is not current:
+                pending.append(nested)
+
+    import os
+
+    for key in (
+        "DATABASE_PROVIDER",
+        "DATABASE_BACKEND",
+        "DB_PROVIDER",
+        "DATABASE_URL",
+    ):
+        token = os.getenv(key, "").upper()
+        if "POSTGRES" in token:
+            return True
+        if "SQLITE" in token:
+            return False
+
+    return False
+
+
+def _portable_sql_identifier(value):
+    value = str(value)
+
+    if not value:
+        raise ValueError("SQL identifier cannot be empty")
+
+    if not (value[0].isalpha() or value[0] == "_"):
+        raise ValueError(f"Unsafe SQL identifier: {value!r}")
+
+    if not all(
+        character.isalnum() or character == "_"
+        for character in value
+    ):
+        raise ValueError(f"Unsafe SQL identifier: {value!r}")
+
+    return value
+
+
+def execute_insert_or_replace(
+    connection,
+    *,
+    table,
+    columns,
+    values,
+    conflict_columns,
+):
+    table = _portable_sql_identifier(table)
+    columns = tuple(
+        _portable_sql_identifier(column)
+        for column in columns
+    )
+    conflict_columns = tuple(
+        _portable_sql_identifier(column)
+        for column in conflict_columns
+    )
+    values = tuple(values)
+
+    if not columns:
+        raise ValueError("At least one insert column is required")
+
+    if not conflict_columns:
+        raise ValueError("At least one conflict column is required")
+
+    if len(columns) != len(values):
+        raise ValueError("Column/value count mismatch")
+
+    if not set(conflict_columns).issubset(columns):
+        raise ValueError("Conflict columns must be insert columns")
+
+    placeholders = ", ".join("?" for _ in columns)
+    column_sql = ", ".join(columns)
+
+    if _portable_connection_uses_postgres(connection):
+        conflict_sql = ", ".join(conflict_columns)
+        update_columns = [
+            column
+            for column in columns
+            if column not in conflict_columns
+        ]
+
+        if update_columns:
+            update_sql = ", ".join(
+                f"{column} = EXCLUDED.{column}"
+                for column in update_columns
+            )
+            conflict_action = f"DO UPDATE SET {update_sql}"
+        else:
+            conflict_action = "DO NOTHING"
+
+        sql = (
+            f"INSERT INTO {table} "
+            f"({column_sql}) "
+            f"VALUES ({placeholders}) "
+            f"ON CONFLICT ({conflict_sql}) "
+            f"{conflict_action}"
+        )
+    else:
+        sql = (
+            f"INSERT OR REPLACE INTO {table} "
+            f"({column_sql}) "
+            f"VALUES ({placeholders})"
+        )
+
+    return connection.execute(sql, values)
