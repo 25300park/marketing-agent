@@ -49,7 +49,7 @@ def main():
     mark('PHASE6_6_CONTRACTS_PASS',YOUTUBE_PROVIDER=='YOUTUBE' and YOUTUBE_MEDIA_TYPES==('VIDEO',) and YOUTUBE_CANARY_VISIBILITY=='PRIVATE')
     mark('PHASE6_6_VERSION_PASS',YOUTUBE_PRODUCTION_ACTIVATION_VERSION=='YOUTUBE_PRODUCTION_ACTIVATION/v1')
     src=Path('youtube_production_activation_adapter.py').read_text(encoding='utf-8')
-    phase3a=Path('phase3a_test.py').read_text(encoding='utf-8') if Path('phase3a_test.py').exists() else ''
+    repo_root=Path(__file__).resolve().parents[2];phase3a=(repo_root/'tests/phase03/phase3a_test.py').read_text(encoding='utf-8') if (repo_root/'tests/phase03/phase3a_test.py').exists() else ''
     mark('PHASE6_6_PHASE3_ADAPTER_REUSE_PASS','PHASE3A_ALL_MOCK_CHANNELS_PASS' in phase3a and 'requests' not in src and 'httpx' not in src)
     mark('PHASE6_6_REAL_TRANSPORT_FAIL_CLOSED_PASS',YouTubeProductionAdapterFacade().real_transport_available is False)
     with tempfile.TemporaryDirectory() as td:
