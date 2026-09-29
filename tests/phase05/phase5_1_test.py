@@ -200,7 +200,7 @@ def test_runtime():
 
 
 def test_safety():
-    new_files=['marketing_metric_contracts.py','marketing_metric_store.py','marketing_metric_simulator.py','marketing_metric_aggregator.py','marketing_kpi_service.py','marketing_intelligence_service.py']
+    new_files=['src/foundations/marketing_metric_contracts.py','marketing_metric_store.py','marketing_metric_simulator.py','marketing_metric_aggregator.py','marketing_kpi_service.py','marketing_intelligence_service.py']
     text='\n'.join(Path(x).read_text(encoding='utf-8') for x in new_files)
     for bad in ['import requests','from requests','import httpx','from httpx','graph.facebook.com','api.telegram.org','tiktok.com','youtube.com']:
         assert bad not in text.lower()
