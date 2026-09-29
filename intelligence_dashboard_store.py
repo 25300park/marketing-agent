@@ -3,6 +3,7 @@ from __future__ import annotations
 import json, sqlite3, uuid
 from datetime import datetime, timezone
 from memory_store import _AutoClosingConnection
+from database_sql import open_store_connection, execute_insert_returning_id
 
 class IntelligenceDashboardStore:
     def __init__(self, db_or_store):
@@ -13,7 +14,7 @@ class IntelligenceDashboardStore:
     def _now(): return datetime.now(timezone.utc).isoformat()
     def _connect(self):
         if self.base_store is not None: return self.base_store._connect()
-        c=sqlite3.connect(self.db_path,factory=_AutoClosingConnection); c.row_factory=sqlite3.Row; return c
+        return open_store_connection(self.db_path, factory=_AutoClosingConnection)
     def initialize(self):
         with self._connect() as c:
             c.executescript('''
@@ -36,7 +37,7 @@ CREATE TABLE IF NOT EXISTS intelligence_dashboard_audit_events (
         rows=self.list_snapshots(1); return rows[0] if rows else None
     def append_audit(self,event_type,payload=None):
         with self._connect() as c:
-            cur=c.execute('INSERT INTO intelligence_dashboard_audit_events(event_type,payload_json,created_at) VALUES (?,?,?)',(str(event_type),json.dumps(payload or {},sort_keys=True,default=str),self._now())); c.commit(); return cur.lastrowid
+            audit_event_id=execute_insert_returning_id(c,'INSERT INTO intelligence_dashboard_audit_events(event_type,payload_json,created_at) VALUES (?,?,?)',(str(event_type),json.dumps(payload or {},sort_keys=True,default=str),self._now()),'audit_event_id'); c.commit(); return audit_event_id
     def list_audit(self):
         with self._connect() as c: rows=c.execute('SELECT * FROM intelligence_dashboard_audit_events ORDER BY audit_event_id').fetchall()
         return [dict(r) for r in rows]

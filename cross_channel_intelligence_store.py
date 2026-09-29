@@ -1,12 +1,13 @@
 import sqlite3, json, copy
 from contextlib import contextmanager
+from database_sql import open_store_connection
 
 class CrossChannelIntelligenceStore:
     def __init__(self,path='cross_channel_intelligence.db'):
         self.path=str(path); self._init()
     @contextmanager
     def _conn(self):
-        c=sqlite3.connect(self.path)
+        c=open_store_connection(self.path)
         try: yield c; c.commit()
         finally: c.close()
     def _init(self):

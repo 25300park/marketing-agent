@@ -7,18 +7,22 @@ from store_migration_registry import (
 )
 
 EXPECTED_ADAPTED = {
-    "experiment_store.py",
-    "live_monitoring_store.py",
-    "production_promotion_store.py",
-    "facebook_production_activation_store.py",
-    "wordpress_production_activation_store.py",
     "attribution_store.py",
+    "campaign_performance_store.py",
+    "cross_channel_intelligence_store.py",
+    "experiment_store.py",
+    "facebook_production_activation_store.py",
     "instagram_production_activation_store.py",
+    "intelligence_dashboard_store.py",
+    "live_monitoring_store.py",
     "live_outcome_store.py",
     "production_health_store.py",
-    "tiktok_production_activation_store.py",
+    "production_promotion_store.py",
+    "recommendation_store.py",
     "telegram_production_activation_store.py",
-    "youtube_production_activation_store.py",
+    "tiktok_production_activation_store.py",
+    "wordpress_production_activation_store.py",
+    "youtube_production_activation_store.py"
 }
 
 adapted = set()
@@ -41,9 +45,9 @@ for target in STORE_MIGRATION_TARGETS:
     assert "open_store_connection" not in text
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 20
+assert len(pending) == 16
 
-print("VCL04C_ADAPTED_STORE_COUNT = 12")
-print("VCL04C_PENDING_STORE_COUNT = 20")
+print("VCL04C_ADAPTED_STORE_COUNT = 16")
+print("VCL04C_PENDING_STORE_COUNT = 16")
 print("VCL04C_STORE_PATCH_BOUNDARY_PASS = True")
 print("VCL04C_NO_UNPLANNED_STORE_PATCH_TEST = PASS")

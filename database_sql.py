@@ -360,6 +360,51 @@ class StoreConnectionAdapter:
             self.close()
 
 
+
+def execute_insert_returning_id(
+    connection: Any,
+    sql: str,
+    parameters: Sequence[Any] | Mapping[str, Any] = (),
+    identity_column: str = "id",
+) -> int:
+    import re
+
+    if not re.fullmatch(r"[A-Za-z_][A-Za-z0-9_]*", identity_column):
+        raise ValueError("INVALID_IDENTITY_COLUMN")
+
+    config = getattr(connection, "config", None)
+    is_postgres = bool(
+        config is not None
+        and getattr(config, "is_postgres", False)
+    )
+
+    if is_postgres:
+        statement = sql.strip().rstrip(";")
+        if re.search(r"\bRETURNING\b", statement, flags=re.I) is None:
+            statement = f"{statement} RETURNING {identity_column}"
+
+        cursor = connection.execute(statement, parameters)
+        row = cursor.fetchone()
+
+        if row is None:
+            raise RuntimeError("INSERT_RETURNING_ID_MISSING")
+
+        try:
+            value = row[identity_column]
+        except (KeyError, TypeError, IndexError):
+            value = row[0]
+
+        return int(value)
+
+    cursor = connection.execute(sql, parameters)
+    value = getattr(cursor, "lastrowid", None)
+
+    if value is None:
+        raise RuntimeError("INSERT_LASTROWID_MISSING")
+
+    return int(value)
+
+
 def open_store_connection(
     sqlite_path: str,
     environ: Mapping[str, str] | None = None,

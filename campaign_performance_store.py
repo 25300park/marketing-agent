@@ -3,6 +3,7 @@ from __future__ import annotations
 import json, sqlite3, uuid
 from datetime import datetime, timezone
 from memory_store import _AutoClosingConnection
+from database_sql import open_store_connection, execute_insert_returning_id
 from src.foundations.campaign_performance_contracts import validate_performance_state
 
 class CampaignPerformanceStore:
@@ -16,7 +17,7 @@ class CampaignPerformanceStore:
     def _now(): return datetime.now(timezone.utc).isoformat()
     def _connect(self):
         if self.base_store is not None: return self.base_store._connect()
-        conn=sqlite3.connect(self.db_path,factory=_AutoClosingConnection); conn.row_factory=sqlite3.Row; return conn
+        return open_store_connection(self.db_path, factory=_AutoClosingConnection)
     def initialize(self):
         with self._connect() as conn:
             conn.executescript('''
@@ -68,7 +69,7 @@ CREATE TABLE IF NOT EXISTS campaign_performance_audit_events (
         return [dict(r) for r in rows]
     def append_audit(self,campaign_id,event_type,payload=None):
         with self._connect() as conn:
-            cur=conn.execute('INSERT INTO campaign_performance_audit_events(campaign_id,event_type,payload_json,created_at) VALUES (?,?,?,?)',(str(campaign_id),str(event_type),json.dumps(payload or {},sort_keys=True),self._now())); conn.commit(); return cur.lastrowid
+            audit_event_id=execute_insert_returning_id(conn,'INSERT INTO campaign_performance_audit_events(campaign_id,event_type,payload_json,created_at) VALUES (?,?,?,?)',(str(campaign_id),str(event_type),json.dumps(payload or {},sort_keys=True),self._now()),'audit_event_id'); conn.commit(); return audit_event_id
     def list_audit(self,campaign_id):
         with self._connect() as conn: rows=conn.execute('SELECT * FROM campaign_performance_audit_events WHERE campaign_id=? ORDER BY audit_event_id',(str(campaign_id),)).fetchall()
         return [dict(r) for r in rows]
