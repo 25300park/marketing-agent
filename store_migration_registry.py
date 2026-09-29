@@ -20,14 +20,14 @@ class StoreMigrationTarget:
 
 STORE_MIGRATION_TARGETS = (
     StoreMigrationTarget("attribution_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
-    StoreMigrationTarget("audience_lead_quality_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
-    StoreMigrationTarget("budget_resource_optimization_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("audience_lead_quality_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
+    StoreMigrationTarget("budget_resource_optimization_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("campaign_performance_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("channel_intelligence_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("comment_center_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("comment_lead_candidate_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("content_intelligence_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
-    StoreMigrationTarget("content_performance_learning_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("content_performance_learning_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("controlled_optimization_execution_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("cost_roi_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("cross_channel_intelligence_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
@@ -37,7 +37,7 @@ STORE_MIGRATION_TARGETS = (
     StoreMigrationTarget("learning_memory_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("marketing_metric_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("memory_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
-    StoreMigrationTarget("optimization_proposal_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("optimization_proposal_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("optimization_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("recommendation_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
 

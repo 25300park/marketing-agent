@@ -1,10 +1,11 @@
 import json, sqlite3
+from database_sql import open_store_connection
 
 class AudienceLeadQualityStore:
     def __init__(self, db_path='lead_quality.db'):
         self.db_path=str(db_path); self._init()
     def _connect(self):
-        con=sqlite3.connect(self.db_path); con.row_factory=sqlite3.Row; return con
+        con=open_store_connection(self.db_path); con.row_factory=sqlite3.Row; return con
     def _init(self):
         con=self._connect()
         try:

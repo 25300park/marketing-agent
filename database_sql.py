@@ -1,4 +1,6 @@
 from __future__ import annotations
+import sqlite3
+import re
 
 from dataclasses import dataclass
 from typing import Any, Iterable, Mapping, Sequence
@@ -111,10 +113,37 @@ def convert_backend_ddl(
     )
 
 
+
+def _convert_postgres_insert_or_ignore(
+    sql: str,
+    config: DatabaseProviderConfig,
+) -> str:
+    if not config.is_postgres:
+        return sql
+
+    converted, count = re.subn(
+        r"^\s*INSERT\s+OR\s+IGNORE\s+INTO\s+",
+        "INSERT INTO ",
+        sql,
+        count=1,
+        flags=re.IGNORECASE,
+    )
+
+    if count == 0:
+        return sql
+
+    statement = converted.rstrip().rstrip(";")
+    if not re.search(r"\bON\s+CONFLICT\b", statement, flags=re.IGNORECASE):
+        statement = f"{statement} ON CONFLICT DO NOTHING"
+
+    return statement
+
+
 def convert_portable_sql(
     sql: str,
     config: DatabaseProviderConfig,
 ) -> str:
+    sql = _convert_postgres_insert_or_ignore(sql, config)
     return convert_qmark_sql(
         convert_backend_ddl(sql, config),
         config,
@@ -141,7 +170,7 @@ def split_sql_script(sql: str) -> list[str]:
     return statements
 
 
-class PortableIntegrityError(Exception):
+class PortableIntegrityError(sqlite3.IntegrityError):
     pass
 
 
