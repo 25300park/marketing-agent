@@ -24,3 +24,6 @@ vercel-runtime = "Vercel Python Function>Flask WSGI app"
 database-local = "sqlite"
 database-vercel-target = "postgres"
 background-runtime-vercel = "disabled-in-web-function"
+
+[tool.vercel]
+entrypoint = "serverless_app:app"
