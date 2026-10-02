@@ -1,0 +1,21 @@
+{
+  "authority": "CANONICAL_SQLITE_SOURCE",
+  "file_sha256": "e011a1283a136fe9c4d09c1b2bba606538dfcee37dcbe5e9b64afd2a4768d401",
+  "file_size_bytes": 15818752,
+  "foreign_key_violation_count": 0,
+  "integrity_check": [
+    "ok"
+  ],
+  "manifest_version": "VCL05_SCHEMA_MANIFEST_V1",
+  "relative_path": "marketing_agent_memory.db",
+  "row_count_fingerprint": "a44c96415da7ace056b34cad582e171720490d6a76bb9d4bd6de6ea4f51442d9",
+  "schema_fingerprint": "995e24210d1f01e2c5e188b7a345514a9afabc8a9fd8da579d5d2e166ac779aa",
+  "selection_basis": {
+    "backup_or_validation_copy": false,
+    "current_schema_table_count": 114,
+    "current_total_row_count": 24379,
+    "root_database": true
+  },
+  "table_count": 114,
+  "total_row_count": 24379
+}

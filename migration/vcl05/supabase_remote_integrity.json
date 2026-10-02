@@ -1,0 +1,358 @@
+{
+  "application_adapter_smoke": {
+    "persistent_data_mutated": false,
+    "persistent_schema_mutated": false,
+    "postgres_adapter_selected": true,
+    "qmark_parameter_translation": true,
+    "runtime_state_expected_count": 23,
+    "runtime_state_read_count": 23,
+    "temp_delete_pass": true,
+    "temp_insert_pass": true,
+    "temp_update_pass": true,
+    "transaction_rollback_pass": true
+  },
+  "connection_mode": "SESSION_POOLER",
+  "connection_port": 5432,
+  "credentials_included": false,
+  "evidence_version": "VCL05_REMOTE_INTEGRITY_V1",
+  "network_used": true,
+  "persistent_data_mutated": false,
+  "persistent_schema_mutated": false,
+  "remote_integrity": {
+    "all_index_name_count": 214,
+    "client_ssl_mode": "require",
+    "foreign_key_count": 60,
+    "generated_check_count": 1,
+    "identity_count": 40,
+    "identity_sequences": [
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 229,
+        "max_value": 229,
+        "sequence_found": true,
+        "table": "approval_events"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": true,
+        "last_value": 2,
+        "max_value": 2,
+        "sequence_found": true,
+        "table": "campaign_performance_audit_events"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "channel_intelligence_audit_events"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "comment_center_audit_events"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "comment_lead_candidate_audit_events"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 4,
+        "max_value": 4,
+        "sequence_found": true,
+        "table": "connector_failure_events"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 8,
+        "max_value": 8,
+        "sequence_found": true,
+        "table": "content_fact_bindings"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "content_intelligence_audit_events"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 20,
+        "max_value": 20,
+        "sequence_found": true,
+        "table": "content_objects"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "cost_roi_intelligence_audit_events"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 6,
+        "max_value": 6,
+        "sequence_found": true,
+        "table": "data_sources"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 7,
+        "max_value": 7,
+        "sequence_found": true,
+        "table": "fact_provenance_bindings"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 22,
+        "max_value": 22,
+        "sequence_found": true,
+        "table": "fact_versions"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "governed_optimization_audit_events"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 11,
+        "max_value": 11,
+        "sequence_found": true,
+        "table": "ingestion_batches"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": true,
+        "last_value": 17754,
+        "max_value": 17754,
+        "sequence_found": true,
+        "table": "intelligence_dashboard_audit_events"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "lead_conversion_intelligence_audit_events"
+      },
+      {
+        "column": "impact_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "marketing_campaign_amendment_impacts"
+      },
+      {
+        "column": "amendment_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "marketing_campaign_amendments"
+      },
+      {
+        "column": "approval_id",
+        "is_called": true,
+        "last_value": 2,
+        "max_value": 2,
+        "sequence_found": true,
+        "table": "marketing_campaign_approvals"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": true,
+        "last_value": 45,
+        "max_value": 45,
+        "sequence_found": true,
+        "table": "marketing_campaign_audit_events"
+      },
+      {
+        "column": "channel_approval_id",
+        "is_called": true,
+        "last_value": 2,
+        "max_value": 2,
+        "sequence_found": true,
+        "table": "marketing_campaign_channel_approvals"
+      },
+      {
+        "column": "extension_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "marketing_campaign_deadline_extensions"
+      },
+      {
+        "column": "escalation_id",
+        "is_called": true,
+        "last_value": 1,
+        "max_value": 1,
+        "sequence_found": true,
+        "table": "marketing_campaign_escalations"
+      },
+      {
+        "column": "mock_receipt_id",
+        "is_called": true,
+        "last_value": 18,
+        "max_value": 18,
+        "sequence_found": true,
+        "table": "marketing_campaign_mock_receipts"
+      },
+      {
+        "column": "qa_id",
+        "is_called": true,
+        "last_value": 3,
+        "max_value": 3,
+        "sequence_found": true,
+        "table": "marketing_campaign_qa_history"
+      },
+      {
+        "column": "queue_id",
+        "is_called": true,
+        "last_value": 6,
+        "max_value": 6,
+        "sequence_found": true,
+        "table": "marketing_campaign_queue"
+      },
+      {
+        "column": "schedule_id",
+        "is_called": true,
+        "last_value": 16,
+        "max_value": 16,
+        "sequence_found": true,
+        "table": "marketing_campaign_schedules"
+      },
+      {
+        "column": "confirmation_id",
+        "is_called": true,
+        "last_value": 1,
+        "max_value": 1,
+        "sequence_found": true,
+        "table": "marketing_campaign_similarity_confirmations"
+      },
+      {
+        "column": "summary_id",
+        "is_called": true,
+        "last_value": 1,
+        "max_value": 1,
+        "sequence_found": true,
+        "table": "marketing_campaign_summaries"
+      },
+      {
+        "column": "template_audit_id",
+        "is_called": true,
+        "last_value": 7,
+        "max_value": 7,
+        "sequence_found": true,
+        "table": "marketing_campaign_template_audit_events"
+      },
+      {
+        "column": "id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "marketing_claim_fact_bindings"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": true,
+        "last_value": 37,
+        "max_value": 37,
+        "sequence_found": true,
+        "table": "marketing_intelligence_audit_events"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "marketing_recommendation_audit_events"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 15,
+        "max_value": 15,
+        "sequence_found": true,
+        "table": "orchestrator_run_history"
+      },
+      {
+        "column": "audit_event_id",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "production_activation_audit_events"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 1,
+        "max_value": 1,
+        "sequence_found": true,
+        "table": "production_activation_state"
+      },
+      {
+        "column": "seq",
+        "is_called": false,
+        "last_value": 1,
+        "max_value": null,
+        "sequence_found": true,
+        "table": "production_health_evidence"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 18,
+        "max_value": 18,
+        "sequence_found": true,
+        "table": "raw_ingestion_records"
+      },
+      {
+        "column": "id",
+        "is_called": true,
+        "last_value": 130,
+        "max_value": 130,
+        "sequence_found": true,
+        "table": "shared_memory_logs"
+      }
+    ],
+    "primary_key_count": 114,
+    "row_count_mismatch_count": 0,
+    "table_count": 114,
+    "total_rows": 24379,
+    "unvalidated_foreign_key_count": 0,
+    "unvalidated_generated_check_count": 0
+  },
+  "status": "REMOTE_INTEGRITY_AND_APP_ADAPTER_PASS",
+  "target_host_sha256": "06eb5f60fd044994f216e734cc4afacbd51759f7560f0d54b6c0aca0719dc51f"
+}

@@ -1,0 +1,21 @@
+{
+  "blocking_issue_count": 0,
+  "blocking_issues": [],
+  "check_constraint_count": 1,
+  "check_constraint_table_count": 1,
+  "data_mutated": false,
+  "ddl_sha256": "a9aa30fab9f920ffce22d192ee19d3f3cea37855da33e881e9f497529e21b5af",
+  "ddl_version": "VCL05_POSTGRES_DDL_V1",
+  "foreign_key_constraint_count": 60,
+  "generated_column_table_count": 0,
+  "network_used": false,
+  "regular_index_count": 68,
+  "schema_mutated": false,
+  "semantic_review_count": 0,
+  "semantic_reviews": [],
+  "source_schema_fingerprint": "995e24210d1f01e2c5e188b7a345514a9afabc8a9fd8da579d5d2e166ac779aa",
+  "table_count": 114,
+  "trigger_count": 0,
+  "unique_index_count": 32,
+  "view_count": 0
+}

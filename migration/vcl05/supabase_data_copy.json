@@ -1,0 +1,500 @@
+{
+  "client_ssl_mode": "require",
+  "client_ssl_required": true,
+  "connection_mode": "SESSION_POOLER",
+  "connection_port": 5432,
+  "credentials_included": false,
+  "data_mutated": true,
+  "evidence_version": "VCL05_DATA_COPY_V1",
+  "foreign_keys_restored": 60,
+  "foreign_keys_temporarily_dropped": 60,
+  "identity_column_count": 40,
+  "identity_sequences": [
+    {
+      "column": "id",
+      "max_value": 229,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "approval_events"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": 2,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "campaign_performance_audit_events"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "channel_intelligence_audit_events"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "comment_center_audit_events"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "comment_lead_candidate_audit_events"
+    },
+    {
+      "column": "id",
+      "max_value": 4,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "connector_failure_events"
+    },
+    {
+      "column": "id",
+      "max_value": 8,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "content_fact_bindings"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "content_intelligence_audit_events"
+    },
+    {
+      "column": "id",
+      "max_value": 20,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "content_objects"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "cost_roi_intelligence_audit_events"
+    },
+    {
+      "column": "id",
+      "max_value": 6,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "data_sources"
+    },
+    {
+      "column": "id",
+      "max_value": 7,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "fact_provenance_bindings"
+    },
+    {
+      "column": "id",
+      "max_value": 22,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "fact_versions"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "governed_optimization_audit_events"
+    },
+    {
+      "column": "id",
+      "max_value": 11,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "ingestion_batches"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": 17754,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "intelligence_dashboard_audit_events"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "lead_conversion_intelligence_audit_events"
+    },
+    {
+      "column": "impact_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "marketing_campaign_amendment_impacts"
+    },
+    {
+      "column": "amendment_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "marketing_campaign_amendments"
+    },
+    {
+      "column": "approval_id",
+      "max_value": 2,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_approvals"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": 45,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_audit_events"
+    },
+    {
+      "column": "channel_approval_id",
+      "max_value": 2,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_channel_approvals"
+    },
+    {
+      "column": "extension_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "marketing_campaign_deadline_extensions"
+    },
+    {
+      "column": "escalation_id",
+      "max_value": 1,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_escalations"
+    },
+    {
+      "column": "mock_receipt_id",
+      "max_value": 18,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_mock_receipts"
+    },
+    {
+      "column": "qa_id",
+      "max_value": 3,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_qa_history"
+    },
+    {
+      "column": "queue_id",
+      "max_value": 6,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_queue"
+    },
+    {
+      "column": "schedule_id",
+      "max_value": 16,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_schedules"
+    },
+    {
+      "column": "confirmation_id",
+      "max_value": 1,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_similarity_confirmations"
+    },
+    {
+      "column": "summary_id",
+      "max_value": 1,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_summaries"
+    },
+    {
+      "column": "template_audit_id",
+      "max_value": 7,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_campaign_template_audit_events"
+    },
+    {
+      "column": "id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "marketing_claim_fact_bindings"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": 37,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "marketing_intelligence_audit_events"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "marketing_recommendation_audit_events"
+    },
+    {
+      "column": "id",
+      "max_value": 15,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "orchestrator_run_history"
+    },
+    {
+      "column": "audit_event_id",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "production_activation_audit_events"
+    },
+    {
+      "column": "id",
+      "max_value": 1,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "production_activation_state"
+    },
+    {
+      "column": "seq",
+      "max_value": null,
+      "sequence_found": true,
+      "setval_applied": false,
+      "table": "production_health_evidence"
+    },
+    {
+      "column": "id",
+      "max_value": 18,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "raw_ingestion_records"
+    },
+    {
+      "column": "id",
+      "max_value": 130,
+      "sequence_found": true,
+      "setval_applied": true,
+      "table": "shared_memory_logs"
+    }
+  ],
+  "network_used": true,
+  "nonzero_table_count": 48,
+  "nonzero_tables": [
+    {
+      "rows": 219,
+      "table": "approval_events"
+    },
+    {
+      "rows": 2,
+      "table": "campaign_performance_audit_events"
+    },
+    {
+      "rows": 1,
+      "table": "campaign_performance_state"
+    },
+    {
+      "rows": 4,
+      "table": "connector_failure_events"
+    },
+    {
+      "rows": 8,
+      "table": "content_fact_bindings"
+    },
+    {
+      "rows": 20,
+      "table": "content_objects"
+    },
+    {
+      "rows": 6,
+      "table": "data_sources"
+    },
+    {
+      "rows": 7,
+      "table": "fact_provenance_bindings"
+    },
+    {
+      "rows": 22,
+      "table": "fact_versions"
+    },
+    {
+      "rows": 11,
+      "table": "ingestion_batches"
+    },
+    {
+      "rows": 17754,
+      "table": "intelligence_dashboard_audit_events"
+    },
+    {
+      "rows": 5918,
+      "table": "intelligence_dashboard_snapshots"
+    },
+    {
+      "rows": 2,
+      "table": "marketing_campaign_approvals"
+    },
+    {
+      "rows": 45,
+      "table": "marketing_campaign_audit_events"
+    },
+    {
+      "rows": 1,
+      "table": "marketing_campaign_briefs"
+    },
+    {
+      "rows": 2,
+      "table": "marketing_campaign_channel_approvals"
+    },
+    {
+      "rows": 4,
+      "table": "marketing_campaign_channel_plans"
+    },
+    {
+      "rows": 1,
+      "table": "marketing_campaign_escalations"
+    },
+    {
+      "rows": 1,
+      "table": "marketing_campaign_kpi_snapshots"
+    },
+    {
+      "rows": 18,
+      "table": "marketing_campaign_mock_receipts"
+    },
+    {
+      "rows": 3,
+      "table": "marketing_campaign_operations"
+    },
+    {
+      "rows": 3,
+      "table": "marketing_campaign_qa_history"
+    },
+    {
+      "rows": 6,
+      "table": "marketing_campaign_queue"
+    },
+    {
+      "rows": 16,
+      "table": "marketing_campaign_schedules"
+    },
+    {
+      "rows": 2,
+      "table": "marketing_campaign_signatures"
+    },
+    {
+      "rows": 1,
+      "table": "marketing_campaign_similarity_confirmations"
+    },
+    {
+      "rows": 1,
+      "table": "marketing_campaign_summaries"
+    },
+    {
+      "rows": 6,
+      "table": "marketing_campaign_task_operations"
+    },
+    {
+      "rows": 7,
+      "table": "marketing_campaign_template_audit_events"
+    },
+    {
+      "rows": 2,
+      "table": "marketing_campaign_template_pins"
+    },
+    {
+      "rows": 6,
+      "table": "marketing_campaign_template_versions"
+    },
+    {
+      "rows": 6,
+      "table": "marketing_campaign_templates"
+    },
+    {
+      "rows": 3,
+      "table": "marketing_campaigns"
+    },
+    {
+      "rows": 2,
+      "table": "marketing_channel_kpi_snapshots"
+    },
+    {
+      "rows": 2,
+      "table": "marketing_content_kpi_snapshots"
+    },
+    {
+      "rows": 1,
+      "table": "marketing_credential_health"
+    },
+    {
+      "rows": 37,
+      "table": "marketing_intelligence_audit_events"
+    },
+    {
+      "rows": 1,
+      "table": "marketing_intelligence_state"
+    },
+    {
+      "rows": 11,
+      "table": "marketing_metric_definitions"
+    },
+    {
+      "rows": 24,
+      "table": "marketing_metric_events"
+    },
+    {
+      "rows": 1,
+      "table": "marketing_metric_simulation_runs"
+    },
+    {
+      "rows": 6,
+      "table": "marketing_metric_snapshots"
+    },
+    {
+      "rows": 6,
+      "table": "marketing_tasks"
+    },
+    {
+      "rows": 15,
+      "table": "orchestrator_run_history"
+    },
+    {
+      "rows": 1,
+      "table": "production_activation_state"
+    },
+    {
+      "rows": 18,
+      "table": "raw_ingestion_records"
+    },
+    {
+      "rows": 23,
+      "table": "runtime_state"
+    },
+    {
+      "rows": 123,
+      "table": "shared_memory_logs"
+    }
+  ],
+  "row_count_mismatch_count": 0,
+  "schema_definition_changed": false,
+  "single_postgres_transaction": true,
+  "source_sqlite_read_only": true,
+  "source_table_count": 114,
+  "source_total_rows": 24379,
+  "status": "DATA_COPIED_RECONCILED",
+  "target_host_sha256": "06eb5f60fd044994f216e734cc4afacbd51759f7560f0d54b6c0aca0719dc51f",
+  "target_table_count": 114,
+  "target_total_rows": 24379
+}
