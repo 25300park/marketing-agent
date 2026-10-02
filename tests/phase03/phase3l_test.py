@@ -1,3 +1,11 @@
+# VCL04C_B10_B2_PHASE2_TEST_IMPORT_COMPAT
+import sys as _vcl04c_sys
+from pathlib import Path as _Vcl04cPath
+_vcl04c_phase2_dir = str(
+    _Vcl04cPath(__file__).resolve().parents[1] / "phase02"
+)
+if _vcl04c_phase2_dir not in _vcl04c_sys.path:
+    _vcl04c_sys.path.insert(0, _vcl04c_phase2_dir)
 # -*- coding: utf-8 -*-
 """Phase 3-L NO_NETWORK Publishing end-to-end validation.
 
