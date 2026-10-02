@@ -34,7 +34,7 @@ STORE_MIGRATION_TARGETS = (
     StoreMigrationTarget("experiment_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("intelligence_dashboard_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("lead_conversion_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
-    StoreMigrationTarget("learning_memory_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
+    StoreMigrationTarget("learning_memory_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("marketing_metric_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),
     StoreMigrationTarget("memory_store.py", BUSINESS_OR_INTELLIGENCE_STATE),
     StoreMigrationTarget("optimization_proposal_store.py", BUSINESS_OR_INTELLIGENCE_STATE, ADAPTED_PENDING_POSTGRES_VALIDATION),

@@ -24,6 +24,7 @@ EXPECTED_ADAPTED = {
     "instagram_production_activation_store.py",
     "intelligence_dashboard_store.py",
     "lead_conversion_store.py",
+    "learning_memory_store.py",
     "live_monitoring_store.py",
     "live_outcome_store.py",
     "marketing_metric_store.py",
@@ -59,9 +60,9 @@ for target in STORE_MIGRATION_TARGETS:
     assert "open_store_connection" not in text
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 2
+assert len(pending) == 1
 
-print("VCL04C_ADAPTED_STORE_COUNT = 30")
-print("VCL04C_PENDING_STORE_COUNT = 2")
+print("VCL04C_ADAPTED_STORE_COUNT = 31")
+print("VCL04C_PENDING_STORE_COUNT = 1")
 print("VCL04C_STORE_PATCH_BOUNDARY_PASS = True")
 print("VCL04C_NO_UNPLANNED_STORE_PATCH_TEST = PASS")

@@ -1,13 +1,14 @@
-import sqlite3, json, copy
+import json, copy
 from pathlib import Path
 from contextlib import contextmanager
+from database_sql import open_store_connection, list_tables_like
 
 class LearningMemoryStore:
     def __init__(self,path='learning_memory.db'):
         self.path=str(path); self._init()
     @contextmanager
     def _conn(self):
-        c=sqlite3.connect(self.path)
+        c=open_store_connection(self.path)
         try: yield c; c.commit()
         finally: c.close()
     def _init(self):
@@ -36,8 +37,8 @@ class LearningMemoryStore:
         with self._conn() as c: row=c.execute('SELECT payload FROM marketing_learning_records WHERE fingerprint=? ORDER BY id LIMIT 1',(fp,)).fetchone()
         return json.loads(row[0]) if row else None
     def table_names(self):
-        with self._conn() as c: rows=c.execute("SELECT name FROM sqlite_master WHERE type='table' AND name LIKE 'marketing_learning_%'").fetchall()
-        return {r[0] for r in rows}
+        with self._conn() as c:
+            return list_tables_like(c, "marketing_learning_%")
     def connection_clean(self):
         with self._conn() as c: c.execute('SELECT 1').fetchone()
         try:

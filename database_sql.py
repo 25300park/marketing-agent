@@ -670,3 +670,23 @@ def execute_insert_or_replace(
         )
 
     return connection.execute(sql, values)
+
+def list_tables_like(connection, pattern):
+    if _portable_connection_uses_postgres(connection):
+        rows = connection.execute(
+            "SELECT table_name FROM information_schema.tables "
+            "WHERE table_schema = current_schema() "
+            "AND table_name LIKE ? "
+            "ORDER BY table_name",
+            (pattern,),
+        ).fetchall()
+    else:
+        rows = connection.execute(
+            "SELECT name FROM sqlite_master "
+            "WHERE type = 'table' "
+            "AND name LIKE ? "
+            "ORDER BY name",
+            (pattern,),
+        ).fetchall()
+
+    return {row[0] for row in rows}
