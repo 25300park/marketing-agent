@@ -34,6 +34,7 @@ EXPECTED_ADAPTED = {
     "live_monitoring_store.py",
     "live_outcome_store.py",
     "marketing_metric_store.py",
+    "memory_store.py",
     "optimization_proposal_store.py",
     "optimization_store.py",
     "production_activation_store.py",
@@ -72,11 +73,11 @@ pending = {
 }
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 1
+assert len(pending) == 0
 assert migration_started() is True
 
 print("VCL04C_STORE_REGISTRY_COUNT_PASS = True")
-print("VCL04C_ADAPTED_PENDING_POSTGRES_COUNT = 31")
-print("VCL04C_NOT_MIGRATED_COUNT = 1")
+print("VCL04C_ADAPTED_PENDING_POSTGRES_COUNT = 32")
+print("VCL04C_NOT_MIGRATED_COUNT = 0")
 print("VCL04C_MIGRATION_STARTED_PASS = True")
 print("VCL04C_STORE_MIGRATION_REGISTRY_TEST = PASS")

@@ -690,3 +690,172 @@ def list_tables_like(connection, pattern):
         ).fetchall()
 
     return {row[0] for row in rows}
+
+def table_exists(connection, table_name):
+    """Return whether a table exists in the current SQLite/PostgreSQL schema."""
+    table_name = str(table_name)
+
+    if _portable_connection_uses_postgres(connection):
+        row = connection.execute(
+            "SELECT table_name "
+            "FROM information_schema.tables "
+            "WHERE table_schema = current_schema() "
+            "AND table_name = ? "
+            "LIMIT 1",
+            (table_name,),
+        ).fetchone()
+        return row is not None
+
+    row = connection.execute(
+        "SELECT name "
+        "FROM sqlite_master "
+        "WHERE type = 'table' "
+        "AND name = ? "
+        "LIMIT 1",
+        (table_name,),
+    ).fetchone()
+    return row is not None
+
+
+def table_columns(connection, table_name):
+    """Return column names for a table in declaration order."""
+    table_name = str(table_name)
+
+    if _portable_connection_uses_postgres(connection):
+        rows = connection.execute(
+            "SELECT column_name "
+            "FROM information_schema.columns "
+            "WHERE table_schema = current_schema() "
+            "AND table_name = ? "
+            "ORDER BY ordinal_position",
+            (table_name,),
+        ).fetchall()
+        return [row[0] for row in rows]
+
+    identifier = _portable_sql_identifier(table_name)
+    rows = connection.execute(
+        f"PRAGMA table_info({identifier})"
+    ).fetchall()
+    return [row[1] for row in rows]
+
+
+def has_unique_index(connection, table_name, column_name):
+    """Return whether a unique index/constraint covers exactly one column."""
+    table_name = str(table_name)
+    column_name = str(column_name)
+
+    if _portable_connection_uses_postgres(connection):
+        rows = connection.execute(
+            "SELECT idx.relname, att.attname, ord.ordinality "
+            "FROM pg_class AS tbl "
+            "JOIN pg_namespace AS ns "
+            "ON ns.oid = tbl.relnamespace "
+            "JOIN pg_index AS ind "
+            "ON ind.indrelid = tbl.oid "
+            "AND ind.indisunique "
+            "JOIN pg_class AS idx "
+            "ON idx.oid = ind.indexrelid "
+            "JOIN LATERAL unnest(ind.indkey) "
+            "WITH ORDINALITY AS ord(attnum, ordinality) "
+            "ON TRUE "
+            "JOIN pg_attribute AS att "
+            "ON att.attrelid = tbl.oid "
+            "AND att.attnum = ord.attnum "
+            "WHERE ns.nspname = current_schema() "
+            "AND tbl.relname = ? "
+            "ORDER BY idx.relname, ord.ordinality",
+            (table_name,),
+        ).fetchall()
+
+        indexes = {}
+        for row in rows:
+            indexes.setdefault(row[0], []).append(row[1])
+
+        return any(
+            columns == [column_name]
+            for columns in indexes.values()
+        )
+
+    table_identifier = _portable_sql_identifier(table_name)
+
+    for index_row in connection.execute(
+        f"PRAGMA index_list({table_identifier})"
+    ).fetchall():
+        if not bool(index_row[2]):
+            continue
+
+        index_identifier = _portable_sql_identifier(index_row[1])
+        columns = [
+            row[2]
+            for row in connection.execute(
+                f"PRAGMA index_info({index_identifier})"
+            ).fetchall()
+        ]
+
+        if columns == [column_name]:
+            return True
+
+    return False
+
+
+def foreign_key_check(connection, table_name=None):
+    """Return FK validation issues for SQLite or unvalidated PG FK constraints."""
+    if _portable_connection_uses_postgres(connection):
+        table_name = (
+            None
+            if table_name is None
+            else str(table_name)
+        )
+        return list(
+            connection.execute(
+                "SELECT con.conname "
+                "FROM pg_constraint AS con "
+                "JOIN pg_class AS rel "
+                "ON rel.oid = con.conrelid "
+                "JOIN pg_namespace AS ns "
+                "ON ns.oid = rel.relnamespace "
+                "WHERE con.contype = 'f' "
+                "AND ns.nspname = current_schema() "
+                "AND (? IS NULL OR rel.relname = ?) "
+                "AND NOT con.convalidated "
+                "ORDER BY con.conname",
+                (table_name, table_name),
+            ).fetchall()
+        )
+
+    if table_name is None:
+        return list(
+            connection.execute(
+                "PRAGMA foreign_key_check"
+            ).fetchall()
+        )
+
+    identifier = _portable_sql_identifier(table_name)
+    return list(
+        connection.execute(
+            f"PRAGMA foreign_key_check({identifier})"
+        ).fetchall()
+    )
+
+
+def begin_write_transaction(connection):
+    """Begin the backend-appropriate explicit write transaction."""
+    if _portable_connection_uses_postgres(connection):
+        connection.execute("BEGIN")
+        return "POSTGRESQL"
+
+    connection.execute("BEGIN IMMEDIATE")
+    return "SQLITE"
+
+def connection_uses_postgres(connection):
+    return _portable_connection_uses_postgres(connection)
+
+
+def configure_connection_defaults(connection):
+    if _portable_connection_uses_postgres(connection):
+        return "POSTGRESQL"
+
+    connection.execute("PRAGMA journal_mode=WAL")
+    connection.execute("PRAGMA foreign_keys=ON")
+    connection.execute("PRAGMA busy_timeout=5000")
+    return "SQLITE"

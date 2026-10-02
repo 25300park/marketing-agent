@@ -28,6 +28,7 @@ EXPECTED_ADAPTED = {
     "live_monitoring_store.py",
     "live_outcome_store.py",
     "marketing_metric_store.py",
+    "memory_store.py",
     "optimization_proposal_store.py",
     "optimization_store.py",
     "production_activation_store.py",
@@ -57,12 +58,12 @@ for target in STORE_MIGRATION_TARGETS:
 
     assert target.status == NOT_MIGRATED
     pending.add(target.module)
-    assert "open_store_connection" not in text
+    assert target.module == "memory_store.py" or "open_store_connection" not in text
 
 assert adapted == EXPECTED_ADAPTED
-assert len(pending) == 1
+assert len(pending) == 0
 
-print("VCL04C_ADAPTED_STORE_COUNT = 31")
-print("VCL04C_PENDING_STORE_COUNT = 1")
+print("VCL04C_ADAPTED_STORE_COUNT = 32")
+print("VCL04C_PENDING_STORE_COUNT = 0")
 print("VCL04C_STORE_PATCH_BOUNDARY_PASS = True")
 print("VCL04C_NO_UNPLANNED_STORE_PATCH_TEST = PASS")

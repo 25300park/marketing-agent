@@ -15,6 +15,16 @@ class _AutoClosingConnection(sqlite3.Connection):
 from contextlib import closing
 from pathlib import Path
 from datetime import datetime, timezone
+from database_sql import (
+    begin_write_transaction,
+    configure_connection_defaults,
+    connection_uses_postgres,
+    has_unique_index,
+    open_store_connection,
+    table_columns,
+    execute_insert_returning_id,
+)
+
 
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -41,11 +51,12 @@ class MemoryStore:
         """Idempotently add Phase 3-FINAL-A LIVE safety schema."""
         conn = self._connect()
         try:
-            columns = {
-                row[1] for row in conn.execute(
-                    "PRAGMA table_info(marketing_delivery_receipts)"
-                ).fetchall()
-            }
+            columns = set(
+                table_columns(
+                    conn,
+                    "marketing_delivery_receipts",
+                )
+            )
             additions = (
                 ("execution_mode", "TEXT NOT NULL DEFAULT 'NO_NETWORK'"),
                 ("provider_request_id", "TEXT NOT NULL DEFAULT ''"),
@@ -59,7 +70,8 @@ class MemoryStore:
             for name, declaration in additions:
                 if name not in columns:
                     conn.execute(
-                        f"ALTER TABLE marketing_delivery_receipts ADD COLUMN {name} {declaration}"
+                        f"ALTER TABLE marketing_delivery_receipts "
+                        f"ADD COLUMN {name} {declaration}"
                     )
             conn.commit()
         finally:
@@ -70,19 +82,10 @@ class MemoryStore:
     # =====================================================
 
     def _connect(self):
-        conn = sqlite3.connect(
+        conn = open_store_connection(
             str(self.db_path),
-            timeout=10,
-            factory=_AutoClosingConnection,
         )
-
-        conn.row_factory = sqlite3.Row
-
-        # SQLite durability / concurrency basics
-        conn.execute("PRAGMA journal_mode=WAL")
-        conn.execute("PRAGMA foreign_keys=ON")
-        conn.execute("PRAGMA busy_timeout=5000")
-
+        configure_connection_defaults(conn)
         return conn
 
     def _now(self):
@@ -94,21 +97,11 @@ class MemoryStore:
         table_name,
         column_name,
     ):
-        for index_row in conn.execute(
-            f"PRAGMA index_list({table_name})"
-        ).fetchall():
-            if not bool(index_row[2]):
-                continue
-            index_name = index_row[1]
-            columns = [
-                row[2]
-                for row in conn.execute(
-                    f"PRAGMA index_info({index_name})"
-                ).fetchall()
-            ]
-            if columns == [column_name]:
-                return True
-        return False
+        return has_unique_index(
+            conn,
+            table_name,
+            column_name,
+        )
 
     def _migrate_delivery_receipts_schema_if_needed(self):
         """Atomically upgrade legacy Phase 3-I receipt identity.
@@ -120,11 +113,10 @@ class MemoryStore:
         if not self.db_path.exists():
             return
 
-        conn = sqlite3.connect(
-            str(self.db_path),
-            timeout=10,
-        )
+        conn = open_store_connection(str(self.db_path))
         try:
+            if connection_uses_postgres(conn):
+                return
             conn.execute("PRAGMA journal_mode=WAL")
             table = conn.execute(
                 """
@@ -1833,14 +1825,12 @@ class MemoryStore:
             # Phase 1-F Memory Scope Migration
             # =================================================
 
-            memory_columns = {
-                row["name"]
-                for row in conn.execute(
-                    """
-                    PRAGMA table_info(shared_memory_logs)
-                    """
-                ).fetchall()
-            }
+            memory_columns = set(
+                table_columns(
+                    conn,
+                    "shared_memory_logs",
+                )
+            )
 
             if "project_id" not in memory_columns:
                 conn.execute(
@@ -1903,7 +1893,8 @@ class MemoryStore:
 
         with self._connect() as conn:
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO shared_memory_logs (
                     agent_id,
@@ -1953,12 +1944,13 @@ class MemoryStore:
                             "LEGACY"
                         )
                     )
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
 
-            return cursor.lastrowid
+            return _inserted_id
 
     def get_memory_logs(
         self,
@@ -2156,7 +2148,8 @@ class MemoryStore:
 
         with self._connect() as conn:
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO approval_events (
                     event_type,
@@ -2175,12 +2168,13 @@ class MemoryStore:
                     str(event.get("reason", "")),
                     str(event.get("note", "")),
                     str(recorded_at)
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
 
-            return cursor.lastrowid
+            return _inserted_id
 
     def get_approval_events(self):
         with self._connect() as conn:
@@ -2230,7 +2224,8 @@ class MemoryStore:
                 )
 
         with self._connect() as conn:
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO fact_versions (
                     fact_id,
@@ -2271,12 +2266,13 @@ class MemoryStore:
                     str(fact.get("status", "CURRENT")),
                     str(fact.get("created_by", "SYSTEM")),
                     str(fact["created_at"])
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
 
-            return cursor.lastrowid
+            return _inserted_id
 
 
     def get_fact_version(
@@ -2503,7 +2499,8 @@ class MemoryStore:
                 )
             )
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO fact_versions (
                     fact_id,
@@ -2561,12 +2558,13 @@ class MemoryStore:
                     str(
                         fact["created_at"]
                     )
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
 
-            return cursor.lastrowid
+            return _inserted_id
 
 
     def get_current_fact_version(
@@ -2774,7 +2772,8 @@ class MemoryStore:
                     "db_id": int(existing["id"])
                 }
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO content_fact_bindings (
                     content_id,
@@ -2795,14 +2794,15 @@ class MemoryStore:
                         fact["fact_hash"]
                     ),
                     self._now()
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
 
             return {
                 "idempotent": False,
-                "db_id": cursor.lastrowid
+                "db_id": _inserted_id
             }
 
 
@@ -3088,7 +3088,8 @@ class MemoryStore:
                 )
             )
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO content_objects (
                     content_id,
@@ -3134,12 +3135,13 @@ class MemoryStore:
                         )
                     ),
                     "CURRENT"
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
 
-            return cursor.lastrowid
+            return _inserted_id
 
 
     def add_content_object(
@@ -3156,7 +3158,8 @@ class MemoryStore:
 
         with self._connect() as conn:
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO content_objects (
                     content_id,
@@ -3214,12 +3217,13 @@ class MemoryStore:
                         )
                     ),
                     str(status)
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
 
-            return cursor.lastrowid
+            return _inserted_id
 
     def get_content_object(
         self,
@@ -5468,7 +5472,8 @@ class MemoryStore:
                 ),
             )
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO marketing_claim_fact_bindings (
                     claim_id,
@@ -5494,6 +5499,7 @@ class MemoryStore:
                     ),
                     self._now(),
                 ),
+                identity_column="id",
             )
 
             if claim.get(
@@ -5519,7 +5525,7 @@ class MemoryStore:
             return {
                 "idempotent": False,
                 "db_id":
-                    cursor.lastrowid,
+                    _inserted_id,
             }
 
     def list_content_claim_fact_bindings(
@@ -5783,7 +5789,8 @@ class MemoryStore:
                     )
                 }
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO data_sources (
                     source_id,
@@ -5810,7 +5817,8 @@ class MemoryStore:
                     metadata_json,
                     now,
                     now
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
@@ -5819,7 +5827,7 @@ class MemoryStore:
                 "ok": True,
                 "idempotent": False,
                 "source_id": source_id,
-                "db_id": cursor.lastrowid,
+                "db_id": _inserted_id,
                 "enabled": bool(enabled)
             }
 
@@ -6132,7 +6140,8 @@ class MemoryStore:
                         )
                 }
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO raw_ingestion_records (
                     ingestion_id,
@@ -6195,7 +6204,8 @@ class MemoryStore:
                             "ingested_at"
                         ]
                     )
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
@@ -6210,7 +6220,7 @@ class MemoryStore:
                         ]
                     ),
                 "db_id":
-                    cursor.lastrowid
+                    _inserted_id
             }
 
 
@@ -6502,7 +6512,8 @@ class MemoryStore:
                     "PROVENANCE_BINDING_CONFLICT"
                 )
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO fact_provenance_bindings (
                     ingestion_id,
@@ -6541,7 +6552,8 @@ class MemoryStore:
                         verification_note
                     ),
                     self._now()
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
@@ -6550,7 +6562,7 @@ class MemoryStore:
                 "ok": True,
                 "idempotent": False,
                 "db_id":
-                    cursor.lastrowid
+                    _inserted_id
             }
 
 
@@ -6681,9 +6693,7 @@ class MemoryStore:
 
             # Transaction lock를 먼저 획득해
             # concurrent duplicate ingestion도 직렬화한다.
-            conn.execute(
-                "BEGIN IMMEDIATE"
-            )
+            begin_write_transaction(conn)
 
             try:
 
@@ -7208,7 +7218,8 @@ class MemoryStore:
 
         with self._connect() as conn:
 
-            cursor = conn.execute(
+            _inserted_id = execute_insert_returning_id(
+                conn,
                 """
                 INSERT INTO connector_failure_events (
                     event_id,
@@ -7260,12 +7271,13 @@ class MemoryStore:
                         )
                     ),
                     occurred_at
-                )
+                ),
+                identity_column="id",
             )
 
             conn.commit()
 
-            return cursor.lastrowid
+            return _inserted_id
 
 
     def recover_connector_failure_events(
@@ -7673,9 +7685,7 @@ class MemoryStore:
 
         with self._connect() as conn:
 
-            conn.execute(
-                "BEGIN IMMEDIATE"
-            )
+            begin_write_transaction(conn)
 
             row = conn.execute(
                 """

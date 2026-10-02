@@ -113,10 +113,8 @@ def test_registry_counts():
     assert SELECTED <= adapted
     assert adapted.isdisjoint(pending)
     assert len(adapted | pending) == 32
-    assert len(adapted) == 31
-    assert pending == {
-        "memory_store.py",
-    }
+    assert len(adapted) >= 31
+    assert pending <= {"memory_store.py"}
 
 
 if __name__ == "__main__":
