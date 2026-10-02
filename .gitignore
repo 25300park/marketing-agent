@@ -64,3 +64,5 @@ node_modules/
 *.sqlite3
 *.log
 *.tmp
+
+.vercel/
