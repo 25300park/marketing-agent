@@ -1,0 +1,729 @@
+{
+  "base_postgres_schema_sha256": "a9aa30fab9f920ffce22d192ee19d3f3cea37855da33e881e9f497529e21b5af",
+  "contract": "VCL06_ACTIVE_STORE_SCHEMA_OVERLAY_V1",
+  "explicit_index_count": 1,
+  "foreign_key_count": 2,
+  "historical_base_table_count": 114,
+  "overlay_sql_sha256": "93498877f5f251455f81b843a6ec0535fc1ea42d40a801ed7aed1e087315e584",
+  "overlay_table_count": 55,
+  "registry_target_count": 32,
+  "source_sqlite_sha256": "e011a1283a136fe9c4d09c1b2bba606538dfcee37dcbe5e9b64afd2a4768d401",
+  "tables": [
+    {
+      "check_constraint_count": 0,
+      "column_count": 4,
+      "foreign_key_count": 0,
+      "owner": "attribution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "ed6b3df8341c1bfc78934728d17d718f82d975f22df81b0e810732d6dc02349d",
+      "table": "attribution_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 12,
+      "foreign_key_count": 0,
+      "owner": "attribution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "9ec8b877b44062c3797537b25da3fe1d36cbad51abc4b901b9d3e5c766864509",
+      "table": "attribution_records",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 6,
+      "foreign_key_count": 0,
+      "owner": "attribution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "2a03f5ec1a1f5bc626a0d1620604561a4f1da3b01615bf415065b48985629e18",
+      "table": "attribution_reviews",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "audience_lead_quality_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "b655e840b314a823e7743a495b246f41da9a426db628bf672e389feed4586fd3",
+      "table": "audience_learning_conflicts",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "audience_lead_quality_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "379e6653c3a62a817944998b105a7aec6e38b66de144a45e6aae91ac761806f2",
+      "table": "audience_learning_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "audience_lead_quality_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "92e2661bef66e0f90c6adf5af6ce52d5aee8df682bb55e2b3549674516271fc6",
+      "table": "audience_learning_evidence",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "audience_lead_quality_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "4da8ee59630ed8008fdbaacf3e5a38eddb64c1acb4c6ac57aad1be505ed178e4",
+      "table": "audience_learning_records",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "audience_lead_quality_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "f1fc7a43fd79e33af30aca994e721f70dc1cffbb5adeebe6ecee134fded649de",
+      "table": "audience_segment_snapshots",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "experiment_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 19,
+      "source_statement_sha256": "79757a99e11c9d726a184cfadd3705aaeadd2724c2ce96d1281c5b3cba9c8685",
+      "table": "bindings",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "budget_resource_optimization_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "b447691a32f172d55d1c3a0f4f0430c034e3910189755d875d1266acbd8df891",
+      "table": "budget_efficiency_records",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "budget_resource_optimization_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "f4f0d3d5dd6df7ce7bcabbcc9c58e18d80325fefc7de19e96ea5b830fcf73e9b",
+      "table": "budget_opportunities",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "budget_resource_optimization_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "12d7aa9204cff92cfcb5aa75bbe0dca9ca3743557ff923c1d74b52b5d5ccd596",
+      "table": "budget_optimization_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "budget_resource_optimization_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "45ea2c53362a889fdc7aa35373beb21f31832641308879d99a648a23345e5e80",
+      "table": "budget_optimization_evidence",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "budget_resource_optimization_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "7c299da17f4d22182a8dc832652d701226f965198e1ed18037f412c492ca3c61",
+      "table": "budget_simulations",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "content_performance_learning_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "285880db85a8cc4368960e26587be52a0a46f46f75163ff13ecbaa8b7ddfd652",
+      "table": "content_fatigue_signals",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "content_performance_learning_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "f6a36b107474552740d04219276c305424ba0aec32d229198e1906182f059f3c",
+      "table": "content_feature_records",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "content_performance_learning_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "b9085502f7f2f3f0bf4c1c2e5bd146a4e1d4a5f48fb3ed5bf7411339c2619274",
+      "table": "content_learning_conflicts",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "content_performance_learning_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "77c17cb4665e0d1ce01aeba4dab10cb7dae12a217fe979d2bc33dc2720683678",
+      "table": "content_learning_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "content_performance_learning_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "b2a9dbbec2de1d8cef3bfd489a8e019f879c79f76e3e8f2067948796dc6a7193",
+      "table": "content_learning_evidence",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "content_performance_learning_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "7d3eb400ed85aaa5422da3a745cec523b5b54e7f2e1a2ac08c759a7b36c7e1eb",
+      "table": "content_learning_records",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "content_performance_learning_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "63517215e1dfb782f22e9787c8c1505a4ccc503b78ba2b104be84006818259ce",
+      "table": "content_performance_records",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 4,
+      "foreign_key_count": 0,
+      "owner": "experiment_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 21,
+      "source_statement_sha256": "656a8ce9f84bc9fb591659c7ac625b2325f1263627fbae91d4df46e441adf0b0",
+      "table": "events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "experiment_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 17,
+      "source_statement_sha256": "b6ebf3ea3246389fcbb1cdedf734493c79b812ef4c4834f271d35c9f13ff6de8",
+      "table": "experiments",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 4,
+      "foreign_key_count": 0,
+      "owner": "facebook_production_activation_store.py",
+      "primary_key_columns": [
+        "audit_id"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "63f79aa2f8f86f532d39e3879414347cd24b57647294889a20cfc5b7ec563818",
+      "table": "facebook_activation_audit",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 11,
+      "foreign_key_count": 0,
+      "owner": "facebook_production_activation_store.py",
+      "primary_key_columns": [
+        "evidence_id"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "54220636720afa25effa5d956bbb8aca66cda63ea4005c7bac45da57753358bb",
+      "table": "facebook_activation_evidence",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 4,
+      "foreign_key_count": 0,
+      "owner": "instagram_production_activation_store.py",
+      "primary_key_columns": [
+        "audit_id"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "5641c53e5f55bab5d2f5642e1292f4b28e02846a8c6e5b9378491189fd4b8acf",
+      "table": "instagram_activation_audit",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 13,
+      "foreign_key_count": 0,
+      "owner": "instagram_production_activation_store.py",
+      "primary_key_columns": [
+        "evidence_id"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "9db847fb4427d107c8798c7b67f0eb22ec0fb8e8f842118af4ba94f8dc5bd31e",
+      "table": "instagram_activation_evidence",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "audience_lead_quality_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "f340af7c8fe2fca098cb08b2cce26cf6ce538d5231c20769e49de08c0149771c",
+      "table": "lead_quality_records",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 12,
+      "foreign_key_count": 0,
+      "owner": "live_outcome_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "e88539d1bab68d02ec173e9af1c1e8f79d7346c7bf93c1c944c91e47584dac0e",
+      "table": "live_conversion_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 5,
+      "foreign_key_count": 0,
+      "owner": "live_outcome_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "b73c83880859c9c79624d9f511d19ac954a4e7582b9d0295fcba02600fcf2015",
+      "table": "live_outcome_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 14,
+      "foreign_key_count": 0,
+      "owner": "live_outcome_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "f148eea603fed7ce7f22b06cfcbd8d12bb9e6a89c7e88e782241bb8f80057ec1",
+      "table": "live_outcome_snapshots",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 17,
+      "foreign_key_count": 2,
+      "owner": "memory_store.py",
+      "primary_key_columns": [
+        "receipt_id"
+      ],
+      "source_line": 170,
+      "source_statement_sha256": "f551dcdb36391edae5b7533bfcf447bc4b01a620c84bc4555ae2f69f4c408ab6",
+      "table": "marketing_delivery_receipts_phase3l1",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 4,
+      "foreign_key_count": 0,
+      "owner": "controlled_optimization_execution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "bd9031a1bf524ecbcc54934a7a84ded72129338d45d03987677de266823eae1c",
+      "table": "optimization_execution_attempts",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "controlled_optimization_execution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "727788d4f78bbaefff2de99dc68d1e06498565c0f98efab8d03c9bc2f755f208",
+      "table": "optimization_execution_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "controlled_optimization_execution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "02913eca71eabd6da1542d267c04b8c70d73b7f2b53db9f7279fa6c88e707fd3",
+      "table": "optimization_execution_receipts",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "controlled_optimization_execution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "94d036b068370fd77856c63ab13ade7a2d5e62a41b2ef9a991d0d46e80074bb9",
+      "table": "optimization_execution_rollbacks",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "controlled_optimization_execution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "fb8cd19c3ded1a4fda8afc7743b2aaa6c3aa742e3a7e083a27eb1dd152cc8346",
+      "table": "optimization_execution_steps",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "controlled_optimization_execution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "a7e7dbcda7b098cecf07cd330b5ae78b6774eb7daa823aa719ceb9a45effe605",
+      "table": "optimization_execution_verifications",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "controlled_optimization_execution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "3c21c63bba0f68199f1c142b1497f215949cfa18befc904197fded5e623e9a6b",
+      "table": "optimization_executions",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "controlled_optimization_execution_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "d0f442ad4fdaaedce89ce02453e133c364cd8ffd71b6f7f7859effadace6833e",
+      "table": "optimization_measurement_handoffs",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "optimization_proposal_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "7bf92ed855b908ef3298faf69a0f4aaf281d698b65d7b97b38dec12122968000",
+      "table": "optimization_proposal_approvals",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "optimization_proposal_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "7948250e220d289945b1a9f47db632ab0c6ed2a5e388ceb4585573f2b2b8098e",
+      "table": "optimization_proposal_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "optimization_proposal_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "0557d586f138f0e9aed3d6165210dd8e84e2ee9bccf278c10adae847460271dc",
+      "table": "optimization_proposal_evidence",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "optimization_proposal_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "ef3510906cc71af5c57b8f6b11ec9939ea47b04d85ce9aebf902f7af07897f91",
+      "table": "optimization_proposal_handoffs",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "optimization_proposal_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "bc455006cc5ba88db3ebdc361677543e445bd45115327069b49204de819276dd",
+      "table": "optimization_proposal_reviews",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "optimization_proposal_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "58e8449247651087f3ec39d7852df107d444641d82482a98482b8a832c9ba693",
+      "table": "optimization_proposals",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 6,
+      "foreign_key_count": 0,
+      "owner": "production_promotion_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "ec11cae42e553643c366a2dfde9ffd3830d513a4390abdf3709d38020d802d47",
+      "table": "promotion_events",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 2,
+      "foreign_key_count": 0,
+      "owner": "budget_resource_optimization_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 12,
+      "source_statement_sha256": "3a7c3f7c6b95598a2ca20f369c9fea64c51a38f43f0698a490450023f6a6ac9f",
+      "table": "resource_efficiency_records",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 4,
+      "foreign_key_count": 0,
+      "owner": "experiment_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 20,
+      "source_statement_sha256": "9ebef677076f50fd7bdfc5043ae968939916e6db91a50823c6646b42d855732f",
+      "table": "results",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 5,
+      "foreign_key_count": 0,
+      "owner": "telegram_production_activation_store.py",
+      "primary_key_columns": [
+        "seq"
+      ],
+      "source_line": 17,
+      "source_statement_sha256": "a3078d7a562e389768308f4e5ca9221d1770f785ca678e995be0cbeab992af52",
+      "table": "telegram_activation_evidence",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 5,
+      "foreign_key_count": 0,
+      "owner": "tiktok_production_activation_store.py",
+      "primary_key_columns": [
+        "seq"
+      ],
+      "source_line": 16,
+      "source_statement_sha256": "4d3c524dcdf07f20b73f527c53e56220c03335abe3623f8da2c7229d40d9490c",
+      "table": "tiktok_activation_evidence",
+      "unique_constraint_count": 1
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 3,
+      "foreign_key_count": 0,
+      "owner": "experiment_store.py",
+      "primary_key_columns": [
+        "id"
+      ],
+      "source_line": 18,
+      "source_statement_sha256": "ef62767cf5828fa43d5ad1a004058869987d28733296dc0a45272a1cd60c836c",
+      "table": "variants",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 4,
+      "foreign_key_count": 0,
+      "owner": "wordpress_production_activation_store.py",
+      "primary_key_columns": [
+        "audit_id"
+      ],
+      "source_line": 41,
+      "source_statement_sha256": "a55a071f27afd0a5ca63dfb34685269534f6eaed46e32e888d0292f4a54ff5c6",
+      "table": "wordpress_activation_audit",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 10,
+      "foreign_key_count": 0,
+      "owner": "wordpress_production_activation_store.py",
+      "primary_key_columns": [
+        "evidence_id"
+      ],
+      "source_line": 41,
+      "source_statement_sha256": "dfe1aa73c35bc1e7786bdd10f3c7c04df4553d5a373b91f93dd12a5dd1f2fb12",
+      "table": "wordpress_activation_evidence",
+      "unique_constraint_count": 0
+    },
+    {
+      "check_constraint_count": 0,
+      "column_count": 5,
+      "foreign_key_count": 0,
+      "owner": "youtube_production_activation_store.py",
+      "primary_key_columns": [
+        "seq"
+      ],
+      "source_line": 19,
+      "source_statement_sha256": "acfb5cf6ad57fcc7ad5fed4865ebe830eca43bd408a4709f2f70a67636a66a90",
+      "table": "youtube_activation_evidence",
+      "unique_constraint_count": 1
+    }
+  ],
+  "target_table_count": 169
+}
