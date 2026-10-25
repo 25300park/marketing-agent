@@ -8025,6 +8025,10 @@ def classify_gemini_provider_exception(
     )
 
 
+# Wait before retry #2 and #3 of a retryable provider failure (max 3 attempts in total).
+PROVIDER_RETRY_BACKOFF_SECONDS = (2.0, 5.0)
+
+
 class GeminiAgentBridge:
     def __init__(self):
         self.model_name = "gemini-3.6-flash"
@@ -8151,6 +8155,23 @@ class GeminiAgentBridge:
                         f"attempt={attempt} "
                         f"code={error['code']}"
                     )
+
+                    # Retryable provider errors only (e.g. 503): short backoff between
+                    # attempts. Non-retryable errors never reach this branch.
+                    backoff = PROVIDER_RETRY_BACKOFF_SECONDS[
+                        min(
+                            attempt - 1,
+                            len(PROVIDER_RETRY_BACKOFF_SECONDS) - 1
+                        )
+                    ]
+                    if backoff > 0:
+                        print(
+                            "[GEMINI_PROVIDER_BACKOFF] "
+                            f"Agent={agent_id} "
+                            f"after_attempt={attempt} "
+                            f"wait={backoff}s"
+                        )
+                        time.sleep(backoff)
 
                     attempt += 1
                     continue

@@ -4049,6 +4049,33 @@ def _phase4a_services():
     return ops, brief, approvals, orch, dash
 
 
+# =========================================================
+# MVP-2B: CMO provider failures are not "invalid JSON"
+# chat_with_agent() returns "[PROVIDER_FAILURE] ..." / "[STRUCTURED_OUTPUT_ERROR] ..." text when the
+# Gemini call fails. That text must never reach the JSON parser / schema validation.
+# =========================================================
+CMO_PROVIDER_FAILURE_PREFIXES = ("[PROVIDER_FAILURE]", "[STRUCTURED_OUTPUT_ERROR]")
+CMO_PROVIDER_UNAVAILABLE_MESSAGE = (
+    "AI 서비스가 일시적으로 응답하지 않습니다.\n"
+    "잠시 후 다시 시도해 주세요.\n"
+    "아직 어떤 작업도 생성되거나 시작되지 않았습니다."
+)
+
+
+def _raise_if_cmo_provider_failure(raw):
+    if isinstance(raw, str) and raw.lstrip().startswith(CMO_PROVIDER_FAILURE_PREFIXES):
+        raise ValueError('CMO_PROVIDER_UNAVAILABLE')
+
+
+def _cmo_failure_response(exc):
+    """JSON error for the Phase 4-A/4-B create routes: 503 for provider failure, 400 otherwise."""
+    code = str(exc)
+    if code == 'CMO_PROVIDER_UNAVAILABLE':
+        return json_utf8_response(
+            {'ok': False, 'error': code, 'message': CMO_PROVIDER_UNAVAILABLE_MESSAGE}, 503)
+    return json_utf8_response({'ok': False, 'error': code}, 400)
+
+
 def _phase4a_cmo_structurer(instruction):
     prompt = (
         "Return JSON only with keys title, objective, target_audience, key_message, channels, "
@@ -4056,6 +4083,7 @@ def _phase4a_cmo_structurer(instruction):
         f"CEO instruction: {instruction}"
     )
     raw = bridge.chat_with_agent('01', prompt)
+    _raise_if_cmo_provider_failure(raw)
     if isinstance(raw, dict):
         return raw
     text = str(raw or '').strip()
@@ -4101,6 +4129,7 @@ def _mvp2_blog_structurer(instruction):
         f"CEO instruction: {instruction}"
     )
     raw = bridge.chat_with_agent('01', prompt)
+    _raise_if_cmo_provider_failure(raw)
     if isinstance(raw, dict):
         data = dict(raw)
     else:
@@ -4140,6 +4169,8 @@ def _mvp2_prepare_blog_campaign(message):
         ops, brief_service, _, _, _ = _phase4a_services()
         result = brief_service.create_from_ceo_instruction(message, _mvp2_blog_structurer, ops_store=ops)
     except ValueError as exc:
+        if str(exc) == 'CMO_PROVIDER_UNAVAILABLE':
+            return {'reply': CMO_PROVIDER_UNAVAILABLE_MESSAGE, 'campaign': None}
         return {
             'reply': (
                 '블로그 캠페인 준비에 실패했습니다 (' + str(exc) + '). '
@@ -4190,7 +4221,7 @@ def phase4a_create_campaign_api():
         result = brief.create_from_ceo_instruction(instruction, _phase4a_cmo_structurer, ops_store=ops)
         return json_utf8_response({'ok': True, **result})
     except ValueError as exc:
-        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+        return _cmo_failure_response(exc)
 
 
 @app.route('/api/phase4a/campaigns/<campaign_id>/brief-approve', methods=['POST'])
@@ -4322,6 +4353,7 @@ def _phase4b_cmo_structurer(instruction):
         f"CEO instruction: {instruction}"
     )
     raw = bridge.chat_with_agent('01', prompt)
+    _raise_if_cmo_provider_failure(raw)
     if isinstance(raw, dict): return raw
     text = str(raw or '').strip()
     if text.startswith('```'):
@@ -4405,7 +4437,7 @@ def phase4b_create_campaign_api():
             ops.add_escalation(cid,'SIMILAR_ACTIVE_CAMPAIGN','SIMILAR_CAMPAIGN_CONFIRMATION',recommended_action='CEO confirm intentional duplicate-like campaign')
         status_code=202 if similar_confirmation else 200
         return json_utf8_response({'ok':True,**result,'template_recommendation':recommendation,'channel_plans':ops.list_channel_plans(cid),'similar_campaign_confirmation':similar_confirmation},status_code)
-    except ValueError as exc: return json_utf8_response({'ok':False,'error':str(exc)},400)
+    except ValueError as exc: return _cmo_failure_response(exc)
 
 
 @app.route('/api/phase4b/campaigns/<campaign_id>/brief-approve', methods=['POST'])
