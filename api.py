@@ -1,12 +1,13 @@
 # -*- coding: utf-8 -*-
 import os
+import hmac
 import sys
 import json
 
 os.environ['PYTHONUTF8'] = '1'
 os.environ['PYTHONIOENCODING'] = 'utf-8'
 
-from flask import Flask, request, Response, render_template
+from flask import Flask, request, Response, render_template, session, redirect, url_for
 from gemini_bridge import (
     GeminiAgentBridge,
     get_memory_logs,
@@ -25,6 +26,14 @@ app = Flask(
     static_folder='public',
     static_url_path='/assets',
 )
+# R7L_MVP_LOGIN_GATE_SESSION_CONFIG
+app.secret_key = os.environ.get("MARKETING_SESSION_SECRET", "")
+app.config.update(
+    SESSION_COOKIE_HTTPONLY=True,
+    SESSION_COOKIE_SECURE=True,
+    SESSION_COOKIE_SAMESITE="Lax",
+)
+
 register_phase21_routes(app)
 
 from security_hardening import (
@@ -894,7 +903,52 @@ def health_ready():
 
 @app.route('/')
 def index():
+    # R7L_MVP_LOGIN_GATE_ROOT
+    if not session.get("marketing_authenticated"):
+        return redirect(url_for("marketing_login"))
     return render_template('workspace.html')
+
+
+@app.route('/login', methods=['GET', 'POST'])
+def marketing_login():
+    expected_username = os.environ.get("MARKETING_ADMIN_USERNAME", "")
+    expected_password = os.environ.get("MARKETING_ADMIN_PASSWORD", "")
+    session_secret = os.environ.get("MARKETING_SESSION_SECRET", "")
+
+    if not expected_username or not expected_password or not session_secret:
+        return render_template(
+            'login.html',
+            login_error="LOGIN_CONFIGURATION_MISSING",
+        ), 503
+
+    if request.method == 'GET':
+        if session.get("marketing_authenticated"):
+            return redirect(url_for("index"))
+        return render_template('login.html', login_error="")
+
+    username = str(request.form.get("username", "") or "")
+    password = str(request.form.get("password", "") or "")
+
+    if not (
+        hmac.compare_digest(username, expected_username)
+        and hmac.compare_digest(password, expected_password)
+    ):
+        return render_template(
+            'login.html',
+            login_error="INVALID_CREDENTIALS",
+        ), 401
+
+    session.clear()
+    session["marketing_authenticated"] = True
+    session["marketing_username"] = expected_username
+    return redirect(url_for("index"))
+
+
+@app.route('/logout', methods=['POST'])
+def marketing_logout():
+    session.clear()
+    return redirect(url_for("marketing_login"))
+
 
 @app.route('/api/chat', methods=['POST'])
 def chat():
