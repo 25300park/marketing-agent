@@ -57,6 +57,60 @@ def json_utf8_response(data_dict, status_code=200):
 
 
 # =========================================================
+# MVP-2A: API authentication boundary
+# Reuses the existing Marketing login session (session["marketing_authenticated"]).
+# Route inventory (396 routes): every /api/* route is operator-only (390). Public by design:
+# "/", "/login", "/logout" (own handling), "/health/live", "/health/ready" (platform probes)
+# and "/assets/*" (static css/fonts). The app has no inbound webhook/OAuth-callback routes;
+# if one is ever added, list its exact path in MARKETING_PUBLIC_API_PATHS.
+# =========================================================
+MARKETING_PUBLIC_API_PATHS = frozenset()
+
+
+@app.before_request
+def require_marketing_api_session():
+    path = request.path or ""
+    if not (path == "/api" or path.startswith("/api/")):
+        return None
+    if path in MARKETING_PUBLIC_API_PATHS:
+        return None
+    if session.get("marketing_authenticated") is True:
+        return None
+    return json_utf8_response(
+        {
+            "ok": False,
+            "error": {
+                "code": "AUTH_REQUIRED",
+                "message": "Authentication required.",
+            },
+        },
+        401,
+    )
+
+
+from flask.testing import FlaskClient
+
+
+class MarketingTestClient(FlaskClient):
+    """Test-only seam (never used while serving): Flask test clients start logged in,
+    so existing in-process API tests keep working. Pass marketing_anonymous=True for a
+    client without a session."""
+
+    def __init__(self, *args, marketing_anonymous=False, **kwargs):
+        super().__init__(*args, **kwargs)
+        if marketing_anonymous:
+            return
+        if not self.application.secret_key:
+            self.application.secret_key = "test-client-secret-not-for-production"
+        with self.session_transaction() as sess:
+            sess["marketing_authenticated"] = True
+            sess["marketing_username"] = "test-client"
+
+
+app.test_client_class = MarketingTestClient
+
+
+# =========================================================
 # Phase 1-L-8
 # Connector Read-only API Helpers
 # =========================================================
@@ -960,6 +1014,17 @@ def chat():
         return json_utf8_response({'reply': '지시사항이 입력되지 않았습니다.', 'status': 'error'}, 400)
 
     try:
+        # MVP-2: a blog-writing request to the CMO prepares a real Phase 4-A campaign
+        # (brief only, nothing is executed until the CEO starts it from the UI).
+        if agent_id == '01' and _mvp2_is_blog_campaign_request(message):
+            prepared = _mvp2_prepare_blog_campaign(message)
+            return json_utf8_response({
+                'reply': prepared['reply'],
+                'status': 'success',
+                'campaign': prepared.get('campaign'),
+                'memory_logs': get_memory_logs()
+            })
+
         reply_text = bridge.chat_with_agent(agent_id, message)
         return json_utf8_response({
             'reply': reply_text,
@@ -4005,6 +4070,115 @@ def _phase4a_cmo_structurer(instruction):
     if not isinstance(data, dict):
         raise ValueError('CMO_BRIEF_OUTPUT_INVALID')
     return data
+
+
+# =========================================================
+# MVP-2: CEO chat -> real Phase 4-A campaign (BLOG only)
+# Reuses the existing brief service / orchestrator. No new engine.
+# =========================================================
+def _mvp2_is_blog_campaign_request(message):
+    """Conservative intent check: a request to WRITE a blog/article, not a question about one."""
+    import re
+    text = str(message or '').strip()
+    if len(text) < 8:
+        return False
+    has_blog = re.search(r'(blog|article|블로그|아티클|포스팅|포스트)', text, re.I)
+    has_write = re.search(r'(write|draft|create|compose|작성|써\s*줘|써\s*주|만들|생성|초안)', text, re.I)
+    is_status_question = re.search(
+        r'(어떻게\s*됐|됐나요|됐어\??|진행\s*상황|상태|status|how is|how\'s|did you)', text, re.I)
+    return bool(has_blog and has_write and not is_status_question)
+
+
+def _mvp2_blog_structurer(instruction):
+    """CMO structures the CEO instruction into a brief. Scope is forced to BLOG -> Agent 04 (+ QA 09)."""
+    prompt = (
+        "Return JSON only with keys title, objective, target_audience, key_message, channels, "
+        "recommended_agent_ids, priority. This is a single BLOG article campaign. "
+        "target_audience MUST be a non-empty JSON object such as {\"segment\": \"...\"}. "
+        "Write all values in English unless the CEO instruction explicitly requests another language. "
+        "The audience is Philippine locals, foreign residents, expats and investors unless the CEO says otherwise. "
+        "External publishing is OFF.\n"
+        f"CEO instruction: {instruction}"
+    )
+    raw = bridge.chat_with_agent('01', prompt)
+    if isinstance(raw, dict):
+        data = dict(raw)
+    else:
+        text = str(raw or '').strip()
+        if text.startswith('```'):
+            text = text.strip('`')
+            if text.lower().startswith('json'):
+                text = text[4:].strip()
+        try:
+            data = json.loads(text)
+        except Exception as exc:
+            start, end = text.find('{'), text.rfind('}')
+            try:
+                data = json.loads(text[start:end + 1]) if start != -1 and end > start else None
+            except Exception:
+                data = None
+            if data is None:
+                raise ValueError('CMO_BRIEF_JSON_REQUIRED') from exc
+    if not isinstance(data, dict):
+        raise ValueError('CMO_BRIEF_OUTPUT_INVALID')
+    audience = data.get('target_audience')
+    if isinstance(audience, str) and audience.strip():
+        data['target_audience'] = {'segment': audience.strip()}
+    elif not isinstance(audience, dict) or not audience:
+        data['target_audience'] = {'segment': 'Philippine locals, foreign residents, expats and investors'}
+    # Deterministic scope: the model cannot widen it beyond blog authoring + QA.
+    data['recommended_agent_ids'] = ['04']
+    data['channels'] = ['BLOG']
+    if str(data.get('priority') or '').upper() not in {'CRITICAL', 'HIGH', 'NORMAL', 'LOW'}:
+        data['priority'] = 'NORMAL'
+    return data
+
+
+def _mvp2_prepare_blog_campaign(message):
+    """Create (or reuse) the Phase 4-A campaign + READY brief. Does NOT approve, plan or run anything."""
+    try:
+        ops, brief_service, _, _, _ = _phase4a_services()
+        result = brief_service.create_from_ceo_instruction(message, _mvp2_blog_structurer, ops_store=ops)
+    except ValueError as exc:
+        return {
+            'reply': (
+                '블로그 캠페인 준비에 실패했습니다 (' + str(exc) + '). '
+                '아직 어떤 작업도 생성되거나 시작되지 않았습니다. 잠시 후 다시 요청해 주세요.'
+            ),
+            'campaign': None,
+        }
+    campaign = result['campaign']
+    brief = result['brief']
+    op = ops.get_campaign_operation(campaign['campaign_id']) or {}
+    audience = brief.get('target_audience') or {}
+    audience_text = ', '.join(str(v) for v in audience.values()) if isinstance(audience, dict) else str(audience)
+    note = ''
+    if result.get('idempotent'):
+        note = '\n(동일한 지시로 이미 준비된 캠페인입니다. 현재 상태: ' + str(op.get('status')) + ')'
+    reply = (
+        '블로그 캠페인 준비가 완료되었습니다. 아직 실행 전이며, 어떤 Agent도 시작되지 않았습니다.\n\n'
+        '제목: ' + str(brief.get('title') or campaign.get('title')) + '\n'
+        '목표: ' + str(brief.get('objective') or '') + '\n'
+        '대상: ' + audience_text + '\n'
+        '담당: 04 SEO 블로그 에디터\n'
+        'QA: 09 QA & 검수원\n'
+        '언어: English (지시에 다른 언어가 명시된 경우 제외)\n'
+        '외부 게시: OFF (WordPress/SNS 게시 없음)\n\n'
+        '[캠페인 시작]을 승인하시면 Agent 04가 초안을 작성하고, 이어서 Agent 09가 QA를 수행합니다.'
+        + note
+    )
+    return {
+        'reply': reply,
+        'campaign': {
+            'campaign_id': campaign['campaign_id'],
+            'title': str(brief.get('title') or campaign.get('title')),
+            'status': op.get('status'),
+            'idempotent': bool(result.get('idempotent')),
+            'agents': ['04', '09'],
+            'external_publish': 'OFF',
+            'language': 'English',
+        },
+    }
 
 
 @app.route('/api/phase4a/campaigns', methods=['POST'])

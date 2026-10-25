@@ -2,6 +2,7 @@
 from __future__ import annotations
 from datetime import datetime, timezone
 from src.foundations.campaign_contracts import QueueStatus, TaskOperationStatus
+from database_sql import begin_write_transaction  # portable BEGIN (SQLite IMMEDIATE / PostgreSQL)
 
 class CampaignQueueService:
     def __init__(self, ops_store, max_concurrency=3): self.store=ops_store; self.max_concurrency=max_concurrency
@@ -30,7 +31,7 @@ class CampaignQueueService:
         now=now or datetime.now(timezone.utc)
         if self.active_claim_count() >= self.max_concurrency: return None
         with self.store._connect() as conn:
-            conn.execute('BEGIN IMMEDIATE')
+            begin_write_transaction(conn)
             row=conn.execute("SELECT q.* FROM marketing_campaign_queue q JOIN marketing_tasks t ON t.task_id=q.task_id JOIN marketing_campaign_operations c ON c.campaign_id=t.campaign_id WHERE q.status='QUEUED' AND c.status NOT IN ('PAUSED','CANCELLED','ESCALATED') ORDER BY q.queue_id LIMIT 1").fetchone()
             if row is None: conn.commit(); return None
             lease=(now+timedelta(seconds=lease_seconds)).isoformat()
@@ -95,7 +96,7 @@ def _phase4b_claim_next(self,worker_id,now=None,lease_seconds=300):
     if self.active_claim_count() >= self.max_concurrency: return None
     pri=CampaignPriorityService()
     with self.store._connect() as conn:
-        conn.execute('BEGIN IMMEDIATE')
+        begin_write_transaction(conn)
         rows=conn.execute("""SELECT q.*, t.priority AS task_priority, c.status AS campaign_status
         FROM marketing_campaign_queue q
         JOIN marketing_tasks t ON t.task_id=q.task_id

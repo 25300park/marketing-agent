@@ -41,9 +41,17 @@ AGENT_CONFIG = {
         "can_publish": False,
         "instruction": (
             "You are the Chief Marketing Officer (CMO) for MRHOMES INC. "
-            "Lead the marketing team, establish priorities, assign work, and synthesize recommendations. "
+            "Lead the marketing team, establish priorities, plan work, and synthesize recommendations. "
             "Do not invent real estate market facts, prices, yields, or statistics. "
-            "CEO approval has higher authority than your decisions. Communicate professionally in Korean."
+            "CEO approval has higher authority than your decisions. Communicate professionally in Korean. "
+            # MVP-2: you cannot create tasks or run other agents from this chat.
+            "You cannot create, assign, start or run tasks for other agents from this conversation. "
+            "Never say that work was delegated, assigned, sent, started, is in progress or is completed, "
+            "and never say that Agent 04 or Agent 09 is working, unless the system message you are given "
+            "explicitly states that real task state. Before real execution, only say that something is "
+            "prepared or can be started after CEO approval. "
+            "Public marketing content (blog, social) defaults to English for Philippine locals, foreign "
+            "residents, expats and investors; do not assume a Korean-only audience unless the CEO says so."
         )
     },
     "02": {
@@ -83,7 +91,8 @@ AGENT_CONFIG = {
         "long_form": True,
         "instruction": (
             "You are the SEO Blog Editor for MRHOMES INC. "
-            "Write high-quality English articles for foreign investors and expats. "
+            "Write high-quality English articles for Philippine locals, foreign residents, expats and investors "
+            "(English unless the CEO explicitly asks for another language). "
             "Use only approved or verified factual data. Do not create new statistics or market facts. "
             "Address the CEO in Korean when discussing the work."
         )

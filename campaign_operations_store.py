@@ -3,6 +3,7 @@ from __future__ import annotations
 import json
 from datetime import datetime, timezone
 from src.foundations.campaign_contracts import CampaignStatus, TaskOperationStatus
+from database_sql import execute_insert_returning_id  # portable inserted-id helper (SQLite + PostgreSQL)
 
 
 class CampaignOperationsStore:
@@ -194,9 +195,8 @@ class CampaignOperationsStore:
     def append_audit_event(self,campaign_id,event_type,actor_type,actor_id,payload=None,task_id=None):
         now=self._now(); payload=payload or {}
         with self._connect() as conn:
-            cur=conn.execute('''INSERT INTO marketing_campaign_audit_events(campaign_id,task_id,event_type,actor_type,actor_id,payload_json,created_at) VALUES(?,?,?,?,?,?,?)''',
-                             (str(campaign_id),task_id,str(event_type),str(actor_type),str(actor_id),json.dumps(payload,sort_keys=True,ensure_ascii=False),now))
-            conn.commit(); eid=cur.lastrowid
+            eid=execute_insert_returning_id(conn,'''INSERT INTO marketing_campaign_audit_events(campaign_id,task_id,event_type,actor_type,actor_id,payload_json,created_at) VALUES(?,?,?,?,?,?,?)''',
+                             (str(campaign_id),task_id,str(event_type),str(actor_type),str(actor_id),json.dumps(payload,sort_keys=True,ensure_ascii=False),now),identity_column='audit_event_id'); conn.commit()
         return {'audit_event_id':eid,'campaign_id':str(campaign_id),'event_type':str(event_type),'created_at':now}
 
     def list_audit_events(self,campaign_id):
@@ -210,8 +210,8 @@ class CampaignOperationsStore:
     def add_approval(self,campaign_id,approval_type,decision,approver_id,note=''):
         now=self._now()
         with self._connect() as conn:
-            cur=conn.execute('INSERT INTO marketing_campaign_approvals(campaign_id,approval_type,decision,approver_id,note,created_at) VALUES(?,?,?,?,?,?)',
-                (str(campaign_id),str(approval_type),str(decision),str(approver_id),str(note),now)); conn.commit(); aid=cur.lastrowid
+            aid=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_approvals(campaign_id,approval_type,decision,approver_id,note,created_at) VALUES(?,?,?,?,?,?)',
+                (str(campaign_id),str(approval_type),str(decision),str(approver_id),str(note),now),identity_column='approval_id'); conn.commit()
         return {'approval_id':aid,'campaign_id':str(campaign_id),'approval_type':approval_type,'decision':decision,'approver_id':approver_id,'created_at':now}
 
     def list_approvals(self,campaign_id):
@@ -221,8 +221,8 @@ class CampaignOperationsStore:
     def add_escalation(self,campaign_id,reason,action_type,task_id=None,severity='HIGH',recommended_action=''):
         now=self._now()
         with self._connect() as conn:
-            cur=conn.execute('''INSERT INTO marketing_campaign_escalations(campaign_id,task_id,reason,severity,action_type,recommended_action,created_at) VALUES(?,?,?,?,?,?,?)''',
-                (str(campaign_id),task_id,str(reason),str(severity),str(action_type),str(recommended_action),now)); conn.commit(); eid=cur.lastrowid
+            eid=execute_insert_returning_id(conn,'''INSERT INTO marketing_campaign_escalations(campaign_id,task_id,reason,severity,action_type,recommended_action,created_at) VALUES(?,?,?,?,?,?,?)''',
+                (str(campaign_id),task_id,str(reason),str(severity),str(action_type),str(recommended_action),now),identity_column='escalation_id'); conn.commit()
         return {'escalation_id':eid,'campaign_id':str(campaign_id),'reason':reason,'action_type':action_type,'status':'OPEN'}
 
     def list_escalations(self,campaign_id=None,open_only=False):
@@ -250,8 +250,8 @@ class CampaignOperationsStore:
 def _add_mock_receipt(self,campaign_id,receipt):
     now=self._now()
     with self._connect() as conn:
-        cur=conn.execute('''INSERT INTO marketing_campaign_mock_receipts(campaign_id,channel,adapter_id,provider_reference,delivery_status,execution_mode,external_delivery,network_used,receipt_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)''',(
-            str(campaign_id),str(receipt['channel']),str(receipt['adapter_id']),str(receipt['provider_reference']),str(receipt['delivery_status']),str(receipt['execution_mode']),str(receipt['external_delivery']),1 if receipt.get('network_used') else 0,json.dumps(receipt,sort_keys=True,ensure_ascii=False),now)); conn.commit(); rid=cur.lastrowid
+        rid=execute_insert_returning_id(conn,'''INSERT INTO marketing_campaign_mock_receipts(campaign_id,channel,adapter_id,provider_reference,delivery_status,execution_mode,external_delivery,network_used,receipt_json,created_at) VALUES(?,?,?,?,?,?,?,?,?,?)''',(
+            str(campaign_id),str(receipt['channel']),str(receipt['adapter_id']),str(receipt['provider_reference']),str(receipt['delivery_status']),str(receipt['execution_mode']),str(receipt['external_delivery']),1 if receipt.get('network_used') else 0,json.dumps(receipt,sort_keys=True,ensure_ascii=False),now),identity_column='mock_receipt_id'); conn.commit()
     out=dict(receipt); out['mock_receipt_id']=rid; out['created_at']=now; return out
 
 def _list_mock_receipts(self,campaign_id):
@@ -265,7 +265,7 @@ def _list_mock_receipts(self,campaign_id):
 def _add_summary(self,campaign_id,final_status,summary):
     with self._connect() as conn:
         v=conn.execute('SELECT COALESCE(MAX(summary_version),0)+1 FROM marketing_campaign_summaries WHERE campaign_id=?',(str(campaign_id),)).fetchone()[0]
-        cur=conn.execute('INSERT INTO marketing_campaign_summaries(campaign_id,summary_version,final_status,summary_json,created_at) VALUES(?,?,?,?,?)',(str(campaign_id),v,str(final_status),json.dumps(summary,sort_keys=True,ensure_ascii=False),self._now())); conn.commit(); sid=cur.lastrowid
+        sid=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_summaries(campaign_id,summary_version,final_status,summary_json,created_at) VALUES(?,?,?,?,?)',(str(campaign_id),v,str(final_status),json.dumps(summary,sort_keys=True,ensure_ascii=False),self._now()),identity_column='summary_id'); conn.commit()
     out=dict(summary); out['summary_id']=sid; out['summary_version']=v; return out
 
 def _latest_summary(self,campaign_id):
@@ -508,7 +508,7 @@ def _insert_schedule(self,campaign_id,channel,task_id,scheduled_at,window):
     from src.foundations.campaign_contracts import validate_channel
     ch=validate_channel(channel); now=self._now()
     with self._connect() as conn:
-        cur=conn.execute('INSERT INTO marketing_campaign_schedules(campaign_id,channel,task_id,scheduled_at,window_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',(str(campaign_id),ch,task_id,str(scheduled_at),json.dumps(window),now,now)); conn.commit(); sid=cur.lastrowid
+        sid=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_schedules(campaign_id,channel,task_id,scheduled_at,window_json,created_at,updated_at) VALUES(?,?,?,?,?,?,?)',(str(campaign_id),ch,task_id,str(scheduled_at),json.dumps(window),now,now),identity_column='schedule_id'); conn.commit()
     return self.get_schedule(sid)
 
 def _get_schedule(self,schedule_id):
@@ -533,7 +533,7 @@ def _record_channel_approval(self,campaign_id,channel,decision,approver_id,note=
     ch=validate_channel(channel); dec=str(decision).upper()
     if dec not in {'APPROVED','HOLD','REJECTED'}: raise ValueError('CHANNEL_APPROVAL_DECISION_INVALID')
     with self._connect() as conn:
-        cur=conn.execute('INSERT INTO marketing_campaign_channel_approvals(campaign_id,channel,decision,approver_id,note,created_at) VALUES(?,?,?,?,?,?)',(str(campaign_id),ch,dec,str(approver_id),str(note),self._now())); conn.commit(); i=cur.lastrowid
+        i=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_channel_approvals(campaign_id,channel,decision,approver_id,note,created_at) VALUES(?,?,?,?,?,?)',(str(campaign_id),ch,dec,str(approver_id),str(note),self._now()),identity_column='channel_approval_id'); conn.commit()
     with self._connect() as conn: row=conn.execute('SELECT * FROM marketing_campaign_channel_approvals WHERE channel_approval_id=?',(i,)).fetchone()
     return dict(row)
 
@@ -544,7 +544,7 @@ def _latest_channel_approval(self,campaign_id,channel):
 def _create_amendment(self,campaign_id,requested_by,changes,reason):
     with self._connect() as conn:
         v=conn.execute('SELECT COALESCE(MAX(amendment_version),1)+1 FROM marketing_campaign_amendments WHERE campaign_id=?',(str(campaign_id),)).fetchone()[0]
-        cur=conn.execute('INSERT INTO marketing_campaign_amendments(campaign_id,amendment_version,requested_by,changes_json,reason,created_at) VALUES(?,?,?,?,?,?)',(str(campaign_id),v,str(requested_by),json.dumps(changes,sort_keys=True),str(reason),self._now())); conn.commit(); i=cur.lastrowid
+        i=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_amendments(campaign_id,amendment_version,requested_by,changes_json,reason,created_at) VALUES(?,?,?,?,?,?)',(str(campaign_id),v,str(requested_by),json.dumps(changes,sort_keys=True),str(reason),self._now()),identity_column='amendment_id'); conn.commit()
     return self.get_amendment(i)
 
 def _get_amendment(self,amendment_id):
@@ -554,7 +554,7 @@ def _get_amendment(self,amendment_id):
 
 def _record_amendment_impact(self,amendment_id,impact_type,entity_id,impact):
     with self._connect() as conn:
-        cur=conn.execute('INSERT INTO marketing_campaign_amendment_impacts(amendment_id,impact_type,entity_id,impact_json,created_at) VALUES(?,?,?,?,?)',(int(amendment_id),str(impact_type),str(entity_id),json.dumps(impact,sort_keys=True),self._now())); conn.commit(); i=cur.lastrowid
+        i=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_amendment_impacts(amendment_id,impact_type,entity_id,impact_json,created_at) VALUES(?,?,?,?,?)',(int(amendment_id),str(impact_type),str(entity_id),json.dumps(impact,sort_keys=True),self._now()),identity_column='impact_id'); conn.commit()
     return {'impact_id':i,'amendment_id':int(amendment_id),'impact_type':str(impact_type),'entity_id':str(entity_id),'impact':impact}
 
 def _set_amendment_decision(self,amendment_id,decision,approver_id,note=''):
@@ -564,7 +564,7 @@ def _set_amendment_decision(self,amendment_id,decision,approver_id,note=''):
 
 def _create_deadline_extension(self,campaign_id,current_end_at,proposed_end_at,minimum_extension_seconds,reason):
     with self._connect() as conn:
-        cur=conn.execute('INSERT INTO marketing_campaign_deadline_extensions(campaign_id,current_end_at,proposed_end_at,minimum_extension_seconds,reason_json,created_at) VALUES(?,?,?,?,?,?)',(str(campaign_id),str(current_end_at),str(proposed_end_at),int(minimum_extension_seconds),json.dumps(reason,sort_keys=True),self._now())); conn.commit(); i=cur.lastrowid
+        i=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_deadline_extensions(campaign_id,current_end_at,proposed_end_at,minimum_extension_seconds,reason_json,created_at) VALUES(?,?,?,?,?,?)',(str(campaign_id),str(current_end_at),str(proposed_end_at),int(minimum_extension_seconds),json.dumps(reason,sort_keys=True),self._now()),identity_column='extension_id'); conn.commit()
     return self.get_deadline_extension(i)
 
 def _get_deadline_extension(self,extension_id):
@@ -580,7 +580,7 @@ def _set_deadline_extension_decision(self,extension_id,decision,approver_id,note
 
 def _append_template_audit_event(self,template_id,event_type,actor_id,payload=None):
     with self._connect() as conn:
-        cur=conn.execute('INSERT INTO marketing_campaign_template_audit_events(template_id,event_type,actor_id,payload_json,created_at) VALUES(?,?,?,?,?)',(str(template_id),str(event_type),str(actor_id),json.dumps(payload or {},sort_keys=True,ensure_ascii=False),self._now())); conn.commit(); i=cur.lastrowid
+        i=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_template_audit_events(template_id,event_type,actor_id,payload_json,created_at) VALUES(?,?,?,?,?)',(str(template_id),str(event_type),str(actor_id),json.dumps(payload or {},sort_keys=True,ensure_ascii=False),self._now()),identity_column='template_audit_id'); conn.commit()
     return {'template_audit_id':i,'template_id':str(template_id),'event_type':str(event_type),'actor_id':str(actor_id)}
 
 def _list_template_audit_events(self,template_id):
@@ -614,7 +614,7 @@ def _list_campaign_signatures(self):
 
 def _create_similarity_confirmation(self,campaign_id,similar_campaign_id,similarity_score):
     with self._connect() as conn:
-        cur=conn.execute('INSERT INTO marketing_campaign_similarity_confirmations(campaign_id,similar_campaign_id,similarity_score,created_at) VALUES(?,?,?,?)',(str(campaign_id),str(similar_campaign_id),float(similarity_score),self._now())); conn.commit(); i=cur.lastrowid
+        i=execute_insert_returning_id(conn,'INSERT INTO marketing_campaign_similarity_confirmations(campaign_id,similar_campaign_id,similarity_score,created_at) VALUES(?,?,?,?)',(str(campaign_id),str(similar_campaign_id),float(similarity_score),self._now()),identity_column='confirmation_id'); conn.commit()
     return self.get_similarity_confirmation(i)
 
 def _get_similarity_confirmation(self,confirmation_id):

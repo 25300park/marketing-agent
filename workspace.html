@@ -6122,6 +6122,9 @@ function openCampaignDashboard() {
                         <div class="flex-1 bg-gray-900 border border-gray-800 rounded-xl p-3 text-xs leading-relaxed text-gray-200 shadow-md">
                             <p class="font-semibold text-blue-400 mb-1">${agent.name}</p>
                             ${data.reply ? data.reply.replace(/\n/g, '<br>') : '⚠️ 응답 오류'}
+                            ${(data.campaign && /^[A-Za-z0-9_-]+$/.test(String(data.campaign.campaign_id)) && data.campaign.status === 'WAITING_APPROVAL')
+                                ? `<div><button type="button" class="mvp2-inline-btn" onclick="mvp2StartCampaign('${data.campaign.campaign_id}')">Start Campaign · 캠페인 시작</button></div>`
+                                : ''}
                         </div>
                     </div>
                 `;
@@ -6133,11 +6136,16 @@ function openCampaignDashboard() {
                 if (data.memory_logs) {
                     updateSharedMemoryUI(data.memory_logs);
                 }
+                if (data.campaign && typeof window.mvp2OnCampaignPrepared === 'function') {
+                    window.mvp2OnCampaignPrepared(data.campaign);
+                }
             } catch (err) {
                 const loader = document.getElementById(loadingId);
                 if (loader) loader.remove();
                 const st = err && err.httpStatus;
-                const errText = (st === 504 || st === 408 || st === 524)
+                const errText = (st === 401)
+                    ? '🔒 로그인이 만료되었습니다. 페이지를 새로고침해 다시 로그인해 주세요.'
+                    : (st === 504 || st === 408 || st === 524)
                     ? '⏱️ 서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.'
                     : (st >= 500)
                         ? `⚠️ 서버 오류가 발생했습니다. (HTTP ${st}) 잠시 후 다시 시도해 주세요.`
@@ -8577,6 +8585,274 @@ header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
   }
 
   console.log("R7L_APPROVED_UI_V123_READY");
+})();
+</script>
+
+<style id="r7l-mvp2-css">
+/* MVP-2: campaign strip (real Phase 4-A task state per agent). One line + optional details. */
+#mvp2-strip{
+  flex:0 0 auto;
+  background:var(--ma-surface,#fff);
+  border-bottom:1px solid var(--ma-border,#D9DEE7);
+  font-size:12px;
+  color:var(--ma-text,#182230);
+}
+#mvp2-strip[hidden]{display:none!important;}
+#mvp2-strip .mvp2-row{
+  display:flex;align-items:center;gap:8px;
+  min-height:36px;padding:4px 16px;min-width:0;
+}
+#mvp2-strip .mvp2-badge{
+  flex:0 0 auto;height:20px;padding:0 8px;border-radius:999px;
+  display:inline-flex;align-items:center;font-weight:600;font-size:11px;
+  background:var(--ma-soft,#F2F4F7);color:#475467;
+}
+#mvp2-strip .mvp2-badge[data-s="DONE"],#mvp2-strip .mvp2-badge[data-s="PASS"]{background:#ECFDF3;color:#067647;}
+#mvp2-strip .mvp2-badge[data-s="RUNNING"]{background:#EDF4FF;color:#1D4ED8;}
+#mvp2-strip .mvp2-badge[data-s="REVISE"],#mvp2-strip .mvp2-badge[data-s="PENDING"]{background:#FFFAEB;color:#B54708;}
+#mvp2-strip .mvp2-badge[data-s="BLOCK"],#mvp2-strip .mvp2-badge[data-s="ERROR"]{background:#FEF3F2;color:#B42318;}
+#mvp2-strip .mvp2-text{flex:1 1 auto;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;color:var(--ma-muted,#667085);}
+#mvp2-strip button{
+  flex:0 0 auto;height:28px;padding:0 12px;border-radius:10px;font-size:12px;font-weight:600;
+  border:1px solid var(--ma-border,#D9DEE7);background:#fff;color:#344054;cursor:pointer;
+}
+#mvp2-strip button.mvp2-primary{background:var(--ma-primary,#2563EB);border-color:var(--ma-primary,#2563EB);color:#fff;}
+#mvp2-strip button:disabled{opacity:.55;cursor:default;}
+#mvp2-strip .mvp2-detail{
+  margin:0;padding:10px 16px;max-height:240px;overflow:auto;
+  white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:12px;line-height:1.55;
+  background:var(--ma-bg,#F7F8FA);border-top:1px solid var(--ma-border,#D9DEE7);
+}
+.mvp2-inline-btn{
+  display:inline-flex;align-items:center;margin-top:8px;height:30px;padding:0 14px;border-radius:10px;
+  background:#2563EB;color:#fff;font-size:12px;font-weight:600;border:0;cursor:pointer;
+}
+@media (max-width:900px){
+  #mvp2-strip .mvp2-row{padding:4px 12px;}
+  #mvp2-strip .mvp2-detail{padding:10px 12px;max-height:200px;}
+}
+</style>
+
+<script id="r7l-mvp2-js">
+(() => {
+  "use strict";
+  /* MVP-2: CEO chat -> real Phase 4-A campaign (blog). Reuses the existing endpoints:
+     brief-approve -> start -> run (04) -> run (09) -> qa/process, state from .../operations. */
+
+  const S = { id: null, snap: null, busy: false, error: "", expanded: false, timer: null };
+  const AGENT_LABEL = { "04": "SEO Blog Editor", "09": "QA" };
+
+  const $ = (id) => document.getElementById(id);
+  const selectedAgent = () => (($("r7l-v121-agent-avatar") || {}).textContent || "").trim();
+  const enc = encodeURIComponent;
+
+  async function api(method, path){
+    const res = await fetch(path, {
+      method,
+      headers: { "Content-Type": "application/json" },
+      body: method === "POST" ? "{}" : undefined
+    });
+    let body = null;
+    try { body = await res.json(); } catch (_) { body = null; }
+    if (!res.ok || (body && body.ok === false)) {
+      const raw = body && (body.error || body.message);
+      const msg = (raw && typeof raw === "object") ? (raw.code || raw.message) : raw;
+      const e = new Error(msg || ("HTTP " + res.status));
+      e.httpStatus = res.status;
+      throw e;
+    }
+    return body;
+  }
+
+  const getOps = async (id) => (await api("GET", `/api/phase4a/campaigns/${enc(id)}/operations`)).operations;
+
+  /* ---------- state helpers ---------- */
+  function taskOf(snap, agent){
+    return ((snap && snap.tasks) || []).find(t => String(t.assigned_agent_id).padStart(2, "0") === agent) || null;
+  }
+  function taskLabel(t){
+    if (!t) return "NONE";
+    const wf = (t.output && t.output.workflow_reason) || "";
+    if (t.status === "DONE") return "DONE";
+    if (t.status === "IN_PROGRESS") return "RUNNING";
+    if (t.status === "BLOCKED") return "BLOCKED";
+    if (wf === "QA_REVISE" || wf === "WAITING_REVISION") return "REVISE";
+    return "PENDING";
+  }
+  function qaView(snap){
+    const t = taskOf(snap, "09");
+    if (!t) return { s: "NONE", reason: "" };
+    const op = (snap.operation || {}).status;
+    const r = (t.output && t.output.structured_result) || {};
+    const wf = (t.output && t.output.workflow_reason) || "";
+    if (wf === "WAITING_REVISION") return { s: "REVISE", reason: "Revision requested; waiting for CEO review." };
+    if (t.status === "DONE" && r.decision) return { s: String(r.decision).toUpperCase(), reason: r.reason || "" };
+    if (t.status === "IN_PROGRESS") return { s: "RUNNING", reason: "" };
+    if (t.status === "BLOCKED") return { s: "BLOCK", reason: (t.output && t.output.error) || "" };
+    return { s: "PENDING", reason: "" };
+  }
+  function campaignLabel(snap){
+    const st = ((snap || {}).operation || {}).status;
+    return ({
+      WAITING_APPROVAL: "Campaign Prepared",
+      APPROVED: "Approved",
+      PLANNED: "Planned",
+      RUNNING: "Running",
+      WAITING_FINAL_APPROVAL: "Awaiting CEO review",
+      ESCALATED: "Escalated",
+      PAUSED: "Paused",
+      CANCELLED: "Cancelled"
+    })[st] || st || "";
+  }
+  const isTerminal = (snap) => {
+    const st = ((snap || {}).operation || {}).status;
+    if (st === "WAITING_FINAL_APPROVAL" || st === "ESCALATED" || st === "CANCELLED" || st === "PAUSED") return true;
+    return qaView(snap).s === "REVISE";
+  };
+
+  /* ---------- UI ---------- */
+  function ensureStrip(){
+    let el = $("mvp2-strip");
+    if (el) return el;
+    const anchor = $("r7l-v121-agent-bar") || $("chat-stream");
+    if (!anchor || !anchor.parentNode) return null;
+    el = document.createElement("div");
+    el.id = "mvp2-strip";
+    el.hidden = true;
+    el.innerHTML = '<div class="mvp2-row"><span class="mvp2-badge"></span><span class="mvp2-text"></span>' +
+      '<button type="button" class="mvp2-primary" data-act="start"></button>' +
+      '<button type="button" data-act="more">Details</button></div><pre class="mvp2-detail" hidden></pre>';
+    anchor.parentNode.insertBefore(el, anchor.nextSibling);
+    el.addEventListener("click", (e) => {
+      const b = e.target.closest("button[data-act]");
+      if (!b) return;
+      if (b.dataset.act === "start") startCampaign(S.id);
+      if (b.dataset.act === "more") { S.expanded = !S.expanded; render(); }
+    });
+    return el;
+  }
+
+  function render(){
+    const el = ensureStrip();
+    if (!el) return;
+    const agent = selectedAgent();
+    const snap = S.snap;
+    if (!S.id || !snap || !["01", "04", "09"].includes(agent)) { el.hidden = true; return; }
+    el.hidden = false;
+    const badge = el.querySelector(".mvp2-badge");
+    const text = el.querySelector(".mvp2-text");
+    const startBtn = el.querySelector('[data-act="start"]');
+    const moreBtn = el.querySelector('[data-act="more"]');
+    const detail = el.querySelector(".mvp2-detail");
+    const title = ((snap.campaign || {}).title || S.id);
+    const op = (snap.operation || {}).status;
+    let s = "PENDING", line = "", body = "";
+
+    if (agent === "01") {
+      const revise = qaView(snap).s === "REVISE";
+      s = S.error ? "ERROR" : (revise ? "REVISE" : (op === "WAITING_FINAL_APPROVAL" ? "DONE" : (op === "ESCALATED" ? "BLOCK" : (op === "RUNNING" || S.busy ? "RUNNING" : "PENDING"))));
+      badge.textContent = S.error ? "Error" : (revise ? "QA: Revise — CEO review" : campaignLabel(snap));
+      const nz = (v) => (v === "NONE" ? "not started" : v);
+      line = `${S.id} · ${title} · 04: ${nz(taskLabel(taskOf(snap, "04")))} · QA: ${nz(qaView(snap).s)} · External publish OFF` + (S.error ? ` · ${S.error}` : "");
+    } else if (agent === "04") {
+      const t = taskOf(snap, "04");
+      s = S.error ? "ERROR" : taskLabel(t);
+      badge.textContent = "Agent 04 · " + (t ? taskLabel(t) : "no task");
+      const ref = t && t.output && t.output.result_ref;
+      line = !t ? "No task yet. Start the campaign from Agent 01." : `${S.id} · Result ${ref ? "available" : "not available yet"}${ref ? " (" + ref + ")" : ""}`;
+      body = (t && t.output && t.output.structured_result && t.output.structured_result.response) || "";
+    } else {
+      const q = qaView(snap);
+      s = S.error ? "ERROR" : q.s;
+      badge.textContent = "Agent 09 · QA " + q.s;
+      line = q.s === "NONE" ? "No QA task yet. Start the campaign from Agent 01." : `${S.id} · ${q.reason || "Waiting for Agent 04 result"}`;
+      const t = taskOf(snap, "09");
+      body = t && t.output && t.output.structured_result ? JSON.stringify(t.output.structured_result, null, 2) : "";
+    }
+    badge.dataset.s = s;
+    text.textContent = line;
+    text.title = line;
+
+    const canStart = agent === "01" && !isTerminal(snap);
+    startBtn.hidden = !canStart;
+    startBtn.disabled = S.busy;
+    startBtn.textContent = S.busy ? "Running…" : (op === "WAITING_APPROVAL" ? "Start Campaign" : "Resume Campaign");
+    moreBtn.hidden = !body;
+    moreBtn.textContent = S.expanded ? "Hide" : "Details";
+    detail.hidden = !(body && S.expanded);
+    detail.textContent = body;
+  }
+
+  /* ---------- state loading ---------- */
+  async function refresh(){
+    if (!S.id) return;
+    try { S.snap = await getOps(S.id); } catch (e) { S.error = "load failed: " + e.message; }
+    render();
+  }
+
+  async function recoverLatest(){
+    try {
+      const body = await api("GET", "/api/campaigns?limit=50");
+      const mine = (body.campaigns || []).filter(c => c.metadata && c.metadata.phase === "4-A");
+      if (!mine.length) return;
+      S.id = mine[0].campaign_id;
+      await refresh();
+    } catch (_) { /* no campaign yet / API unavailable: strip stays hidden */ }
+  }
+
+  /* ---------- Start Campaign: existing contract only ---------- */
+  async function startCampaign(id){
+    if (!id || S.busy) return;
+    S.id = id; S.busy = true; S.error = ""; render();
+    S.timer = setInterval(refresh, 4000);
+    try {
+      let snap = await getOps(id);
+      for (let i = 0; i < 10; i++) {
+        S.snap = snap; render();
+        if (isTerminal(snap)) break;
+        const st = (snap.operation || {}).status;
+        const t09 = taskOf(snap, "09");
+        const before = JSON.stringify([st, (snap.tasks || []).map(t => t.status)]);
+        if (st === "WAITING_APPROVAL") await api("POST", `/api/phase4a/campaigns/${enc(id)}/brief-approve`);
+        else if (st === "APPROVED" || st === "PLANNED") await api("POST", `/api/phase4a/campaigns/${enc(id)}/start`);
+        else if (st === "RUNNING") {
+          if (t09 && t09.status === "DONE" && (t09.output || {}).structured_result) await api("POST", `/api/phase4a/campaigns/${enc(id)}/qa/process`);
+          else await api("POST", `/api/phase4a/campaigns/${enc(id)}/run`);
+        } else break;
+        snap = await getOps(id);
+        if (i > 2 && JSON.stringify([(snap.operation || {}).status, (snap.tasks || []).map(t => t.status)]) === before) break;
+      }
+      S.snap = snap;
+    } catch (e) {
+      S.error = e.httpStatus >= 500 ? "server error (HTTP " + e.httpStatus + ")" : String(e.message || e).slice(0, 80);
+    } finally {
+      S.busy = false; clearInterval(S.timer); S.timer = null;
+      await refresh();
+    }
+  }
+  window.mvp2StartCampaign = startCampaign;
+  window.mvp2OnCampaignPrepared = (c) => { if (c && c.campaign_id) { S.id = c.campaign_id; S.expanded = false; S.error = ""; refresh(); } };
+
+  /* ---------- wiring ---------- */
+  const avatar = $("r7l-v121-agent-avatar");
+  if (avatar) new MutationObserver(() => render()).observe(avatar, { childList: true, characterData: true, subtree: true });
+  /* Mobile drawer: agent rows are cloned without handlers. Forward the tap to the real row
+     and return to Chat (spec 13.1), so per-agent task/result can be opened on mobile too. */
+  const drawer = $("r7l-v12-mobile-drawer");
+  if (drawer) drawer.addEventListener("click", (e) => {
+    const row = e.target.closest && e.target.closest("#agent-list > *");
+    const list = document.querySelector("#r7l-v12-left #agent-list");
+    if (!row || !list) return;
+    const idx = Array.prototype.indexOf.call(row.parentElement.children, row);
+    if (list.children[idx]) {
+      list.children[idx].click();
+      document.body.classList.remove("r7l-v12-mobile-drawer-open");
+    }
+  });
+
+  ensureStrip();
+  recoverLatest();
+  console.log("R7L_MVP2_READY");
 })();
 </script>
 
