@@ -78,6 +78,9 @@ AGENT_CONFIG = {
         "temperature": 0.7,
         "requires_verified_data": True,
         "can_publish": False,
+        # Long article output must not be wrapped in the structured JSON schema
+        # (it truncates mid-string). See GeminiAgentBridge._chat_long_form.
+        "long_form": True,
         "instruction": (
             "You are the SEO Blog Editor for MRHOMES INC. "
             "Write high-quality English articles for foreign investors and expats. "
@@ -8274,6 +8277,157 @@ class GeminiAgentBridge:
         )
 
 
+    # Output budget for plain-text long-form generation (no JSON wrapper).
+    LONG_FORM_MAX_OUTPUT_TOKENS = 8192
+
+    @staticmethod
+    def _salvage_user_response(raw_json):
+        """
+        Recover the user_response text from a structured reply that was
+        truncated mid-string (json.loads fails with "Unterminated string").
+        Returns "" when nothing usable can be recovered.
+        """
+        import re
+
+        text = raw_json or ""
+        start = re.search(r'"user_response"\s*:\s*"', text)
+        if not start:
+            return ""
+
+        body = text[start.end():]
+        chars = []
+        i = 0
+        while i < len(body):
+            ch = body[i]
+            if ch == "\\":
+                if i + 1 >= len(body):
+                    break
+                chars.append(body[i:i + 2])
+                i += 2
+                continue
+            if ch == '"':
+                break
+            chars.append(ch)
+            i += 1
+
+        raw = "".join(chars)
+        # Drop an incomplete \uXXXX escape at the cut point.
+        raw = re.sub(r"\\u[0-9a-fA-F]{0,3}$", "", raw)
+        try:
+            return json.loads('"' + raw + '"', strict=False).strip()
+        except Exception:
+            return ""
+
+    def _chat_long_form(
+        self,
+        client,
+        agent_id,
+        agent_name,
+        agent_config,
+        instruction,
+        clean_user_msg,
+        board_context
+    ):
+        """
+        Long-form agents (e.g. Agent 04 blog editor): generate the article as
+        plain text in ONE provider call. The long body is never wrapped in the
+        structured {user_response, memory} JSON, so it cannot be truncated into
+        invalid JSON. Memory metadata is derived locally (no second call).
+        """
+        prompt = f"""[중앙 공유 회의록 Context]
+{board_context}
+
+[CEO 대표님 지시/수정/안건]
+{clean_user_msg}
+
+[작성 가이드]
+1. 현재 CEO가 명시적으로 요청한 결과물만 완성된 형태로 작성하세요.
+2. JSON, 코드 블록, 머리말/맺음말 설명 없이 결과물 본문만 출력하세요. Markdown 서식은 사용할 수 있습니다.
+3. 글을 중간에 끊지 말고 마지막 문장과 CTA까지 끝까지 완성하세요.
+4. 제공되거나 검증되지 않은 가격, 임대료, ROI, Yield, 공실률, 거래량, 상승률 등의 수치를 절대로 만들어내지 마세요.
+5. 필요한 실제 데이터가 연결되어 있지 않으면 추측하지 말고 확인할 수 없다고 명확히 표시하세요.
+6. 외부 게시는 하지 마세요. 게시 가능한 초안만 작성하세요.
+"""
+        started = time.time()
+
+        try:
+            provider_result = (
+                self._generate_content_with_provider_retry(
+                    client=client,
+                    model=self.model_name,
+                    contents=prompt,
+                    config=types.GenerateContentConfig(
+                        system_instruction=instruction,
+                        temperature=agent_config["temperature"],
+                        max_output_tokens=self.LONG_FORM_MAX_OUTPUT_TOKENS
+                    ),
+                    agent_id=agent_id
+                )
+            )
+
+            if not provider_result.get("ok"):
+                return self._format_provider_failure(
+                    provider_result
+                )
+
+            response = provider_result["response"]
+            text = self._safe_str(response.text).strip()
+
+            finish = ""
+            try:
+                finish = str(response.candidates[0].finish_reason)
+            except Exception:
+                finish = ""
+
+            usage = getattr(response, "usage_metadata", None)
+            print(
+                f"[LONG_FORM][Agent {agent_id}] "
+                f"finish={finish} chars={len(text)} "
+                f"out_tokens={getattr(usage, 'candidates_token_count', None)} "
+                f"thought_tokens={getattr(usage, 'thoughts_token_count', None)} "
+                f"elapsed={time.time() - started:.1f}s"
+            )
+
+            if not text:
+                return (
+                    "[LONG_FORM_GENERATION_FAILED] "
+                    "모델이 본문을 반환하지 않았습니다. "
+                    f"(finish={finish or 'unknown'}) 잠시 후 다시 시도해 주세요."
+                )
+
+            if "MAX_TOKENS" in finish:
+                text += (
+                    "\n\n[참고] 출력 한도에 도달해 글이 중간에서 끝났을 수 있습니다. "
+                    "'이어서 작성'을 요청해 주세요."
+                )
+
+            head = " ".join(text.split())
+            shared_memory.add_log(
+                agent_id=agent_id,
+                agent_name=agent_name,
+                ceo_instruction=clean_user_msg,
+                response_text=text,
+                summary="[장문 초안] " + head[:160],
+                facts=[],
+                decisions=[],
+                handoff_text=(
+                    f"Agent {agent_id} 장문 초안 작성 완료. 시작부: "
+                    + head[:500]
+                )
+            )
+
+            return text
+
+        except Exception as exc:
+            print(
+                f"[LONG_FORM_ERROR][Agent {agent_id}] "
+                f"{type(exc).__name__}: {self._safe_str(exc)[:200]}"
+            )
+            return (
+                "[LONG_FORM_GENERATION_FAILED] "
+                "장문 콘텐츠 생성 중 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."
+            )
+
     def chat_with_agent(self, agent_id, user_message):
 
         # =================================================
@@ -8525,6 +8679,20 @@ handoff:
 """
         agent_name = agent_config["name"]
 
+        # Long-form agents skip the structured JSON wrapper entirely.
+        if agent_config.get("long_form"):
+            return self._chat_long_form(
+                client,
+                agent_id,
+                agent_name,
+                agent_config,
+                instruction,
+                clean_user_msg,
+                board_context
+            )
+
+        raw_json = ""
+
         try:
             provider_result = (
                 self._generate_content_with_provider_retry(
@@ -8664,6 +8832,29 @@ handoff:
 
             except Exception as e2:
                 retry_error = self._safe_str(e2)
+
+                # Last resort: the reply was truncated mid-JSON. Recover the
+                # CEO-facing text instead of surfacing a raw parse error.
+                salvaged = self._salvage_user_response(raw_json)
+                if salvaged:
+                    print(
+                        f"[STRUCTURED_SALVAGE_OK][Agent {agent_id}] "
+                        f"chars={len(salvaged)}"
+                    )
+                    shared_memory.add_log(
+                        agent_id=agent_id,
+                        agent_name=agent_name,
+                        ceo_instruction=clean_user_msg,
+                        response_text=salvaged,
+                        summary=" ".join(salvaged.split())[:200],
+                        facts=[],
+                        decisions=[],
+                        handoff_text=""
+                    )
+                    return (
+                        salvaged
+                        + "\n\n[참고] 응답이 길어 일부가 잘렸을 수 있습니다."
+                    )
 
                 err_msg = (
                     f"[STRUCTURED_OUTPUT_ERROR][Agent {agent_id}] "

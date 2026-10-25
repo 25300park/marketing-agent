@@ -4,1141 +4,1232 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>MRHOMES INC - CEO 마케팅 이사회 커맨드 센터</title>
-    <link rel="stylesheet" href="/assets/css/app.css">
-    <link rel="stylesheet" href="/assets/fontawesome/css/all.min.css">
+    <link rel="stylesheet" href="/css/app.css">
+    <link rel="stylesheet" href="/fontawesome/css/all.min.css">
 <style data-phase23-a11y="focus-visible">
 [data-phase23-drilldown]:focus-visible {
     outline: 2px solid currentColor;
     outline-offset: 2px;
 }
 </style>
-<style>
-/* ==========================================================================
-   Lean-AX Intranet Design System — Mocaccino Warm Light Brown Theme
-   Tokens: Warm light brown surfaces (#f4eee5 / #ece2d4), crisp white cards (#ffffff),
-   Stone/black typography (#1c1917 / #292524), and rich mocha accent (#8b5e3c).
-   ========================================================================== */
-:root {
-    --background: #f4eee5;          /* warm light brown / creamy latte */
-    --foreground: #1c1917;          /* deep stone black */
-    --card: #ffffff;                /* crisp elevated white */
-    --card-foreground: #1c1917;
-    --primary: #8b5e3c;             /* rich mocaccino brown */
-    --primary-foreground: #ffffff;
-    --secondary: #ece2d4;           /* warm beige secondary */
-    --secondary-foreground: #292524;
-    --muted: #e7dcce;
-    --muted-foreground: #78716c;    /* warm muted stone */
-    --border: rgba(139, 94, 60, 0.16); /* warm subtle mocha border */
-    --ring: #8b5e3c;
+<style id="r7l-mvp-layout-recovery">
+.grid-cols-6 {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
 }
 
-/* Global Border Fallback Normalization - Warm subtle brown */
-*, ::before, ::after {
-    border-color: rgba(139, 94, 60, 0.16);
-}
-
-/* Smooth Scrollbar for Warm Light Brown */
-::-webkit-scrollbar { width: 6px; height: 6px; }
-::-webkit-scrollbar-track { background: #f4eee5; }
-::-webkit-scrollbar-thumb { background: rgba(139, 94, 60, 0.25); border-radius: 9999px; }
-::-webkit-scrollbar-thumb:hover { background: rgba(139, 94, 60, 0.42); }
-
-/* Typography & Base Body */
-body {
-    font-family: Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif !important;
-    background-color: #f4eee5 !important;
-    color: #1c1917 !important;
-    letter-spacing: -0.011em;
-}
-
-/* Inverted Typography for Light Background */
-h1, h2, h3, h4, h5, h6 {
-    color: #1c1917 !important;
-}
-.text-gray-100, .text-zinc-100 { color: #1c1917 !important; }
-.text-gray-200, .text-zinc-200 { color: #292524 !important; }
-.text-gray-300, .text-zinc-300 { color: #44403c !important; }
-.text-gray-400, .text-zinc-400 { color: #78716c !important; }
-.text-gray-500, .text-zinc-500 { color: #a8a29e !important; }
-
-/* Inverted text-white only for elements on light surfaces */
-header h1.text-white,
-header h2.text-white,
-main h3.text-white,
-main h2.text-white,
-#active-agent-name.text-white,
-#ops010-workspace-title.text-white,
-#phase23-operations-workspace h3.text-white {
-    color: #1c1917 !important;
-}
-
-/* Elements with filled primary/dark backgrounds must maintain white text */
-.bg-blue-600, .bg-blue-600 *,
-.btn-send, .btn-send *,
-.brand-logo, .brand-logo *,
-button[onclick="sendMessage()"], button[onclick="sendMessage()"] * {
-    color: #ffffff !important;
-}
-
-/* Primitives: Focus Ring */
-button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
-    outline: none !important;
-    box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.28) !important;
-}
-
-/* ==========================================================================
-   Top Global Header - Expanded Height & Vertical Padding
-   ========================================================================== */
-header {
-    background-color: #e8ddcf !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.18) !important;
-    padding-top: 0.95rem !important;
-    padding-bottom: 0.95rem !important;
-    padding-left: 1.75rem !important;
-    padding-right: 1.75rem !important;
-    box-shadow: 0 2px 4px rgba(120, 90, 60, 0.05) !important;
-}
-
-/* Logo & Badges */
-.brand-logo {
-    background-color: #8b5e3c !important;
-    color: #ffffff !important;
-    border-radius: 0.85rem !important;
-    font-weight: 700 !important;
-    padding: 0.5rem 0.95rem !important;
-    box-shadow: 0 2px 6px rgba(139, 94, 60, 0.25) !important;
-    border: 1px solid rgba(139, 94, 60, 0.4) !important;
-}
-.brand-badge {
-    background-color: rgba(139, 94, 60, 0.12) !important;
-    color: #6d3a19 !important;
-    border: 1px solid rgba(139, 94, 60, 0.26) !important;
-    border-radius: 9999px !important;
-    padding: 0.25rem 0.75rem !important;
-}
-#open-composer-btn {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.20) !important;
-    color: #292524 !important;
-    border-radius: 0.875rem !important;
-    padding: 0.5rem 0.95rem !important;
-    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.06) !important;
-}
-#open-composer-btn:hover {
-    background-color: #fdfaf6 !important;
-    color: #8b5e3c !important;
-    border-color: rgba(139, 94, 60, 0.35) !important;
-}
-
-/* Primary Navigation Bar */
-#ops010-primary-nav {
-    background-color: #ded1c1 !important;
-    border: 1px solid rgba(139, 94, 60, 0.18) !important;
-    border-radius: 1.1rem !important;
-    padding: 0.3rem !important;
-}
-#ops010-primary-nav .ops010-primary-nav-item {
-    border-radius: 0.85rem !important;
-    border: 1px solid transparent !important;
-    color: #57534e !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    padding: 0.5rem 0.8rem !important;
-    transition: all 0.15s ease !important;
-}
-#ops010-primary-nav .ops010-primary-nav-item:hover {
-    color: #1c1917 !important;
-    background-color: rgba(255, 255, 255, 0.6) !important;
-}
-#ops010-primary-nav .ops010-primary-nav-item[aria-current="page"] {
-    background-color: #ffffff !important;
-    color: #6b3e1f !important;
-    border-color: rgba(139, 94, 60, 0.3) !important;
-    font-weight: 600 !important;
-    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.14) !important;
-}
-#ops010-primary-nav .ops010-primary-nav-item[aria-current="page"] i {
-    color: #8b5e3c !important;
-}
-
-/* ==========================================================================
-   Left Sidebar: Board Members List
-   ========================================================================== */
-aside {
-    background-color: #ece2d4 !important;
-    border-color: rgba(139, 94, 60, 0.16) !important;
-}
-aside > div:first-child {
-    background-color: #e3d7c5 !important;
-    border-color: rgba(139, 94, 60, 0.16) !important;
-    padding-top: 1.25rem !important;
-    padding-bottom: 1.25rem !important;
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
-}
-#agent-list {
-    padding-top: 1rem !important;
-    padding-bottom: 1rem !important;
-    padding-left: 0.85rem !important;
-    padding-right: 0.85rem !important;
-}
-#agent-list > div {
-    border-radius: 0.85rem !important;
-    padding-top: 0.85rem !important;
-    padding-bottom: 0.85rem !important;
-    padding-left: 0.95rem !important;
-    padding-right: 0.95rem !important;
-    margin-bottom: 0.4rem !important;
-    transition: all 0.15s ease !important;
-}
-#agent-list > div:hover {
-    background-color: rgba(255, 255, 255, 0.65) !important;
-}
-#agent-list > div.bg-blue-600\/10,
-#agent-list > div[class*="bg-blue-600"] {
-    background-color: #ffffff !important;
-    border-color: rgba(139, 94, 60, 0.3) !important;
-    box-shadow: 0 2px 5px rgba(120, 90, 60, 0.10) !important;
-}
-#agent-list > div.bg-blue-600\/10 span,
-#agent-list > div[class*="bg-blue-600"] span {
-    color: #8b5e3c !important;
-    font-weight: 700 !important;
-}
-#agent-list > div.bg-blue-600\/10 h4,
-#agent-list > div[class*="bg-blue-600"] h4 {
-    color: #1c1917 !important;
-    font-weight: 700 !important;
-}
-
-/* ==========================================================================
-   Main Content Area & Active Agent Bar
-   ========================================================================== */
-main {
-    background-color: #f5eee5 !important;
-    border-color: rgba(139, 94, 60, 0.16) !important;
-}
-main > div:first-of-type, .active-agent-header {
-    background-color: #ece2d4 !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.16) !important;
-    padding-top: 1.25rem !important;
-    padding-bottom: 1.25rem !important;
-    padding-left: 1.75rem !important;
-    padding-right: 1.75rem !important;
-}
-#active-agent-icon {
-    background-color: rgba(139, 94, 60, 0.12) !important;
-    color: #8b5e3c !important;
-    border: 1px solid rgba(139, 94, 60, 0.3) !important;
-    border-radius: 0.85rem !important;
-    font-weight: 700 !important;
-}
-#active-agent-name {
-    color: #1c1917 !important;
-    font-weight: 600 !important;
-}
-#active-agent-role {
-    color: #78716c !important;
-}
-
-/* Quick Feedback Action Buttons */
-button[onclick*="quickFeedback"] {
-    border-radius: 0.85rem !important;
-    padding-top: 0.55rem !important;
-    padding-bottom: 0.55rem !important;
-    padding-left: 0.95rem !important;
-    padding-right: 0.95rem !important;
-    font-size: 12px !important;
-    font-weight: 500 !important;
-    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.08) !important;
-    background-color: #ffffff !important;
-}
-
-/* ==========================================================================
-   Chat Stream & Conversation Bubbles
-   ========================================================================== */
-#chat-stream {
-    padding-top: 1.5rem !important;
-    padding-bottom: 1.5rem !important;
-    padding-left: 1.75rem !important;
-    padding-right: 1.75rem !important;
-    background-color: #f5eee5 !important;
-    gap: 1.25rem !important;
-}
-#chat-stream > div {
-    margin-bottom: 1.25rem !important;
-}
-#chat-stream .bg-gray-900,
-#chat-stream [class*="bg-gray-900"] {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.14) !important;
-    border-radius: 1.25rem !important;
-    padding: 1.15rem 1.35rem !important;
-    color: #1c1917 !important;
-    box-shadow: 0 2px 5px rgba(120, 90, 60, 0.05) !important;
-}
-#chat-stream .bg-blue-600,
-#chat-stream [class*="bg-blue-600"] {
-    background-color: #8b5e3c !important;
-    color: #ffffff !important;
-    border-radius: 1.25rem !important;
-    padding: 1.15rem 1.35rem !important;
-    box-shadow: 0 3px 8px rgba(139, 94, 60, 0.22) !important;
-}
-#chat-stream .bg-blue-600 * {
-    color: #ffffff !important;
-}
-#chat-stream [class*="bg-blue-600\/20"] {
-    background-color: rgba(139, 94, 60, 0.12) !important;
-    color: #8b5e3c !important;
-    border-color: rgba(139, 94, 60, 0.28) !important;
-}
-#chat-stream .text-blue-400 {
-    color: #8b5e3c !important;
-}
-
-/* ==========================================================================
-   Executive Operations Summary Container - Expanded Height & Vertical Padding
-   ========================================================================== */
-#phase23-executive-summary {
-    background-color: #ede2d4 !important;
-    border-top: 1px solid rgba(139, 94, 60, 0.16) !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.16) !important;
-    padding-top: 1.5rem !important;     /* 24px vertical padding */
-    padding-bottom: 1.5rem !important;
-    padding-left: 1.75rem !important;
-    padding-right: 1.75rem !important;
-}
-#phase23-executive-summary > div {
-    background-color: #fbf8f3 !important;
-    border: 1px solid rgba(139, 94, 60, 0.18) !important;
-    border-radius: 1.25rem !important;
-    padding-top: 1.35rem !important;     /* 22px internal vertical padding */
-    padding-bottom: 1.35rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
-    box-shadow: 0 3px 8px rgba(120, 90, 60, 0.07) !important;
-}
-#phase23-executive-summary > div > div:first-child {
-    margin-bottom: 1rem !important;
-}
-
-/* FORCE 6 COLUMNS on Executive Summary Grid */
 #phase23-executive-summary .grid {
-    display: grid !important;
-    grid-template-columns: repeat(6, minmax(0, 1fr)) !important;
-    gap: 0.85rem !important;
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: .5rem;
 }
+
+#phase23-recent-activity,
+#phase23-performance-kpi {
+    display: none;
+}
+
+#user-input {
+    width: 100%;
+}
+
 @media (max-width: 1200px) {
     #phase23-executive-summary .grid {
-        grid-template-columns: repeat(3, minmax(0, 1fr)) !important;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+</style>
+
+<style id="r7l-resizer-css">
+#r7l-left-panel,#r7l-right-panel{flex-shrink:0}
+.r7l-v-resizer{width:7px;flex:0 0 7px;cursor:col-resize;position:relative;z-index:30;background:transparent;user-select:none;touch-action:none}
+.r7l-v-resizer::after{content:"";position:absolute;inset:0 2px;background:rgba(96,165,250,.18);opacity:0}
+.r7l-v-resizer:hover::after,.r7l-v-resizer.r7l-active::after,.r7l-v-resizer:focus-visible::after{opacity:1;background:rgba(96,165,250,.65)}
+.r7l-h-resizer{height:7px;flex:0 0 7px;cursor:row-resize;position:relative;z-index:30;background:transparent;user-select:none;touch-action:none}
+.r7l-h-resizer::after{content:"";position:absolute;inset:2px 0;background:rgba(96,165,250,.18);opacity:0}
+.r7l-h-resizer:hover::after,.r7l-h-resizer.r7l-active::after,.r7l-h-resizer:focus-visible::after{opacity:1;background:rgba(96,165,250,.65)}
+#r7l-main-panel{min-width:420px}#chat-stream{min-height:180px}body.r7l-resizing{user-select:none!important}
+</style>
+
+<style id="r7l-lower-panel-css">
+#r7l-main-panel {
+    display: flex;
+    flex-direction: column;
+    min-height: 0;
+}
+
+#chat-stream {
+    flex: 1 1 auto !important;
+    min-height: 180px;
+    height: auto !important;
+}
+
+#r7l-bottom-resizer {
+    flex: 0 0 7px;
+}
+
+#r7l-lower-panel {
+    flex: 0 0 235px;
+    min-height: 180px;
+    max-height: 55%;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: rgb(3 7 18);
+}
+
+#phase23-executive-summary {
+    flex: 0 0 auto;
+}
+
+#r7l-lower-panel textarea#user-input {
+    width: 100% !important;
+    min-height: 72px !important;
+    max-height: 140px !important;
+    resize: vertical;
+}
+
+#r7l-lower-panel > div:last-of-type {
+    width: 100%;
+}
+
+@media (max-width: 900px) {
+    #r7l-lower-panel {
+        flex-basis: 280px;
+    }
+}
+</style>
+
+
+<style id="r7l-lower-layout-v3-css">
+#r7l-main-panel {
+    display:flex!important;
+    flex-direction:column!important;
+    min-height:0!important;
+    overflow:hidden!important;
+}
+#chat-stream {
+    flex:1 1 auto!important;
+    min-height:180px!important;
+    height:auto!important;
+    overflow-y:auto!important;
+}
+#r7l-bottom-resizer-v3 {
+    flex:0 0 8px!important;
+    height:8px!important;
+    width:100%!important;
+    cursor:row-resize!important;
+    position:relative!important;
+    z-index:50!important;
+    background:rgba(96,165,250,.08)!important;
+    border-top:1px solid rgba(96,165,250,.18)!important;
+    border-bottom:1px solid rgba(96,165,250,.18)!important;
+    user-select:none!important;
+}
+#r7l-bottom-resizer-v3:hover,
+#r7l-bottom-resizer-v3.r7l-active {
+    background:rgba(96,165,250,.32)!important;
+}
+#r7l-lower-panel-v3 {
+    flex:0 0 245px!important;
+    min-height:170px!important;
+    max-height:62%!important;
+    width:100%!important;
+    min-width:0!important;
+    display:flex!important;
+    flex-direction:column!important;
+    overflow:hidden!important;
+    background:rgb(3 7 18)!important;
+    border-top:1px solid rgb(31 41 55)!important;
+}
+#r7l-lower-panel-v3 #phase23-executive-summary {
+    width:100%!important;
+    min-width:0!important;
+    flex:0 0 auto!important;
+    padding:12px 16px 6px!important;
+}
+#r7l-lower-panel-v3 #phase23-executive-summary .grid {
+    width:100%!important;
+    display:grid!important;
+    grid-template-columns:repeat(6,minmax(0,1fr))!important;
+    gap:8px!important;
+}
+#r7l-input-row-v3 {
+    width:100%!important;
+    min-width:0!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 64px!important;
+    gap:10px!important;
+    align-items:stretch!important;
+    padding:6px 16px 14px!important;
+    margin-top:auto!important;
+}
+#r7l-input-row-v3 #user-input {
+    width:100%!important;
+    min-width:0!important;
+    min-height:72px!important;
+    height:72px!important;
+    max-height:150px!important;
+    resize:vertical!important;
+    overflow-y:auto!important;
+}
+#r7l-input-row-v3 button {
+    width:64px!important;
+    min-width:64px!important;
+    min-height:72px!important;
+    align-self:stretch!important;
+}
+@media (max-width:1100px) {
+    #r7l-lower-panel-v3 #phase23-executive-summary .grid {
+        grid-template-columns:repeat(3,minmax(0,1fr))!important;
+    }
+}
+</style>
+
+
+<style id="r7l-chat-first-v6-css">
+:root {
+    --r7l-bg:#f7f8fa;
+    --r7l-surface:#ffffff;
+    --r7l-surface-soft:#f2f4f7;
+    --r7l-border:#d9dee7;
+    --r7l-border-strong:#c5ccd8;
+    --r7l-text:#182230;
+    --r7l-muted:#667085;
+    --r7l-muted-2:#98a2b3;
+    --r7l-accent:#2563eb;
+    --r7l-accent-soft:#edf4ff;
+}
+
+html,body{background:var(--r7l-bg)!important;color:var(--r7l-text)!important}
+body{overflow:hidden!important}
+
+header,
+#r7l-left-panel,
+#r7l-right-panel,
+#r7l-main-panel,
+#r7l-lower-panel-v3,
+#r7l-lower-panel,
+#phase23-executive-summary>div,
+#phase23-executive-summary .grid>div,
+#chat-stream>div>div,
+#chat-stream [class*="bg-gray-900"],
+#chat-stream [class*="bg-gray-950"]{
+    background:var(--r7l-surface)!important;
+    color:var(--r7l-text)!important;
+    border-color:var(--r7l-border)!important;
+}
+
+.bg-gray-950,.bg-gray-950\/50,.bg-gray-950\/60,.bg-gray-950\/70,
+.bg-gray-900,.bg-gray-900\/30,.bg-gray-900\/50,.bg-gray-900\/60{
+    background-color:var(--r7l-surface)!important;
+}
+.text-white,.text-gray-100,.text-gray-200,.text-gray-300{color:var(--r7l-text)!important}
+.text-gray-400,.text-gray-500,.text-gray-600{color:var(--r7l-muted)!important}
+.border-gray-700,.border-gray-800{border-color:var(--r7l-border)!important}
+
+header{min-height:58px!important;padding:10px 16px!important;box-shadow:0 1px 0 var(--r7l-border)!important}
+header .bg-blue-600{background:var(--r7l-accent)!important;color:white!important}
+
+#r7l-left-panel{width:220px!important;min-width:220px!important;max-width:320px!important;background:#fbfcfe!important}
+#r7l-right-panel{width:300px!important;min-width:280px!important;max-width:420px!important;background:#fbfcfe!important}
+#r7l-main-panel{flex:1 1 auto!important;min-width:0!important;background:var(--r7l-bg)!important}
+
+#chat-stream{
+    flex:1 1 auto!important;
+    min-height:260px!important;
+    padding:22px max(22px,4vw)!important;
+    overflow-y:auto!important;
+    background:var(--r7l-bg)!important;
+}
+#chat-stream>div{max-width:920px!important;margin-left:auto!important;margin-right:auto!important}
+#chat-stream>div>div,#chat-stream [class*="rounded-xl"]{
+    border-radius:16px!important;
+    background:var(--r7l-surface)!important;
+    border:1px solid var(--r7l-border)!important;
+    box-shadow:0 1px 2px rgba(16,24,40,.04)!important;
+}
+
+#r7l-left-panel,#r7l-right-panel{font-size:12px!important}
+#agent-list>div{border-radius:10px!important;margin:2px 8px!important}
+#agent-list>div:hover{background:var(--r7l-surface-soft)!important}
+#agent-list>div[class*="bg-blue"]{background:var(--r7l-accent-soft)!important;border-color:#b7cdfc!important}
+
+#r7l-lower-panel-v3,#r7l-lower-panel{background:var(--r7l-surface)!important;border-top:1px solid var(--r7l-border)!important}
+#phase23-executive-summary{padding:8px 18px 4px!important}
+#phase23-executive-summary>div:last-child{max-width:920px!important;margin:0 auto!important}
+#phase23-executive-summary .grid{grid-template-columns:repeat(6,minmax(0,1fr))!important;gap:6px!important}
+#phase23-executive-summary .grid>div{min-height:48px!important;padding:8px!important;border-radius:10px!important}
+
+#r7l-input-row-v3{
+    width:100%!important;
+    max-width:920px!important;
+    margin:0 auto!important;
+    padding:8px 18px 16px!important;
+    display:grid!important;
+    grid-template-columns:minmax(0,1fr) 52px!important;
+    gap:10px!important;
+    align-items:end!important;
+}
+#r7l-input-row-v3 #user-input,#user-input{
+    width:100%!important;
+    min-width:0!important;
+    min-height:84px!important;
+    max-height:220px!important;
+    padding:14px 16px!important;
+    border-radius:16px!important;
+    background:var(--r7l-surface)!important;
+    color:var(--r7l-text)!important;
+    border:1px solid var(--r7l-border-strong)!important;
+    box-shadow:0 1px 3px rgba(16,24,40,.08)!important;
+    resize:vertical!important;
+    font-size:14px!important;
+}
+#r7l-input-row-v3 #user-input::placeholder,#user-input::placeholder{color:var(--r7l-muted-2)!important}
+#r7l-input-row-v3 button,button[onclick="sendMessage()"]{
+    width:52px!important;
+    min-width:52px!important;
+    min-height:52px!important;
+    height:52px!important;
+    border-radius:14px!important;
+    background:var(--r7l-accent)!important;
+    color:white!important;
+    align-self:end!important;
+}
+
+#r7l-mobile-controls-v6{display:none}
+
+@media (max-width:900px){
+    body{overflow:auto!important;height:auto!important;min-height:100vh!important}
+    header{position:sticky!important;top:0!important;z-index:80!important;display:block!important;padding:10px 12px!important}
+    header>div:first-child{margin-bottom:8px!important}
+    header>div:last-child{display:none!important}
+    body>div.flex.flex-1.overflow-hidden{display:block!important;overflow:visible!important}
+
+    #r7l-left-resizer,#r7l-right-resizer,#r7l-bottom-resizer-v3,#r7l-bottom-resizer{display:none!important}
+
+    #r7l-main-panel{
+        width:100%!important;
+        min-width:0!important;
+        max-width:none!important;
+        height:auto!important;
+        min-height:calc(100vh - 70px)!important;
+        overflow:visible!important;
+        display:flex!important;
+        flex-direction:column!important;
+    }
+
+    #r7l-left-panel,#r7l-right-panel{
+        display:none!important;
+        position:static!important;
+        width:100%!important;
+        min-width:0!important;
+        max-width:none!important;
+        height:auto!important;
+        max-height:none!important;
+        overflow:visible!important;
+        border:0!important;
+        border-bottom:1px solid var(--r7l-border)!important;
+        background:var(--r7l-surface)!important;
+    }
+
+    body.r7l-mobile-show-agents #r7l-left-panel{display:block!important}
+    body.r7l-mobile-show-memory #r7l-right-panel{display:block!important}
+
+    #r7l-mobile-controls-v6{
+        display:grid!important;
+        grid-template-columns:repeat(3,minmax(0,1fr))!important;
+        gap:6px!important;
+        padding:8px 10px!important;
+        background:var(--r7l-surface)!important;
+        border-bottom:1px solid var(--r7l-border)!important;
+        position:sticky!important;
+        top:58px!important;
+        z-index:70!important;
+    }
+    #r7l-mobile-controls-v6 button{
+        min-height:40px!important;
+        border-radius:10px!important;
+        border:1px solid var(--r7l-border)!important;
+        background:var(--r7l-surface-soft)!important;
+        color:var(--r7l-text)!important;
+        font-size:12px!important;
+        font-weight:600!important;
+    }
+    #r7l-mobile-controls-v6 button.r7l-active{
+        background:var(--r7l-accent-soft)!important;
+        border-color:#9db9ff!important;
+        color:#1849a9!important;
+    }
+
+    #chat-stream{min-height:58vh!important;padding:16px 12px 18px!important;overflow-y:visible!important}
+    #chat-stream>div{max-width:none!important}
+
+    #r7l-lower-panel-v3,#r7l-lower-panel{
+        height:auto!important;
+        min-height:0!important;
+        max-height:none!important;
+        flex:none!important;
+        overflow:visible!important;
+        position:static!important;
+    }
+
+    #phase23-executive-summary{padding:8px 10px 2px!important}
+    #phase23-executive-summary>div:last-child{max-width:none!important}
+    #phase23-executive-summary .grid{grid-template-columns:repeat(3,minmax(0,1fr))!important;gap:5px!important}
+    #phase23-executive-summary .grid>div{min-height:44px!important;padding:6px!important}
+
+    #r7l-input-row-v3{
+        max-width:none!important;
+        width:100%!important;
+        grid-template-columns:minmax(0,1fr) 48px!important;
+        padding:8px 10px 14px!important;
+        gap:8px!important;
+        position:sticky!important;
+        bottom:0!important;
+        z-index:60!important;
+        background:rgba(247,248,250,.96)!important;
+        backdrop-filter:blur(8px)!important;
+    }
+    #r7l-input-row-v3 #user-input,#user-input{
+        min-height:64px!important;
+        height:64px!important;
+        max-height:180px!important;
+        font-size:16px!important;
+        border-radius:16px!important;
+        resize:none!important;
+    }
+    #r7l-input-row-v3 button,button[onclick="sendMessage()"]{
+        width:48px!important;
+        min-width:48px!important;
+        height:48px!important;
+        min-height:48px!important;
+        border-radius:14px!important;
+    }
+
+    #agent-list{max-height:330px!important;overflow-y:auto!important}
+    #shared-memory-preview{max-height:320px!important;overflow-y:auto!important;background:var(--r7l-surface)!important;color:var(--r7l-text)!important}
+}
+
+@media (max-width:420px){
+    #phase23-executive-summary .grid{grid-template-columns:repeat(2,minmax(0,1fr))!important}
+}
+</style>
+
+
+<style id="r7l-resizer-restore-v61-css">
+@media (min-width: 901px) {
+    #r7l-left-panel {
+        width: 280px;
+        min-width: 220px;
+        max-width: 600px;
+        flex: 0 0 auto !important;
+    }
+
+    #r7l-right-panel {
+        width: 400px;
+        min-width: 280px;
+        max-width: 750px;
+        flex: 0 0 auto !important;
+    }
+
+    #r7l-left-resizer,
+    #r7l-right-resizer {
+        display: block !important;
+        flex: 0 0 7px !important;
+        width: 7px !important;
+        min-width: 7px !important;
+        max-width: 7px !important;
+        cursor: col-resize !important;
+        z-index: 60 !important;
     }
 }
 
-/* 6 KPI Cards: Crisp White Surface, Stone Black Numbers, Generous Padding */
-#phase23-executive-summary .grid > div {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.16) !important;
-    border-radius: 0.95rem !important;
-    padding-top: 1.1rem !important;       /* 18px top & bottom padding */
-    padding-bottom: 1.1rem !important;
-    padding-left: 1rem !important;
-    padding-right: 1rem !important;
-    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.05) !important;
-    transition: all 0.15s ease !important;
-}
-#phase23-executive-summary .grid > div:hover {
-    background-color: #ffffff !important;
-    border-color: rgba(139, 94, 60, 0.45) !important;
-    box-shadow: 0 4px 14px rgba(120, 90, 60, 0.14) !important;
-    transform: translateY(-1px) !important;
-}
-#phase23-executive-summary [data-phase23-metric] {
-    color: #78716c !important;
-    font-size: 11px !important;
-    font-weight: 500 !important;
-}
-#phase23-executive-summary .font-mono,
-#phase23-executive-summary [id^="phase23-summary-"] {
-    color: #1c1917 !important;
-    font-size: 1.15rem !important;
-    font-weight: 700 !important;
-    margin-top: 0.35rem !important;
-}
+@media (max-width: 900px) {
+    #r7l-left-panel,
+    #r7l-right-panel {
+        width: 100% !important;
+        min-width: 0 !important;
+        max-width: none !important;
+    }
 
-/* Recent Activity Bar */
-section#phase23-recent-activity, section#phase23-performance-kpi {
-    color: #57534e !important;
-}
-#phase23-recent-activity + section, div:has(> #phase23-recent-activity) {
-    background-color: #ede2d4 !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.12) !important;
-    padding-top: 0.75rem !important;
-    padding-bottom: 0.75rem !important;
-    padding-left: 1.75rem !important;
-    padding-right: 1.75rem !important;
-}
-
-/* ==========================================================================
-   Bottom Input Area & Textarea - Generous Vertical Padding
-   ========================================================================== */
-main > div:last-child {
-    background-color: #ece2d4 !important;
-    border-top: 1px solid rgba(139, 94, 60, 0.16) !important;
-}
-main > div:last-child > div:last-child {
-    padding-top: 1.35rem !important;      /* 22px top & bottom padding */
-    padding-bottom: 1.35rem !important;
-    padding-left: 1.75rem !important;
-    padding-right: 1.75rem !important;
-}
-#user-input {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.25) !important;
-    border-radius: 1.1rem !important;
-    color: #1c1917 !important;
-    padding-top: 1rem !important;
-    padding-bottom: 1rem !important;
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
-    min-height: 68px !important;
-    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.06) !important;
-    resize: none !important;
-}
-#user-input::placeholder {
-    color: #a8a29e !important;
-}
-#user-input:focus {
-    border-color: #8b5e3c !important;
-    box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.25) !important;
-}
-
-/* Send Button Solid Styling */
-button[onclick="sendMessage()"], .btn-send {
-    background-color: #8b5e3c !important;
-    color: #ffffff !important;
-    border: none !important;
-    border-radius: 1.1rem !important;
-    height: 64px !important;
-    min-width: 64px !important;
-    padding: 0 1.35rem !important;
-    display: flex !important;
-    align-items: center !important;
-    justify-content: center !important;
-    box-shadow: 0 3px 10px rgba(139, 94, 60, 0.28) !important;
-    cursor: pointer !important;
-    transition: all 0.15s ease !important;
-}
-button[onclick="sendMessage()"]:hover, .btn-send:hover {
-    background-color: #704729 !important;
-    box-shadow: 0 6px 16px rgba(139, 94, 60, 0.38) !important;
-}
-button[onclick="sendMessage()"]:active, .btn-send:active {
-    transform: scale(0.97) !important;
-}
-button[onclick="sendMessage()"] i, .btn-send i {
-    color: #ffffff !important;
-    font-size: 1.2rem !important;
-}
-
-/* ==========================================================================
-   Shared Memory Right Sidebar
-   ========================================================================== */
-section.w-\[420px\], section.xl\:w-\[450px\] {
-    background-color: #ece2d4 !important;
-    border-color: rgba(139, 94, 60, 0.16) !important;
-}
-section.w-\[420px\] > div:first-child, section.xl\:w-\[450px\] > div:first-child {
-    background-color: #e3d7c5 !important;
-    border-color: rgba(139, 94, 60, 0.16) !important;
-    padding-top: 1.25rem !important;
-    padding-bottom: 1.25rem !important;
-    padding-left: 1.25rem !important;
-    padding-right: 1.25rem !important;
-}
-#shared-memory-preview {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.14) !important;
-    border-radius: 0.95rem !important;
-    margin: 1.25rem !important;
-    padding: 1.35rem !important;
-    color: #292524 !important;
-    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.05) !important;
-}
-
-/* ==========================================================================
-   Comprehensive Subpage / Modal Overlays — Warm Light Brown System
-   Applies to:
-   1. Operations Workspace (#phase23-operations-workspace)
-   2. Campaign Operations Dashboard (#campaign-dashboard-overlay)
-   3. Publishing Operations Dashboard (#publishing-dashboard-overlay)
-   4. Publishing Manual Recovery Modal (#publishing-recovery-modal)
-   5. System Observability Dashboard (#system-dashboard-overlay)
-   6. Multi-Platform Composer Modal (#multi-platform-composer-overlay)
-   ========================================================================== */
-
-/* 1. Modal Dialog Outer Windows */
-#phase23-operations-workspace > div,
-#campaign-dashboard-overlay section,
-#publishing-dashboard-overlay section,
-#publishing-recovery-modal section,
-#system-dashboard-overlay section,
-#multi-platform-composer-overlay .max-w-7xl {
-    background-color: #f6efe7 !important;
-    border: 1px solid rgba(139, 94, 60, 0.22) !important;
-    box-shadow: 0 24px 60px rgba(60, 40, 20, 0.25) !important;
-    color: #1c1917 !important;
-}
-
-/* 2. Modal Headers */
-#phase23-operations-workspace header,
-#campaign-dashboard-overlay section > div:first-child,
-#publishing-dashboard-overlay section > div:first-child,
-#publishing-recovery-modal section > div:first-child,
-#system-dashboard-overlay section > div:first-child,
-#multi-platform-composer-overlay .max-w-7xl > div:first-child {
-    background-color: #e8ddcf !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.18) !important;
-    padding-top: 1.15rem !important;
-    padding-bottom: 1.15rem !important;
-    padding-left: 1.5rem !important;
-    padding-right: 1.5rem !important;
-}
-
-#phase23-operations-workspace header h2,
-#phase23-operations-workspace header h3,
-#campaign-dashboard-overlay section > div:first-child h2,
-#publishing-dashboard-overlay section > div:first-child h2,
-#publishing-recovery-modal section > div:first-child h3,
-#system-dashboard-overlay section > div:first-child h2,
-#multi-platform-composer-overlay .max-w-7xl > div:first-child h2 {
-    color: #1c1917 !important;
-    font-weight: 700 !important;
-}
-
-#phase23-operations-workspace header p,
-#campaign-dashboard-overlay section > div:first-child p,
-#publishing-dashboard-overlay section > div:first-child p,
-#publishing-recovery-modal section > div:first-child p,
-#system-dashboard-overlay section > div:first-child p,
-#multi-platform-composer-overlay .max-w-7xl > div:first-child p {
-    color: #78716c !important;
-}
-
-/* 3. Modal Sub-headers, KPI summary bars, and Toolbars */
-#campaign-dashboard-overlay .grid,
-#publishing-dashboard-overlay .grid:first-of-type,
-#multi-platform-composer-overlay #composer-channel-tabs {
-    background-color: #ede2d4 !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.16) !important;
-    padding: 1.15rem 1.5rem !important;
-}
-
-/* Notice banner in composer */
-#multi-platform-composer-overlay .bg-amber-950\/20 {
-    background-color: #fdf5ea !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.15) !important;
-    color: #7c4422 !important;
-    padding: 0.75rem 1.5rem !important;
-}
-
-/* 4. Subpage Body / Scroll Areas */
-#phase23-operations-workspace #ops010-workspace-body,
-#campaign-dashboard-overlay .flex-1,
-#publishing-dashboard-overlay .flex-1,
-#publishing-recovery-modal .p-5,
-#system-dashboard-overlay #dashboard-scroll,
-#multi-platform-composer-overlay .grid-cols-1,
-#multi-platform-composer-overlay section {
-    background-color: #f6efe7 !important;
-    border-color: rgba(139, 94, 60, 0.16) !important;
-    color: #1c1917 !important;
-}
-
-/* 5. Subpage Cards, Stat Boxes, Panels & Sections */
-#phase23-operations-workspace .rounded-xl,
-#phase23-operations-workspace .rounded-lg,
-#campaign-dashboard-overlay .rounded-xl,
-#campaign-dashboard-overlay .rounded-lg,
-#publishing-dashboard-overlay .rounded-xl,
-#publishing-dashboard-overlay .rounded-lg,
-#publishing-recovery-modal .rounded-lg,
-#system-dashboard-overlay .rounded-xl,
-#system-dashboard-overlay .rounded-lg,
-#multi-platform-composer-overlay .rounded-xl,
-#multi-platform-composer-overlay .rounded-lg,
-#multi-platform-composer-overlay .rounded-2xl {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.14) !important;
-    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.05) !important;
-    color: #1c1917 !important;
-}
-
-/* Inner panels with special tinted background */
-#multi-platform-composer-overlay [class*="bg-amber-950"],
-#multi-platform-composer-overlay [class*="bg-blue-950"],
-#multi-platform-composer-overlay [class*="bg-violet-950"],
-#multi-platform-composer-overlay [class*="bg-emerald-950"],
-#multi-platform-composer-overlay [class*="bg-cyan-950"],
-#publishing-dashboard-overlay [class*="bg-cyan-950"],
-#phase23-operations-workspace [class*="bg-cyan-950"],
-#phase23-operations-workspace [class*="bg-violet-950"] {
-    background-color: #fcfbf9 !important;
-    border: 1px solid rgba(139, 94, 60, 0.16) !important;
-}
-
-/* Number / Stat highlights inside cards */
-#campaign-dashboard-overlay .text-xl,
-#publishing-dashboard-overlay .text-xl,
-#phase23-operations-workspace .text-2xl {
-    color: #1c1917 !important;
-    font-weight: 700 !important;
-}
-#campaign-dashboard-overlay .text-amber-400,
-#publishing-dashboard-overlay .text-amber-300 {
-    color: #b45309 !important;
-}
-#campaign-dashboard-overlay .text-blue-400,
-#publishing-dashboard-overlay .text-blue-300 {
-    color: #1d4ed8 !important;
-}
-#campaign-dashboard-overlay .text-violet-400,
-#publishing-dashboard-overlay .text-violet-300 {
-    color: #6d28d9 !important;
-}
-#campaign-dashboard-overlay .text-red-400,
-#publishing-dashboard-overlay .text-red-400 {
-    color: #dc2626 !important;
-}
-#publishing-dashboard-overlay .text-emerald-400 {
-    color: #059669 !important;
-}
-
-/* Campaign dashboard dynamic cards */
-#campaign-dashboard-list > div {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.16) !important;
-    border-radius: 0.85rem !important;
-    padding: 1.15rem !important;
-    color: #1c1917 !important;
-    box-shadow: 0 1px 4px rgba(120, 90, 60, 0.05) !important;
-}
-
-/* 6. Form Controls: Inputs, Selects, Textareas */
-#phase23-operations-workspace input,
-#phase23-operations-workspace select,
-#phase23-operations-workspace textarea,
-#campaign-dashboard-overlay input,
-#campaign-dashboard-overlay select,
-#campaign-dashboard-overlay textarea,
-#publishing-dashboard-overlay input,
-#publishing-dashboard-overlay select,
-#publishing-dashboard-overlay textarea,
-#publishing-recovery-modal input,
-#publishing-recovery-modal select,
-#publishing-recovery-modal textarea,
-#system-dashboard-overlay input,
-#system-dashboard-overlay select,
-#system-dashboard-overlay textarea,
-#multi-platform-composer-overlay input,
-#multi-platform-composer-overlay select,
-#multi-platform-composer-overlay textarea {
-    background-color: #ffffff !important;
-    color: #1c1917 !important;
-    border: 1px solid rgba(139, 94, 60, 0.25) !important;
-    border-radius: 0.65rem !important;
-    padding: 0.55rem 0.85rem !important;
-    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.05) !important;
-}
-
-#phase23-operations-workspace input:focus,
-#phase23-operations-workspace select:focus,
-#phase23-operations-workspace textarea:focus,
-#campaign-dashboard-overlay input:focus,
-#campaign-dashboard-overlay select:focus,
-#campaign-dashboard-overlay textarea:focus,
-#publishing-dashboard-overlay input:focus,
-#publishing-dashboard-overlay select:focus,
-#publishing-dashboard-overlay textarea:focus,
-#system-dashboard-overlay input:focus,
-#system-dashboard-overlay select:focus,
-#system-dashboard-overlay textarea:focus,
-#multi-platform-composer-overlay input:focus,
-#multi-platform-composer-overlay select:focus,
-#multi-platform-composer-overlay textarea:focus {
-    border-color: #8b5e3c !important;
-    box-shadow: 0 0 0 3px rgba(139, 94, 60, 0.25) !important;
-    outline: none !important;
-}
-
-/* 7. Tables Across All Subpages */
-#phase23-operations-workspace table,
-#campaign-dashboard-overlay table,
-#publishing-dashboard-overlay table,
-#system-dashboard-overlay table {
-    background-color: #ffffff !important;
-    color: #1c1917 !important;
-    width: 100% !important;
-    border-collapse: separate !important;
-    border-spacing: 0 !important;
-}
-
-#phase23-operations-workspace table thead,
-#campaign-dashboard-overlay table thead,
-#publishing-dashboard-overlay table thead,
-#system-dashboard-overlay table thead,
-#phase23-operations-workspace table thead tr,
-#campaign-dashboard-overlay table thead tr,
-#publishing-dashboard-overlay table thead tr,
-#system-dashboard-overlay table thead tr {
-    background-color: #ede2d4 !important;
-    color: #57534e !important;
-}
-
-#phase23-operations-workspace table thead th,
-#campaign-dashboard-overlay table thead th,
-#publishing-dashboard-overlay table thead th,
-#system-dashboard-overlay table thead th {
-    background-color: #ede2d4 !important;
-    color: #57534e !important;
-    font-weight: 600 !important;
-    font-size: 11px !important;
-    text-transform: uppercase !important;
-    letter-spacing: 0.05em !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.16) !important;
-    padding: 0.75rem 1rem !important;
-}
-
-#phase23-operations-workspace table tbody tr,
-#campaign-dashboard-overlay table tbody tr,
-#publishing-dashboard-overlay table tbody tr,
-#system-dashboard-overlay table tbody tr {
-    background-color: #ffffff !important;
-    border-bottom: 1px solid rgba(139, 94, 60, 0.08) !important;
-    color: #292524 !important;
-}
-
-#phase23-operations-workspace table tbody tr:hover,
-#campaign-dashboard-overlay table tbody tr:hover,
-#publishing-dashboard-overlay table tbody tr:hover,
-#system-dashboard-overlay table tbody tr:hover,
-#phase23-operations-workspace table tbody tr:hover td,
-#campaign-dashboard-overlay table tbody tr:hover td,
-#publishing-dashboard-overlay table tbody tr:hover td,
-#system-dashboard-overlay table tbody tr:hover td {
-    background-color: #fbf8f3 !important;
-}
-
-#phase23-operations-workspace table td,
-#campaign-dashboard-overlay table td,
-#publishing-dashboard-overlay table td,
-#system-dashboard-overlay table td {
-    border-bottom: 1px solid rgba(139, 94, 60, 0.08) !important;
-    padding: 0.75rem 1rem !important;
-    color: #292524 !important;
-}
-
-#phase23-operations-workspace .overflow-x-auto,
-#campaign-dashboard-overlay .overflow-x-auto,
-#publishing-dashboard-overlay .overflow-x-auto,
-#system-dashboard-overlay .overflow-x-auto {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.16) !important;
-    border-radius: 0.85rem !important;
-    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.04) !important;
-}
-
-/* 8. Code & Pre Blocks inside Subpages */
-#phase23-operations-workspace pre,
-#system-dashboard-overlay pre,
-#multi-platform-composer-overlay pre {
-    background-color: #fcfbf9 !important;
-    border: 1px solid rgba(139, 94, 60, 0.16) !important;
-    border-radius: 0.75rem !important;
-    color: #292524 !important;
-    padding: 1rem !important;
-}
-
-/* 9. Buttons inside Subpages */
-#phase23-operations-workspace button,
-#campaign-dashboard-overlay button,
-#publishing-dashboard-overlay button,
-#publishing-recovery-modal button,
-#system-dashboard-overlay button,
-#multi-platform-composer-overlay button {
-    border-radius: 0.65rem !important;
-    transition: all 0.15s ease !important;
-}
-
-/* Action buttons with colored borders in modals */
-#phase23-operations-workspace button[class*="border-cyan"],
-#phase23-operations-workspace button[class*="border-violet"],
-#multi-platform-composer-overlay button[class*="border-cyan"],
-#multi-platform-composer-overlay button[class*="border-violet"],
-#multi-platform-composer-overlay button[class*="border-amber"],
-#multi-platform-composer-overlay button[class*="border-emerald"] {
-    background-color: #ffffff !important;
-    border-width: 1px !important;
-    box-shadow: 0 1px 3px rgba(120, 90, 60, 0.06) !important;
-}
-
-#phase23-operations-workspace button[class*="border-cyan"]:hover,
-#multi-platform-composer-overlay button[class*="border-cyan"]:hover {
-    background-color: #ecfeff !important;
-}
-#phase23-operations-workspace button[class*="border-violet"]:hover,
-#multi-platform-composer-overlay button[class*="border-violet"]:hover {
-    background-color: #f5f3ff !important;
-}
-#multi-platform-composer-overlay button[class*="border-amber"]:hover {
-    background-color: #fffbeb !important;
-}
-#multi-platform-composer-overlay button[class*="border-emerald"]:hover {
-    background-color: #ecfdf5 !important;
-}
-
-/* Standard icon buttons in headers */
-#campaign-dashboard-overlay button:has(i),
-#publishing-dashboard-overlay button:has(i),
-#publishing-recovery-modal button:has(i),
-#system-dashboard-overlay button:has(i),
-#multi-platform-composer-overlay button:has(i),
-.w-8.h-8.rounded-lg.border.border-gray-700 {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.20) !important;
-    color: #57534e !important;
-}
-
-#campaign-dashboard-overlay button:has(i):hover,
-#publishing-dashboard-overlay button:has(i):hover,
-#publishing-recovery-modal button:has(i):hover,
-#system-dashboard-overlay button:has(i):hover,
-#multi-platform-composer-overlay button:has(i):hover,
-.w-8.h-8.rounded-lg.border.border-gray-700:hover {
-    background-color: #fbf8f3 !important;
-    color: #1c1917 !important;
-    border-color: rgba(139, 94, 60, 0.40) !important;
-}
-
-/* Composer channel tab buttons */
-#composer-channel-tabs button {
-    background-color: #ffffff !important;
-    border: 1px solid rgba(139, 94, 60, 0.20) !important;
-    color: #57534e !important;
-    border-radius: 0.65rem !important;
-    padding: 0.4rem 0.8rem !important;
-}
-#composer-channel-tabs button.active,
-#composer-channel-tabs button[class*="border-blue"],
-#composer-channel-tabs button[class*="border-cyan"] {
-    background-color: #8b5e3c !important;
-    color: #ffffff !important;
-    border-color: #8b5e3c !important;
-}
-
-/* 10. Labels and text inside Subpages */
-#phase23-operations-workspace label,
-#campaign-dashboard-overlay label,
-#publishing-dashboard-overlay label,
-#system-dashboard-overlay label,
-#multi-platform-composer-overlay label {
-    color: #57534e !important;
-    font-weight: 500 !important;
-}
-
-/* ==========================================================================
-   Sidebar Drag Resizers
-   ========================================================================== */
-.resizer-col {
-    width: 6px;
-    cursor: col-resize;
-    position: relative;
-    z-index: 25;
-    background-color: transparent;
-    transition: background-color 0.15s ease;
-    user-select: none;
-    -webkit-user-select: none;
-    flex-shrink: 0;
-}
-.resizer-col:hover,
-.resizer-col.resizing {
-    background-color: rgba(139, 94, 60, 0.45) !important;
-}
-.resizer-col::after {
-    content: "";
-    position: absolute;
-    top: 0;
-    bottom: 0;
-    left: -4px;
-    right: -4px;
-}
-.resizer-left-col {
-    margin-left: -3px;
-    margin-right: -3px;
-}
-.resizer-right-col {
-    margin-left: -3px;
-    margin-right: -3px;
-}
-
-.font-mono {
-    font-feature-settings: "tnum" on, "zero" on;
+    #r7l-left-resizer,
+    #r7l-right-resizer {
+        display: none !important;
+    }
 }
 </style>
+
+<style id="r7l-approved-ui-v12-css">
+:root{
+  --ma-bg:#F7F8FA;
+  --ma-surface:#FFFFFF;
+  --ma-soft:#F2F4F7;
+  --ma-border:#D9DEE7;
+  --ma-border-strong:#C8D0DC;
+  --ma-text:#182230;
+  --ma-muted:#667085;
+  --ma-muted-2:#98A2B3;
+  --ma-primary:#2563EB;
+  --ma-primary-soft:#EDF4FF;
+  --ma-success:#067647;
+  --ma-warning:#B54708;
+  --ma-error:#B42318;
+  --ma-radius:10px;
+  --ma-left-collapsed:62px;
+  --ma-left-expanded:280px;
+  --ma-chat-max:900px;
+}
+
+/* ---------- Base ---------- */
+html,body{
+  background:var(--ma-bg)!important;
+  color:var(--ma-text)!important;
+  font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif!important;
+}
+body{overflow:hidden!important;}
+*{box-sizing:border-box;}
+.min-w-0{min-width:0!important;}
+
+.text-white,.text-gray-100,.text-gray-200,.text-gray-300{color:var(--ma-text)!important;}
+.text-gray-400,.text-gray-500,.text-gray-600{color:var(--ma-muted)!important;}
+.bg-gray-950,.bg-gray-950\/50,.bg-gray-950\/60,.bg-gray-950\/70,
+.bg-gray-900,.bg-gray-900\/30,.bg-gray-900\/50,.bg-gray-900\/60{background:var(--ma-surface)!important;}
+.border-gray-700,.border-gray-800{border-color:var(--ma-border)!important;}
+
+/* ---------- Header ---------- */
+header{
+  min-height:54px!important;
+  height:54px!important;
+  padding:0 14px!important;
+  background:var(--ma-surface)!important;
+  border-bottom:1px solid var(--ma-border)!important;
+  box-shadow:none!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:12px!important;
+  overflow:hidden!important;
+}
+header h1,header h2,header h3{
+  margin:0!important;
+  font-size:16px!important;
+  line-height:1.15!important;
+  font-weight:600!important;
+  color:var(--ma-text)!important;
+  white-space:nowrap!important;
+}
+header p,header span{
+  min-width:0;
+}
+.r7l-v12-product-subtitle{
+  font-size:12px!important;
+  color:var(--ma-muted)!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+.r7l-v12-hide{display:none!important;}
+.r7l-v12-header-status{
+  margin-left:auto!important;
+  display:flex!important;
+  align-items:center!important;
+  gap:8px!important;
+  min-width:0!important;
+  white-space:nowrap!important;
+  font-size:12px!important;
+  color:var(--ma-muted)!important;
+}
+.r7l-v12-status-dot{
+  width:7px;height:7px;border-radius:999px;background:#12B76A;display:inline-block;flex:none;
+}
+
+/* ---------- Main shell ---------- */
+#r7l-v12-shell{
+  display:flex!important;
+  flex:1 1 auto!important;
+  min-height:0!important;
+  width:100%!important;
+  overflow:hidden!important;
+  background:var(--ma-bg)!important;
+}
+#r7l-v12-left{
+  width:var(--ma-left-collapsed);
+  min-width:var(--ma-left-collapsed);
+  max-width:var(--ma-left-collapsed);
+  flex:0 0 auto;
+  display:flex;
+  flex-direction:column;
+  background:var(--ma-surface);
+  border-right:1px solid var(--ma-border);
+  overflow:hidden;
+  transition:width .18s ease,min-width .18s ease,max-width .18s ease;
+}
+body.r7l-v12-left-expanded #r7l-v12-left{
+  width:var(--ma-left-expanded);
+  min-width:220px;
+  max-width:600px;
+}
+#r7l-v12-left-resizer{
+  width:6px;min-width:6px;max-width:6px;flex:0 0 6px;
+  display:none;cursor:col-resize;
+  background:transparent;
+  border-right:1px solid transparent;
+}
+body.r7l-v12-left-expanded #r7l-v12-left-resizer{display:block;}
+#r7l-v12-left-resizer:hover{background:#E8EEF7;border-color:#C8D8F3;}
+
+/* ---------- Left stacked sections ---------- */
+.r7l-v12-section{
+  border-bottom:1px solid var(--ma-border);
+  background:var(--ma-surface);
+  min-width:0;
+}
+.r7l-v12-section-head{
+  height:56px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  padding:0 10px;
+  cursor:pointer;
+  user-select:none;
+  min-width:0;
+}
+.r7l-v12-section-head:hover{background:#FBFCFE;}
+.r7l-v12-icon{
+  width:40px;height:40px;min-width:40px;
+  display:grid;place-items:center;
+  color:#475467;
+  background:transparent;
+  border:1px solid transparent;
+  border-radius:10px;
+  font-size:16px;
+}
+.r7l-v12-section.active .r7l-v12-icon,
+.r7l-v12-section-head:hover .r7l-v12-icon{
+  color:var(--ma-primary);
+  background:var(--ma-primary-soft);
+  border-color:#B8CCFA;
+}
+.r7l-v12-label{
+  opacity:0;
+  min-width:0;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+  color:var(--ma-text);
+  font-size:14px;
+  line-height:20px;
+  font-weight:600;
+  transition:opacity .12s ease;
+}
+body.r7l-v12-left-expanded .r7l-v12-label{opacity:1;}
+.r7l-v12-section-body{
+  display:none;
+  padding:0 8px 10px;
+  max-height:calc(100vh - 230px);
+  overflow:auto;
+  min-width:0;
+}
+body.r7l-v12-left-expanded .r7l-v12-section.active .r7l-v12-section-body{display:block;}
+
+/* Main menu */
+#r7l-v12-main-menu .r7l-v12-menu-item{
+  height:36px;
+  display:flex;
+  align-items:center;
+  gap:10px;
+  min-width:0;
+  padding:0 10px;
+  margin:2px 0;
+  border-radius:9px;
+  color:#344054;
+  font-size:14px;
+  cursor:pointer;
+}
+#r7l-v12-main-menu .r7l-v12-menu-item:hover{background:var(--ma-soft);}
+#r7l-v12-main-menu .r7l-v12-menu-item span{
+  min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+}
+
+/* Rehost existing panels */
+#r7l-v12-agent-body #r7l-left-panel,
+#r7l-v12-memory-body #r7l-right-panel{
+  width:100%!important;
+  min-width:0!important;
+  max-width:none!important;
+  height:auto!important;
+  border:0!important;
+  display:block!important;
+  opacity:1!important;
+  background:var(--ma-surface)!important;
+  overflow:visible!important;
+}
+#r7l-left-resizer,#r7l-right-resizer{display:none!important;}
+
+/* Agent list consistency */
+#agent-list{min-width:0!important;}
+#agent-list>div{
+  min-width:0!important;
+  margin:2px 0!important;
+  border-radius:9px!important;
+}
+#agent-list>div *{
+  min-width:0;
+}
+#agent-list p,#agent-list span{
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+#agent-list [class*="text-xs"],
+#agent-list [class*="text-sm"]{
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+
+/* ---------- Chat ---------- */
+#r7l-main-panel{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  height:100%!important;
+  display:flex!important;
+  flex-direction:column!important;
+  background:var(--ma-bg)!important;
+  overflow:hidden!important;
+}
+#chat-stream{
+  flex:1 1 auto!important;
+  min-height:0!important;
+  overflow-y:auto!important;
+  background:var(--ma-bg)!important;
+  padding:20px max(20px,4vw)!important;
+}
+#chat-stream>div{
+  max-width:var(--ma-chat-max)!important;
+  margin-left:auto!important;
+  margin-right:auto!important;
+}
+#chat-stream [class*="rounded"]{
+  border-radius:16px!important;
+}
+#chat-stream [class*="bg-gray-9"],
+#chat-stream [class*="bg-slate-9"]{
+  background:var(--ma-surface)!important;
+  color:var(--ma-text)!important;
+  border-color:var(--ma-border)!important;
+}
+
+/* ---------- Compact read state ---------- */
+.r7l-v12-read-state{
+  max-width:var(--ma-chat-max);
+  margin:0 auto;
+  padding:7px 2px 4px;
+  color:var(--ma-muted);
+  font-size:12px;
+  line-height:18px;
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+
+/* ---------- Compact operational status ---------- */
+#r7l-v12-status-strip{
+  width:calc(100% - 36px);
+  max-width:var(--ma-chat-max);
+  min-height:36px;
+  margin:6px auto 0;
+  padding:7px 10px;
+  display:flex;
+  align-items:center;
+  gap:6px;
+  flex-wrap:wrap;
+  background:var(--ma-surface);
+  border:1px solid var(--ma-border);
+  border-radius:12px;
+  color:var(--ma-muted);
+  font-size:12px;
+}
+.r7l-v12-status-chip{
+  display:inline-flex;
+  align-items:center;
+  min-height:22px;
+  padding:2px 7px;
+  border-radius:999px;
+  background:var(--ma-soft);
+  color:#475467;
+  white-space:nowrap;
+}
+#phase23-executive-summary{
+  display:none!important;
+}
+
+/* ---------- GPT-style composer ---------- */
+#r7l-input-row-v3{
+  width:calc(100% - 36px)!important;
+  max-width:var(--ma-chat-max)!important;
+  min-height:58px!important;
+  margin:8px auto 14px!important;
+  padding:6px 7px 6px 14px!important;
+  display:flex!important;
+  align-items:flex-end!important;
+  gap:8px!important;
+  background:var(--ma-surface)!important;
+  border:1px solid var(--ma-border-strong)!important;
+  border-radius:18px!important;
+  box-shadow:0 2px 8px rgba(16,24,40,.06)!important;
+}
+#user-input{
+  flex:1 1 auto!important;
+  width:100%!important;
+  min-width:0!important;
+  min-height:44px!important;
+  max-height:180px!important;
+  height:auto!important;
+  padding:11px 4px!important;
+  resize:none!important;
+  border:0!important;
+  outline:0!important;
+  box-shadow:none!important;
+  background:transparent!important;
+  color:var(--ma-text)!important;
+  font-size:14px!important;
+  line-height:21px!important;
+}
+#user-input::placeholder{color:var(--ma-muted-2)!important;}
+#r7l-input-row-v3 button,
+button[onclick="sendMessage()"]{
+  width:42px!important;
+  min-width:42px!important;
+  height:42px!important;
+  min-height:42px!important;
+  margin:0!important;
+  padding:0!important;
+  display:grid!important;
+  place-items:center!important;
+  border:0!important;
+  border-radius:12px!important;
+  background:var(--ma-primary)!important;
+  color:#fff!important;
+  box-shadow:none!important;
+}
+
+/* ---------- Generic control consistency ---------- */
+button,input,textarea,select{font:inherit;}
+button{transition:background-color .12s ease,border-color .12s ease,color .12s ease;}
+.r7l-v12-compact-action{
+  min-height:32px!important;
+  height:32px!important;
+  padding:0 10px!important;
+  border-radius:10px!important;
+  font-size:12px!important;
+  line-height:1!important;
+}
+
+/* ---------- Mobile ---------- */
+#r7l-v12-mobile-top,#r7l-v12-mobile-drawer{display:none;}
+@media(max-width:900px){
+  body{overflow:auto!important;height:auto!important;min-height:100svh!important;}
+  header{display:none!important;}
+
+  #r7l-v12-shell{display:block!important;overflow:visible!important;}
+  #r7l-v12-left,#r7l-v12-left-resizer{display:none!important;}
+
+  #r7l-v12-mobile-top{
+    display:flex!important;
+    position:sticky;top:0;z-index:100;
+    height:54px;
+    align-items:center;justify-content:space-between;
+    padding:0 10px;
+    background:var(--ma-surface);
+    border-bottom:1px solid var(--ma-border);
+  }
+  #r7l-v12-mobile-top .group{display:flex;align-items:center;gap:4px;min-width:0;}
+  .r7l-v12-mobile-btn{
+    width:40px;height:40px;
+    display:grid;place-items:center;
+    border:0;border-radius:10px;
+    background:transparent;color:#475467;
+    font-size:16px;
+  }
+  .r7l-v12-mobile-brand{
+    max-width:150px;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    font-size:13px;font-weight:600;
+  }
+
+  #r7l-v12-mobile-drawer{
+    display:block;
+    position:fixed;
+    top:54px;bottom:0;left:0;
+    z-index:120;
+    width:min(86vw,340px);
+    overflow:auto;
+    background:var(--ma-surface);
+    border-right:1px solid var(--ma-border);
+    box-shadow:8px 0 24px rgba(16,24,40,.10);
+    transform:translateX(-105%);
+    transition:transform .18s ease;
+  }
+  body.r7l-v12-mobile-drawer-open #r7l-v12-mobile-drawer{transform:translateX(0);}
+
+  #r7l-main-panel{
+    width:100%!important;
+    min-width:0!important;
+    height:auto!important;
+    min-height:calc(100svh - 54px)!important;
+  }
+  #chat-stream{
+    min-height:62svh!important;
+    overflow-y:visible!important;
+    padding:14px 12px 18px!important;
+  }
+  #r7l-v12-status-strip{
+    width:calc(100% - 20px);
+    margin-top:4px;
+    flex-wrap:nowrap;
+    overflow-x:auto;
+    scrollbar-width:none;
+  }
+  #r7l-v12-status-strip::-webkit-scrollbar{display:none;}
+
+  #r7l-input-row-v3{
+    position:sticky!important;
+    bottom:0!important;
+    z-index:80!important;
+    width:calc(100% - 20px)!important;
+    max-width:none!important;
+    margin:8px 10px 10px!important;
+    min-height:56px!important;
+    background:rgba(255,255,255,.97)!important;
+    backdrop-filter:blur(8px)!important;
+  }
+  #user-input{
+    min-height:42px!important;
+    max-height:150px!important;
+    font-size:16px!important;
+  }
+}
+</style>
+
+
+<style id="r7l-approved-ui-v121-css">
+/* ---------- v1.2.1 Desktop refinement ---------- */
+@media (min-width:901px){
+
+  /* Header: compact brand + current agent/status */
+  header{
+    height:56px!important;
+    min-height:56px!important;
+    padding:0 16px!important;
+    background:#fff!important;
+    border-bottom:1px solid var(--ma-border)!important;
+    display:flex!important;
+    align-items:center!important;
+  }
+
+  #r7l-v121-brand{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    min-width:0;
+  }
+  #r7l-v121-brand-mark{
+    width:34px;height:34px;min-width:34px;
+    border-radius:9px;
+    background:var(--ma-primary);
+    color:#fff;
+    display:grid;
+    place-items:center;
+    font-size:13px;
+    font-weight:700;
+    letter-spacing:.02em;
+  }
+  #r7l-v121-brand-copy{
+    min-width:0;
+    display:flex;
+    align-items:baseline;
+    gap:8px;
+    white-space:nowrap;
+    overflow:hidden;
+  }
+  #r7l-v121-brand-copy strong{
+    color:var(--ma-text);
+    font-size:15px;
+    line-height:1;
+    font-weight:650;
+  }
+  #r7l-v121-brand-copy span{
+    color:var(--ma-muted);
+    font-size:12px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+  }
+
+  #r7l-v121-header-agent{
+    margin-left:auto;
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:0;
+    color:var(--ma-muted);
+    font-size:12px;
+    white-space:nowrap;
+  }
+
+  /* Left rail icon consistency */
+  .r7l-v12-icon{
+    width:40px!important;
+    height:40px!important;
+    min-width:40px!important;
+    border-radius:10px!important;
+    font-size:15px!important;
+  }
+
+  /* Compact the legacy agent heading region */
+  #r7l-v121-agent-bar{
+    min-height:52px;
+    height:52px;
+    display:flex;
+    align-items:center;
+    gap:10px;
+    padding:0 16px;
+    background:#fff;
+    border-bottom:1px solid var(--ma-border);
+    min-width:0;
+  }
+  #r7l-v121-agent-avatar{
+    width:34px;height:34px;min-width:34px;
+    display:grid;place-items:center;
+    border-radius:999px;
+    background:var(--ma-primary-soft);
+    border:1px solid #B8CCFA;
+    color:var(--ma-primary);
+    font-size:12px;
+    font-weight:650;
+  }
+  #r7l-v121-agent-title{
+    min-width:0;
+    flex:1 1 auto;
+    white-space:nowrap;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    color:var(--ma-text);
+    font-size:14px;
+    font-weight:650;
+  }
+  #r7l-v121-agent-ready{
+    display:flex;
+    align-items:center;
+    gap:6px;
+    color:var(--ma-muted);
+    font-size:12px;
+    white-space:nowrap;
+  }
+
+  /* Chat spacing: keep dominance, reduce disconnected blank feeling */
+  #chat-stream{
+    padding-top:18px!important;
+    padding-bottom:24px!important;
+  }
+
+  /* Status strip: subtle and compact */
+  #r7l-v12-status-strip{
+    min-height:34px!important;
+    width:calc(100% - 40px)!important;
+    max-width:var(--ma-chat-max)!important;
+    margin:0 auto 6px!important;
+    padding:5px 8px!important;
+    border:0!important;
+    background:transparent!important;
+    gap:5px!important;
+  }
+  #r7l-v12-status-strip.r7l-v121-empty{
+    justify-content:flex-start!important;
+  }
+  #r7l-v12-status-strip.r7l-v121-empty .r7l-v12-status-chip{
+    background:transparent!important;
+    padding:0!important;
+    color:var(--ma-muted)!important;
+  }
+
+  /* GPT-like one-surface composer */
+  #r7l-input-row-v3{
+    width:calc(100% - 40px)!important;
+    max-width:var(--ma-chat-max)!important;
+    min-height:62px!important;
+    margin:4px auto 18px!important;
+    padding:8px 8px 8px 16px!important;
+    display:flex!important;
+    align-items:flex-end!important;
+    gap:8px!important;
+    background:#fff!important;
+    border:1px solid var(--ma-border-strong)!important;
+    border-radius:20px!important;
+    box-shadow:0 3px 12px rgba(16,24,40,.07)!important;
+  }
+  #user-input{
+    flex:1 1 auto!important;
+    width:100%!important;
+    min-width:0!important;
+    min-height:44px!important;
+    max-height:180px!important;
+    padding:11px 4px!important;
+    border:0!important;
+    outline:0!important;
+    box-shadow:none!important;
+    background:transparent!important;
+    color:var(--ma-text)!important;
+    font-size:14px!important;
+    line-height:21px!important;
+  }
+  #r7l-input-row-v3 button,
+  button[onclick="sendMessage()"]{
+    width:42px!important;
+    min-width:42px!important;
+    height:42px!important;
+    min-height:42px!important;
+    border-radius:12px!important;
+    box-shadow:none!important;
+  }
+
+  /* Keep bottom area visually connected */
+  #r7l-lower-panel-v3,
+  #r7l-lower-panel{
+    background:var(--ma-bg)!important;
+    border-top:1px solid var(--ma-border)!important;
+  }
+
+  /* Existing approval/revision actions same height */
+  .r7l-v12-compact-action{
+    height:32px!important;
+    min-height:32px!important;
+    padding:0 10px!important;
+    border-radius:9px!important;
+    font-size:12px!important;
+  }
+}
+</style>
+
+
+<style id="r7l-approved-ui-v122-css">
+@media (min-width:901px){
+  /* 1. Header alignment */
+  header{
+    justify-content:flex-start!important;
+    text-align:left!important;
+  }
+  #r7l-v121-brand{
+    margin-left:0!important;
+    margin-right:0!important;
+  }
+  #r7l-v121-header-agent{
+    margin-left:auto!important;
+    margin-right:0!important;
+  }
+
+  /* 2. Ensure chat region is visible */
+  #chat-stream{
+    display:block!important;
+    visibility:visible!important;
+    opacity:1!important;
+    min-height:320px!important;
+  }
+  #chat-stream > *{
+    visibility:visible!important;
+    opacity:1!important;
+  }
+
+  /* 3. Agent bar remains compact but dynamic */
+  #r7l-v121-agent-bar{
+    display:flex!important;
+    visibility:visible!important;
+  }
+
+  /* 4. Desktop composer can be resized vertically */
+  #user-input{
+    resize:vertical!important;
+    min-height:44px!important;
+    max-height:260px!important;
+    overflow:auto!important;
+  }
+
+  #r7l-input-row-v3{
+    align-items:flex-end!important;
+  }
+}
+</style>
+
 </head>
 <body class="bg-gray-950 text-gray-100 h-screen flex flex-col font-sans overflow-hidden">
 
-    <header class="bg-gray-900 border-b border-gray-800 px-6 py-2 flex justify-between items-center z-20 shadow-xs">
+    <header class="bg-gray-900 border-b border-gray-800 px-6 py-3 flex justify-between items-center z-10">
         <div class="flex items-center gap-3">
-            <div class="brand-logo px-3 py-1 text-sm shadow-xs flex items-center justify-center">MR</div>
+            <div class="bg-blue-600 text-white px-3 py-1.5 rounded-lg font-bold text-lg">MR</div>
             <div>
-                <div class="flex items-center gap-2">
-                    <h1 class="font-heading font-medium text-base text-white leading-none tracking-tight">MRHOMES INC</h1>
-                    <span class="brand-badge px-2.5 py-0.5 text-[10px] font-mono font-semibold uppercase tracking-wider">COMMAND CENTER</span>
-                </div>
-                <p class="text-[11px] text-gray-400 mt-0.5">10인 AI 마케팅 이사회 커맨드 센터 (CEO Directing)</p>
+                <h1 class="font-bold text-lg text-white leading-none">MRHOMES INC</h1>
+                <p class="text-xs text-gray-400 mt-1">10인 AI 마케팅 이사회 커맨드 센터 (CEO Directing)</p>
             </div>
         </div>
-        <div class="flex items-center gap-3">
+        <div class="flex items-center gap-4">
+
 
             <!-- OPS-003 MULTI-PLATFORM COMPOSER NAV START -->
             <button
                 id="open-composer-btn"
                 onclick="openMultiPlatformComposer()"
-                class="flex items-center gap-1.5 px-3 h-8 rounded-xl border border-gray-700 bg-gray-800/80 text-gray-200 hover:text-white hover:bg-gray-700 text-xs font-medium shadow-sm transition"
+                class="px-3 py-2 rounded-lg border border-cyan-500/40 text-cyan-300 hover:text-white hover:bg-cyan-500/10 text-xs font-semibold transition"
                 title="Create channel-specific previews from one master content draft"
             >
-                <i class="fa-solid fa-layer-group text-xs text-[#9f9ff8]"></i>
-                <span>Composer</span>
+                <i class="fa-solid fa-layer-group mr-1"></i>
+                Composer
             </button>
             <!-- OPS-003 MULTI-PLATFORM COMPOSER NAV END -->
-<!-- OPS-010 UNIFIED PRIMARY NAV START -->
-<nav
-    id="ops010-primary-nav"
-    data-ops010-contract="OPS010_UNIFIED_CONSOLE_UX_CONTRACT_V1"
-    aria-label="Primary operations navigation"
-    class="flex items-center gap-0.5 bg-zinc-900/90 p-1 rounded-2xl border border-white/10 shadow-xs"
->
-    <button type="button" data-ops010-area="OVERVIEW" onclick="ops010Navigate('OVERVIEW')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-gauge-high w-3.5 text-center text-zinc-400"></i><span>Overview</span></button>
-    <button type="button" data-ops010-area="CAMPAIGNS" onclick="ops010Navigate('CAMPAIGNS')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-bullhorn w-3.5 text-center text-zinc-400"></i><span>Campaigns</span></button>
-    <button type="button" data-ops010-area="APPROVALS" onclick="ops010Navigate('APPROVALS')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-user-check w-3.5 text-center text-zinc-400"></i><span>Approvals</span></button>
-    <button type="button" data-ops010-area="PUBLISHING" onclick="ops010Navigate('PUBLISHING')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-paper-plane w-3.5 text-center text-zinc-400"></i><span>Publishing</span></button>
-    <button type="button" data-ops010-area="PERFORMANCE" onclick="ops010Navigate('PERFORMANCE')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-chart-line w-3.5 text-center text-zinc-400"></i><span>Performance</span></button>
-    <button type="button" data-ops010-area="COMMENTS" onclick="ops010Navigate('COMMENTS')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-comments w-3.5 text-center text-zinc-400"></i><span>Comments</span></button>
-    <button type="button" data-ops010-area="LEAD_CANDIDATES" onclick="ops010Navigate('LEAD_CANDIDATES')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-user-plus w-3.5 text-center text-zinc-400"></i><span>Lead Candidates</span></button>
-    <button type="button" data-ops010-area="SYSTEM" onclick="ops010Navigate('SYSTEM')" class="ops010-primary-nav-item flex items-center gap-1.5 rounded-2xl px-2.5 h-7 text-xs font-medium text-zinc-300 hover:text-white hover:bg-white/5 transition-colors focus:outline-none border border-transparent whitespace-nowrap"><i class="fa-solid fa-server w-3.5 text-center text-zinc-400"></i><span>System</span></button>
-</nav>
-<!-- OPS-010 UNIFIED PRIMARY NAV END -->
 
-            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-2.5 h-7 rounded-full border border-emerald-500/20 flex items-center gap-1.5 shrink-0">
-                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
-                <span class="font-medium text-[11px]">Executive Board Active</span>
+<button
+                onclick="openCampaignDashboard()"
+                class="text-xs bg-violet-600/10 text-violet-400 px-3 py-1.5 rounded-lg border border-violet-500/30 hover:bg-violet-600/20 transition flex items-center gap-2"
+            >
+                <i class="fa-solid fa-diagram-project"></i>
+                Campaign
+            </button>
+
+            <button
+                onclick="openPublishingDashboard()"
+                class="text-xs bg-cyan-600/10 text-cyan-400 px-3 py-1.5 rounded-lg border border-cyan-500/30 hover:bg-cyan-600/20 transition flex items-center gap-2"
+            >
+                <i class="fa-solid fa-tower-broadcast"></i>
+                Publishing
+            </button>
+
+            <button
+                id="dashboard-open-btn"
+                onclick="openSystemDashboard()"
+                class="text-xs bg-blue-600/10 text-blue-400 px-3 py-1.5 rounded-lg border border-blue-500/30 hover:bg-blue-600/20 transition flex items-center gap-2"
+            >
+                <i class="fa-solid fa-chart-line"></i>
+                System
+            </button>
+            <span class="text-xs bg-emerald-500/10 text-emerald-400 px-3 py-1 rounded-full border border-emerald-500/20 flex items-center gap-1.5">
+                <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span> Executive Board Active
             </span>
-            <div class="text-[11px] text-zinc-400 border-l border-white/10 pl-3 shrink-0 hidden xl:block">
-                주간 목표: <span class="text-[#9f9ff8] font-medium">블로그 3회 | FB/IG 3회 | 숏폼 1~2회 | 유튜브 1회</span>
+            <div class="text-xs text-gray-400 border-l border-gray-800 pl-4">
+                주간 목표: <span class="text-blue-400 font-semibold">블로그 3회 | FB/IG 3회 | 숏폼 1~2회 | 유튜브 1회</span>
             </div>
         </div>
     </header>
 
     <div class="flex flex-1 overflow-hidden">
-<!-- OPS-010 OPERATIONS WORKSPACE HOST START -->
-<section
-    id="phase23-operations-workspace"
-    data-ops010-role="operations-workspace"
-    data-ops010-active-area=""
-    class="hidden fixed inset-0 z-[55] bg-black/60 backdrop-blur-sm p-4 md:p-6 lg:p-8"
-    aria-hidden="true"
->
-    <div class="mx-auto flex h-full max-w-7xl flex-col overflow-hidden rounded-[24px] border border-white/10 bg-[#1e1e21] shadow-2xl ring-1 ring-white/10">
-        <header class="flex items-center justify-between gap-4 border-b border-white/10 bg-[#232327] px-6 py-3.5">
-            <div class="min-w-0">
-                <div class="flex items-center gap-2">
-                    <span class="inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono font-medium uppercase tracking-[0.12em] bg-[#9f9ff8]/15 text-[#9f9ff8] border border-[#9f9ff8]/30">OPERATIONS CONSOLE</span>
-                    <span id="ops010-workspace-state" class="rounded-full border border-emerald-500/30 bg-emerald-500/10 px-2.5 py-0.5 text-[10px] font-mono text-emerald-400 flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>READY</span>
-                </div>
-                <h2 id="ops010-workspace-title" class="mt-1 truncate font-heading text-base font-medium text-white tracking-tight">Overview</h2>
-                <p id="ops010-workspace-subtitle" class="mt-0.5 text-[11px] text-zinc-400">Read-first unified operations surface</p>
-            </div>
-            <div class="flex items-center gap-2">
-                <button type="button" onclick="closeOps010Workspace()" class="h-8 w-8 rounded-2xl border border-white/10 bg-white/5 text-zinc-400 hover:bg-white/10 hover:text-white transition flex items-center justify-center focus:outline-none" aria-label="Close operations workspace"><i class="fa-solid fa-xmark text-sm"></i></button>
-            </div>
-        </header>
-
-        <div id="ops010-workspace-body" class="flex-1 overflow-y-auto p-6 space-y-6">
-            <div id="ops010-panel-APPROVALS" data-ops010-panel="APPROVALS" class="hidden space-y-5">
-                <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
-                    <div class="flex flex-col gap-3 lg:flex-row lg:items-start lg:justify-between">
-                        <div class="flex items-start gap-3">
-                            <div class="w-8 h-8 rounded-lg bg-violet-950/80 border border-violet-800/50 text-violet-400 flex items-center justify-center shrink-0 mt-0.5">
-                                <i class="fa-solid fa-shield-halved text-xs"></i>
-                            </div>
-                            <div>
-                                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
-                                    <span>Approvals / Governance Coordination</span>
-                                    <span class="text-[10px] font-mono font-medium px-2 py-0.5 rounded bg-violet-900/30 text-violet-300 border border-violet-700/40">READ-MODEL ONLY</span>
-                                </h3>
-                                <p class="mt-1.5 text-xs leading-relaxed text-gray-400 max-w-3xl">Existing QA → CEO Approval → Publisher and other domain gates remain canonical. The Governance Decision Queue is read-model only and does not own domain state.</p>
-                            </div>
-                        </div>
-                        <div class="flex gap-2 shrink-0">
-                            <button type="button" onclick="loadOps011GovernanceQueue()" class="flex items-center gap-1.5 rounded-lg border border-cyan-500/40 bg-cyan-950/20 px-3 py-2 text-xs font-medium text-cyan-300 hover:bg-cyan-500/15 transition shadow-sm">
-                                <i class="fa-solid fa-rotate text-[11px]"></i>
-                                <span>Refresh Queue</span>
-                            </button>
-                            <button type="button" onclick="ops010FocusExistingApprovalWorkflow()" class="flex items-center gap-1.5 rounded-lg border border-violet-500/40 bg-violet-950/20 px-3 py-2 text-xs font-medium text-violet-300 hover:bg-violet-500/15 transition shadow-sm">
-                                <i class="fa-solid fa-arrow-up-right-from-square text-[11px]"></i>
-                                <span>Open existing approval workflow</span>
-                            </button>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- OPS-011 GOVERNANCE DECISION QUEUE START -->
-                <section id="ops011-governance-decision-queue" data-ops011-governance-queue="READ_MODEL_ONLY" data-ops011-contract="OPS011_GOVERNANCE_COORDINATION_CONTRACT_V1" class="space-y-4">
-                    <div class="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
-                        <label class="block text-[11px] font-medium text-gray-400">Domain
-                            <select id="ops011-governance-domain-filter" onchange="renderOps011GovernanceQueue()" class="mt-1.5 w-full rounded-lg border border-gray-700/80 bg-gray-950 px-3 py-2 text-xs text-gray-200 focus:border-cyan-500 focus:outline-none"><option value="">All domains</option></select>
-                        </label>
-                        <label class="block text-[11px] font-medium text-gray-400">Status
-                            <select id="ops011-governance-status-filter" onchange="renderOps011GovernanceQueue()" class="mt-1.5 w-full rounded-lg border border-gray-700/80 bg-gray-950 px-3 py-2 text-xs text-gray-200 focus:border-cyan-500 focus:outline-none"><option value="">All statuses</option></select>
-                        </label>
-                        <label class="block text-[11px] font-medium text-gray-400">Required role
-                            <select id="ops011-governance-role-filter" onchange="renderOps011GovernanceQueue()" class="mt-1.5 w-full rounded-lg border border-gray-700/80 bg-gray-950 px-3 py-2 text-xs text-gray-200 focus:border-cyan-500 focus:outline-none"><option value="">All roles</option></select>
-                        </label>
-                        <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-3 flex flex-col justify-between">
-                            <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Queue items</p>
-                            <p id="ops011-governance-count" class="mt-1 text-2xl font-bold font-mono text-white">-</p>
-                        </div>
-                    </div>
-                    <div id="ops011-governance-state" class="text-xs text-gray-400 font-medium" aria-live="polite">Queue not loaded.</div>
-                    <div class="overflow-x-auto rounded-xl border border-gray-800 shadow-sm bg-gray-950/40">
-                        <table class="min-w-full text-left text-xs divide-y divide-gray-800/80 ops-table">
-                            <thead class="bg-gray-900/90 text-gray-400 text-[10px] uppercase tracking-wider font-semibold">
-                                <tr>
-                                    <th class="px-4 py-3">Domain</th>
-                                    <th class="px-4 py-3">Status</th>
-                                    <th class="px-4 py-3">Required Role</th>
-                                    <th class="px-4 py-3">Source</th>
-                                    <th class="px-4 py-3">Campaign / Content</th>
-                                    <th class="px-4 py-3">Available Actions</th>
-                                </tr>
-                            </thead>
-                            <tbody id="ops011-governance-body" class="divide-y divide-gray-900/80 text-gray-300 font-normal">
-                                <tr><td colspan="6" class="px-4 py-8 text-center text-gray-500">Queue not loaded.</td></tr>
-                            </tbody>
-                        </table>
-                    </div>
-                    <div class="flex items-center gap-2 text-[10px] text-gray-500 bg-gray-950/60 border border-gray-800/60 rounded-lg px-3 py-2">
-                        <i class="fa-solid fa-circle-info text-cyan-400"></i>
-                        <span>Read-model only · No auto approval · No auto publish · No auto optimization · No direct provider control · Actions remain owned by existing canonical APIs.</span>
-                    </div>
-                </section>
-                <!-- OPS-011 GOVERNANCE DECISION QUEUE END -->
-            </div>
-
-            <div id="ops010-panel-PERFORMANCE" data-ops010-panel="PERFORMANCE" class="hidden space-y-5">
-                <div class="grid grid-cols-1 gap-3 md:grid-cols-3">
-                    <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
-                        <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Metric Events</p>
-                        <p id="ops010-performance-metric-count" class="mt-2 text-2xl font-bold font-mono text-white">-</p>
-                    </div>
-                    <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
-                        <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Feedback Loop</p>
-                        <div class="mt-2 flex items-center gap-2">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-cyan-950/60 text-cyan-300 border border-cyan-800/40">Advisory only</span>
-                        </div>
-                    </div>
-                    <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
-                        <p class="text-[10px] uppercase tracking-wider text-gray-400 font-semibold">Auto Optimization</p>
-                        <div class="mt-2 flex items-center gap-2">
-                            <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-800 text-gray-300 border border-gray-700">Disabled</span>
-                        </div>
-                    </div>
-                </div>
-                <div class="rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
-                    <div class="flex flex-col gap-3 md:flex-row md:items-end">
-                        <label class="flex-1 text-xs font-medium text-gray-300">Campaign ID for feedback advisory
-                            <input id="ops010-feedback-campaign-id" type="text" class="mt-2 w-full rounded-lg border border-gray-700 bg-gray-950 px-3 py-2 text-xs text-gray-100 font-mono focus:border-cyan-500 focus:outline-none" placeholder="campaign_id">
-                        </label>
-                        <button type="button" onclick="loadOps010FeedbackLoop()" class="rounded-lg border border-cyan-500/40 bg-cyan-950/20 px-4 py-2 text-xs font-medium text-cyan-300 hover:bg-cyan-500/15 transition shadow-sm">Load feedback</button>
-                    </div>
-                    <div id="ops010-feedback-state" class="mt-3 text-[11px] text-gray-400">No campaign selected. Feedback Loop is never auto-run from this console.</div>
-                    <pre id="ops010-feedback-summary" class="mt-3 hidden max-h-72 overflow-auto whitespace-pre-wrap rounded-lg bg-gray-950 border border-gray-800/80 p-3 text-[11px] leading-relaxed text-gray-300 font-mono"></pre>
-                </div>
-                <div id="ops010-performance-state" class="text-xs text-gray-400 font-medium" aria-live="polite">Loading…</div>
-            </div>
-
-            <div id="ops010-panel-COMMENTS" data-ops010-panel="COMMENTS" class="hidden space-y-5">
-                <div class="flex items-start justify-between gap-4 rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
-                    <div>
-                        <h3 class="text-sm font-semibold text-white">Comment Center</h3>
-                        <p class="mt-1 text-xs text-gray-400">Operational metadata only. Raw comment text and author reference are not rendered in this unified summary.</p>
-                    </div>
-                    <button type="button" onclick="loadOps010Comments()" class="rounded-lg border border-gray-700 bg-gray-800/80 px-3 py-1.5 text-xs text-gray-300 hover:text-white hover:bg-gray-700 transition">Refresh</button>
-                </div>
-                <div id="ops010-comments-state" class="text-xs text-gray-400 font-medium" aria-live="polite">Loading…</div>
-                <div class="overflow-x-auto rounded-xl border border-gray-800 shadow-sm bg-gray-950/40">
-                    <table class="min-w-full text-left text-xs divide-y divide-gray-800/80 ops-table">
-                        <thead class="bg-gray-900/90 text-gray-400 text-[10px] uppercase tracking-wider font-semibold">
-                            <tr>
-                                <th class="px-4 py-3">Provider</th>
-                                <th class="px-4 py-3">Comment ID</th>
-                                <th class="px-4 py-3">Campaign</th>
-                                <th class="px-4 py-3">Content</th>
-                                <th class="px-4 py-3">State</th>
-                                <th class="px-4 py-3">Observed</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ops010-comments-body" class="divide-y divide-gray-900/80 text-gray-300 font-normal"></tbody>
-                    </table>
-                </div>
-            </div>
-
-            <div id="ops010-panel-LEAD_CANDIDATES" data-ops010-panel="LEAD_CANDIDATES" class="hidden space-y-5">
-                <div class="flex items-start justify-between gap-4 rounded-xl border border-gray-800 bg-gray-900/50 p-4 shadow-sm">
-                    <div>
-                        <h3 class="text-sm font-semibold text-white">Lead Candidates</h3>
-                        <p class="mt-1 text-xs text-gray-400">Human review boundary only. CRM lead creation and attribution write remain non-executable.</p>
-                    </div>
-                    <button type="button" onclick="loadOps010LeadCandidates()" class="rounded-lg border border-gray-700 bg-gray-800/80 px-3 py-1.5 text-xs text-gray-300 hover:text-white hover:bg-gray-700 transition">Refresh</button>
-                </div>
-                <div id="ops010-leads-state" class="text-xs text-gray-400 font-medium" aria-live="polite">Loading…</div>
-                <div class="overflow-x-auto rounded-xl border border-gray-800 shadow-sm bg-gray-950/40">
-                    <table class="min-w-full text-left text-xs divide-y divide-gray-800/80 ops-table">
-                        <thead class="bg-gray-900/90 text-gray-400 text-[10px] uppercase tracking-wider font-semibold">
-                            <tr>
-                                <th class="px-4 py-3">State</th>
-                                <th class="px-4 py-3">Provider</th>
-                                <th class="px-4 py-3">Candidate ID</th>
-                                <th class="px-4 py-3">Campaign</th>
-                                <th class="px-4 py-3">Intent</th>
-                                <th class="px-4 py-3">Urgency</th>
-                            </tr>
-                        </thead>
-                        <tbody id="ops010-leads-body" class="divide-y divide-gray-900/80 text-gray-300 font-normal"></tbody>
-                    </table>
-                </div>
-            </div>
-        </div>
-    </div>
-</section>
-<!-- OPS-010 OPERATIONS WORKSPACE HOST END -->
-
-        <aside id="left-sidebar" class="w-80 bg-gray-900 border-r border-gray-800 flex flex-col shrink-0">
-            <div class="p-3.5 border-b border-gray-800 flex justify-between items-center bg-gray-900/80">
-                <div class="flex items-center gap-2">
-                    <i class="fa-solid fa-users text-[#9f9ff8] text-xs"></i>
-                    <h2 class="text-xs font-medium text-gray-200 uppercase tracking-wider">Board Members (10)</h2>
-                </div>
-                <button onclick="clearMemory()" class="text-[10px] font-medium bg-red-950/30 text-red-400 border border-red-800/40 px-2.5 h-6 rounded-xl hover:bg-red-900/40 transition">회의록 리셋</button>
+        <aside id="r7l-left-panel" class="w-80 bg-gray-900/50 border-r border-gray-800 flex flex-col">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center">
+                <h2 class="text-xs font-semibold text-gray-400 uppercase tracking-wider">Board Members (10)</h2>
+                <button onclick="clearMemory()" class="text-[10px] bg-red-900/30 text-red-400 border border-red-700/50 px-2 py-0.5 rounded hover:bg-red-800/40">회의록 리셋</button>
             </div>
             <div class="flex-1 overflow-y-auto p-2 space-y-1" id="agent-list"></div>
         </aside>
+        <div id="r7l-left-resizer" class="r7l-v-resizer" role="separator" aria-orientation="vertical" tabindex="0"></div>
 
-        <div id="left-resizer" class="resizer-col resizer-left-col" title="드래그하여 사이드바 폭 조절"></div>
-
-        <main class="flex-1 bg-gray-950 flex flex-col border-r border-gray-800 overflow-hidden">
+        <main id="r7l-main-panel" class="flex-1 bg-gray-950 flex flex-col border-r border-gray-800">
 
 
         <!-- Phase 23-0E5: formal in-console Operations workspace host.
@@ -1147,125 +1238,106 @@ section.w-\[420px\] > div:first-child, section.xl\:w-\[450px\] > div:first-child
 
 
 
-            <div class="p-3.5 border-b border-gray-800 bg-gray-900/50 flex justify-between items-center shrink-0">
+            <div class="p-4 border-b border-gray-800 bg-gray-900/30 flex justify-between items-center">
                 <div class="flex items-center gap-3">
-                    <div class="w-8 h-8 rounded-xl bg-violet-600/15 text-[#9f9ff8] flex items-center justify-center font-bold text-xs border border-violet-500/30 shadow-xs" id="active-agent-icon">01</div>
+                    <div class="w-9 h-9 rounded-full bg-blue-600/20 text-blue-400 flex items-center justify-center font-bold text-sm border border-blue-500/30" id="active-agent-icon">01</div>
                     <div>
-                        <h3 class="font-heading font-medium text-sm text-white" id="active-agent-name">01번 총괄 이사 (CMO)</h3>
-                        <p class="text-xs text-gray-400 mt-0.5" id="active-agent-role">주간 마케팅 전략 수립 및 전체 마케팅 이사회 주관</p>
+                        <h3 class="font-bold text-sm text-white" id="active-agent-name">01번 총괄 이사 (CMO)</h3>
+                        <p class="text-xs text-gray-400" id="active-agent-role">주간 마케팅 전략 수립 및 전체 마케팅 이사회 주관</p>
                     </div>
                 </div>
-                <div class="flex items-center gap-2">
-                    <button onclick="quickFeedback('이 제시안 그대로 최종 승인합니다. 다음 단계 진행하세요.')" class="bg-emerald-500/10 hover:bg-emerald-600/20 text-emerald-400 text-xs px-3 h-8 rounded-xl border border-emerald-500/20 font-medium transition flex items-center gap-1.5 shadow-xs">
-                        <i class="fa-solid fa-check text-[11px]"></i>
-                        <span>그대로 승인</span>
+                <div class="flex gap-2">
+                    <button onclick="quickFeedback('이 제시안 그대로 최종 승인합니다. 다음 단계 진행하세요.')" class="bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 text-xs px-3 py-1.5 rounded border border-emerald-500/30">
+                        <i class="fa-solid fa-check mr-1"></i> 그대로 승인
                     </button>
-                    <button onclick="quickFeedback('제시안에 일부 수정이 필요합니다. BGC High Street South 시세를 강조하여 다시 보완하세요.')" class="bg-amber-500/10 hover:bg-amber-600/20 text-amber-400 text-xs px-3 h-8 rounded-xl border border-amber-500/20 font-medium transition flex items-center gap-1.5 shadow-xs">
-                        <i class="fa-solid fa-pen-to-square text-[11px]"></i>
-                        <span>일부 수정</span>
+                    <button onclick="quickFeedback('제시안에 일부 수정이 필요합니다. BGC High Street South 시세를 강조하여 다시 보완하세요.')" class="bg-amber-600/20 hover:bg-amber-600/30 text-amber-400 text-xs px-3 py-1.5 rounded border border-amber-500/30">
+                        <i class="fa-solid fa-pen-to-square mr-1"></i> 일부 수정
                     </button>
                 </div>
             </div>
 
             <div class="flex-1 overflow-y-auto p-4 space-y-4" id="chat-stream"></div>
 
-            <div class="border-t border-gray-800 bg-gray-900/40 flex flex-col shrink-0">
-                <section
-                  id="phase23-executive-summary"
-                  data-phase23-role="executive-summary"
-                  class="px-4 pt-3 pb-2 border-b border-gray-800 bg-gray-950/60"
-                  aria-label="Executive Operations Summary"
-                  data-phase23-read-state="INITIAL"
-                  data-phase23-last-refreshed=""
-                >
-                  <div class="rounded-2xl border border-gray-800 bg-gray-900/70 p-3.5 shadow-sm">
-                    <div class="flex items-center justify-between gap-3 mb-2.5">
-                      <div class="flex items-center gap-2">
-                        <i class="fa-solid fa-chart-pie text-[#9f9ff8] text-xs"></i>
-                        <div class="font-heading text-xs font-medium text-white">Executive Operations Summary</div>
-                        <span class="text-[11px] text-gray-400 font-normal">| Read-only operational snapshot</span>
-                      </div>
-                      <div data-phase23-role="executive-summary-read-meta" aria-live="polite" class="flex items-center gap-3 text-[10px] text-gray-400">
-                        <span>Read state: <strong data-phase23-role="executive-summary-read-status" class="font-mono text-[#9f9ff8]">INITIAL</strong></span>
-                        <span>Last refreshed: <strong data-phase23-role="executive-summary-last-refreshed" class="font-mono text-gray-300">—</strong></span>
-                        <span class="bg-gray-800 text-gray-400 px-2 py-0.5 rounded-full text-[9px] border border-gray-700">No execution authority</span>
-                      </div>
-                    </div>
-                    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-2">
-                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5 hover:border-violet-500/40 hover:bg-gray-900 transition-all group cursor-pointer" data-phase23-drilldown="campaign-dashboard" onclick="openCampaignDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openCampaignDashboard)" aria-label="Open Campaign Dashboard">
-                        <div class="flex items-center justify-between text-[10px] text-gray-400 group-hover:text-[#9f9ff8]" data-phase23-metric="active-campaigns">
-                          <span>Active Campaigns</span>
-                          <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-60"></i>
-                        </div>
-                        <div id="phase23-summary-active-campaigns" class="mt-1 text-base font-bold text-white font-mono">-</div>
-                      </div>
-                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5">
-                        <div class="text-[10px] text-gray-400" data-phase23-metric="needs-attention">Needs Attention</div>
-                        <div id="phase23-summary-needs-attention" class="mt-1 text-base font-bold text-amber-400 font-mono">-</div>
-                      </div>
-                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5">
-                        <div class="text-[10px] text-gray-400" data-phase23-metric="awaiting-approval">Awaiting QA</div>
-                        <div id="phase23-summary-awaiting-qa" class="mt-1 text-base font-bold text-[#9f9ff8] font-mono">-</div>
-                      </div>
-                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5">
-                        <div class="text-[10px] text-gray-400">Awaiting CEO</div>
-                        <div id="phase23-summary-awaiting-ceo" class="mt-1 text-base font-bold text-purple-400 font-mono">-</div>
-                      </div>
-                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5 hover:border-cyan-500/40 hover:bg-gray-900 transition-all group cursor-pointer" data-phase23-drilldown="publishing-dashboard" onclick="openPublishingDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openPublishingDashboard)" aria-label="Open Publishing Dashboard">
-                        <div class="flex items-center justify-between text-[10px] text-gray-400 group-hover:text-cyan-300" data-phase23-metric="publishing-queue">
-                          <span>Publishing Queue</span>
-                          <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-60"></i>
-                        </div>
-                        <div id="phase23-summary-publishing-queue" class="mt-1 text-base font-bold text-cyan-300 font-mono">-</div>
-                      </div>
-                      <div class="rounded-xl border border-gray-800 bg-gray-950/80 p-2.5 hover:border-emerald-500/40 hover:bg-gray-900 transition-all group cursor-pointer" data-phase23-drilldown="system-dashboard" onclick="openSystemDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openSystemDashboard)" aria-label="Open System Dashboard">
-                        <div class="flex items-center justify-between text-[10px] text-gray-400 group-hover:text-emerald-300" data-phase23-metric="system-health">
-                          <span>System Health</span>
-                          <i class="fa-solid fa-arrow-up-right-from-square text-[9px] opacity-60"></i>
-                        </div>
-                        <div id="phase23-summary-system-health" class="mt-1 text-base font-bold text-emerald-400 font-mono">-</div>
-                      </div>
-                    </div>
-                  </div>
-                </section>
+            <div class="p-4 border-t border-gray-800 bg-gray-900/50">
+                <div class="flex gap-2">
 
-                <div class="px-5 py-1.5 bg-gray-950 border-b border-gray-800/60 flex items-center justify-between text-[10px] text-gray-400">
-                    <section id="phase23-recent-activity" data-phase23-role="recent-activity" data-phase23-activity-state="INITIAL" class="flex items-center gap-2">
-                        <h2 class="font-medium text-gray-400 uppercase tracking-wider text-[9px]">Recent Activity:</h2>
-                        <div data-phase23-role="recent-activity-list" aria-live="polite" class="inline-flex items-center gap-2 text-gray-300"></div>
-                    </section>
-                    <section id="phase23-performance-kpi" data-phase23-role="performance-kpi" data-phase23-kpi-state="INITIAL" class="flex items-center gap-3 font-mono">
-                        <h2 class="sr-only">Performance / KPI</h2>
-                        <span class="text-gray-500">KPI:</span>
-                        <div data-phase23-kpi="active-campaigns" class="inline-flex items-center gap-1">Active: <strong data-phase23-kpi-value class="text-gray-300">0</strong></div>
-                        <div data-phase23-kpi="needs-attention" class="inline-flex items-center gap-1">Attention: <strong data-phase23-kpi-value class="text-amber-400">0</strong></div>
-                        <div data-phase23-kpi="publishing-queue" class="inline-flex items-center gap-1">Queue: <strong data-phase23-kpi-value class="text-cyan-300">0</strong></div>
-                        <div data-phase23-kpi="system-health" class="inline-flex items-center gap-1">Health: <strong data-phase23-kpi-value class="text-emerald-400">UNKNOWN</strong></div>
-                    </section>
-                </div>
-
-                <div class="p-3.5 flex gap-3 items-end bg-gray-900/60">
-                    <div class="flex-1 relative">
-                        <textarea id="user-input" rows="2" placeholder="대표님의 지시사항이나 수정 요구를 입력하세요... (Shift+Enter 줄바꿈, Enter 전송)" class="w-full bg-gray-950 border border-gray-700/80 rounded-2xl p-3 text-xs text-gray-100 placeholder-gray-500 focus:outline-none transition resize-none leading-relaxed shadow-inner" onkeydown="handleKeyPress(event)"></textarea>
-                    </div>
-                    <button onclick="sendMessage()" class="btn-send px-5 h-[52px] rounded-2xl text-sm font-semibold transition flex items-center justify-center shrink-0" title="지시사항 전송">
+<div id="r7l-bottom-resizer" class="r7l-h-resizer" role="separator" aria-orientation="horizontal" tabindex="0"></div>
+<div id="r7l-lower-panel">
+<section
+  id="phase23-executive-summary"
+  data-phase23-role="executive-summary"
+  class="px-4 pt-4"
+  aria-label="Executive Operations Summary"
+ data-phase23-read-state="INITIAL" data-phase23-last-refreshed="">
+<div data-phase23-role="executive-summary-read-meta" aria-live="polite">
+    <span>Read state: <strong data-phase23-role="executive-summary-read-status">INITIAL</strong></span>
+    <span>Last refreshed: <strong data-phase23-role="executive-summary-last-refreshed">—</strong></span>
+</div>
+  <div class="rounded-lg border border-gray-800 bg-gray-900/60 p-3">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <div>
+        <div class="text-xs font-bold text-gray-100">Executive Operations Summary</div>
+        <div class="text-[11px] text-gray-500">Read-only operational snapshot</div>
+      </div>
+      <span class="text-[10px] text-gray-500">No execution authority</span>
+    </div>
+    <div class="grid grid-cols-6 gap-2">
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="active-campaigns" data-phase23-drilldown="campaign-dashboard" onclick="openCampaignDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openCampaignDashboard)" aria-label="Open Campaign Dashboard">Active Campaigns</div>
+        <div id="phase23-summary-active-campaigns" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="needs-attention">Needs Attention</div>
+        <div id="phase23-summary-needs-attention" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="awaiting-approval">Awaiting QA</div>
+        <div id="phase23-summary-awaiting-qa" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500">Awaiting CEO</div>
+        <div id="phase23-summary-awaiting-ceo" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="publishing-queue" data-phase23-drilldown="publishing-dashboard" onclick="openPublishingDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openPublishingDashboard)" aria-label="Open Publishing Dashboard">Publishing Queue</div>
+        <div id="phase23-summary-publishing-queue" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+      <div class="rounded-lg border border-gray-800 bg-gray-950 p-2">
+        <div class="text-[10px] text-gray-500" data-phase23-metric="system-health" data-phase23-drilldown="system-dashboard" onclick="openSystemDashboard()" tabindex="0" role="button" onkeydown="handlePhase23ExecutiveSummaryKeydown(event, openSystemDashboard)" aria-label="Open System Dashboard">System Health</div>
+        <div id="phase23-summary-system-health" class="mt-1 text-sm font-bold text-gray-100">-</div>
+      </div>
+    </div>
+  </div>
+</section>
+<section id="phase23-recent-activity" data-phase23-role="recent-activity" data-phase23-activity-state="INITIAL">
+    <h2>Recent Activity</h2>
+    <div data-phase23-role="recent-activity-list" aria-live="polite"></div>
+</section>
+<section id="phase23-performance-kpi" data-phase23-role="performance-kpi" data-phase23-kpi-state="INITIAL">
+    <h2>Performance / KPI</h2>
+    <div data-phase23-kpi="active-campaigns">Active Campaigns: <strong data-phase23-kpi-value>0</strong></div>
+    <div data-phase23-kpi="needs-attention">Needs Attention: <strong data-phase23-kpi-value>0</strong></div>
+    <div data-phase23-kpi="publishing-queue">Publishing Queue: <strong data-phase23-kpi-value>0</strong></div>
+    <div data-phase23-kpi="system-health">System Health: <strong data-phase23-kpi-value>UNKNOWN</strong></div>
+</section>
+<textarea id="user-input" rows="2" placeholder="대표님의 지시사항이나 수정 요구를 입력하세요... (Shift+Enter 줄바꿈, Enter 전송)" class="flex-1 bg-gray-900 border border-gray-700 rounded-lg p-3 text-sm text-gray-100 placeholder-gray-500 focus:outline-none focus:border-blue-500 transition resize-none" onkeydown="handleKeyPress(event)"></textarea>
+                    <button onclick="sendMessage()" class="bg-blue-600 hover:bg-blue-500 text-white px-5 rounded-lg text-sm font-semibold transition flex items-center justify-center">
                         <i class="fa-solid fa-paper-plane"></i>
                     </button>
                 </div>
             </div>
+</div><!-- /r7l-lower-panel -->
         </main>
 
-        <div id="right-resizer" class="resizer-col resizer-right-col" title="드래그하여 회의록 폭 조절"></div>
-
-        <section id="right-sidebar" class="w-[420px] xl:w-[450px] bg-gray-900 border-l border-gray-800 flex flex-col shrink-0">
-            <div class="p-3.5 border-b border-gray-800 flex justify-between items-center bg-gray-900/80">
-                <h3 class="font-medium text-xs text-gray-200 flex items-center gap-2">
-                    <i class="fa-solid fa-clipboard-list text-[#9f9ff8]"></i>
-                    <span>실시간 회의록 (Shared Memory)</span>
+        <div id="r7l-right-resizer" class="r7l-v-resizer" role="separator" aria-orientation="vertical" tabindex="0"></div>
+        <section id="r7l-right-panel" class="w-[450px] bg-gray-900/30 flex flex-col">
+            <div class="p-4 border-b border-gray-800 flex justify-between items-center bg-gray-900/50">
+                <h3 class="font-bold text-sm text-gray-200 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-blue-400"></i> 실시간 회의록 (Shared Memory)
                 </h3>
-                <span class="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-2.5 py-0.5 rounded-full flex items-center gap-1.5"><span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>Live Sync</span>
+                <span class="text-xs text-emerald-400 font-mono">Live Sync</span>
             </div>
-            <div class="flex-1 overflow-y-auto p-4 font-mono text-xs text-gray-300 bg-gray-950 leading-relaxed" id="shared-memory-preview">
+            <div class="flex-1 overflow-y-auto p-4 font-mono text-xs text-gray-300 bg-gray-950/70" id="shared-memory-preview">
                 <p class="text-gray-500">// 아직 진행된 회의록이 없습니다.</p>
             </div>
         </section>
@@ -6033,7 +6105,13 @@ function openCampaignDashboard() {
                     headers: { 'Content-Type': 'application/json' },
                     body: JSON.stringify({ agent_id: currentAgentId, message: text })
                 });
-                const data = await response.json();
+                let data = null;
+                try { data = await response.json(); } catch (_) { data = null; }
+                if (!data || (!response.ok && !data.reply)) {
+                    const httpErr = new Error('CHAT_HTTP_ERROR');
+                    httpErr.httpStatus = response.status;
+                    throw httpErr;
+                }
 
                 const loader = document.getElementById(loadingId);
                 if (loader) loader.remove();
@@ -6058,7 +6136,15 @@ function openCampaignDashboard() {
             } catch (err) {
                 const loader = document.getElementById(loadingId);
                 if (loader) loader.remove();
-                streamEl.innerHTML += `<div class="text-xs text-red-400 p-3 bg-red-900/20 rounded-lg border border-red-500/30">⚠️ 통신 오류가 발생했습니다.</div>`;
+                const st = err && err.httpStatus;
+                const errText = (st === 504 || st === 408 || st === 524)
+                    ? '⏱️ 서버 응답 시간이 초과되었습니다. 잠시 후 다시 시도해 주세요.'
+                    : (st >= 500)
+                        ? `⚠️ 서버 오류가 발생했습니다. (HTTP ${st}) 잠시 후 다시 시도해 주세요.`
+                        : (st >= 400)
+                            ? `⚠️ 요청을 처리하지 못했습니다. (HTTP ${st})`
+                            : '⚠️ 통신 오류가 발생했습니다. 네트워크 상태를 확인해 주세요.';
+                streamEl.innerHTML += `<div class="text-xs text-red-400 p-3 bg-red-900/20 rounded-lg border border-red-500/30">${errText}</div>`;
             }
         }
 
@@ -7514,679 +7600,985 @@ if (document.readyState === "loading") {
 }
 </script>
 
-<!-- OPS-010 UNIFIED CONSOLE SCRIPT START -->
-<script data-ops010-contract="OPS010_UNIFIED_CONSOLE_UX_CONTRACT_V1">
+<script id="r7l-resizer-js">
+(() => {
+const left=document.getElementById("r7l-left-panel"),right=document.getElementById("r7l-right-panel"),main=document.getElementById("r7l-main-panel"),lh=document.getElementById("r7l-left-resizer"),rh=document.getElementById("r7l-right-resizer"),bh=document.getElementById("r7l-bottom-resizer"),chat=document.getElementById("chat-stream"),summary=document.getElementById("phase23-executive-summary");
+if(!left||!right||!main||!lh||!rh||!bh||!chat||!summary)return;
+const clamp=(v,min,max)=>Math.max(min,Math.min(max,v));
+const setLeft=v=>{v=clamp(v,220,600);left.style.width=left.style.minWidth=left.style.maxWidth=v+"px"};
+const setRight=v=>{v=clamp(v,280,750);right.style.width=right.style.minWidth=right.style.maxWidth=v+"px"};
+function drag(handle,onMove,cursor){
+ handle.addEventListener("pointerdown",e=>{if(e.button!==0)return;e.preventDefault();handle.setPointerCapture(e.pointerId);handle.classList.add("r7l-active");document.body.classList.add("r7l-resizing");document.body.style.cursor=cursor;
+ const sx=e.clientX,sy=e.clientY,lw=left.getBoundingClientRect().width,rw=right.getBoundingClientRect().width,ch=chat.getBoundingClientRect().height;
+ const mv=x=>onMove(x,{sx,sy,lw,rw,ch}); const up=()=>{handle.classList.remove("r7l-active");document.body.classList.remove("r7l-resizing");document.body.style.cursor="";handle.removeEventListener("pointermove",mv);handle.removeEventListener("pointerup",up);handle.removeEventListener("pointercancel",up)};
+ handle.addEventListener("pointermove",mv);handle.addEventListener("pointerup",up);handle.addEventListener("pointercancel",up);});
+}
+drag(lh,(e,s)=>setLeft(s.lw+e.clientX-s.sx),"col-resize");
+drag(rh,(e,s)=>setRight(s.rw-(e.clientX-s.sx)),"col-resize");
+const lower=document.getElementById("r7l-lower-panel");
+drag(bh,(e,s)=>{
+    if(!lower)return;
+    const current=lower.getBoundingClientRect().height;
+    const h=clamp(current-(e.clientY-s.sy),180,Math.max(220,main.getBoundingClientRect().height-220));
+    lower.style.flex="0 0 "+h+"px";
+},"row-resize");
+lh.addEventListener("dblclick",()=>setLeft(280));rh.addEventListener("dblclick",()=>setRight(400));bh.addEventListener("dblclick",()=>{const lower=document.getElementById("r7l-lower-panel");if(lower)lower.style.flex="0 0 235px";});
+setLeft(280);setRight(400);
+})();
+</script>
+
+<script id="r7l-lower-layout-v3-script">
+(() => {
+    const main = document.getElementById("r7l-main-panel");
+    const chat = document.getElementById("chat-stream");
+    const summary = document.getElementById("phase23-executive-summary");
+    const textarea = document.getElementById("user-input");
+    const sendButton = document.querySelector('button[onclick="sendMessage()"]');
+
+    if (!main || !chat || !summary || !textarea || !sendButton) {
+        console.warn("R7L_LOWER_LAYOUT_V3_INIT_BLOCKED");
+        return;
+    }
+
+    const oldHandle = document.getElementById("r7l-bottom-resizer");
+    if (oldHandle) oldHandle.style.display = "none";
+
+    const legacyLower = document.getElementById("r7l-lower-panel");
+    if (legacyLower) legacyLower.style.display = "none";
+
+    const lower = document.createElement("section");
+    lower.id = "r7l-lower-panel-v3";
+
+    const handle = document.createElement("div");
+    handle.id = "r7l-bottom-resizer-v3";
+    handle.setAttribute("role", "separator");
+    handle.setAttribute("aria-orientation", "horizontal");
+    handle.tabIndex = 0;
+
+    const inputRow = document.createElement("div");
+    inputRow.id = "r7l-input-row-v3";
+
+    summary.remove();
+    textarea.remove();
+    sendButton.remove();
+
+    inputRow.append(textarea, sendButton);
+    lower.append(summary, inputRow);
+
+    main.append(handle, lower);
+
+    const clamp = (v, min, max) => Math.max(min, Math.min(max, v));
+
+    function setLowerHeight(px) {
+        const mainHeight = main.getBoundingClientRect().height;
+        const max = Math.max(230, mainHeight - 220);
+        const h = clamp(px, 170, max);
+        lower.style.setProperty("flex", "0 0 " + h + "px", "important");
+        lower.style.height = h + "px";
+    }
+
+    handle.addEventListener("pointerdown", (event) => {
+        if (event.button !== 0) return;
+        event.preventDefault();
+        handle.setPointerCapture(event.pointerId);
+        handle.classList.add("r7l-active");
+
+        const startY = event.clientY;
+        const startHeight = lower.getBoundingClientRect().height;
+        document.body.style.cursor = "row-resize";
+        document.body.style.userSelect = "none";
+
+        const move = (e) => {
+            setLowerHeight(startHeight - (e.clientY - startY));
+        };
+
+        const stop = () => {
+            handle.classList.remove("r7l-active");
+            document.body.style.cursor = "";
+            document.body.style.userSelect = "";
+            handle.removeEventListener("pointermove", move);
+            handle.removeEventListener("pointerup", stop);
+            handle.removeEventListener("pointercancel", stop);
+        };
+
+        handle.addEventListener("pointermove", move);
+        handle.addEventListener("pointerup", stop);
+        handle.addEventListener("pointercancel", stop);
+    });
+
+    handle.addEventListener("dblclick", () => setLowerHeight(245));
+
+    handle.addEventListener("keydown", (e) => {
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        e.preventDefault();
+        const current = lower.getBoundingClientRect().height;
+        setLowerHeight(current + (e.key === "ArrowUp" ? 20 : -20));
+    });
+
+    setLowerHeight(245);
+    console.log("R7L_LOWER_LAYOUT_V3_READY");
+})();
+</script>
+
+
+<script id="r7l-chat-first-v6-js">
 (() => {
     "use strict";
+    const main=document.getElementById("r7l-main-panel");
+    const left=document.getElementById("r7l-left-panel");
+    const right=document.getElementById("r7l-right-panel");
+    if(!main||!left||!right)return;
 
-    const OPS010_AREAS = ["OVERVIEW","CAMPAIGNS","APPROVALS","PUBLISHING","PERFORMANCE","COMMENTS","LEAD_CANDIDATES","SYSTEM"];
-    const OPS010_TITLES = {
-        APPROVALS: ["Approvals", "Existing QA / CEO governance path"],
-        PERFORMANCE: ["Performance", "Metrics and advisory feedback"],
-        COMMENTS: ["Comments", "Internal governed Comment Center"],
-        LEAD_CANDIDATES: ["Lead Candidates", "Human review boundary only"],
+    if(!document.getElementById("r7l-mobile-controls-v6")){
+        const controls=document.createElement("div");
+        controls.id="r7l-mobile-controls-v6";
+        controls.innerHTML=`
+            <button type="button" data-r7l-mobile-view="chat" class="r7l-active">Chat</button>
+            <button type="button" data-r7l-mobile-view="agents">Agents</button>
+            <button type="button" data-r7l-mobile-view="memory">Memory</button>
+        `;
+
+        const host=main.parentElement;
+        if(host)host.insertBefore(controls,host.firstChild);
+
+        const buttons=[...controls.querySelectorAll("button")];
+        function setView(view){
+            document.body.classList.remove("r7l-mobile-show-agents","r7l-mobile-show-memory");
+            if(view==="agents")document.body.classList.add("r7l-mobile-show-agents");
+            if(view==="memory")document.body.classList.add("r7l-mobile-show-memory");
+            buttons.forEach(btn=>btn.classList.toggle("r7l-active",btn.dataset.r7lMobileView===view));
+        }
+        buttons.forEach(btn=>btn.addEventListener("click",()=>setView(btn.dataset.r7lMobileView||"chat")));
+        setView("chat");
+    }
+})();
+</script>
+
+
+<script id="r7l-resizer-restore-v61-js">
+(() => {
+    const left = document.getElementById("r7l-left-panel");
+    const right = document.getElementById("r7l-right-panel");
+
+    if (!left || !right) return;
+
+    function applyImportantInline(panel) {
+        const w = panel.style.width;
+        if (!w) return;
+        panel.style.setProperty("width", w, "important");
+        panel.style.setProperty("min-width", w, "important");
+        panel.style.setProperty("max-width", w, "important");
+    }
+
+    const observer = new MutationObserver((mutations) => {
+        if (window.innerWidth <= 900) return;
+        for (const mutation of mutations) {
+            if (mutation.type === "attributes" && mutation.attributeName === "style") {
+                applyImportantInline(mutation.target);
+            }
+        }
+    });
+
+    observer.observe(left, { attributes: true, attributeFilter: ["style"] });
+    observer.observe(right, { attributes: true, attributeFilter: ["style"] });
+
+    if (window.innerWidth > 900) {
+        const lw = Math.round(left.getBoundingClientRect().width || 280) + "px";
+        const rw = Math.round(right.getBoundingClientRect().width || 400) + "px";
+
+        left.style.setProperty("width", lw, "important");
+        left.style.setProperty("min-width", lw, "important");
+        left.style.setProperty("max-width", lw, "important");
+
+        right.style.setProperty("width", rw, "important");
+        right.style.setProperty("min-width", rw, "important");
+        right.style.setProperty("max-width", rw, "important");
+    }
+
+    console.log("R7L_RESIZER_RESTORE_V61_READY");
+})();
+</script>
+
+<script id="r7l-approved-ui-v12-js">
+(() => {
+  "use strict";
+
+  const mainPanel = document.getElementById("r7l-main-panel");
+  const agentsPanel = document.getElementById("r7l-left-panel");
+  const memoryPanel = document.getElementById("r7l-right-panel");
+  if(!mainPanel || !agentsPanel || !memoryPanel) return;
+
+  const host = mainPanel.parentElement;
+  if(!host) return;
+
+  /* Remove runtime remnants from prior approved UI versions, if any. */
+  [
+    "r7l-approved-shell-v1","r7l-main-rail-v1","r7l-agent-rail-v1","r7l-memory-rail-v1",
+    "r7l-main-menu-v1","r7l-agent-panel-v1","r7l-memory-panel-v1","r7l-approved-mobile-top-v1",
+    "r7l-v11-shell","r7l-v11-left","r7l-v11-left-resizer","r7l-v11-mobile-top","r7l-v11-mobile-drawer",
+    "r7l-v12-shell","r7l-v12-left","r7l-v12-left-resizer","r7l-v12-mobile-top","r7l-v12-mobile-drawer"
+  ].forEach(id => {
+    const el = document.getElementById(id);
+    if(el && el !== mainPanel && el !== agentsPanel && el !== memoryPanel) el.remove();
+  });
+
+  /* Compact header: keep product identity; remove duplicated navigation clutter. */
+  const header = document.querySelector("header");
+  if(header){
+    const textNeedles = [
+      "Composer","Campaign","Publishing","System","Executive Board Active",
+      "주간 목표:"
+    ];
+    [...header.querySelectorAll("button,a,div,span,p")].forEach(el=>{
+      const t = (el.textContent || "").trim();
+      if(!t) return;
+      if(textNeedles.some(n => t === n || t.startsWith(n))){
+        el.classList.add("r7l-v12-hide");
+      }
+    });
+
+    [...header.querySelectorAll("div,span,p")].forEach(el=>{
+      const t=(el.textContent||"").trim();
+      if(t.includes("10인 AI 마케팅 이사회 커맨드 센터")){
+        el.textContent="Marketing Agent";
+        el.classList.add("r7l-v12-product-subtitle");
+      }
+    });
+
+    if(!header.querySelector(".r7l-v12-header-status")){
+      const status=document.createElement("div");
+      status.className="r7l-v12-header-status";
+      status.innerHTML='<span class="r7l-v12-status-dot"></span><span>Ready</span>';
+      header.appendChild(status);
+    }
+  }
+
+  /* Build canonical shell. */
+  const shell=document.createElement("div");
+  shell.id="r7l-v12-shell";
+
+  const left=document.createElement("aside");
+  left.id="r7l-v12-left";
+
+  const createSection=(name,label,iconClass,bodyId)=>{
+    const section=document.createElement("section");
+    section.className="r7l-v12-section";
+    section.dataset.section=name;
+    section.innerHTML=`
+      <div class="r7l-v12-section-head">
+        <div class="r7l-v12-icon"><i class="${iconClass}"></i></div>
+        <span class="r7l-v12-label">${label}</span>
+      </div>
+      <div class="r7l-v12-section-body" id="${bodyId}"></div>
+    `;
+    return section;
+  };
+
+  const mainSection=createSection("main","Main","fa-solid fa-house","r7l-v12-main-menu");
+  mainSection.querySelector("#r7l-v12-main-menu").innerHTML=`
+    <div class="r7l-v12-menu-item"><i class="fa-solid fa-house"></i><span>Dashboard</span></div>
+    <div class="r7l-v12-menu-item"><i class="fa-regular fa-pen-to-square"></i><span>Composer</span></div>
+    <div class="r7l-v12-menu-item"><i class="fa-regular fa-paper-plane"></i><span>Campaign</span></div>
+    <div class="r7l-v12-menu-item"><i class="fa-solid fa-arrow-up-from-bracket"></i><span>Publishing</span></div>
+    <div class="r7l-v12-menu-item"><i class="fa-solid fa-sliders"></i><span>System</span></div>
+  `;
+
+  const agentsSection=createSection("agents","Agents","fa-regular fa-user","r7l-v12-agent-body");
+  agentsSection.querySelector("#r7l-v12-agent-body").appendChild(agentsPanel);
+
+  const memorySection=createSection("memory","Memory","fa-regular fa-message","r7l-v12-memory-body");
+  memorySection.querySelector("#r7l-v12-memory-body").appendChild(memoryPanel);
+
+  left.append(mainSection,agentsSection,memorySection);
+
+  const resizer=document.createElement("div");
+  resizer.id="r7l-v12-left-resizer";
+
+  const mobileTop=document.createElement("div");
+  mobileTop.id="r7l-v12-mobile-top";
+  mobileTop.innerHTML=`
+    <div class="group">
+      <button class="r7l-v12-mobile-btn" data-mobile="main" aria-label="Main"><i class="fa-solid fa-house"></i></button>
+      <span class="r7l-v12-mobile-brand">MRHOMES Marketing Agent</span>
+    </div>
+    <div class="group">
+      <button class="r7l-v12-mobile-btn" data-mobile="agents" aria-label="Agents"><i class="fa-regular fa-user"></i></button>
+      <button class="r7l-v12-mobile-btn" data-mobile="memory" aria-label="Memory"><i class="fa-regular fa-message"></i></button>
+    </div>
+  `;
+
+  const mobileDrawer=document.createElement("aside");
+  mobileDrawer.id="r7l-v12-mobile-drawer";
+
+  host.insertBefore(mobileTop,host.firstChild);
+  host.insertBefore(shell,mobileTop.nextSibling);
+  host.insertBefore(mobileDrawer,shell.nextSibling);
+  shell.append(left,resizer,mainPanel);
+
+  let activeSection=null;
+  function collapseAll(){
+    document.body.classList.remove("r7l-v12-left-expanded");
+    left.querySelectorAll(".r7l-v12-section").forEach(s=>s.classList.remove("active"));
+    activeSection=null;
+  }
+  function openSection(name){
+    if(activeSection===name){collapseAll();return;}
+    activeSection=name;
+    document.body.classList.add("r7l-v12-left-expanded");
+    left.querySelectorAll(".r7l-v12-section").forEach(s=>{
+      s.classList.toggle("active",s.dataset.section===name);
+    });
+  }
+  left.querySelectorAll(".r7l-v12-section-head").forEach(head=>{
+    head.addEventListener("click",()=>openSection(head.parentElement.dataset.section));
+  });
+
+  /* Preserve horizontal resizing when expanded. */
+  let dragging=false;
+  resizer.addEventListener("pointerdown",e=>{
+    dragging=true;
+    resizer.setPointerCapture(e.pointerId);
+  });
+  resizer.addEventListener("pointermove",e=>{
+    if(!dragging || window.innerWidth<=900)return;
+    const rect=shell.getBoundingClientRect();
+    const width=Math.max(220,Math.min(600,e.clientX-rect.left));
+    left.style.width=width+"px";
+    left.style.minWidth=width+"px";
+    left.style.maxWidth=width+"px";
+  });
+  resizer.addEventListener("pointerup",()=>{dragging=false;});
+  resizer.addEventListener("dblclick",()=>{
+    left.style.removeProperty("width");
+    left.style.removeProperty("min-width");
+    left.style.removeProperty("max-width");
+  });
+
+  /* Compact Read state / timestamp copy. */
+  const compactReadState=()=>{
+    [...mainPanel.querySelectorAll("div,p,span")].forEach(el=>{
+      if(el.children.length>2)return;
+      const t=(el.textContent||"").trim();
+      if(!t.startsWith("Read state:"))return;
+      const ready=/READY/i.test(t)?"Ready":"State";
+      const m=t.match(/(\d{4}-\d{2}-\d{2})T(\d{2}:\d{2})/);
+      el.textContent=m?`${ready} · Updated ${m[2]}`:ready;
+      el.classList.add("r7l-v12-read-state");
+    });
+  };
+  compactReadState();
+
+  /* Build live compact operational strip from existing summary cards. */
+  const summary=document.getElementById("phase23-executive-summary");
+  let strip=document.getElementById("r7l-v12-status-strip");
+  if(!strip){
+    strip=document.createElement("div");
+    strip.id="r7l-v12-status-strip";
+  }
+
+  const updateStrip=()=>{
+    if(!summary)return;
+    const cards=[...summary.querySelectorAll(".grid > div")];
+    const values=[];
+    for(const card of cards){
+      const raw=(card.textContent||"").replace(/\s+/g," ").trim();
+      if(!raw)continue;
+      const short=raw
+        .replace("Active Campaigns","Campaigns")
+        .replace("Needs Attention","Attention")
+        .replace("Awaiting QA","QA")
+        .replace("Awaiting CEO","CEO")
+        .replace("Publishing Queue","Queue")
+        .replace("System Health","Health");
+      values.push(short);
+    }
+    strip.innerHTML="";
+    (values.length?values:["Ready"]).slice(0,6).forEach(v=>{
+      const chip=document.createElement("span");
+      chip.className="r7l-v12-status-chip";
+      chip.textContent=v;
+      strip.appendChild(chip);
+    });
+  };
+
+  if(summary){
+    updateStrip();
+    const observer=new MutationObserver(updateStrip);
+    observer.observe(summary,{subtree:true,childList:true,characterData:true});
+    const inputRow=document.getElementById("r7l-input-row-v3");
+    if(inputRow && inputRow.parentElement){
+      inputRow.parentElement.insertBefore(strip,inputRow);
+    }else{
+      mainPanel.appendChild(strip);
+    }
+  }
+
+  /* Keep approval/revision controls visually consistent. */
+  [...mainPanel.querySelectorAll("button")].forEach(btn=>{
+    const t=(btn.textContent||"").trim();
+    if(t.includes("승인") || t.includes("수정")){
+      btn.classList.add("r7l-v12-compact-action");
+    }
+  });
+
+  /* Auto-grow composer, Enter sends, Shift+Enter newline where compatible. */
+  const input=document.getElementById("user-input");
+  if(input){
+    const grow=()=>{
+      input.style.height="auto";
+      input.style.height=Math.min(input.scrollHeight,180)+"px";
+    };
+    input.addEventListener("input",grow);
+    grow();
+  }
+
+  /* Mobile drawers use the same section content visually. */
+  const mobileTemplates={main:mainSection,agents:agentsSection,memory:memorySection};
+  mobileTop.querySelectorAll("[data-mobile]").forEach(btn=>{
+    btn.addEventListener("click",()=>{
+      const name=btn.dataset.mobile;
+      mobileDrawer.innerHTML="";
+      const source=mobileTemplates[name];
+      const clone=source.cloneNode(true);
+      clone.classList.add("active");
+      clone.querySelector(".r7l-v12-section-body")?.style.setProperty("display","block");
+      mobileDrawer.appendChild(clone);
+      document.body.classList.add("r7l-v12-mobile-drawer-open");
+    });
+  });
+
+  window.addEventListener("keydown",e=>{
+    if(e.key==="Escape"){
+      document.body.classList.remove("r7l-v12-mobile-drawer-open");
+      if(window.innerWidth>900)collapseAll();
+    }
+  });
+
+  collapseAll();
+  console.log("R7L_APPROVED_UI_V12_READY");
+})();
+</script>
+
+
+<script id="r7l-approved-ui-v121-js">
+(() => {
+  "use strict";
+
+  /* ---------- Header ---------- */
+  const header = document.querySelector("header");
+  if(header && !document.getElementById("r7l-v121-brand")){
+    const children = [...header.children];
+    children.forEach(el => el.classList.add("r7l-v12-hide"));
+
+    const brand = document.createElement("div");
+    brand.id = "r7l-v121-brand";
+    brand.innerHTML = `
+      <div id="r7l-v121-brand-mark">MR</div>
+      <div id="r7l-v121-brand-copy">
+        <strong>MRHOMES</strong>
+        <span>Marketing Agent</span>
+      </div>
+    `;
+
+    const status = document.createElement("div");
+    status.id = "r7l-v121-header-agent";
+    status.innerHTML = `
+      <span>01 CMO</span>
+      <span>·</span>
+      <span class="r7l-v12-status-dot"></span>
+      <span>Ready</span>
+    `;
+
+    header.append(brand, status);
+  }
+
+  /* ---------- Agent bar ---------- */
+  const mainPanel = document.getElementById("r7l-main-panel");
+  const chatStream = document.getElementById("chat-stream");
+  if(mainPanel && chatStream && !document.getElementById("r7l-v121-agent-bar")){
+    const agentBar = document.createElement("div");
+    agentBar.id = "r7l-v121-agent-bar";
+    agentBar.innerHTML = `
+      <div id="r7l-v121-agent-avatar">01</div>
+      <div id="r7l-v121-agent-title">총괄 이사 · CMO</div>
+      <div id="r7l-v121-agent-ready">
+        <span class="r7l-v12-status-dot"></span>
+        <span>Ready</span>
+      </div>
+    `;
+    mainPanel.insertBefore(agentBar, chatStream);
+
+    /* Hide legacy long agent heading blocks when they clearly duplicate the new bar. */
+    [...mainPanel.querySelectorAll("div,p,span")].forEach(el => {
+      if(el === agentBar || agentBar.contains(el)) return;
+      const t = (el.textContent || "").replace(/\s+/g," ").trim();
+      if(
+        t.includes("01번 총괄 이사 (CMO)") ||
+        t.includes("주간 마케팅 전략 수립 및 이사회 총괄")
+      ){
+        let target = el;
+        for(let i=0;i<2 && target.parentElement && target.parentElement!==mainPanel;i++){
+          const pt = (target.parentElement.textContent || "").replace(/\s+/g," ").trim();
+          if(pt.length < 180) target = target.parentElement;
+        }
+        target.style.display = "none";
+      }
+    });
+  }
+
+  /* ---------- Normalize icon semantics ---------- */
+  const iconMap = {
+    main: "fa-solid fa-house",
+    agents: "fa-regular fa-user",
+    memory: "fa-regular fa-message"
+  };
+  document.querySelectorAll(".r7l-v12-section").forEach(section => {
+    const name = section.dataset.section;
+    const icon = section.querySelector(".r7l-v12-icon i");
+    if(icon && iconMap[name]) icon.className = iconMap[name];
+  });
+
+  /* ---------- Status strip ---------- */
+  const strip = document.getElementById("r7l-v12-status-strip");
+  if(strip){
+    const normalizeStatus = () => {
+      const chips = [...strip.querySelectorAll(".r7l-v12-status-chip")];
+      const meaningful = chips.filter(ch => {
+        const t = (ch.textContent || "").replace(/\s+/g," ").trim();
+        return t && !/^(Campaigns|Attention|QA|CEO|Queue|Health)\s*[-–—]?$/.test(t);
+      });
+
+      if(meaningful.length === 0){
+        strip.innerHTML = "";
+        strip.classList.add("r7l-v121-empty");
+        const chip = document.createElement("span");
+        chip.className = "r7l-v12-status-chip";
+        chip.innerHTML = '<span class="r7l-v12-status-dot" style="margin-right:6px"></span>Ready';
+        strip.appendChild(chip);
+      } else {
+        strip.classList.remove("r7l-v121-empty");
+      }
     };
 
-    function ops010Escape(value) {
-        return String(value ?? "")
-            .replaceAll("&", "&amp;")
-            .replaceAll("<", "&lt;")
-            .replaceAll(">", "&gt;")
-            .replaceAll('"', "&quot;")
-            .replaceAll("'", "&#039;");
-    }
+    normalizeStatus();
+    const obs = new MutationObserver(() => {
+      requestAnimationFrame(normalizeStatus);
+    });
+    obs.observe(strip,{childList:true,subtree:true,characterData:true});
+  }
 
-    function ops010SetPrimaryActive(area) {
-        document.querySelectorAll("#ops010-primary-nav [data-ops010-area]").forEach((button) => {
-            const active = button.getAttribute("data-ops010-area") === area;
-            button.setAttribute("aria-current", active ? "page" : "false");
-            button.classList.toggle("bg-cyan-500/10", active);
-            button.classList.toggle("text-cyan-300", active);
-            button.classList.toggle("border", active);
-            button.classList.toggle("border-cyan-500/30", active);
-        });
-    }
+  /* ---------- Composer placeholder ---------- */
+  const input = document.getElementById("user-input");
+  if(input){
+    input.setAttribute("placeholder","대표님의 지시사항이나 수정 요구를 입력하세요...");
+  }
 
-    function closeOps010Workspace() {
-        const host = document.getElementById("phase23-operations-workspace");
-        if (!host) return;
-        host.classList.add("hidden");
-        host.setAttribute("aria-hidden", "true");
-        host.setAttribute("data-ops010-active-area", "");
-    }
-
-    function ops010ShowPanel(area) {
-        const host = document.getElementById("phase23-operations-workspace");
-        if (!host) return;
-        host.querySelectorAll("[data-ops010-panel]").forEach((panel) => panel.classList.add("hidden"));
-
-        const panel = document.getElementById(`ops010-panel-${area}`);
-        if (!panel) return;
-
-        const [title, subtitle] = OPS010_TITLES[area] || [area, ""];
-        const titleNode = document.getElementById("ops010-workspace-title");
-        const subtitleNode = document.getElementById("ops010-workspace-subtitle");
-
-        if (titleNode) titleNode.textContent = title;
-        if (subtitleNode) subtitleNode.textContent = subtitle;
-
-        panel.classList.remove("hidden");
-        host.classList.remove("hidden");
-        host.setAttribute("aria-hidden", "false");
-        host.setAttribute("data-ops010-active-area", area);
-    }
-
-    function ops010CloseExistingOverlays() {
-        [window.closeCampaignDashboard, window.closePublishingDashboard, window.closeSystemDashboard].forEach((fn) => {
-            if (typeof fn === "function") {
-                try { fn(); } catch (_) {}
-            }
-        });
-    }
-
-    async function ops010Navigate(area) {
-        area = String(area || "").toUpperCase();
-        if (!OPS010_AREAS.includes(area)) return;
-        ops010SetPrimaryActive(area);
-
-        if (area === "OVERVIEW") {
-            closeOps010Workspace();
-            ops010CloseExistingOverlays();
-            document.getElementById("phase23-executive-summary")?.scrollIntoView({ behavior: "smooth", block: "start" });
-            return;
-        }
-
-        if (area === "CAMPAIGNS") {
-            closeOps010Workspace();
-            if (typeof window.openCampaignDashboard === "function") window.openCampaignDashboard();
-            return;
-        }
-
-        if (area === "PUBLISHING") {
-            closeOps010Workspace();
-            if (typeof window.openPublishingDashboard === "function") window.openPublishingDashboard();
-            return;
-        }
-
-        if (area === "SYSTEM") {
-            closeOps010Workspace();
-            if (typeof window.openSystemDashboard === "function") window.openSystemDashboard();
-            return;
-        }
-
-        ops010CloseExistingOverlays();
-        ops010ShowPanel(area);
-
-        if (area === "PERFORMANCE") await loadOps010Performance();
-        if (area === "COMMENTS") await loadOps010Comments();
-        if (area === "LEAD_CANDIDATES") await loadOps010LeadCandidates();
-    }
-
-    function ops010FocusExistingApprovalWorkflow() {
-        closeOps010Workspace();
-        const target =
-            document.getElementById("composer-create-ceo-approval-btn")
-            || document.querySelector('[data-ceo-status]')
-            || document.querySelector('[data-qa-status]');
-
-        target?.scrollIntoView({ behavior: "smooth", block: "center" });
-        if (typeof target?.focus === "function") target.focus();
-    }
-
-    function ops010ExtractItems(payload) {
-        const candidates = [
-            payload?.items,
-            payload?.metrics?.items,
-            payload?.comment_center?.items,
-            payload?.comment_lead_candidates?.items,
-        ];
-        for (const value of candidates) {
-            if (Array.isArray(value)) return value;
-        }
-        return [];
-    }
-
-    async function loadOps010Performance() {
-        const state = document.getElementById("ops010-performance-state");
-        const count = document.getElementById("ops010-performance-metric-count");
-        if (state) state.textContent = "Loading metrics…";
-        if (count) count.textContent = "-";
-
-        try {
-            const response = await fetch("/api/marketing-intelligence/metrics", { method: "GET", headers: { "Accept": "application/json" } });
-            const data = await response.json();
-            if (!response.ok || data?.ok === false) throw new Error(data?.error || "METRICS_LOAD_FAILED");
-
-            const items = ops010ExtractItems(data);
-            const fallbackCount = Number(data?.count) || Number(data?.metrics?.count) || Number(data?.metrics?.total) || 0;
-            if (count) count.textContent = String(items.length || fallbackCount);
-            if (state) state.textContent = items.length || fallbackCount ? "Metrics loaded · read-first" : "No metric events available.";
-        } catch (error) {
-            if (state) state.textContent = `Metrics unavailable: ${String(error?.message || error)}`;
-        }
-    }
-
-    async function loadOps010FeedbackLoop() {
-        const campaignId = String(document.getElementById("ops010-feedback-campaign-id")?.value || "").trim();
-        const state = document.getElementById("ops010-feedback-state");
-        const summary = document.getElementById("ops010-feedback-summary");
-
-        if (!campaignId) {
-            if (state) state.textContent = "Campaign ID is required.";
-            if (summary) summary.classList.add("hidden");
-            return;
-        }
-
-        if (state) state.textContent = "Loading advisory feedback…";
-
-        try {
-            const response = await fetch(
-                `/api/marketing-intelligence/campaigns/${encodeURIComponent(campaignId)}/feedback-loop`,
-                { method: "GET", headers: { "Accept": "application/json" } }
-            );
-            const data = await response.json();
-            if (!response.ok || data?.ok === false) throw new Error(data?.error || "FEEDBACK_LOOP_LOAD_FAILED");
-
-            if (summary) {
-                summary.textContent = JSON.stringify(data?.feedback_loop || data, null, 2);
-                summary.classList.remove("hidden");
-            }
-            if (state) state.textContent = "Advisory loaded · no optimization proposal or execution triggered.";
-        } catch (error) {
-            if (summary) summary.classList.add("hidden");
-            if (state) state.textContent = `Feedback unavailable: ${String(error?.message || error)}`;
-        }
-    }
-
-    async function loadOps010Comments() {
-        const state = document.getElementById("ops010-comments-state");
-        const body = document.getElementById("ops010-comments-body");
-        if (state) state.textContent = "Loading comments…";
-        if (body) body.innerHTML = "";
-
-        try {
-            const response = await fetch("/api/comment-center/comments", { method: "GET", headers: { "Accept": "application/json" } });
-            const data = await response.json();
-            if (!response.ok || data?.ok === false) throw new Error(data?.error || "COMMENT_CENTER_LOAD_FAILED");
-            const items = ops010ExtractItems(data);
-
-            if (!items.length) {
-                if (state) state.textContent = "No comments available.";
-                if (body) body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-gray-600">No comment records.</td></tr>';
-                return;
-            }
-
-            if (state) state.textContent = `${items.length} comment record(s) · raw text hidden`;
-            if (body) {
-                body.innerHTML = items.map((item) => `
-                    <tr class="bg-gray-950/50">
-                        <td class="px-3 py-2">${ops010Escape(item.provider || "-")}</td>
-                        <td class="px-3 py-2 font-mono text-gray-300">${ops010Escape(item.comment_id || "-")}</td>
-                        <td class="px-3 py-2">${ops010Escape(item.campaign_id || "-")}</td>
-                        <td class="px-3 py-2">${ops010Escape(item.content_id || "-")}</td>
-                        <td class="px-3 py-2">${ops010Escape(item.state || "-")}</td>
-                        <td class="px-3 py-2 text-gray-500">${ops010Escape(item.observed_at || "-")}</td>
-                    </tr>
-                `).join("");
-            }
-        } catch (error) {
-            if (state) state.textContent = `Comments unavailable: ${String(error?.message || error)}`;
-            if (body) body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-red-400">Comment Center unavailable.</td></tr>';
-        }
-    }
-
-    async function loadOps010LeadCandidates() {
-        const state = document.getElementById("ops010-leads-state");
-        const body = document.getElementById("ops010-leads-body");
-        if (state) state.textContent = "Loading lead candidates…";
-        if (body) body.innerHTML = "";
-
-        try {
-            const response = await fetch("/api/comment-lead-candidates", { method: "GET", headers: { "Accept": "application/json" } });
-            const data = await response.json();
-            if (!response.ok || data?.ok === false) throw new Error(data?.error || "LEAD_CANDIDATE_LOAD_FAILED");
-            const items = ops010ExtractItems(data);
-
-            if (!items.length) {
-                if (state) state.textContent = "No lead candidates available.";
-                if (body) body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-gray-600">No lead candidate records.</td></tr>';
-                return;
-            }
-
-            if (state) state.textContent = `${items.length} lead candidate(s) · review boundary only`;
-            if (body) {
-                body.innerHTML = items.map((item) => `
-                    <tr class="bg-gray-950/50">
-                        <td class="px-3 py-2">${ops010Escape(item.state || "-")}</td>
-                        <td class="px-3 py-2">${ops010Escape(item.provider || "-")}</td>
-                        <td class="px-3 py-2 font-mono text-gray-300">${ops010Escape(item.candidate_id || "-")}</td>
-                        <td class="px-3 py-2">${ops010Escape(item.campaign_id || "-")}</td>
-                        <td class="px-3 py-2">${ops010Escape(item.intent || "-")}</td>
-                        <td class="px-3 py-2">${ops010Escape(item.urgency || "-")}</td>
-                    </tr>
-                `).join("");
-            }
-        } catch (error) {
-            if (state) state.textContent = `Lead Candidates unavailable: ${String(error?.message || error)}`;
-            if (body) body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-red-400">Lead Candidate service unavailable.</td></tr>';
-        }
-    }
-
-    window.ops010Navigate = ops010Navigate;
-    window.closeOps010Workspace = closeOps010Workspace;
-    window.ops010FocusExistingApprovalWorkflow = ops010FocusExistingApprovalWorkflow;
-    window.loadOps010Performance = loadOps010Performance;
-    window.loadOps010FeedbackLoop = loadOps010FeedbackLoop;
-    window.loadOps010Comments = loadOps010Comments;
-    window.loadOps010LeadCandidates = loadOps010LeadCandidates;
-
-    if (document.readyState === "loading") {
-        document.addEventListener("DOMContentLoaded", () => ops010SetPrimaryActive("OVERVIEW"));
-    } else {
-        ops010SetPrimaryActive("OVERVIEW");
-    }
+  console.log("R7L_APPROVED_UI_V121_READY");
 })();
 </script>
-<!-- OPS-010 UNIFIED CONSOLE SCRIPT END -->
 
-<!-- OPS-011 GOVERNANCE DECISION QUEUE SCRIPT START -->
-<script data-ops011-contract="OPS011_GOVERNANCE_COORDINATION_CONTRACT_V1">
+
+<script id="r7l-approved-ui-v122-js">
 (() => {
-    "use strict";
+  "use strict";
 
-    const ops011GovernanceState = { items: [] };
+  const mainPanel = document.getElementById("r7l-main-panel");
+  const chatStream = document.getElementById("chat-stream");
+  const agentList = document.getElementById("agent-list");
+  const input = document.getElementById("user-input");
 
-    function ops011Escape(value) {
-        return String(value ?? "")
-            .replaceAll("&", "&amp;")
-            .replaceAll("<", "&lt;")
-            .replaceAll(">", "&gt;")
-            .replaceAll('"', "&quot;")
-            .replaceAll("'", "&#039;");
+  if(!mainPanel || !chatStream || !agentList) return;
+
+  /* Undo overly broad display:none from v1.2.1 if it affected chat ancestry. */
+  let node = chatStream;
+  while(node && node !== mainPanel){
+    if(node.style && node.style.display === "none"){
+      node.style.removeProperty("display");
+    }
+    node = node.parentElement;
+  }
+  chatStream.style.removeProperty("display");
+  chatStream.style.removeProperty("visibility");
+  chatStream.style.removeProperty("opacity");
+
+  /* Remove only explicit legacy agent-description nodes by text, not parent containers. */
+  [...mainPanel.querySelectorAll("div,p,span")].forEach(el => {
+    if(el.id === "r7l-v121-agent-title") return;
+    const t = (el.textContent || "").replace(/\s+/g," ").trim();
+    if(
+      t === "01번 총괄 이사 (CMO)" ||
+      t === "주간 마케팅 전략 수립 및 이사회 총괄"
+    ){
+      el.style.display = "none";
+    }
+  });
+
+  const avatar = document.getElementById("r7l-v121-agent-avatar");
+  const title = document.getElementById("r7l-v121-agent-title");
+  const headerAgent = document.getElementById("r7l-v121-header-agent");
+
+  function normalizeAgentText(raw){
+    return (raw || "")
+      .replace(/\s+/g," ")
+      .trim();
+  }
+
+  function extractAgentFromRow(row){
+    if(!row) return null;
+    const raw = normalizeAgentText(row.innerText || row.textContent || "");
+    if(!raw) return null;
+
+    const numMatch = raw.match(/(?:^|\s)(0?\d{1,2})(?:번|\s)/);
+    const number = numMatch ? String(parseInt(numMatch[1],10)).padStart(2,"0") : "";
+
+    // Prefer first strong/bold/title-like text.
+    const candidates = [
+      row.querySelector("strong"),
+      row.querySelector("b"),
+      row.querySelector("[class*='font-semibold']"),
+      row.querySelector("[class*='font-medium']"),
+      row.querySelector("[class*='font-bold']")
+    ].filter(Boolean);
+
+    let name = "";
+    for(const el of candidates){
+      const t = normalizeAgentText(el.textContent);
+      if(t && t.length < 80){ name = t; break; }
     }
 
-    function ops011FillFilter(id, values, label) {
-        const node = document.getElementById(id);
-        if (!node) return;
-        const current = node.value;
-        const unique = [...new Set(
-            (values || [])
-                .map((value) => String(value || "").trim())
-                .filter(Boolean)
-        )].sort();
-
-        node.innerHTML =
-            `<option value="">${ops011Escape(label)}</option>`
-            + unique.map((value) =>
-                `<option value="${ops011Escape(value)}">${ops011Escape(value)}</option>`
-            ).join("");
-
-        if (unique.includes(current)) node.value = current;
+    if(!name){
+      name = raw.split(/\n|주간|BGC|Midjourney|표시광고|WP\s*\//)[0].trim();
     }
 
-    function renderOps011GovernanceQueue() {
-        const body = document.getElementById("ops011-governance-body");
-        const count = document.getElementById("ops011-governance-count");
-        if (!body) return;
+    name = name
+      .replace(/^\d+\s*번\s*/,"")
+      .replace(/^\d+\s*/,"")
+      .trim();
 
-        const domain = String(document.getElementById("ops011-governance-domain-filter")?.value || "");
-        const status = String(document.getElementById("ops011-governance-status-filter")?.value || "");
-        const role = String(document.getElementById("ops011-governance-role-filter")?.value || "");
+    return { number, name };
+  }
 
-        const items = (ops011GovernanceState.items || []).filter((item) => (
-            (!domain || item.domain === domain)
-            && (!status || item.status === status)
-            && (!role || item.required_role === role)
-        ));
+  function findSelectedAgent(){
+    const rows = [...agentList.children];
+    if(!rows.length) return null;
 
-        if (count) count.textContent = String(items.length);
+    // Selected-state heuristics based on current UI classes/attributes.
+    const selected = rows.find(row =>
+      row.getAttribute("aria-selected") === "true" ||
+      row.classList.contains("active") ||
+      /bg-blue|border-blue|ring-blue/.test(row.className || "")
+    );
 
-        if (!items.length) {
-            body.innerHTML = '<tr><td colspan="6" class="px-3 py-6 text-center text-gray-600">No governance decisions for the current filters.</td></tr>';
-            return;
-        }
+    return extractAgentFromRow(selected || rows[0]);
+  }
 
-        body.innerHTML = items.map((item) => {
-            const source = item.source_ref || item.decision_id || "-";
-            const scope = [item.campaign_id, item.content_id].filter(Boolean).join(" / ") || "-";
-            const actions = Array.isArray(item.available_actions)
-                ? item.available_actions.join(", ")
-                : "VIEW";
-            return `
-                <tr class="bg-gray-950/50">
-                    <td class="px-3 py-2">${ops011Escape(item.domain || "-")}</td>
-                    <td class="px-3 py-2">${ops011Escape(item.status || "-")}</td>
-                    <td class="px-3 py-2">${ops011Escape(item.required_role || "-")}</td>
-                    <td class="px-3 py-2 font-mono text-gray-300">${ops011Escape(source)}</td>
-                    <td class="px-3 py-2">${ops011Escape(scope)}</td>
-                    <td class="px-3 py-2 text-gray-400">${ops011Escape(actions)}</td>
-                </tr>
-            `;
-        }).join("");
+  function updateAgentHeader(){
+    const agent = findSelectedAgent();
+    if(!agent) return;
+
+    if(avatar && agent.number) avatar.textContent = agent.number;
+
+    if(title){
+      title.textContent = agent.name || "Selected Agent";
     }
 
-    async function loadOps011GovernanceQueue() {
-        const state = document.getElementById("ops011-governance-state");
-        if (state) state.textContent = "Loading canonical governance sources…";
-
-        try {
-            const response = await fetch(
-                "/api/governance/decision-queue",
-                {
-                    method: "GET",
-                    headers: { "Accept": "application/json" },
-                }
-            );
-            const data = await response.json();
-
-            if (!response.ok || data?.ok === false) {
-                throw new Error(
-                    data?.error || "GOVERNANCE_QUEUE_LOAD_FAILED"
-                );
-            }
-
-            const items = Array.isArray(data?.queue?.items)
-                ? data.queue.items
-                : [];
-
-            ops011GovernanceState.items = items;
-
-            ops011FillFilter(
-                "ops011-governance-domain-filter",
-                items.map((item) => item.domain),
-                "All domains",
-            );
-            ops011FillFilter(
-                "ops011-governance-status-filter",
-                items.map((item) => item.status),
-                "All statuses",
-            );
-            ops011FillFilter(
-                "ops011-governance-role-filter",
-                items.map((item) => item.required_role),
-                "All roles",
-            );
-
-            renderOps011GovernanceQueue();
-
-            if (state) {
-                state.textContent =
-                    `${items.length} governance decision(s) · read-model only · canonical APIs remain authoritative`;
-            }
-        } catch (error) {
-            ops011GovernanceState.items = [];
-            renderOps011GovernanceQueue();
-            if (state) {
-                state.textContent =
-                    `Governance queue unavailable: ${String(error?.message || error)}`;
-            }
-        }
+    if(headerAgent){
+      const short = [agent.number, agent.name].filter(Boolean).join(" ");
+      headerAgent.innerHTML = `
+        <span>${short}</span>
+        <span>·</span>
+        <span class="r7l-v12-status-dot"></span>
+        <span>Ready</span>
+      `;
     }
+  }
 
-    window.loadOps011GovernanceQueue = loadOps011GovernanceQueue;
-    window.renderOps011GovernanceQueue = renderOps011GovernanceQueue;
+  /* Sync after click, allowing existing selection logic to run first. */
+  agentList.addEventListener("click", () => {
+    setTimeout(updateAgentHeader, 0);
+    setTimeout(updateAgentHeader, 80);
+  });
 
-    const originalNavigate = window.ops010Navigate;
-    if (typeof originalNavigate === "function") {
-        window.ops010Navigate = async function(area) {
-            await originalNavigate(area);
-            if (String(area || "").toUpperCase() === "APPROVALS") {
-                await loadOps011GovernanceQueue();
-            }
-        };
-    }
+  /* Sync when classes/selection change programmatically. */
+  const agentObserver = new MutationObserver(() => {
+    requestAnimationFrame(updateAgentHeader);
+  });
+  agentObserver.observe(agentList, {
+    subtree:true,
+    attributes:true,
+    attributeFilter:["class","aria-selected"]
+  });
+
+  updateAgentHeader();
+
+  /* Desktop: allow user vertical resize without auto-grow fighting manual resize. */
+  if(input){
+    let userResized = false;
+    input.addEventListener("pointerdown", e => {
+      if(window.innerWidth > 900){
+        const rect = input.getBoundingClientRect();
+        if(e.clientY > rect.bottom - 18) userResized = true;
+      }
+    });
+    input.addEventListener("input", () => {
+      if(window.innerWidth <= 900) return;
+      if(!userResized){
+        input.style.height = "auto";
+        input.style.height = Math.min(input.scrollHeight,260) + "px";
+      }
+    });
+  }
+
+  console.log("R7L_APPROVED_UI_V122_READY");
 })();
 </script>
-<!-- OPS-011 GOVERNANCE DECISION QUEUE SCRIPT END -->
 
 
-<!-- SIDEBAR DRAG RESIZERS SCRIPT START -->
-<script id="sidebar-drag-resizers-script">
-(function() {
-    function setupResizer(resizerId, targetElement, isLeft) {
-        const resizer = document.getElementById(resizerId);
-        if (!resizer || !targetElement) return;
+<style id="r7l-approved-ui-v123-css">
+/* v1.2.3 targeted fixes (UI-only). Loaded last; ID-heavy selectors beat the legacy !important layers. */
 
-        let startX = 0;
-        let startWidth = 0;
+/* 4. Global header: the legacy header-status node kept display:flex!important and margin-left:auto,
+      which pushed the brand toward the center. Keep it hidden: status lives in #r7l-v121-header-agent. */
+header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
 
-        function onMouseDown(e) {
-            e.preventDefault();
-            startX = e.clientX;
-            startWidth = targetElement.getBoundingClientRect().width;
-            resizer.classList.add('resizing');
-            document.body.style.cursor = 'col-resize';
-            document.body.style.userSelect = 'none';
+/* 9a. Empty legacy composer wrapper (only holds the already-hidden legacy resizer/lower panel)
+       and the v3 blue separator line sit between Chat and Composer as dead space. */
+#r7l-main-panel > div.p-4.border-t.border-gray-800:not(:has(#r7l-input-row-v3, #user-input)){
+  display:none!important;
+}
+#r7l-main-panel > #r7l-bottom-resizer-v3{
+  display:none!important;
+}
 
-            function onMouseMove(moveEvent) {
-                moveEvent.preventDefault();
-                const diff = isLeft ? (moveEvent.clientX - startX) : (startX - moveEvent.clientX);
-                const minWidth = isLeft ? 200 : 260;
-                const maxWidth = isLeft ? 600 : 750;
-                const newWidth = Math.max(minWidth, Math.min(maxWidth, startWidth + diff));
-                targetElement.style.width = newWidth + 'px';
-                targetElement.style.minWidth = newWidth + 'px';
-                targetElement.style.maxWidth = newWidth + 'px';
-            }
+/* 9b. Lower panel hugs its content (was pinned to 245px, leaving ~160px blank under the composer).
+       Chat (flex:1) takes all remaining height. Inline height/flex are cleared in the v123 script. */
+#r7l-main-panel #r7l-lower-panel-v3{
+  flex:0 0 auto!important;
+  height:auto!important;
+  min-height:0!important;
+  max-height:none!important;
+}
 
-            function onMouseUp() {
-                resizer.classList.remove('resizing');
-                document.body.style.cursor = '';
-                document.body.style.userSelect = '';
-                window.removeEventListener('mousemove', onMouseMove);
-                window.removeEventListener('mouseup', onMouseUp);
-            }
+/* 5. Composer: one surface. The row owns border/radius/shadow; textarea and Send sit inside it. */
+#r7l-main-panel #r7l-input-row-v3{
+  align-items:flex-end!important;
+  gap:8px!important;
+  min-height:52px!important;
+  padding:6px 6px 6px 16px!important;
+  border-radius:20px!important;
+}
+#r7l-main-panel #r7l-input-row-v3 #user-input{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  min-height:40px!important;
+  max-height:200px!important;
+  padding:9px 4px!important;
+  border:0!important;
+  border-radius:0!important;
+  background:transparent!important;
+  box-shadow:none!important;
+  outline:0!important;
+  resize:none!important;
+  line-height:22px!important;
+  overflow-y:auto!important;
+}
+#r7l-main-panel #r7l-input-row-v3:focus-within{
+  border-color:var(--ma-primary)!important;
+  box-shadow:0 0 0 3px rgba(37,99,235,.14)!important;
+}
+#r7l-main-panel #r7l-input-row-v3 button,
+#r7l-main-panel #r7l-input-row-v3 button[onclick="sendMessage()"]{
+  flex:0 0 auto!important;
+  width:40px!important;
+  min-width:40px!important;
+  height:40px!important;
+  min-height:40px!important;
+  align-self:flex-end!important;
+  border-radius:14px!important;
+}
 
-            window.addEventListener('mousemove', onMouseMove);
-            window.addEventListener('mouseup', onMouseUp);
-        }
+/* 6. Agents panel header on one line. */
+#r7l-v12-agent-body #r7l-left-panel > div:first-child{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:8px!important;
+  padding:12px 12px 10px!important;
+  min-width:0!important;
+}
+#r7l-v12-agent-body #r7l-left-panel > div:first-child h2{
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+  letter-spacing:.04em!important;
+}
+#r7l-v12-agent-body #r7l-left-panel > div:first-child button{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+  height:24px!important;
+  padding:0 8px!important;
+  line-height:1!important;
+}
 
-        resizer.addEventListener('mousedown', onMouseDown);
-    }
+/* 7. Memory header + Live Sync on one line. */
+#r7l-v12-memory-body #r7l-right-panel > div:first-child{
+  display:flex!important;
+  flex-wrap:nowrap!important;
+  align-items:center!important;
+  gap:8px!important;
+  padding:12px!important;
+  min-width:0!important;
+}
+#r7l-v12-memory-body #r7l-right-panel > div:first-child h3{
+  display:block!important;
+  flex:1 1 auto!important;
+  min-width:0!important;
+  margin:0!important;
+  white-space:nowrap!important;
+  overflow:hidden!important;
+  text-overflow:ellipsis!important;
+}
+#r7l-v12-memory-body #r7l-right-panel > div:first-child h3 i{margin-right:6px;}
+#r7l-v12-memory-body #r7l-right-panel > div:first-child > span{
+  flex:0 0 auto!important;
+  white-space:nowrap!important;
+}
 
-    function init() {
-        const leftSidebar = document.getElementById('left-sidebar') || document.querySelector('aside');
-        const rightSidebar = document.getElementById('right-sidebar') || document.querySelector('section.w-\\[420px\\], section.xl\\:w-\\[450px\\]');
-        if (leftSidebar) setupResizer('left-resizer', leftSidebar, true);
-        if (rightSidebar) setupResizer('right-resizer', rightSidebar, false);
-    }
+/* 8. Status strip: hidden when there is no data; compact "A 1 · B 2" text otherwise. */
+#r7l-v12-status-strip.r7l-v121-empty{display:none!important;}
+#r7l-v12-status-strip{
+  min-height:28px!important;
+  padding:4px 8px!important;
+  gap:0!important;
+  flex-wrap:nowrap!important;
+  overflow:hidden!important;
+}
+#r7l-v12-status-strip .r7l-v12-status-chip{
+  background:transparent!important;
+  padding:0!important;
+  min-height:20px!important;
+  color:var(--ma-muted)!important;
+}
+#r7l-v12-status-strip .r7l-v12-status-chip:not(:last-child)::after{
+  content:"\00b7";
+  margin:0 8px;
+  color:var(--ma-muted-2, #98A2B3);
+}
 
-    if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', init);
-    } else {
-        init();
-    }
+/* 3. Mobile agent bar: one compact line (desktop rules only existed above 900px). */
+@media (max-width:900px){
+  #r7l-v121-agent-bar{
+    display:flex!important;
+    align-items:center!important;
+    gap:8px!important;
+    height:44px!important;
+    min-height:44px!important;
+    padding:0 12px!important;
+    background:#fff!important;
+    border-bottom:1px solid var(--ma-border)!important;
+    min-width:0!important;
+  }
+  #r7l-v121-agent-avatar{
+    width:28px;height:28px;min-width:28px;
+    display:grid;place-items:center;
+    border-radius:999px;
+    background:var(--ma-primary-soft);
+    border:1px solid #B8CCFA;
+    color:var(--ma-primary);
+    font-size:11px;font-weight:650;
+  }
+  #r7l-v121-agent-title{
+    min-width:0;flex:1 1 auto;
+    white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+    color:var(--ma-text);font-size:14px;font-weight:650;line-height:20px;
+  }
+  #r7l-v121-agent-ready{
+    display:flex;align-items:center;gap:6px;
+    color:var(--ma-muted);font-size:12px;white-space:nowrap;
+  }
+  /* Legacy v6 Chat/Agents/Memory switcher is superseded by the v12 top bar + drawers;
+     it only added ~57px of dead scroll height. */
+  body #r7l-mobile-controls-v6{display:none!important;}
+  /* Mobile status strip: QA / CEO / Queue only. */
+  #r7l-v12-status-strip .r7l-v12-status-chip[data-r7l-k="other"]{display:none!important;}
+  #r7l-v12-status-strip .r7l-v12-status-chip.r7l-v123-last-visible::after{content:none!important;}
+}
+</style>
+
+<script id="r7l-approved-ui-v123-js">
+(() => {
+  "use strict";
+
+  /* ---------- Composer auto-grow (no manual resize handle) ---------- */
+  const input = document.getElementById("user-input");
+  const MAX_H = 200;
+  const grow = () => {
+    if(!input) return;
+    /* Legacy rules pin height with !important, so measure and set with inline !important. */
+    input.style.setProperty("height", "auto", "important");
+    const h = Math.min(input.scrollHeight, MAX_H);
+    input.style.setProperty("height", h + "px", "important");
+    input.style.overflowY = input.scrollHeight > MAX_H ? "auto" : "hidden";
+  };
+  if(input){
+    input.addEventListener("input", grow);
+    input.addEventListener("keydown", e => {
+      if(e.key === "Enter" && !e.shiftKey) setTimeout(grow, 0);
+    });
+    /* sendMessage() clears .value without firing "input"; re-measure after the click handler. */
+    document.addEventListener("click", e => {
+      if(e.target.closest && e.target.closest('button[onclick*="sendMessage"], button[onclick*="quickFeedback"]')){
+        setTimeout(grow, 0);
+      }
+    });
+    window.addEventListener("resize", grow);
+    input.rows = 1;
+    grow();
+  }
+
+  /* ---------- Lower panel: drop the inline fixed height set by the legacy v3 script ---------- */
+  const lowerPanel = document.getElementById("r7l-lower-panel-v3");
+  if(lowerPanel){
+    ["flex","height"].forEach(p => lowerPanel.style.removeProperty(p));
+  }
+
+  /* ---------- Agents / Memory panels: fill their drawer section ----------
+     Legacy restore JS pins these panels with inline width/min/max-width !important (220px / 300px),
+     which is wider or narrower than the section body and clips the one-line headers. */
+  ["r7l-left-panel","r7l-right-panel"].forEach(id => {
+    const el = document.getElementById(id);
+    if(!el) return;
+    ["width","min-width","max-width"].forEach(p => el.style.setProperty(p, "100%", "important"));
+  });
+
+  /* ---------- Status strip: tag chips so mobile can show QA / CEO / Queue only ---------- */
+  const strip = document.getElementById("r7l-v12-status-strip");
+  if(strip){
+    const tagChips = () => {
+      const chips = [...strip.querySelectorAll(".r7l-v12-status-chip")];
+      chips.forEach(ch => {
+        const t = (ch.textContent || "").replace(/\s+/g," ").trim();
+        ch.dataset.r7lK = /^QA\b/.test(t) ? "qa"
+          : /^CEO\b/.test(t) ? "ceo"
+          : /^Queue\b/.test(t) ? "queue"
+          : /^Ready\b/.test(t) ? "ready"
+          : "other";
+        ch.classList.remove("r7l-v123-last-visible");
+      });
+      const mobileVisible = chips.filter(ch => ch.dataset.r7lK !== "other");
+      if(mobileVisible.length) mobileVisible[mobileVisible.length-1].classList.add("r7l-v123-last-visible");
+    };
+    tagChips();
+    new MutationObserver(() => requestAnimationFrame(tagChips))
+      .observe(strip,{childList:true,subtree:true,characterData:true});
+  }
+
+  console.log("R7L_APPROVED_UI_V123_READY");
 })();
 </script>
-<!-- SIDEBAR DRAG RESIZERS SCRIPT END -->
 
-    <!-- PHASE7-3 LEGACY UI CONTRACT BRIDGE START -->
-    <div id="experiments" hidden aria-hidden="true" data-phase7-3-contract="LEGACY_COMPATIBILITY_ONLY">
-        <span>Create Draft</span>
-        <span>Evaluate</span>
-    </div>
-    <!-- PHASE7-3 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- PHASE6 LEGACY UI CONTRACT BRIDGE START -->
-    <div id="wordpress-production-activation" hidden aria-hidden="true"
-         data-phase6-contract="WORDPRESS_PRODUCTION_ACTIVATION"></div>
-    <div id="facebook-production-activation" hidden aria-hidden="true"
-         data-phase6-contract="FACEBOOK_PRODUCTION_ACTIVATION">
-        <span>Permission Health</span>
-        <span>Production Page</span>
-    </div>
-    <div id="production-promotion-operations" hidden aria-hidden="true"
-         data-phase6-contract="CANARY_PRODUCTION_PROMOTION_OPERATIONS"></div>
-    <!-- PHASE6 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- PHASE6-4 / PHASE7-1 / PHASE7-2 LEGACY UI CONTRACT BRIDGE START -->
-    <div id="instagram-production-activation" hidden aria-hidden="true"
-         data-legacy-contract="PHASE6_4_INSTAGRAM_PRODUCTION_ACTIVATION">
-        <span>Canary Container</span>
-        <span>Linked Facebook Page</span>
-    </div>
-    <div id="live-outcome-data" hidden aria-hidden="true"
-         data-legacy-contract="PHASE7_1_LIVE_OUTCOME_DATA">
-        <span>Collect Metrics</span>
-    </div>
-    <div id="attribution-conversion" hidden aria-hidden="true"
-         data-legacy-contract="PHASE7_2_ATTRIBUTION_CONVERSION">
-        <span>Evaluate Attribution</span>
-    </div>
-    <!-- PHASE6-4 / PHASE7-1 / PHASE7-2 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- PHASE6-5 / PHASE6-6 LEGACY UI CONTRACT BRIDGE START -->
-    <div id="telegram-production-activation" hidden aria-hidden="true"
-         data-legacy-contract="PHASE6_5_TELEGRAM_PRODUCTION_ACTIVATION">
-        <span>Canary Message ID</span>
-        <span>Production Chat</span>
-    </div>
-    <div id="youtube-production-activation" hidden aria-hidden="true"
-         data-legacy-contract="PHASE6_6_YOUTUBE_PRODUCTION_ACTIVATION">
-        <span>Canary Video ID</span>
-        <span>Processing State</span>
-        <span>Visibility</span>
-    </div>
-    <!-- PHASE6-5 / PHASE6-6 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- PHASE5-2 / PHASE5-8 / PHASE7-5 LEGACY UI CONTRACT BRIDGE START -->
-    <div hidden aria-hidden="true" data-legacy-contract-group="PHASE5_2_PHASE5_8_PHASE7_5">
-    <section id="campaign-performance-legacy" hidden aria-hidden="true"
-             data-legacy-contract="PHASE5_2_CAMPAIGN_PERFORMANCE">
-        <span>Campaign Performance</span>
-        <span>Performance Score</span>
-        <span>Goal Progress</span>
-        <span>Primary KPI</span>
-        <span>Secondary KPI</span>
-        <span>Trend</span>
-        <span>Previous Campaign Comparison</span>
-        <span>Same Goal Baseline</span>
-        <span>Data Quality</span>
-        <span>Why this score?</span>
-        <span>SIMULATED PERFORMANCE ANALYSIS</span>
-        <span>NOT REAL MARKETING PERFORMANCE</span>
-        <span>SIMULATED INTERNAL BASELINE</span>
-    </section>
-    <section id="governed-optimization" hidden aria-hidden="true"
-             data-legacy-contract="PHASE5_8_GOVERNED_OPTIMIZATION">
-        <span>GOVERNED OPTIMIZATION</span>
-        <span>HUMAN APPROVAL REQUIRED</span>
-        <span>NO UNAPPROVED AUTOMATIC ACTIONS</span>
-        <span>INTERNAL-ONLY MVP</span>
-        <span>Generate Impact Preview</span>
-        <span>Execute Approved Change</span>
-        <span>Request Rollback</span>
-    </section>
-    <section id="cross-channel-intelligence" hidden aria-hidden="true"
-             data-legacy-contract="PHASE7_5_CROSS_CHANNEL_INTELLIGENCE">
-        <span>Compare Channels</span>
-    </section>
-    </div>
-    <!-- PHASE5-2 / PHASE5-8 / PHASE7-5 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- PHASE5-3~6 LEGACY INTELLIGENCE UI CONTRACT BRIDGE START -->
-    <div hidden aria-hidden="true" data-legacy-contract-group="PHASE5_3_TO_PHASE5_6">
-        <div id="channel-intelligence-matrix" data-legacy-contract="PHASE5_3_CHANNEL_INTELLIGENCE">
-            <span>Channel Intelligence</span>
-            <span>Contribution</span>
-            <span>Effectiveness</span>
-            <span>Consistency</span>
-            <span>SIMULATED CHANNEL INTELLIGENCE</span>
-            <span>NOT REAL CHANNEL PERFORMANCE</span>
-            <span>SIMULATED INTERNAL CHANNEL BASELINE</span>
-        </div>
-        <div id="content-intelligence-matrix" data-legacy-contract="PHASE5_4_CONTENT_INTELLIGENCE">
-            <span>Content Intelligence</span>
-            <span>SIMULATED CONTENT INTELLIGENCE</span>
-            <span>NOT REAL CONTENT PERFORMANCE</span>
-            <span>SIMULATED INTERNAL CONTENT BASELINE</span>
-            <span>Longevity</span>
-            <span>Consistency</span>
-        </div>
-        <div id="lead-conversion-scope-matrix" data-legacy-contract="PHASE5_5_LEAD_CONVERSION">
-            <span>Lead &amp; Conversion Intelligence</span>
-            <span>SIMULATED LEAD &amp; CONVERSION INTELLIGENCE</span>
-            <span>NOT REAL CUSTOMER CONVERSION DATA</span>
-            <span>SIMULATED INTERNAL FUNNEL BASELINE</span>
-            <span>Inquiry → Lead → Qualified → Appointment → Conversion</span>
-            <span>Funnel Health</span>
-            <span>Bottleneck</span>
-        </div>
-        <div id="cost-roi-scope-matrix" data-legacy-contract="PHASE5_6_COST_ROI">
-            <span>Cost &amp; ROI Intelligence</span>
-            <span>SIMULATED COST &amp; ROI INTELLIGENCE</span>
-            <span>NOT REAL ADVERTISING SPEND OR REVENUE</span>
-            <span>SIMULATED INTERNAL COST BASELINE</span>
-            <span>Cost Efficiency</span>
-            <span>Break-even</span>
-            <span data-legacy-loader="loadCostROIIntelligenceOverview">loadCostROIIntelligenceOverview</span>
-        </div>
-    </div>
-    <!-- PHASE5-3~6 LEGACY INTELLIGENCE UI CONTRACT BRIDGE END -->
-    <!-- PHASE7-6~9 LEGACY UI CONTRACT BRIDGE START -->
-    <div hidden aria-hidden="true" data-legacy-contract-group="PHASE7_6_TO_PHASE7_9">
-        <div id="content-learning" data-legacy-contract="PHASE7_6_CONTENT_LEARNING">
-            <span>Evaluate Content</span>
-        </div>
-        <div id="lead-quality" data-legacy-contract="PHASE7_7_LEAD_QUALITY">
-            <span>Compare Sources</span>
-        </div>
-        <div id="budget-resource-intelligence" data-legacy-contract="PHASE7_8_BUDGET_RESOURCE">
-            <span>Run Simulation</span>
-        </div>
-        <div id="optimization-proposals" data-legacy-contract="PHASE7_9_OPTIMIZATION_PROPOSALS">
-            <span>Prepare Execution Handoff</span>
-        </div>
-    </div>
-    <!-- PHASE7-6~9 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- PHASE5-1 LEGACY UI CONTRACT BRIDGE START -->
-    <div hidden aria-hidden="true" data-legacy-contract="PHASE5_1_MARKETING_INTELLIGENCE">
-        <span>Marketing Intelligence</span>
-        <span>SIMULATED PERFORMANCE DATA</span>
-        <span>SIMULATION ONLY</span>
-        <span>NOT REAL MARKETING PERFORMANCE</span>
-        <span>Intelligence Overview</span>
-        <span>Campaign Metrics</span>
-        <span>Channel Metrics</span>
-        <span>Simulation Runs</span>
-        <span>Data Quality</span>
-    </div>
-    <!-- PHASE5-1 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- B9 LEGACY UI CONTRACT BRIDGE START -->
-    <div hidden aria-hidden="true" data-legacy-contract-group="B9_PHASE6_1_PHASE7_10">
-        <div data-legacy-contract="PHASE6_1_PRODUCTION_ACTIVATION">
-            <span>PRODUCTION ACTIVATION</span>
-            <span>LIVE EXTERNAL DELIVERY</span>
-            <span>HUMAN AUTHORITY REQUIRED</span>
-            <span>CANARY-FIRST</span>
-            <span>FAIL-CLOSED</span>
-        </div>
-        <div id="controlled-optimization-execution" data-legacy-contract="PHASE7_10_CONTROLLED_EXECUTION">
-            <span>Execute Approved Change</span>
-        </div>
-    </div>
-    <!-- B9 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- PHASE7-4 LEGACY UI CONTRACT BRIDGE START -->
-    <div hidden aria-hidden="true" data-legacy-contract-group="PHASE7_4_LEARNING_MEMORY">
-        <div id="learning-memory" data-legacy-contract="PHASE7_4_LEARNING_MEMORY">
-            <span>Extract Learning</span>
-            <span>Revalidate</span>
-        </div>
-    </div>
-    <!-- PHASE7-4 LEGACY UI CONTRACT BRIDGE END -->
-    <!-- B10-B2 LEGACY UI CONTRACT BRIDGE START -->
-    <div hidden aria-hidden="true" data-legacy-contract-group="B10_B2_PHASE4">
-        <div id="phase4a-operations" data-legacy-contract="PHASE4A_OPERATIONS">
-            <span>NO_EXTERNAL_DELIVERY</span>
-        </div>
-        <div data-legacy-contract="PHASE4B_CAMPAIGN_UI">
-            <span>Campaign Templates</span>
-            <span>Action Required</span>
-            <span>YOUTUBE</span>
-            <span>TIKTOK</span>
-            <span>MOCK</span>
-            <span>SIMULATED</span>
-            <span>NO_EXTERNAL_DELIVERY</span>
-            <span>Channel HOLD</span>
-            <span>Deadline Extension</span>
-            <span>Amendment</span>
-        </div>
-    </div>
-    <!-- B10-B2 LEGACY UI CONTRACT BRIDGE END -->
 </body>
 </html>
