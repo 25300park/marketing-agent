@@ -8028,6 +8028,14 @@ def classify_gemini_provider_exception(
 # Wait before retry #2 and #3 of a retryable provider failure (max 3 attempts in total).
 PROVIDER_RETRY_BACKOFF_SECONDS = (2.0, 5.0)
 
+# Provider call policy: at most 3 generation attempts per call; the 3rd may use the
+# configured fallback model (GEMINI_FALLBACK_MODEL) after 2 primary availability failures.
+PROVIDER_PRIMARY_ATTEMPTS_BEFORE_FALLBACK = 2
+PROVIDER_FALLBACK_ELIGIBLE_CODES = frozenset({
+    "GEMINI_SERVICE_UNAVAILABLE",
+    "GEMINI_RATE_LIMITED",
+})
+
 
 class GeminiAgentBridge:
     def __init__(self):
@@ -8052,6 +8060,20 @@ class GeminiAgentBridge:
             return text.decode('utf-8', errors='ignore')
         return str(text).encode('utf-8', errors='ignore').decode('utf-8')
 
+    def _fallback_model_for(self, primary_model):
+        """
+        Secondary model, from configuration only (GEMINI_FALLBACK_MODEL).
+        Never guessed or hard-coded: unset/invalid/same-as-primary means "no fallback".
+        """
+        import re
+
+        name = str(os.environ.get("GEMINI_FALLBACK_MODEL", "") or "").strip()
+        if not name or name == primary_model:
+            return None
+        if re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9._\-/]{0,127}", name) is None:
+            return None
+        return name
+
     def _generate_content_with_provider_retry(
         self,
         client,
@@ -8061,22 +8083,68 @@ class GeminiAgentBridge:
         agent_id=""
     ):
         """
-        Gemini Provider 호출 전용 Retry Executor.
+        Gemini provider call executor shared by every agent (CMO brief, Agent 04, Agent 09 ...).
 
-        Structured JSON parsing retry와는 분리한다.
+        Policy (max PROVIDER_MAX_ATTEMPTS = 3 generation attempts per call):
+          attempt 1  primary model
+                     -> retryable failure: wait PROVIDER_RETRY_BACKOFF_SECONDS[0]
+          attempt 2  primary model
+                     -> availability failure (503 / rate limit) AND a fallback model is configured:
+                        attempt 3 on the fallback model (no wait, different model)
+                     -> otherwise: wait PROVIDER_RETRY_BACKOFF_SECONDS[1], attempt 3 on primary
+          attempt 3  final; failure is returned to the caller
+
+        Non-retryable errors (400, 401/403, model not found ...) never wait, retry or fall back.
+        Structured JSON parsing retry is separate and never triggers the fallback.
         """
 
         attempt = 1
+        started = time.time()
+        fallback_model = self._fallback_model_for(model)
+        pending_fallback = False
+        primary_attempts = 0
+        fallback_attempted = False
 
         self.provider_metrics[
             "total_calls"
         ] += 1
 
+        def result_line(ok, final_model):
+            print(
+                "[PROVIDER_RESULT] "
+                f"agent={agent_id} "
+                f"ok={'YES' if ok else 'NO'} "
+                f"final_model={final_model} "
+                f"primary_attempts={primary_attempts} "
+                f"fallback_used={'YES' if fallback_attempted else 'NO'} "
+                f"attempts={attempt} "
+                f"latency={time.time() - started:.1f}s"
+            )
+
         while True:
+            call_model = fallback_model if pending_fallback else model
+
+            if pending_fallback:
+                fallback_attempted = True
+                self.provider_metrics[
+                    "fallback_calls"
+                ] = self.provider_metrics.get(
+                    "fallback_calls",
+                    0
+                ) + 1
+            else:
+                primary_attempts += 1
+                print(
+                    "[PROVIDER_PRIMARY] "
+                    f"agent={agent_id} "
+                    f"model={model} "
+                    f"attempt={attempt}"
+                )
+
             try:
                 response = (
                     client.models.generate_content(
-                        model=model,
+                        model=call_model,
                         contents=contents,
                         config=config
                     )
@@ -8087,6 +8155,14 @@ class GeminiAgentBridge:
                 self.provider_metrics[
                     "successful_calls"
                 ] += 1
+
+                if pending_fallback:
+                    self.provider_metrics[
+                        "fallback_successes"
+                    ] = self.provider_metrics.get(
+                        "fallback_successes",
+                        0
+                    ) + 1
 
                 self.provider_metrics[
                     "retry_count"
@@ -8109,10 +8185,15 @@ class GeminiAgentBridge:
                     timezone.utc
                 ).isoformat()
 
+                result_line(True, call_model)
+
                 return {
                     "ok": True,
                     "response": response,
-                    "attempts": attempt
+                    "attempts": attempt,
+                    "model": call_model,
+                    "fallback_used": fallback_attempted,
+                    "primary_attempts": primary_attempts
                 }
 
             except Exception as exc:
@@ -8139,6 +8220,14 @@ class GeminiAgentBridge:
                     "agent_id"
                 ] = str(agent_id)
 
+                failure[
+                    "error"
+                ][
+                    "context"
+                ][
+                    "model"
+                ] = call_model
+
                 self.last_failure_result = failure
 
                 retry = should_retry_failure(
@@ -8155,6 +8244,34 @@ class GeminiAgentBridge:
                         f"attempt={attempt} "
                         f"code={error['code']}"
                     )
+
+                    # Availability failures (503 / rate limit) after two primary attempts:
+                    # use the configured secondary model once instead of a third primary call.
+                    if (
+                        not pending_fallback
+                        and attempt == PROVIDER_PRIMARY_ATTEMPTS_BEFORE_FALLBACK
+                        and error.get("retryable")
+                        and error.get("code") in PROVIDER_FALLBACK_ELIGIBLE_CODES
+                    ):
+                        if fallback_model:
+                            print(
+                                "[PROVIDER_FALLBACK] "
+                                f"agent={agent_id} "
+                                f"primary_model={model} "
+                                f"fallback_model={fallback_model} "
+                                f"reason={error['code']} "
+                                f"attempt={attempt + 1}"
+                            )
+                            pending_fallback = True
+                            attempt += 1
+                            continue
+
+                        print(
+                            "[PROVIDER_FALLBACK_SKIPPED] "
+                            f"agent={agent_id} "
+                            f"reason=NOT_CONFIGURED "
+                            f"primary_model={model}"
+                        )
 
                     # Retryable provider errors only (e.g. 503): short backoff between
                     # attempts. Non-retryable errors never reach this branch.
@@ -8220,10 +8337,15 @@ class GeminiAgentBridge:
                     timezone.utc
                 ).isoformat()
 
+                result_line(False, call_model)
+
                 return {
                     "ok": False,
                     "failure": failure,
-                    "attempts": attempt
+                    "attempts": attempt,
+                    "model": call_model,
+                    "fallback_used": fallback_attempted,
+                    "primary_attempts": primary_attempts
                 }
 
 
