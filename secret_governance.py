@@ -9,6 +9,7 @@ from pathlib import Path
 
 SECRET_KEYS = {
     "GEMINI_API_KEY",
+    "OPENAI_API_KEY",
     "WP_APP_PASSWORD",
     "META_ACCESS_TOKEN",
     "TELEGRAM_BOT_TOKEN",

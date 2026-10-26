@@ -16,6 +16,10 @@ QA_CRITERIA = (
 )
 
 
+PROVIDER_FAILURE_PREFIXES = ("[PROVIDER_FAILURE]", "[STRUCTURED_OUTPUT_ERROR]")
+GENERATION_FAILURE_PREFIXES = ("[LONG_FORM_GENERATION_FAILED]",)
+
+
 def _extract_json_object(text):
     """Parse a JSON object from plain text, ```json fences or text with a JSON object inside."""
     value = str(text or "").strip()
@@ -65,6 +69,17 @@ class CampaignAgentExecutionService:
         except Exception:
             op = None
         return str((op or {}).get('instruction') or '')
+
+    def _consume_provenance(self):
+        """Provider/model identity of the generation just performed (bridge executors only)."""
+        owner=getattr(self.agent_executor,'__self__',None)
+        consume=getattr(owner,'consume_last_provenance',None)
+        if not callable(consume):
+            return None
+        try:
+            return consume()
+        except Exception:
+            return None
 
     @staticmethod
     def _dep_text(dep_output):
@@ -120,8 +135,14 @@ class CampaignAgentExecutionService:
             )
         prompt+=qa_instruction
         result=self.agent_executor(agent_id,prompt)
+        provenance=self._consume_provenance()
         if result is None:
             raise RuntimeError('AGENT_EXECUTION_EMPTY_RESPONSE')
+        # A provider/generation failure is text from the bridge, not agent work: never store it as DONE output.
+        if isinstance(result,str) and result.lstrip().startswith(PROVIDER_FAILURE_PREFIXES):
+            raise RuntimeError('AGENT_PROVIDER_UNAVAILABLE')
+        if isinstance(result,str) and result.lstrip().startswith(GENERATION_FAILURE_PREFIXES):
+            raise RuntimeError('AGENT_GENERATION_FAILED')
         if isinstance(result,dict):
             safe=result
         else:
@@ -147,6 +168,9 @@ class CampaignAgentExecutionService:
             if safe['decision']=='REVISE' and not keys:
                 keys=sorted(set(dep_agents))
             safe['responsible_task_keys']=[str(k).zfill(2) if str(k).isdigit() else str(k) for k in keys]
+        if provenance and isinstance(safe,dict):
+            safe=dict(safe)
+            safe['provenance']=provenance   # non-secret: provider, model, fallback_used, attempts
         encoded=json.dumps(safe,sort_keys=True,ensure_ascii=False)
         ref='TASKRESULT-'+hashlib.sha256(encoded.encode('utf-8')).hexdigest()[:24]
         return {'result':safe,'result_ref':ref}

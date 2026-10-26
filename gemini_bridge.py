@@ -21,7 +21,16 @@ from google import genai
 from google.genai import types
 from dotenv import load_dotenv
 import sqlite3
+import threading
 import time
+from types import SimpleNamespace
+from provider_adapters import (
+    GeminiAdapter,
+    OpenAIAdapter,
+    ProviderChainError,
+    ProviderError,
+    parse_provider_chain,
+)
 
 current_dir = os.path.dirname(os.path.abspath(__file__))
 parent_dir = os.path.dirname(current_dir)
@@ -8031,6 +8040,27 @@ PROVIDER_RETRY_BACKOFF_SECONDS = (2.0, 5.0)
 # Provider call policy: at most 3 generation attempts per call; the 3rd may use the
 # configured fallback model (GEMINI_FALLBACK_MODEL) after 2 primary availability failures.
 PROVIDER_PRIMARY_ATTEMPTS_BEFORE_FALLBACK = 2
+MAX_AVAILABILITY_ATTEMPTS = 3          # primary, primary, fallback (or primary)
+OPENAI_ATTEMPT_TIMEOUT_SECONDS = 90.0  # per OpenAI attempt; Gemini keeps its SDK default
+
+_PROVENANCE = threading.local()
+
+
+class _ProviderResponse:
+    """Compatibility view of ProviderResult for code written against the Gemini response shape."""
+
+    def __init__(self, result):
+        usage = result.usage or {}
+        self.text = result.text
+        self.provider = result.provider
+        self.model = result.model
+        self.finish_reason = result.finish_reason
+        self.candidates = [SimpleNamespace(finish_reason=result.finish_reason)]
+        self.usage_metadata = SimpleNamespace(
+            prompt_token_count=usage.get("input"),
+            candidates_token_count=usage.get("output"),
+            thoughts_token_count=usage.get("reasoning"),
+        )
 PROVIDER_FALLBACK_ELIGIBLE_CODES = frozenset({
     "GEMINI_SERVICE_UNAVAILABLE",
     "GEMINI_RATE_LIMITED",
@@ -8062,8 +8092,9 @@ class GeminiAgentBridge:
 
     def _fallback_model_for(self, primary_model):
         """
-        Secondary model, from configuration only (GEMINI_FALLBACK_MODEL).
+        Legacy Gemini-only secondary model, from configuration only (GEMINI_FALLBACK_MODEL).
         Never guessed or hard-coded: unset/invalid/same-as-primary means "no fallback".
+        Ignored when MARKETING_PROVIDER_CHAIN is set (the chain governs).
         """
         import re
 
@@ -8074,6 +8105,111 @@ class GeminiAgentBridge:
             return None
         return name
 
+    def _resolve_provider_plan(self, model):
+        """
+        MARKETING_PROVIDER_CHAIN set    -> that chain (malformed => error, caller fails closed)
+        MARKETING_PROVIDER_CHAIN absent -> legacy: Gemini primary (+ optional GEMINI_FALLBACK_MODEL)
+        """
+        raw = os.environ.get("MARKETING_PROVIDER_CHAIN")
+        if raw is not None and str(raw).strip():
+            try:
+                chain = parse_provider_chain(raw)
+            except ProviderChainError as exc:
+                return {"error": str(exc)}
+            return {
+                "primary": chain[0],
+                "fallback": chain[1] if len(chain) > 1 else None,
+                "source": "CHAIN",
+            }
+
+        legacy = self._fallback_model_for(model)
+        return {
+            "primary": ("gemini", model),
+            "fallback": ("gemini", legacy) if legacy else None,
+            "source": "LEGACY",
+        }
+
+    @staticmethod
+    def _neutral_request(contents, config):
+        """Provider-neutral view of the (Gemini-shaped) call the agents already build."""
+        mime = getattr(config, "response_mime_type", None)
+        schema = getattr(config, "response_json_schema", None)
+        return {
+            "system_prompt": getattr(config, "system_instruction", None),
+            "user_prompt": contents,
+            "temperature": getattr(config, "temperature", None),
+            "max_output_tokens": getattr(config, "max_output_tokens", None),
+            "response_schema": schema if (mime == "application/json" and schema is not None) else None,
+        }
+
+    @staticmethod
+    def _failure_from_provider_error(perr):
+        if perr.failure is not None:
+            return perr.failure
+
+        return create_failure_result(
+            code=f"{str(perr.provider).upper()}_{perr.code}",
+            category="PROVIDER_FAILURE",
+            message=perr.message,
+            recoverable=perr.retryable,
+            retryable=perr.retryable,
+            severity="MEDIUM" if perr.retryable else "HIGH",
+            context={
+                "provider": str(perr.provider).upper(),
+                "status_code": perr.http_status,
+                "model": perr.model
+            }
+        )
+
+    def _record_provenance(self, provider, model, fallback_used, attempts, ok):
+        _PROVENANCE.value = {
+            "provider": provider,
+            "model": model,
+            "fallback_used": bool(fallback_used),
+            "attempts": attempts,
+            "ok": bool(ok)
+        }
+
+    def consume_last_provenance(self):
+        """Non-secret provider/model identity of the last generation on this thread (read once)."""
+        value = getattr(_PROVENANCE, "value", None)
+        _PROVENANCE.value = None
+        return value
+
+    def _provider_chain_invalid(self, agent_id, reason, started):
+        print(
+            "[PROVIDER_CHAIN_INVALID] "
+            f"agent={agent_id} "
+            f"reason={reason} "
+            "provider_called=NO"
+        )
+
+        failure = create_failure_result(
+            code="PROVIDER_CHAIN_INVALID",
+            category="PROVIDER_FAILURE",
+            message=f"MARKETING_PROVIDER_CHAIN invalid: {reason}",
+            recoverable=False,
+            retryable=False,
+            severity="HIGH",
+            context={"reason": reason}
+        )
+
+        self.provider_metrics["failed_calls"] += 1
+        self.provider_metrics["last_attempts"] = 0
+        self.provider_metrics["last_failure_code"] = "PROVIDER_CHAIN_INVALID"
+        self.provider_metrics["last_failure_at"] = datetime.now(timezone.utc).isoformat()
+        self._record_provenance("", "", False, 0, False)
+
+        return {
+            "ok": False,
+            "failure": failure,
+            "attempts": 0,
+            "model": "",
+            "provider": "",
+            "fallback_used": False,
+            "primary_attempts": 0
+        }
+
     def _generate_content_with_provider_retry(
         self,
         client,
@@ -8083,48 +8219,78 @@ class GeminiAgentBridge:
         agent_id=""
     ):
         """
-        Gemini provider call executor shared by every agent (CMO brief, Agent 04, Agent 09 ...).
+        Provider call executor shared by every agent (CMO brief, Agent 04, Agent 09 ...).
 
-        Policy (max PROVIDER_MAX_ATTEMPTS = 3 generation attempts per call):
-          attempt 1  primary model
+        Policy (max 3 generation attempts per call, i.e. MAX_AVAILABILITY_ATTEMPTS = 3):
+          attempt 1  primary (Gemini)
                      -> retryable failure: wait PROVIDER_RETRY_BACKOFF_SECONDS[0]
-          attempt 2  primary model
-                     -> availability failure (503 / rate limit) AND a fallback model is configured:
-                        attempt 3 on the fallback model (no wait, different model)
+          attempt 2  primary (Gemini)
+                     -> availability failure (503 / capacity 429) AND a fallback target is configured
+                        and usable: attempt 3 on the fallback (OpenAI, or the legacy Gemini model)
                      -> otherwise: wait PROVIDER_RETRY_BACKOFF_SECONDS[1], attempt 3 on primary
-          attempt 3  final; failure is returned to the caller
+          attempt 3  final; the failure is returned to the caller
 
-        Non-retryable errors (400, 401/403, model not found ...) never wait, retry or fall back.
-        Structured JSON parsing retry is separate and never triggers the fallback.
+        Non-availability errors (400, 401/403, model not found ...) never wait, retry or fall back.
+        Invalid JSON / schema errors are not provider errors and never reach this helper's fallback.
         """
 
-        attempt = 1
+        request = self._neutral_request(contents, config)
+        plan = self._resolve_provider_plan(model)
         started = time.time()
-        fallback_model = self._fallback_model_for(model)
-        pending_fallback = False
-        primary_attempts = 0
-        fallback_attempted = False
 
         self.provider_metrics[
             "total_calls"
         ] += 1
 
-        def result_line(ok, final_model):
+        if plan.get("error"):
+            # Fail closed: a malformed chain must not silently fall back to anything.
+            return self._provider_chain_invalid(agent_id, plan["error"], started)
+
+        primary_provider, primary_model = plan["primary"]
+        fallback = plan["fallback"]
+        skip_reason = "NOT_CONFIGURED"
+        adapters = {}
+
+        def adapter_for(name):
+            if name not in adapters:
+                adapters[name] = (
+                    GeminiAdapter(
+                        client=client,
+                        classify=classify_gemini_provider_exception
+                    )
+                    if name == "gemini"
+                    else OpenAIAdapter()
+                )
+            return adapters[name]
+
+        if fallback is not None and not adapter_for(fallback[0]).is_configured():
+            fallback = None
+            skip_reason = "KEY_NOT_CONFIGURED"
+
+        attempt = 1
+        pending_fallback = False
+        primary_attempts = 0
+        fallback_attempted = False
+        last_target = (primary_provider, primary_model)
+
+        def result_line(ok):
+            provider_now, model_now = last_target
             print(
                 "[PROVIDER_RESULT] "
                 f"agent={agent_id} "
                 f"ok={'YES' if ok else 'NO'} "
-                f"final_model={final_model} "
-                f"primary_attempts={primary_attempts} "
+                f"provider={provider_now} "
+                f"model={model_now} "
+                f"final_model={model_now} "
                 f"fallback_used={'YES' if fallback_attempted else 'NO'} "
+                f"primary_attempts={primary_attempts} "
                 f"attempts={attempt} "
                 f"latency={time.time() - started:.1f}s"
             )
 
         while True:
-            call_model = fallback_model if pending_fallback else model
-
             if pending_fallback:
+                provider_now, call_model = fallback
                 fallback_attempted = True
                 self.provider_metrics[
                     "fallback_calls"
@@ -8133,22 +8299,39 @@ class GeminiAgentBridge:
                     0
                 ) + 1
             else:
+                provider_now, call_model = primary_provider, primary_model
                 primary_attempts += 1
                 print(
                     "[PROVIDER_PRIMARY] "
                     f"agent={agent_id} "
-                    f"model={model} "
+                    f"provider={provider_now} "
+                    f"model={call_model} "
                     f"attempt={attempt}"
                 )
 
+            last_target = (provider_now, call_model)
+
             try:
-                response = (
-                    client.models.generate_content(
+                try:
+                    presult = adapter_for(provider_now).generate(
                         model=call_model,
-                        contents=contents,
-                        config=config
+                        system_prompt=request["system_prompt"],
+                        user_prompt=request["user_prompt"],
+                        temperature=request["temperature"],
+                        max_output_tokens=request["max_output_tokens"],
+                        response_schema=request["response_schema"],
+                        timeout_s=(None if provider_now == "gemini" else OPENAI_ATTEMPT_TIMEOUT_SECONDS)
                     )
-                )
+                except ProviderError:
+                    raise
+                except Exception as unexpected:
+                    raise ProviderError(
+                        "INVALID",
+                        retryable=False,
+                        provider=provider_now,
+                        model=call_model,
+                        message=type(unexpected).__name__
+                    ) from None
 
                 self.last_failure_result = None
 
@@ -8185,24 +8368,22 @@ class GeminiAgentBridge:
                     timezone.utc
                 ).isoformat()
 
-                result_line(True, call_model)
+                result_line(True)
+                self._record_provenance(provider_now, call_model, fallback_attempted, attempt, True)
 
                 return {
                     "ok": True,
-                    "response": response,
+                    "response": _ProviderResponse(presult),
                     "attempts": attempt,
                     "model": call_model,
+                    "provider": provider_now,
                     "fallback_used": fallback_attempted,
                     "primary_attempts": primary_attempts
                 }
 
-            except Exception as exc:
+            except ProviderError as perr:
 
-                failure = (
-                    classify_gemini_provider_exception(
-                        exc
-                    )
-                )
+                failure = self._failure_from_provider_error(perr)
 
                 failure[
                     "error"
@@ -8245,20 +8426,22 @@ class GeminiAgentBridge:
                         f"code={error['code']}"
                     )
 
-                    # Availability failures (503 / rate limit) after two primary attempts:
-                    # use the configured secondary model once instead of a third primary call.
+                    # Availability failures (503 / capacity 429) after two primary attempts:
+                    # switch to the configured fallback once instead of a third primary call.
                     if (
                         not pending_fallback
                         and attempt == PROVIDER_PRIMARY_ATTEMPTS_BEFORE_FALLBACK
-                        and error.get("retryable")
-                        and error.get("code") in PROVIDER_FALLBACK_ELIGIBLE_CODES
+                        and perr.retryable
+                        and perr.availability
                     ):
-                        if fallback_model:
+                        if fallback is not None:
                             print(
                                 "[PROVIDER_FALLBACK] "
                                 f"agent={agent_id} "
-                                f"primary_model={model} "
-                                f"fallback_model={fallback_model} "
+                                f"from_provider={primary_provider} "
+                                f"to_provider={fallback[0]} "
+                                f"primary_model={primary_model} "
+                                f"fallback_model={fallback[1]} "
                                 f"reason={error['code']} "
                                 f"attempt={attempt + 1}"
                             )
@@ -8269,8 +8452,8 @@ class GeminiAgentBridge:
                         print(
                             "[PROVIDER_FALLBACK_SKIPPED] "
                             f"agent={agent_id} "
-                            f"reason=NOT_CONFIGURED "
-                            f"primary_model={model}"
+                            f"reason={skip_reason} "
+                            f"primary_model={primary_model}"
                         )
 
                     # Retryable provider errors only (e.g. 503): short backoff between
@@ -8337,13 +8520,15 @@ class GeminiAgentBridge:
                     timezone.utc
                 ).isoformat()
 
-                result_line(False, call_model)
+                result_line(False)
+                self._record_provenance(provider_now, call_model, fallback_attempted, attempt, False)
 
                 return {
                     "ok": False,
                     "failure": failure,
                     "attempts": attempt,
                     "model": call_model,
+                    "provider": provider_now,
                     "fallback_used": fallback_attempted,
                     "primary_attempts": primary_attempts
                 }

@@ -139,7 +139,7 @@ def test_A_primary_success_never_calls_fallback():
         require((body.get("campaign") or {}).get("status") == "WAITING_APPROVAL", 'MVP2C_A_BRIEF_PREPARED_PASS')
         require(e.models() == [PRIMARY] and e.shim.sleeps == [], 'MVP2C_A_PRIMARY_ONLY_NO_FALLBACK_PASS')
         out = e.log.getvalue()
-        require("[PROVIDER_PRIMARY] agent=01 model=%s attempt=1" % PRIMARY in out
+        require("[PROVIDER_PRIMARY] agent=01 provider=gemini model=%s attempt=1" % PRIMARY in out
                 and "[PROVIDER_FALLBACK]" not in out
                 and "fallback_used=NO" in out and "final_model=%s" % PRIMARY in out and "latency=" in out,
                 'MVP2C_A_LOG_FIELDS_PASS')
@@ -162,7 +162,7 @@ def test_C_primary_503_x2_then_fallback_success():
         require(e.models() == [PRIMARY, PRIMARY, FALLBACK], 'MVP2C_C_FALLBACK_CALLED_ONCE_AFTER_TWO_PRIMARY_PASS')
         require(e.shim.sleeps == [2.0], 'MVP2C_C_ONLY_2S_BACKOFF_NO_WAIT_BEFORE_FALLBACK_PASS')
         out = e.log.getvalue()
-        require("[PROVIDER_FALLBACK] agent=01 primary_model=%s fallback_model=%s reason=GEMINI_SERVICE_UNAVAILABLE attempt=3"
+        require("[PROVIDER_FALLBACK] agent=01 from_provider=gemini to_provider=gemini primary_model=%s fallback_model=%s reason=GEMINI_SERVICE_UNAVAILABLE attempt=3"
                 % (PRIMARY, FALLBACK) in out, 'MVP2C_C_FALLBACK_LOG_PASS')
         require("fallback_used=YES" in out and "final_model=%s" % FALLBACK in out and "primary_attempts=2" in out,
                 'MVP2C_C_RESULT_LOG_PASS')
