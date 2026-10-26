@@ -8691,8 +8691,12 @@ header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
     if (t.status === "BLOCKED") return { s: "BLOCK", reason: (t.output && t.output.error) || "" };
     return { s: "PENDING", reason: "" };
   }
+  function finalApproved(snap){
+    return ((snap && snap.approvals) || []).some(a => a.approval_type === "FINAL_PUBLISH_APPROVAL" && a.decision === "APPROVED");
+  }
   function campaignLabel(snap){
     const st = ((snap || {}).operation || {}).status;
+    if (st === "WAITING_FINAL_APPROVAL" && finalApproved(snap)) return "CEO approved — not published";
     return ({
       WAITING_APPROVAL: "Campaign Prepared",
       APPROVED: "Approved",

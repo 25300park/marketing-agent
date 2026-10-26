@@ -341,7 +341,8 @@ def _phase4b_action_required(self,campaign_id,now=None):
     for e in ops.list_escalations(campaign_id,open_only=True):
         actions.append({'action_type':e['action_type'],'campaign_id':campaign_id,'reason':e['reason']})
     deadline_precedence=any(x.get('action_type')=='DEADLINE_EXTENSION_REQUIRED' for x in actions)
-    if op['status']=='WAITING_FINAL_APPROVAL' and not deadline_precedence:
+    final_approved=any(r['approval_type']=='FINAL_PUBLISH_APPROVAL' and r['decision']=='APPROVED' for r in ops.list_approvals(campaign_id))
+    if op['status']=='WAITING_FINAL_APPROVAL' and not deadline_precedence and not final_approved:
         updated=datetime.fromisoformat(op['updated_at'])
         if updated.tzinfo is None: updated=updated.replace(tzinfo=timezone.utc)
         if (now-updated).total_seconds()>=86400:
