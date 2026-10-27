@@ -4286,6 +4286,24 @@ def phase4a_mock_publish_api(campaign_id):
         return json_utf8_response({'ok':False,'error':str(exc)},400)
 
 
+@app.route('/api/phase4a/campaigns/<campaign_id>/wordpress-draft', methods=['GET','POST'])
+def phase4a_wordpress_draft_api(campaign_id):
+    # MVP-4A: one WordPress.com DRAFT per campaign (never publish); GET is read-only receipt status.
+    from campaign_wordpress_draft_bridge import CampaignWordPressDraftBridge
+    ops, _, approvals, _, _ = _phase4a_services()
+    draft_bridge=CampaignWordPressDraftBridge(memory_store,ops,approvals)
+    if request.method=='GET':
+        receipts=draft_bridge.receipts(campaign_id)
+        return json_utf8_response({'ok':True,'created':receipts['created'],'attempts':receipts['attempts'],
+                                   'unresolved':receipts['unresolved'],'ambiguous':receipts['ambiguous']})
+    try:
+        result=draft_bridge.create_draft(campaign_id)
+    except ValueError as exc:
+        code=str(exc)
+        return json_utf8_response({'ok':False,'error':code},409 if code in {'WORDPRESS_DRAFT_ALREADY_EXISTS','WORDPRESS_DRAFT_OUTCOME_UNKNOWN'} else 400)
+    return json_utf8_response(result,201 if result['ok'] else 502)
+
+
 @app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
 def phase4a_summary_api(campaign_id):
     try:

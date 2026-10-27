@@ -146,7 +146,16 @@ class CredentialSecurityService:
             "expires_at",
             "",
         )
-        if policy["expiry_required"]:
+        expiry_optional = credential_type in set(
+            policy.get(
+                "expiry_optional_credential_types",
+                (),
+            )
+        )
+        if policy["expiry_required"] and not (
+            expiry_optional
+            and not str(expires_at or "").strip()
+        ):
             expiry = parse_expiry(
                 expires_at
             )

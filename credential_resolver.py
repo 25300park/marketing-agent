@@ -21,9 +21,19 @@ class CredentialResolver:
         try:
             secret = self.secret_provider.resolve(self._secret_name(parsed))
         except ValueError as exc:
-            if (str(exc) == "RUNTIME_SECRET_NOT_FOUND" and parsed["channel"] == "WORDPRESS" and
-                    str((credential_metadata or {}).get("credential_type", "")).upper() == "APP_PASSWORD_REF"):
+            credential_type = str((credential_metadata or {}).get("credential_type", "")).upper()
+            if (
+                str(exc) == "RUNTIME_SECRET_NOT_FOUND"
+                and parsed["channel"] == "WORDPRESS"
+                and credential_type == "APP_PASSWORD_REF"
+            ):
                 secret = self.secret_provider.resolve("WORDPRESS_APPLICATION_PASSWORD")
+            elif (
+                str(exc) == "RUNTIME_SECRET_NOT_FOUND"
+                and parsed["channel"] == "WORDPRESS"
+                and credential_type == "OAUTH_ACCESS_TOKEN_REF"
+            ):
+                secret = self.secret_provider.resolve("PH22_WORDPRESS_ACCESS_TOKEN")
             else:
                 raise
         return {"secret": secret, "safe_context": {**safe, "credential_ref_redacted": redact_credential_ref(credential_ref), "secret_resolved": True, "network_used": False}}
@@ -34,5 +44,12 @@ class CredentialResolver:
         return {
             "username": username,
             "application_password": resolved["secret"],
+            "safe_context": dict(resolved["safe_context"]),
+        }
+
+    def resolve_wordpress_oauth(self, *, credential_ref, credential_metadata):
+        resolved = self.resolve("WORDPRESS", credential_ref, credential_metadata)
+        return {
+            "access_token": resolved["secret"],
             "safe_context": dict(resolved["safe_context"]),
         }

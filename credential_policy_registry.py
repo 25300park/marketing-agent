@@ -11,6 +11,7 @@ _DEFAULT_POLICIES = {
         "channel": "WORDPRESS",
         "credential_types": {
             "APP_PASSWORD_REF",
+            "OAUTH_ACCESS_TOKEN_REF",
         },
         "allowed_scopes": {
             "posts:write",
@@ -20,6 +21,10 @@ _DEFAULT_POLICIES = {
             "posts:write",
         },
         "expiry_required": True,
+        # WordPress.com OAuth access tokens carry no expiry; validated when one is supplied.
+        "expiry_optional_credential_types": {
+            "OAUTH_ACCESS_TOKEN_REF",
+        },
         "rotation_statuses": {
             "ACTIVE",
             "ROTATING",
