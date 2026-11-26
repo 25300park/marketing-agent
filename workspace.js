@@ -131,6 +131,18 @@ async function runDuePhase7Schedules(now = null) {
   });
   return response.json();
 }
+async function loadPhase8AnalyticsOverview() {
+  const response = await fetch('/api/phase4a/analytics');
+  return response.json();
+}
+async function recordPhase8CampaignAnalytics(campaignId, metrics) {
+  const response = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/analytics`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(metrics || {}),
+  });
+  return response.json();
+}
 
 
 

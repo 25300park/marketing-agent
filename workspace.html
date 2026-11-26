@@ -2595,6 +2595,36 @@ button{transition:background-color .12s ease,border-color .12s ease,color .12s e
                         Loading schedules…
                     </div>
                 </section>
+                <section id="campaign-analytics-section" class="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-xs font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-chart-line text-emerald-400"></i>
+                                Marketing Analytics (Phase 8)
+                            </h3>
+                            <p class="text-[10px] text-gray-500 mt-0.5">
+                                게시물 조회·반응·클릭·유입 성과 분석
+                            </p>
+                        </div>
+                        <span id="campaign-analytics-kpis" class="text-[10px] font-mono text-gray-300">Views 0 · Reactions 0 · Clicks 0 · Traffic 0</span>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 mb-3 text-[10px]">
+                        <input id="analytics-campaign-id" type="text" placeholder="Campaign ID (예: CMP-...)" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-40 font-mono" />
+                        <select id="analytics-channel" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200">
+                            <option value="WORDPRESS">WORDPRESS</option>
+                            <option value="FACEBOOK">FACEBOOK</option>
+                            <option value="INSTAGRAM">INSTAGRAM</option>
+                        </select>
+                        <input id="analytics-views" type="number" min="0" placeholder="Views" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-20" />
+                        <input id="analytics-reactions" type="number" min="0" placeholder="Reactions" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-20" />
+                        <input id="analytics-clicks" type="number" min="0" placeholder="Clicks" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-20" />
+                        <input id="analytics-traffic" type="number" min="0" placeholder="Traffic" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-20" />
+                        <button type="button" onclick="recordCampaignAnalytics(this)" class="px-2.5 py-1 rounded border border-emerald-600 bg-emerald-600/20 text-emerald-200 hover:bg-emerald-600/40">Record Metrics</button>
+                    </div>
+                    <div id="campaign-analytics-list" class="space-y-2 text-xs text-gray-400">
+                        Loading analytics…
+                    </div>
+                </section>
                 <div id="campaign-dashboard-loading" class="text-xs text-gray-500">Loading campaign operations…</div>
                 <div id="campaign-dashboard-list" class="space-y-3"></div>
             </div>
@@ -6402,6 +6432,68 @@ function openCampaignDashboard() {
             }).join("");
         }
 
+        async function recordCampaignAnalytics(btnEl) {
+            const cid = (document.getElementById("analytics-campaign-id")?.value || "").trim();
+            const ch = (document.getElementById("analytics-channel")?.value || "WORDPRESS").trim();
+            if (!cid) { window.alert("Campaign ID를 입력하세요."); return; }
+            if (btnEl) btnEl.disabled = true;
+            try {
+                const res = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(cid)}/analytics`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        channel: ch,
+                        views: Number(document.getElementById("analytics-views")?.value || 0),
+                        reactions: Number(document.getElementById("analytics-reactions")?.value || 0),
+                        clicks: Number(document.getElementById("analytics-clicks")?.value || 0),
+                        traffic: Number(document.getElementById("analytics-traffic")?.value || 0),
+                    }),
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`성과 기록 실패: ${String(err.message || err)}`);
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        function renderAnalyticsSection(analyticsData) {
+            const kpiEl = document.getElementById("campaign-analytics-kpis");
+            const listEl = document.getElementById("campaign-analytics-list");
+            const t = (analyticsData && analyticsData.totals) || {};
+            if (kpiEl) {
+                kpiEl.textContent = `Views ${t.views ?? 0} · Reactions ${t.reactions ?? 0} · Clicks ${t.clicks ?? 0} · Traffic ${t.traffic ?? 0} · CTR ${((t.ctr || 0) * 100).toFixed(1)}% · Eng ${((t.engagement_rate || 0) * 100).toFixed(1)}%`;
+            }
+            if (!listEl) return;
+            const rows = (analyticsData && analyticsData.campaigns) || [];
+            if (!rows.length) {
+                listEl.innerHTML = `<div class="text-xs text-gray-500 border border-dashed border-gray-800 rounded-lg p-4 text-center">집계된 성과 데이터가 없습니다.</div>`;
+                return;
+            }
+            listEl.innerHTML = rows.map((c) => {
+                const ct = c.totals || {};
+                const channels = Object.values(c.by_channel || {}).filter((ch) => ch.published || ch.views > 0 || ch.clicks > 0 || ch.traffic > 0);
+                return `
+                    <div class="bg-gray-950 border border-gray-800 rounded-lg p-3">
+                        <div class="flex flex-wrap items-center justify-between gap-2">
+                            <span class="text-xs font-bold text-white">${escWpHtml(c.campaign_title || c.campaign_id)}</span>
+                            <span class="text-[10px] font-mono text-emerald-300">Views ${ct.views ?? 0} · Reactions ${ct.reactions ?? 0} · Clicks ${ct.clicks ?? 0} · Traffic ${ct.traffic ?? 0}</span>
+                        </div>
+                        ${channels.length ? `<div class="grid grid-cols-3 gap-2 mt-2 text-[10px]">
+                            ${channels.map((ch) => `
+                                <div class="rounded border border-gray-800 bg-gray-900/60 px-2 py-1.5 font-mono">
+                                    <div class="text-gray-200 font-bold">${escWpHtml(ch.channel)}</div>
+                                    <div class="text-gray-400">V:${ch.views} R:${ch.reactions} C:${ch.clicks} T:${ch.traffic}</div>
+                                </div>
+                            `).join("")}
+                        </div>` : ""}
+                    </div>
+                `;
+            }).join("");
+        }
+
         async function refreshCampaignDashboard() {
             const loading = document.getElementById("campaign-dashboard-loading");
             const list = document.getElementById("campaign-dashboard-list");
@@ -6409,15 +6501,17 @@ function openCampaignDashboard() {
             const fbList = document.getElementById("campaign-facebook-posts-list");
             const igList = document.getElementById("campaign-instagram-posts-list");
             const schList = document.getElementById("campaign-schedules-list");
+            const anList = document.getElementById("campaign-analytics-list");
             if (loading) loading.classList.remove("hidden");
 
             try {
-                const [response, wpResponse, fbResponse, igResponse, schResponse] = await Promise.all([
+                const [response, wpResponse, fbResponse, igResponse, schResponse, anResponse] = await Promise.all([
                     fetch("/api/campaign-dashboard"),
                     fetch("/api/phase4a/wordpress-drafts").catch(() => null),
                     fetch("/api/phase4a/facebook-posts?include_empty=true").catch(() => null),
                     fetch("/api/phase4a/instagram-posts?include_empty=true").catch(() => null),
                     fetch("/api/phase4a/schedules").catch(() => null),
+                    fetch("/api/phase4a/analytics").catch(() => null),
                 ]);
                 const data = await response.json();
                 if (!response.ok || !data.ok) {
@@ -6446,6 +6540,12 @@ function openCampaignDashboard() {
                     if (schData && schData.ok) renderSchedulesSection(schData.schedules || []);
                 } else if (schList) {
                     schList.innerHTML = `<div class="text-xs text-amber-400">예약 발행 목록을 불러오지 못했습니다.</div>`;
+                }
+                if (anResponse && anResponse.ok) {
+                    const anData = await anResponse.json();
+                    if (anData && anData.ok) renderAnalyticsSection(anData);
+                } else if (anList) {
+                    anList.innerHTML = `<div class="text-xs text-amber-400">성과 분석 데이터를 불러오지 못했습니다.</div>`;
                 }
 
                 document.getElementById("campaign-kpi-total").textContent = data.campaign_count ?? 0;

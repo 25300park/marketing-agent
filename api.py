@@ -4506,6 +4506,46 @@ def phase7_campaign_schedule_retry_api(campaign_id, schedule_id):
         return json_utf8_response({'ok': False, 'error': code}, status_code)
 
 
+@app.route('/api/phase4a/analytics', methods=['GET'])
+def phase8_analytics_overview_api():
+    from campaign_analytics_service import CampaignAnalyticsService
+    ops, _, _, _, _ = _phase4a_services()
+    try:
+        limit = max(1, min(int(request.args.get('limit', 100) or 100), 500))
+    except (ValueError, TypeError):
+        limit = 100
+    overview = CampaignAnalyticsService(memory_store, ops).overview(limit=limit)
+    return json_utf8_response({'ok': True, **overview})
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/analytics', methods=['GET', 'POST'])
+def phase8_campaign_analytics_api(campaign_id):
+    from campaign_analytics_service import CampaignAnalyticsService
+    ops, _, _, _, _ = _phase4a_services()
+    svc = CampaignAnalyticsService(memory_store, ops)
+    if request.method == 'GET':
+        campaign = memory_store.get_campaign(campaign_id)
+        if campaign is None:
+            return json_utf8_response({'ok': False, 'error': 'CAMPAIGN_NOT_FOUND'}, 404)
+        return json_utf8_response({'ok': True, 'analytics': svc.campaign_analytics(campaign_id, campaign=campaign)})
+    payload = request.get_json(silent=True) or {}
+    try:
+        res = svc.record_metrics(
+            campaign_id,
+            channel=payload.get('channel'),
+            views=payload.get('views', 0),
+            reactions=payload.get('reactions', 0),
+            clicks=payload.get('clicks', 0),
+            traffic=payload.get('traffic', 0),
+            post_id=payload.get('post_id'),
+            source=payload.get('source', 'MANUAL'),
+        )
+        return json_utf8_response(res, 201)
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response({'ok': False, 'error': code}, 404 if code == 'CAMPAIGN_NOT_FOUND' else 400)
+
+
 @app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
 def phase4a_summary_api(campaign_id):
     try:

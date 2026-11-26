@@ -325,10 +325,12 @@ def _build_phase4a_snapshot(self,campaign_id,ops_store=None):
     from campaign_facebook_bridge import CampaignFacebookBridge
     from campaign_instagram_bridge import CampaignInstagramBridge
     from campaign_publishing_scheduler import CampaignPublishingScheduler
+    from campaign_analytics_service import CampaignAnalyticsService
     wp_draft=CampaignWordPressDraftBridge(self.store,ops_store,None).draft_summary(campaign_id,campaign=campaign)
     fb_post=CampaignFacebookBridge(self.store,ops_store,None).facebook_summary(campaign_id,campaign=campaign)
     ig_post=CampaignInstagramBridge(self.store,ops_store,None).instagram_summary(campaign_id,campaign=campaign)
     schedules=CampaignPublishingScheduler(self.store,ops_store,None).list_schedules(campaign_id=campaign_id)
+    analytics=CampaignAnalyticsService(self.store,ops_store).campaign_analytics(campaign_id,campaign=campaign)
     return {'campaign':campaign,'operation':op,'progress':calculate_campaign_progress(stages),'tasks':tasks,
             'active_agents':[t.get('assigned_agent_id') for t in tasks if t.get('status')=='IN_PROGRESS'],
             'qa':{'done':qa_done,'revision_count':int((op or {}).get('revision_count',0))},
@@ -339,6 +341,7 @@ def _build_phase4a_snapshot(self,campaign_id,ops_store=None):
             'facebook':fb_post,
             'instagram':ig_post,
             'schedules':schedules,
+            'analytics':analytics,
             'summary':summary}
 CampaignDashboardService.build_phase4a_snapshot=_build_phase4a_snapshot
 
