@@ -73,6 +73,14 @@ async function loadPhase4bCampaignWordpressDraft(campaignId) {
   const response = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/wordpress-draft`);
   return response.json();
 }
+async function publishPhase5WordpressDraft(campaignId) {
+  const response = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/wordpress-publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: '{}',
+  });
+  return response.json();
+}
 
 
 

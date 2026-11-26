@@ -5940,6 +5940,34 @@ function openCampaignDashboard() {
             })[ch]);
         }
 
+        async function publishWordpressDraft(campaignId, btnEl) {
+            if (!campaignId) return;
+            if (!window.confirm(`캠페인(${campaignId})의 WordPress Draft를 공개 발행하시겠습니까?`)) return;
+            const prevText = btnEl ? btnEl.textContent : "";
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = "Publishing…";
+            }
+            try {
+                const res = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/wordpress-publish`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: "{}",
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) {
+                    throw new Error(body.error || `HTTP ${res.status}`);
+                }
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`WordPress 공개 발행 실패: ${String(err.message || err)}`);
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.textContent = prevText || "Publish to WordPress";
+                }
+            }
+        }
+
         function renderWordpressDraftsSection(drafts) {
             const listEl = document.getElementById("campaign-wordpress-drafts-list");
             const countEl = document.getElementById("campaign-wp-draft-count");
@@ -5953,17 +5981,28 @@ function openCampaignDashboard() {
             listEl.innerHTML = rows.map((d) => {
                 const state = String(d.state || "NOT_CREATED");
                 const wpStatus = String(d.wordpress_status || "-");
+                const pub = d.publish || {};
+                const pubState = String(pub.state || "NOT_PUBLISHED");
                 const adminHref = d.admin_url || d.wp_admin_url || "";
-                const postHref = d.link || "";
-                const history = Array.isArray(d.history) ? d.history : [];
+                const postHref = pub.link || d.link || "";
+                const history = [
+                    ...(Array.isArray(d.history) ? d.history : []),
+                    ...(Array.isArray(pub.history) ? pub.history : []),
+                ];
                 const badgeCls = state === "CREATED"
                     ? "text-emerald-300 border-emerald-800 bg-emerald-950/30"
                     : state === "FAILED" || state === "OUTCOME_UNKNOWN"
                     ? "text-red-300 border-red-800 bg-red-950/30"
                     : "text-gray-300 border-gray-700 bg-gray-900";
+                const pubBadge = pubState === "PUBLISHED"
+                    ? `<span class="text-[10px] px-2 py-0.5 rounded border text-violet-300 border-violet-700 bg-violet-950/40">PUBLISHED</span>`
+                    : pubState === "FAILED" || pubState === "OUTCOME_UNKNOWN"
+                    ? `<span class="text-[10px] px-2 py-0.5 rounded border text-red-300 border-red-800 bg-red-950/30">PUBLISH ${escWpHtml(pubState)}</span>`
+                    : "";
+                const canPublish = state === "CREATED" && (pubState === "NOT_PUBLISHED" || pubState === "FAILED");
                 const historyHtml = history.length
                     ? `<details class="mt-2 text-[10px] text-gray-400">
-                        <summary class="cursor-pointer text-gray-300 hover:text-white">생성 이력 (${history.length})</summary>
+                        <summary class="cursor-pointer text-gray-300 hover:text-white">생성·발행 이력 (${history.length})</summary>
                         <ul class="mt-1.5 space-y-1 pl-3 border-l border-gray-800">
                             ${history.map((h) => `
                                 <li class="font-mono">
@@ -5984,14 +6023,16 @@ function openCampaignDashboard() {
                                 <div class="flex items-center gap-2 flex-wrap">
                                     <span class="text-xs font-bold text-white">${escWpHtml(d.title || d.campaign_title || d.campaign_id)}</span>
                                     <span class="text-[10px] px-2 py-0.5 rounded border ${badgeCls}">${escWpHtml(state)}${wpStatus !== "-" ? ` · ${escWpHtml(wpStatus)}` : ""}</span>
+                                    ${pubBadge}
                                 </div>
                                 <p class="text-[10px] text-gray-500 font-mono mt-1">
-                                    Campaign: ${escWpHtml(d.campaign_id)} · WP ID: ${escWpHtml(d.post_id || "-")} · Attempts: ${escWpHtml(d.attempts ?? 0)}${d.created_at ? ` · Created: ${escWpHtml(d.created_at)}` : ""}${d.last_error ? ` · Error: ${escWpHtml(d.last_error)}` : ""}
+                                    Campaign: ${escWpHtml(d.campaign_id)} · WP ID: ${escWpHtml(d.post_id || "-")} · Attempts: ${escWpHtml(d.attempts ?? 0)}${d.created_at ? ` · Created: ${escWpHtml(d.created_at)}` : ""}${pub.published_at ? ` · Published: ${escWpHtml(pub.published_at)}` : ""}${pub.last_error ? ` · Publish Error: ${escWpHtml(pub.last_error)}` : d.last_error ? ` · Error: ${escWpHtml(d.last_error)}` : ""}
                                 </p>
                             </div>
                             <div class="flex items-center gap-2 shrink-0">
+                                ${canPublish ? `<button type="button" onclick="publishWordpressDraft('${escWpHtml(d.campaign_id)}', this)" class="text-[10px] px-2.5 py-1 rounded border border-violet-600 bg-violet-600/20 text-violet-200 hover:bg-violet-600/40">Publish to WordPress</button>` : ""}
                                 ${adminHref ? `<a href="${escWpHtml(adminHref)}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-2.5 py-1 rounded border border-sky-700 bg-sky-950/40 text-sky-300 hover:bg-sky-900/50">WordPress 관리자 <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i></a>` : ""}
-                                ${postHref ? `<a href="${escWpHtml(postHref)}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-2.5 py-1 rounded border border-gray-700 text-gray-300 hover:text-white hover:bg-gray-800">원문 링크</a>` : ""}
+                                ${postHref ? `<a href="${escWpHtml(postHref)}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-2.5 py-1 rounded border border-gray-700 text-gray-300 hover:text-white hover:bg-gray-800">${pubState === "PUBLISHED" ? "발행 링크" : "원문 링크"}</a>` : ""}
                             </div>
                         </div>
                         ${historyHtml}
@@ -8857,7 +8898,9 @@ header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
       s = S.error ? "ERROR" : (revise ? "REVISE" : (op === "WAITING_FINAL_APPROVAL" ? "DONE" : (op === "ESCALATED" ? "BLOCK" : (op === "RUNNING" || S.busy ? "RUNNING" : "PENDING"))));
       badge.textContent = S.error ? "Error" : (revise ? "QA: Revise — CEO review" : campaignLabel(snap));
       const nz = (v) => (v === "NONE" ? "not started" : v);
-      const wpLabel = wp && wp.state === "CREATED"
+      const wpLabel = wp && wp.publish && wp.publish.state === "PUBLISHED"
+        ? `WP Published #${wp.post_id}`
+        : wp && wp.state === "CREATED"
         ? `WP Draft #${wp.post_id} (${wp.wordpress_status || "draft"})`
         : wp && wp.state === "FAILED"
         ? `WP Draft FAILED (${wp.last_error || "error"})`

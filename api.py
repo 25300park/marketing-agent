@@ -4320,6 +4320,32 @@ def phase4a_wordpress_draft_api(campaign_id):
     return json_utf8_response(result,201 if result['ok'] else 502)
 
 
+@app.route('/api/phase4a/campaigns/<campaign_id>/wordpress-publish', methods=['GET', 'POST'])
+def phase5_wordpress_publish_api(campaign_id):
+    # Phase 5: promote an approved WordPress.com draft to public status=publish and persist receipt.
+    from campaign_wordpress_draft_bridge import CampaignWordPressDraftBridge
+    ops, _, approvals, _, _ = _phase4a_services()
+    bridge = CampaignWordPressDraftBridge(memory_store, ops, approvals)
+    if request.method == 'GET':
+        summary = bridge.publish_summary(campaign_id)
+        return json_utf8_response({
+            'ok': True,
+            'published': summary['published'],
+            'attempts': summary['attempts'],
+            'unresolved': summary['unresolved'],
+            'ambiguous': summary['ambiguous'],
+            'publish': summary,
+            'history': summary['history'],
+        })
+    try:
+        result = bridge.publish_draft(campaign_id)
+    except ValueError as exc:
+        code = str(exc)
+        status_code = 409 if code in {'WORDPRESS_ALREADY_PUBLISHED', 'WORDPRESS_PUBLISH_OUTCOME_UNKNOWN'} else 400
+        return json_utf8_response({'ok': False, 'error': code}, status_code)
+    return json_utf8_response(result, 200 if result['ok'] else 502)
+
+
 @app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
 def phase4a_summary_api(campaign_id):
     try:
