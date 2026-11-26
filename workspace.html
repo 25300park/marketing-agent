@@ -9390,6 +9390,12 @@ header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
 }
 #mvp2-strip button.mvp2-primary{background:var(--ma-primary,#2563EB);border-color:var(--ma-primary,#2563EB);color:#fff;}
 #mvp2-strip button:disabled{opacity:.55;cursor:default;}
+#mvp2-strip .mvp2-wp-link{
+  flex:0 0 auto;height:28px;padding:0 10px;border-radius:10px;font-size:12px;font-weight:600;
+  display:inline-flex;align-items:center;white-space:nowrap;text-decoration:none;
+  border:1px solid #BAE6FD;background:#F0F9FF;color:#0369A1;
+}
+#mvp2-strip .mvp2-wp-link:hover{background:#E0F2FE;}
 #mvp2-strip .mvp2-detail{
   margin:0;padding:10px 16px;max-height:240px;overflow:auto;
   white-space:pre-wrap;word-break:break-word;font-family:inherit;font-size:12px;line-height:1.55;
@@ -9497,12 +9503,14 @@ header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
     el.hidden = true;
     el.innerHTML = '<div class="mvp2-row"><span class="mvp2-badge"></span><span class="mvp2-text"></span>' +
       '<a class="mvp2-wp-link" hidden target="_blank" rel="noopener noreferrer">WP Admin</a>' +
+      '<button type="button" data-act="dash">Dashboard</button>' +
       '<button type="button" class="mvp2-primary" data-act="start"></button>' +
       '<button type="button" data-act="more">Details</button></div><pre class="mvp2-detail" hidden></pre>';
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
     el.addEventListener("click", (e) => {
       const b = e.target.closest("button[data-act]");
       if (!b) return;
+      if (b.dataset.act === "dash" && typeof openCampaignDashboard === "function") openCampaignDashboard();
       if (b.dataset.act === "start") startCampaign(S.id);
       if (b.dataset.act === "more") { S.expanded = !S.expanded; render(); }
     });
