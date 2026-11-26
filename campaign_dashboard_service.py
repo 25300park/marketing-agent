@@ -321,12 +321,15 @@ def _build_phase4a_snapshot(self,campaign_id,ops_store=None):
     stages={'brief':1.0 if has_brief and any(r['approval_type']=='BRIEF_APPROVAL' and r['decision']=='APPROVED' for r in approvals) else 0.0,
             'planning':1.0 if op and op.get('status') not in {'WAITING_APPROVAL','APPROVED'} else 0.0,
             'production':min(1.0,done/prod),'qa':1.0 if qa_done else 0.0,'final_approval':1.0 if final_approved else 0.0,'mock_publish':1.0 if receipts else 0.0}
+    from campaign_wordpress_draft_bridge import CampaignWordPressDraftBridge
+    wp_draft=CampaignWordPressDraftBridge(self.store,ops_store,None).draft_summary(campaign_id,campaign=campaign)
     return {'campaign':campaign,'operation':op,'progress':calculate_campaign_progress(stages),'tasks':tasks,
             'active_agents':[t.get('assigned_agent_id') for t in tasks if t.get('status')=='IN_PROGRESS'],
             'qa':{'done':qa_done,'revision_count':int((op or {}).get('revision_count',0))},
             'retry_count':sum(int((ops_store.get_task_operation(t['task_id']) or {}).get('retry_count',0)) for t in tasks),
             'approvals':approvals,'escalations':escalations,
             'mock_publish':receipts[-1] if receipts else {'delivery_status':'NOT_STARTED','external_delivery':'NO_EXTERNAL_DELIVERY','simulated':True},
+            'wordpress_draft':wp_draft,
             'summary':summary}
 CampaignDashboardService.build_phase4a_snapshot=_build_phase4a_snapshot
 

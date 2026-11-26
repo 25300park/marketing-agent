@@ -65,6 +65,14 @@ async function loadPhase4bCampaignActions(campaignId) {
   const response = await fetch(`/api/phase4b/campaigns/${encodeURIComponent(campaignId)}/actions`);
   return response.json();
 }
+async function loadPhase4bWordpressDrafts() {
+  const response = await fetch('/api/phase4a/wordpress-drafts');
+  return response.json();
+}
+async function loadPhase4bCampaignWordpressDraft(campaignId) {
+  const response = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/wordpress-draft`);
+  return response.json();
+}
 
 
 

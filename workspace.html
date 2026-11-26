@@ -2512,7 +2512,24 @@ button{transition:background-color .12s ease,border-color .12s ease,color .12s e
                 <div class="bg-gray-900 border border-gray-800 rounded-xl p-3"><p class="text-[10px] text-gray-500">Queue Failed</p><p id="campaign-kpi-failed" class="text-xl font-bold mt-1 text-red-400">-</p></div>
             </div>
 
-            <div class="flex-1 overflow-auto p-4">
+            <div class="flex-1 overflow-auto p-4 space-y-5">
+                <section id="campaign-wordpress-drafts-section" class="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-xs font-bold text-white flex items-center gap-2">
+                                <i class="fa-brands fa-wordpress text-sky-400"></i>
+                                WordPress Drafts (Phase 4B)
+                            </h3>
+                            <p class="text-[10px] text-gray-500 mt-0.5">
+                                캠페인별 생성된 WordPress Draft 목록 · 상태 · 생성 이력 · 관리자 링크
+                            </p>
+                        </div>
+                        <span id="campaign-wp-draft-count" class="text-[10px] px-2 py-0.5 rounded border border-gray-700 text-gray-300">0</span>
+                    </div>
+                    <div id="campaign-wordpress-drafts-list" class="space-y-2.5 text-xs text-gray-400">
+                        Loading WordPress drafts…
+                    </div>
+                </section>
                 <div id="campaign-dashboard-loading" class="text-xs text-gray-500">Loading campaign operations…</div>
                 <div id="campaign-dashboard-list" class="space-y-3"></div>
             </div>
@@ -5913,16 +5930,96 @@ function openCampaignDashboard() {
             return `<span class="text-[10px] px-2 py-1 rounded border ${tone}">${v}</span>`;
         }
 
+        function escWpHtml(value) {
+            return String(value ?? "").replace(/[&<>"']/g, (ch) => ({
+                "&": "&amp;",
+                "<": "&lt;",
+                ">": "&gt;",
+                '"': "&quot;",
+                "'": "&#39;",
+            })[ch]);
+        }
+
+        function renderWordpressDraftsSection(drafts) {
+            const listEl = document.getElementById("campaign-wordpress-drafts-list");
+            const countEl = document.getElementById("campaign-wp-draft-count");
+            if (!listEl) return;
+            const rows = Array.isArray(drafts) ? drafts : [];
+            if (countEl) countEl.textContent = String(rows.length);
+            if (!rows.length) {
+                listEl.innerHTML = `<div class="text-xs text-gray-500 border border-dashed border-gray-800 rounded-lg p-4 text-center">생성된 WordPress Draft가 없습니다.</div>`;
+                return;
+            }
+            listEl.innerHTML = rows.map((d) => {
+                const state = String(d.state || "NOT_CREATED");
+                const wpStatus = String(d.wordpress_status || "-");
+                const adminHref = d.admin_url || d.wp_admin_url || "";
+                const postHref = d.link || "";
+                const history = Array.isArray(d.history) ? d.history : [];
+                const badgeCls = state === "CREATED"
+                    ? "text-emerald-300 border-emerald-800 bg-emerald-950/30"
+                    : state === "FAILED" || state === "OUTCOME_UNKNOWN"
+                    ? "text-red-300 border-red-800 bg-red-950/30"
+                    : "text-gray-300 border-gray-700 bg-gray-900";
+                const historyHtml = history.length
+                    ? `<details class="mt-2 text-[10px] text-gray-400">
+                        <summary class="cursor-pointer text-gray-300 hover:text-white">생성 이력 (${history.length})</summary>
+                        <ul class="mt-1.5 space-y-1 pl-3 border-l border-gray-800">
+                            ${history.map((h) => `
+                                <li class="font-mono">
+                                    <span class="text-gray-200">${escWpHtml(h.event_type)}</span>
+                                    · ${escWpHtml(h.created_at || "-")}
+                                    ${h.attempt_id ? ` · ${escWpHtml(h.attempt_id)}` : ""}
+                                    ${h.post_id ? ` · WP #${escWpHtml(h.post_id)}` : ""}
+                                    ${h.safe_error_code ? ` · <span class="text-red-300">${escWpHtml(h.safe_error_code)}</span>` : ""}
+                                </li>
+                            `).join("")}
+                        </ul>
+                    </details>`
+                    : "";
+                return `
+                    <div class="bg-gray-950 border border-gray-800 rounded-lg p-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-bold text-white">${escWpHtml(d.title || d.campaign_title || d.campaign_id)}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded border ${badgeCls}">${escWpHtml(state)}${wpStatus !== "-" ? ` · ${escWpHtml(wpStatus)}` : ""}</span>
+                                </div>
+                                <p class="text-[10px] text-gray-500 font-mono mt-1">
+                                    Campaign: ${escWpHtml(d.campaign_id)} · WP ID: ${escWpHtml(d.post_id || "-")} · Attempts: ${escWpHtml(d.attempts ?? 0)}${d.created_at ? ` · Created: ${escWpHtml(d.created_at)}` : ""}${d.last_error ? ` · Error: ${escWpHtml(d.last_error)}` : ""}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0">
+                                ${adminHref ? `<a href="${escWpHtml(adminHref)}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-2.5 py-1 rounded border border-sky-700 bg-sky-950/40 text-sky-300 hover:bg-sky-900/50">WordPress 관리자 <i class="fa-solid fa-arrow-up-right-from-square ml-1"></i></a>` : ""}
+                                ${postHref ? `<a href="${escWpHtml(postHref)}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-2.5 py-1 rounded border border-gray-700 text-gray-300 hover:text-white hover:bg-gray-800">원문 링크</a>` : ""}
+                            </div>
+                        </div>
+                        ${historyHtml}
+                    </div>
+                `;
+            }).join("");
+        }
+
         async function refreshCampaignDashboard() {
             const loading = document.getElementById("campaign-dashboard-loading");
             const list = document.getElementById("campaign-dashboard-list");
+            const wpList = document.getElementById("campaign-wordpress-drafts-list");
             if (loading) loading.classList.remove("hidden");
 
             try {
-                const response = await fetch("/api/campaign-dashboard");
+                const [response, wpResponse] = await Promise.all([
+                    fetch("/api/campaign-dashboard"),
+                    fetch("/api/phase4a/wordpress-drafts").catch(() => null),
+                ]);
                 const data = await response.json();
                 if (!response.ok || !data.ok) {
                     throw new Error(data.error || "CAMPAIGN_DASHBOARD_LOAD_FAILED");
+                }
+                if (wpResponse && wpResponse.ok) {
+                    const wpData = await wpResponse.json();
+                    if (wpData && wpData.ok) renderWordpressDraftsSection(wpData.drafts || []);
+                } else if (wpList) {
+                    wpList.innerHTML = `<div class="text-xs text-amber-400">WordPress Draft 목록을 불러오지 못했습니다.</div>`;
                 }
 
                 document.getElementById("campaign-kpi-total").textContent = data.campaign_count ?? 0;
@@ -8724,6 +8821,7 @@ header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
     el.id = "mvp2-strip";
     el.hidden = true;
     el.innerHTML = '<div class="mvp2-row"><span class="mvp2-badge"></span><span class="mvp2-text"></span>' +
+      '<a class="mvp2-wp-link" hidden target="_blank" rel="noopener noreferrer">WP Admin</a>' +
       '<button type="button" class="mvp2-primary" data-act="start"></button>' +
       '<button type="button" data-act="more">Details</button></div><pre class="mvp2-detail" hidden></pre>';
     anchor.parentNode.insertBefore(el, anchor.nextSibling);
@@ -8752,12 +8850,19 @@ header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
     const op = (snap.operation || {}).status;
     let s = "PENDING", line = "", body = "";
 
+    const wpLink = el.querySelector(".mvp2-wp-link");
+    const wp = (snap && snap.wordpress_draft) || null;
     if (agent === "01") {
       const revise = qaView(snap).s === "REVISE";
       s = S.error ? "ERROR" : (revise ? "REVISE" : (op === "WAITING_FINAL_APPROVAL" ? "DONE" : (op === "ESCALATED" ? "BLOCK" : (op === "RUNNING" || S.busy ? "RUNNING" : "PENDING"))));
       badge.textContent = S.error ? "Error" : (revise ? "QA: Revise — CEO review" : campaignLabel(snap));
       const nz = (v) => (v === "NONE" ? "not started" : v);
-      line = `${S.id} · ${title} · 04: ${nz(taskLabel(taskOf(snap, "04")))} · QA: ${nz(qaView(snap).s)} · External publish OFF` + (S.error ? ` · ${S.error}` : "");
+      const wpLabel = wp && wp.state === "CREATED"
+        ? `WP Draft #${wp.post_id} (${wp.wordpress_status || "draft"})`
+        : wp && wp.state === "FAILED"
+        ? `WP Draft FAILED (${wp.last_error || "error"})`
+        : "External publish OFF";
+      line = `${S.id} · ${title} · 04: ${nz(taskLabel(taskOf(snap, "04")))} · QA: ${nz(qaView(snap).s)} · ${wpLabel}` + (S.error ? ` · ${S.error}` : "");
     } else if (agent === "04") {
       const t = taskOf(snap, "04");
       s = S.error ? "ERROR" : taskLabel(t);
@@ -8776,6 +8881,15 @@ header .r7l-v12-header-status.r7l-v12-hide{display:none!important;}
     badge.dataset.s = s;
     text.textContent = line;
     text.title = line;
+
+    const wpAdminHref = wp && wp.state === "CREATED" ? (wp.admin_url || wp.wp_admin_url || wp.link || "") : "";
+    if (wpLink) {
+      wpLink.hidden = !wpAdminHref;
+      if (wpAdminHref) {
+        wpLink.href = wpAdminHref;
+        wpLink.textContent = `WP #${wp.post_id} Admin`;
+      }
+    }
 
     const canStart = agent === "01" && !isTerminal(snap);
     startBtn.hidden = !canStart;

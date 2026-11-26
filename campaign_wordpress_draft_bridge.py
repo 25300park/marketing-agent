@@ -15,6 +15,7 @@ import html
 import json
 import os
 import re
+from urllib.parse import urlparse
 
 from src.foundations.campaign_contracts import ApprovalType
 
@@ -138,6 +139,100 @@ class CampaignWordPressDraftBridge:
                      and e["payload"].get("failure_class") not in _DEFINITE_FAILURE_CLASSES]
         return {"created": created[-1]["payload"] if created else None, "unresolved": len(unresolved),
                 "ambiguous": len(ambiguous), "attempts": len(requested), "events": events}
+
+    @staticmethod
+    def _admin_urls(site_id, post_id="", link=""):
+        sid = str(site_id or "").strip()
+        pid = str(post_id or "").strip()
+        raw_link = str(link or "").strip()
+        admin_url = ""
+        if sid and pid:
+            admin_url = f"https://wordpress.com/post/{sid}/{pid}"
+        elif sid:
+            admin_url = f"https://wordpress.com/posts/{sid}"
+        wp_admin_url = ""
+        if raw_link:
+            parsed = urlparse(raw_link)
+            if parsed.scheme in {"http", "https"} and parsed.netloc:
+                base = f"{parsed.scheme}://{parsed.netloc}"
+                wp_admin_url = (
+                    f"{base}/wp-admin/post.php?post={pid}&action=edit"
+                    if pid
+                    else f"{base}/wp-admin/edit.php"
+                )
+        return admin_url, wp_admin_url
+
+    def draft_summary(self, campaign_id, *, campaign=None):
+        """Read-only Phase 4B summary built purely from existing campaign audit receipts."""
+        r = self.receipts(campaign_id)
+        events = r["events"]
+        created = r["created"]
+        created_event = next((e for e in reversed(events) if e["event_type"] == EVENT_CREATED), None)
+        latest_failed = next((e for e in reversed(events) if e["event_type"] == EVENT_FAILED), None)
+        if created:
+            state = "CREATED"
+        elif r["unresolved"] or r["ambiguous"]:
+            state = "OUTCOME_UNKNOWN"
+        elif latest_failed:
+            state = "FAILED"
+        else:
+            state = "NOT_CREATED"
+        last_payload = (events[-1].get("payload") or {}) if events else {}
+        site_id = str((created or {}).get("site_id") or last_payload.get("site_id") or self.environ.get("PH22_WORDPRESS_SITE_ID", "") or "").strip()
+        post_id = str((created or {}).get("post_id") or "").strip()
+        wp_status = str((created or {}).get("wordpress_status") or (DRAFT_STATUS if created else "")).strip()
+        title = str((created or {}).get("title_returned") or (created or {}).get("title") or (campaign or {}).get("title") or "").strip()
+        link = str((created or {}).get("link") or "").strip()
+        admin_url, wp_admin_url = self._admin_urls(site_id, post_id, link)
+        history = [
+            {
+                "audit_event_id": e.get("audit_event_id"),
+                "event_type": e.get("event_type"),
+                "actor_id": e.get("actor_id"),
+                "created_at": e.get("created_at"),
+                "attempt_id": (e.get("payload") or {}).get("attempt_id"),
+                "post_id": (e.get("payload") or {}).get("post_id"),
+                "wordpress_status": (e.get("payload") or {}).get("wordpress_status"),
+                "safe_error_code": (e.get("payload") or {}).get("safe_error_code"),
+                "failure_class": (e.get("payload") or {}).get("failure_class"),
+                "http_status": (e.get("payload") or {}).get("http_status"),
+            }
+            for e in events
+        ]
+        return {
+            "campaign_id": str(campaign_id),
+            "campaign_title": str((campaign or {}).get("title") or (campaign or {}).get("name") or ""),
+            "state": state,
+            "post_id": post_id or None,
+            "wordpress_status": wp_status or None,
+            "title": title or None,
+            "link": link or None,
+            "site_id": site_id or None,
+            "admin_url": admin_url or None,
+            "wp_admin_url": wp_admin_url or None,
+            "created_at": (created_event or {}).get("created_at"),
+            "attempts": r["attempts"],
+            "unresolved": r["unresolved"],
+            "ambiguous": r["ambiguous"],
+            "last_error": ((latest_failed or {}).get("payload") or {}).get("safe_error_code") if latest_failed and not created else None,
+            "created": created,
+            "history": history,
+        }
+
+    def list_drafts(self, *, limit=100, include_empty=False):
+        """List per-campaign WordPress draft summaries from existing campaigns & receipts."""
+        campaigns = self.base_store.list_campaigns(limit=limit)
+        items = []
+        for c in campaigns:
+            cid = str(c.get("campaign_id") or "")
+            if not cid:
+                continue
+            summary = self.draft_summary(cid, campaign=c)
+            if include_empty or summary["attempts"] > 0 or summary["created"] is not None:
+                op = self.ops_store.get_campaign_operation(cid)
+                summary["operation_status"] = (op or {}).get("status")
+                items.append(summary)
+        return items
 
     # ---- gate ----------------------------------------------------------------------------------------
     def evaluate(self, campaign_id):
