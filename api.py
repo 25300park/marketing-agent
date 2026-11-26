@@ -4346,6 +4346,47 @@ def phase5_wordpress_publish_api(campaign_id):
     return json_utf8_response(result, 200 if result['ok'] else 502)
 
 
+@app.route('/api/phase4a/facebook-posts', methods=['GET'])
+def phase6a_facebook_posts_list_api():
+    from campaign_facebook_bridge import CampaignFacebookBridge
+    ops, _, approvals, _, _ = _phase4a_services()
+    bridge = CampaignFacebookBridge(memory_store, ops, approvals)
+    try:
+        limit = max(1, min(int(request.args.get('limit', 100) or 100), 500))
+    except (ValueError, TypeError):
+        limit = 100
+    include_empty = str(request.args.get('include_empty', '') or '').strip().lower() in {'1', 'true', 'yes', 'on'}
+    posts = bridge.list_posts(limit=limit, include_empty=include_empty)
+    return json_utf8_response({'ok': True, 'posts': posts, 'count': len(posts)})
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/facebook-publish', methods=['GET', 'POST'])
+def phase6a_facebook_publish_api(campaign_id):
+    # Phase 6A: publish approved campaign post to Facebook Page and persist receipt.
+    from campaign_facebook_bridge import CampaignFacebookBridge
+    ops, _, approvals, _, _ = _phase4a_services()
+    bridge = CampaignFacebookBridge(memory_store, ops, approvals)
+    if request.method == 'GET':
+        summary = bridge.facebook_summary(campaign_id, campaign=memory_store.get_campaign(campaign_id))
+        return json_utf8_response({
+            'ok': True,
+            'published': summary['published'],
+            'attempts': summary['attempts'],
+            'unresolved': summary['unresolved'],
+            'ambiguous': summary['ambiguous'],
+            'facebook': summary,
+            'history': summary['history'],
+        })
+    payload = request.get_json(silent=True) or {}
+    try:
+        result = bridge.publish_page_post(campaign_id, message=payload.get('message'))
+    except ValueError as exc:
+        code = str(exc)
+        status_code = 409 if code in {'FACEBOOK_ALREADY_PUBLISHED', 'FACEBOOK_PUBLISH_OUTCOME_UNKNOWN'} else 400
+        return json_utf8_response({'ok': False, 'error': code}, status_code)
+    return json_utf8_response(result, 200 if result['ok'] else 502)
+
+
 @app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
 def phase4a_summary_api(campaign_id):
     try:

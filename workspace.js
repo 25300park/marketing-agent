@@ -81,6 +81,19 @@ async function publishPhase5WordpressDraft(campaignId) {
   });
   return response.json();
 }
+async function loadPhase6aFacebookPosts(includeEmpty = false) {
+  const qs = includeEmpty ? '?include_empty=true' : '';
+  const response = await fetch(`/api/phase4a/facebook-posts${qs}`);
+  return response.json();
+}
+async function publishPhase6aFacebookPost(campaignId, message = '') {
+  const response = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/facebook-publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(message ? { message } : {}),
+  });
+  return response.json();
+}
 
 
 
