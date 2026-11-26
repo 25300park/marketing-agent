@@ -2495,6 +2495,7 @@ button{transition:background-color .12s ease,border-color .12s ease,color .12s e
                     </p>
                 </div>
                 <div class="flex items-center gap-2">
+                    <div id="campaign-readiness-bar" class="hidden md:flex items-center gap-1.5 text-[10px] mr-2"></div>
                     <button onclick="refreshCampaignDashboard()" class="w-8 h-8 rounded-lg border border-gray-700 text-gray-400 hover:text-white hover:bg-gray-800">
                         <i class="fa-solid fa-rotate"></i>
                     </button>
@@ -6606,6 +6607,25 @@ function openCampaignDashboard() {
             `).join("");
         }
 
+        function selectDashboardCampaignId(cid) {
+            if (!cid) return;
+            const schInput = document.getElementById("schedule-campaign-id");
+            const anInput = document.getElementById("analytics-campaign-id");
+            if (schInput && !schInput.value) schInput.value = cid;
+            if (anInput && !anInput.value) anInput.value = cid;
+        }
+
+        function renderReadinessBar(readiness) {
+            const bar = document.getElementById("campaign-readiness-bar");
+            if (!bar || !readiness || !readiness.channels) return;
+            bar.innerHTML = Object.entries(readiness.channels).map(([ch, info]) => {
+                const cls = info.ready
+                    ? "border-emerald-800 bg-emerald-950/40 text-emerald-300"
+                    : "border-gray-700 bg-gray-950 text-gray-400";
+                return `<span class="px-2 py-0.5 rounded border ${cls}">${escWpHtml(ch)}: ${info.ready ? "READY" : "OFF"}</span>`;
+            }).join("");
+        }
+
         async function refreshCampaignDashboard() {
             const loading = document.getElementById("campaign-dashboard-loading");
             const list = document.getElementById("campaign-dashboard-list");
@@ -6618,7 +6638,7 @@ function openCampaignDashboard() {
             if (loading) loading.classList.remove("hidden");
 
             try {
-                const [response, wpResponse, fbResponse, igResponse, schResponse, anResponse, autoResponse] = await Promise.all([
+                const [response, wpResponse, fbResponse, igResponse, schResponse, anResponse, autoResponse, readyResponse] = await Promise.all([
                     fetch("/api/campaign-dashboard"),
                     fetch("/api/phase4a/wordpress-drafts").catch(() => null),
                     fetch("/api/phase4a/facebook-posts?include_empty=true").catch(() => null),
@@ -6626,14 +6646,23 @@ function openCampaignDashboard() {
                     fetch("/api/phase4a/schedules").catch(() => null),
                     fetch("/api/phase4a/analytics").catch(() => null),
                     fetch("/api/phase4a/automation/rules").catch(() => null),
+                    fetch("/api/phase4a/readiness").catch(() => null),
                 ]);
                 const data = await response.json();
                 if (!response.ok || !data.ok) {
                     throw new Error(data.error || "CAMPAIGN_DASHBOARD_LOAD_FAILED");
                 }
+                if (readyResponse && readyResponse.ok) {
+                    const readyData = await readyResponse.json();
+                    if (readyData && readyData.ok) renderReadinessBar(readyData);
+                }
                 if (wpResponse && wpResponse.ok) {
                     const wpData = await wpResponse.json();
-                    if (wpData && wpData.ok) renderWordpressDraftsSection(wpData.drafts || []);
+                    if (wpData && wpData.ok) {
+                        const drafts = wpData.drafts || [];
+                        renderWordpressDraftsSection(drafts);
+                        if (drafts.length && drafts[0].campaign_id) selectDashboardCampaignId(drafts[0].campaign_id);
+                    }
                 } else if (wpList) {
                     wpList.innerHTML = `<div class="text-xs text-amber-400">WordPress Draft 목록을 불러오지 못했습니다.</div>`;
                 }

@@ -181,6 +181,7 @@ class CampaignRecurringAutomation:
             "target_audience": {"segment": "BGC & Makati property seekers"},
             "channels": rule["target_channels"],
             "deliverables": ["SEO Blog Article"],
+            "constraints": {"recommended_agent_ids": ["02", "03", "04"]},
             "notes": brief_text,
             "created_by": "01",
         })

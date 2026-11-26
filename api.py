@@ -4600,6 +4600,30 @@ def phase9_automation_tick_api():
         return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
 
 
+@app.route('/api/phase4a/readiness', methods=['GET'])
+def phase10_readiness_api():
+    # Phase 10: read-only operational readiness check (never exposes secret values).
+    def _on(name):
+        return str(os.environ.get(name, '') or '').strip().lower() in {'1', 'true', 'yes', 'on'}
+
+    global_live = _on('GLOBAL_LIVE_PUBLISHING_ENABLED')
+    wp_site = bool(str(os.environ.get('PH22_WORDPRESS_SITE_ID', '') or '').strip())
+    fb_page = bool(str(os.environ.get('MARKETING_FACEBOOK_PAGE_ID') or os.environ.get('PH22_FACEBOOK_PAGE_ID') or '').strip())
+    ig_acct = bool(str(os.environ.get('MARKETING_INSTAGRAM_ACCOUNT_ID') or os.environ.get('PH22_INSTAGRAM_ACCOUNT_ID') or '').strip())
+    channels = {
+        'WORDPRESS': {'live_enabled': global_live and _on('WORDPRESS_LIVE_ENABLED'), 'target_configured': wp_site},
+        'FACEBOOK': {'live_enabled': global_live and _on('FACEBOOK_LIVE_ENABLED'), 'target_configured': fb_page},
+        'INSTAGRAM': {'live_enabled': global_live and _on('INSTAGRAM_LIVE_ENABLED'), 'target_configured': ig_acct},
+    }
+    for ch in channels.values():
+        ch['ready'] = bool(ch['live_enabled'] and ch['target_configured'])
+    return json_utf8_response({
+        'ok': True,
+        'global_live_publishing_enabled': global_live,
+        'channels': channels,
+    })
+
+
 @app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
 def phase4a_summary_api(campaign_id):
     try:
