@@ -8656,11 +8656,11 @@ setLeft(280);setRight(400);
 
   const mainSection=createSection("main","Main","fa-solid fa-house","r7l-v12-main-menu");
   mainSection.querySelector("#r7l-v12-main-menu").innerHTML=`
-    <div class="r7l-v12-menu-item"><i class="fa-solid fa-house"></i><span>Dashboard</span></div>
-    <div class="r7l-v12-menu-item"><i class="fa-regular fa-pen-to-square"></i><span>Composer</span></div>
-    <div class="r7l-v12-menu-item"><i class="fa-regular fa-paper-plane"></i><span>Campaign</span></div>
-    <div class="r7l-v12-menu-item"><i class="fa-solid fa-arrow-up-from-bracket"></i><span>Publishing</span></div>
-    <div class="r7l-v12-menu-item"><i class="fa-solid fa-sliders"></i><span>System</span></div>
+    <div class="r7l-v12-menu-item" role="button" tabindex="0" data-nav="dashboard"><i class="fa-solid fa-house"></i><span>Dashboard</span></div>
+    <div class="r7l-v12-menu-item" role="button" tabindex="0" data-nav="composer"><i class="fa-regular fa-pen-to-square"></i><span>Composer</span></div>
+    <div class="r7l-v12-menu-item" role="button" tabindex="0" data-nav="campaign"><i class="fa-regular fa-paper-plane"></i><span>Campaign</span></div>
+    <div class="r7l-v12-menu-item" role="button" tabindex="0" data-nav="publishing"><i class="fa-solid fa-arrow-up-from-bracket"></i><span>Publishing</span></div>
+    <div class="r7l-v12-menu-item" role="button" tabindex="0" data-nav="system"><i class="fa-solid fa-sliders"></i><span>System</span></div>
   `;
 
   const agentsSection=createSection("agents","Agents","fa-regular fa-user","r7l-v12-agent-body");
@@ -8711,6 +8711,27 @@ setLeft(280);setRight(400);
   }
   left.querySelectorAll(".r7l-v12-section-head").forEach(head=>{
     head.addEventListener("click",()=>openSection(head.parentElement.dataset.section));
+  });
+
+  const navActions = {
+    dashboard: () => typeof openCampaignDashboard === "function" && openCampaignDashboard(),
+    composer: () => typeof openMultiPlatformComposer === "function" && openMultiPlatformComposer(),
+    campaign: () => typeof openCampaignDashboard === "function" && openCampaignDashboard(),
+    publishing: () => typeof openPublishingDashboard === "function" && openPublishingDashboard(),
+    system: () => typeof openSystemDashboard === "function" && openSystemDashboard(),
+  };
+  const handleMainNav = (e) => {
+    const item = e.target.closest && e.target.closest(".r7l-v12-menu-item[data-nav]");
+    if (!item) return;
+    const fn = navActions[item.dataset.nav];
+    if (fn) {
+      document.body.classList.remove("r7l-v12-mobile-drawer-open");
+      fn();
+    }
+  };
+  host.addEventListener("click", handleMainNav);
+  host.addEventListener("keydown", (e) => {
+    if (e.key === "Enter" || e.key === " ") handleMainNav(e);
   });
 
   /* Preserve horizontal resizing when expanded. */
