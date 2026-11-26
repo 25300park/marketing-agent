@@ -110,6 +110,27 @@ async function publishPhase6bInstagramPost(campaignId, { mediaUrl = '', caption 
   });
   return response.json();
 }
+async function loadPhase7Schedules(campaignId = '') {
+  const qs = campaignId ? `?campaign_id=${encodeURIComponent(campaignId)}` : '';
+  const response = await fetch(`/api/phase4a/schedules${qs}`);
+  return response.json();
+}
+async function schedulePhase7Publish(campaignId, { channel, scheduledAt, options = {} }) {
+  const response = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/schedules`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ channel, scheduled_at: scheduledAt, options }),
+  });
+  return response.json();
+}
+async function runDuePhase7Schedules(now = null) {
+  const response = await fetch('/api/phase4a/schedules/run-due', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(now ? { now } : {}),
+  });
+  return response.json();
+}
 
 
 

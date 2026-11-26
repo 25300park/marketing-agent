@@ -2564,6 +2564,37 @@ button{transition:background-color .12s ease,border-color .12s ease,color .12s e
                         Loading Instagram posts…
                     </div>
                 </section>
+                <section id="campaign-schedules-section" class="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-xs font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-clock text-amber-400"></i>
+                                Publishing Scheduler (Phase 7)
+                            </h3>
+                            <p class="text-[10px] text-gray-500 mt-0.5">
+                                채널별 예약 발행 · 실행 상태 · 실패 재시도/취소
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="runDuePublishingSchedules(this)" class="text-[10px] px-2.5 py-1 rounded border border-amber-600 bg-amber-600/20 text-amber-200 hover:bg-amber-600/40">Run Due Schedules</button>
+                            <span id="campaign-schedule-count" class="text-[10px] px-2 py-0.5 rounded border border-gray-700 text-gray-300">0</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 mb-3 text-[10px]">
+                        <input id="schedule-campaign-id" type="text" placeholder="Campaign ID (예: CMP-...)" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-44 font-mono" />
+                        <select id="schedule-channel" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200">
+                            <option value="WORDPRESS">WORDPRESS</option>
+                            <option value="FACEBOOK">FACEBOOK</option>
+                            <option value="INSTAGRAM">INSTAGRAM</option>
+                        </select>
+                        <input id="schedule-datetime" type="datetime-local" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200" />
+                        <input id="schedule-ig-media-url" type="url" placeholder="IG Media URL (선택)" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-48" />
+                        <button type="button" onclick="createPublishingSchedule(this)" class="px-2.5 py-1 rounded border border-emerald-600 bg-emerald-600/20 text-emerald-200 hover:bg-emerald-600/40">Schedule Publish</button>
+                    </div>
+                    <div id="campaign-schedules-list" class="space-y-2.5 text-xs text-gray-400">
+                        Loading schedules…
+                    </div>
+                </section>
                 <div id="campaign-dashboard-loading" class="text-xs text-gray-500">Loading campaign operations…</div>
                 <div id="campaign-dashboard-list" class="space-y-3"></div>
             </div>
@@ -6254,20 +6285,139 @@ function openCampaignDashboard() {
             }).join("");
         }
 
+        async function createPublishingSchedule(btnEl) {
+            const cid = (document.getElementById("schedule-campaign-id")?.value || "").trim();
+            const ch = (document.getElementById("schedule-channel")?.value || "WORDPRESS").trim();
+            const dt = (document.getElementById("schedule-datetime")?.value || "").trim();
+            const mediaUrl = (document.getElementById("schedule-ig-media-url")?.value || "").trim();
+            if (!cid || !dt) {
+                window.alert("Campaign ID와 예약 시각을 입력하세요.");
+                return;
+            }
+            if (btnEl) btnEl.disabled = true;
+            try {
+                const res = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(cid)}/schedules`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({
+                        channel: ch,
+                        scheduled_at: dt,
+                        options: mediaUrl ? { media_url: mediaUrl } : {},
+                    }),
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`예약 등록 실패: ${String(err.message || err)}`);
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        async function runDuePublishingSchedules(btnEl) {
+            if (btnEl) btnEl.disabled = true;
+            try {
+                const res = await fetch("/api/phase4a/schedules/run-due", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: "{}",
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`예약 실행 실패: ${String(err.message || err)}`);
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        async function cancelPublishingSchedule(cid, sid) {
+            try {
+                const res = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(cid)}/schedules/${encodeURIComponent(sid)}/cancel`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: "{}",
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`예약 취소 실패: ${String(err.message || err)}`);
+            }
+        }
+
+        async function retryPublishingSchedule(cid, sid) {
+            try {
+                const res = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(cid)}/schedules/${encodeURIComponent(sid)}/retry`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: "{}",
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`재시도 실패: ${String(err.message || err)}`);
+            }
+        }
+
+        function renderSchedulesSection(schedules) {
+            const listEl = document.getElementById("campaign-schedules-list");
+            const countEl = document.getElementById("campaign-schedule-count");
+            if (!listEl) return;
+            const rows = Array.isArray(schedules) ? schedules : [];
+            if (countEl) countEl.textContent = String(rows.length);
+            if (!rows.length) {
+                listEl.innerHTML = `<div class="text-xs text-gray-500 border border-dashed border-gray-800 rounded-lg p-4 text-center">등록된 예약 발행 작업이 없습니다.</div>`;
+                return;
+            }
+            listEl.innerHTML = rows.map((s) => {
+                const st = String(s.status || "SCHEDULED");
+                const badgeCls = st === "SUCCEEDED"
+                    ? "text-emerald-300 border-emerald-800 bg-emerald-950/30"
+                    : st === "FAILED"
+                    ? "text-red-300 border-red-800 bg-red-950/30"
+                    : st === "CANCELLED"
+                    ? "text-gray-400 border-gray-700 bg-gray-900"
+                    : "text-amber-300 border-amber-800 bg-amber-950/30";
+                return `
+                    <div class="bg-gray-950 border border-gray-800 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+                        <div class="min-w-0">
+                            <div class="flex items-center gap-2 flex-wrap">
+                                <span class="text-xs font-bold text-white">${escWpHtml(s.channel)} · ${escWpHtml(s.campaign_title || s.campaign_id)}</span>
+                                <span class="text-[10px] px-2 py-0.5 rounded border ${badgeCls}">${escWpHtml(st)}</span>
+                            </div>
+                            <p class="text-[10px] text-gray-500 font-mono mt-1">
+                                ${escWpHtml(s.schedule_id)} · Scheduled: ${escWpHtml(s.scheduled_at || "-")} · Attempts: ${escWpHtml(s.attempts ?? 0)}${s.last_error ? ` · Error: ${escWpHtml(s.last_error)}` : ""}
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2 shrink-0">
+                            ${st === "FAILED" && s.retryable ? `<button type="button" onclick="retryPublishingSchedule('${escWpHtml(s.campaign_id)}','${escWpHtml(s.schedule_id)}')" class="text-[10px] px-2.5 py-1 rounded border border-sky-700 bg-sky-950/40 text-sky-300 hover:bg-sky-900/50">Retry</button>` : ""}
+                            ${(st === "SCHEDULED" || st === "FAILED") ? `<button type="button" onclick="cancelPublishingSchedule('${escWpHtml(s.campaign_id)}','${escWpHtml(s.schedule_id)}')" class="text-[10px] px-2.5 py-1 rounded border border-gray-700 text-gray-300 hover:text-white hover:bg-gray-800">Cancel</button>` : ""}
+                        </div>
+                    </div>
+                `;
+            }).join("");
+        }
+
         async function refreshCampaignDashboard() {
             const loading = document.getElementById("campaign-dashboard-loading");
             const list = document.getElementById("campaign-dashboard-list");
             const wpList = document.getElementById("campaign-wordpress-drafts-list");
             const fbList = document.getElementById("campaign-facebook-posts-list");
             const igList = document.getElementById("campaign-instagram-posts-list");
+            const schList = document.getElementById("campaign-schedules-list");
             if (loading) loading.classList.remove("hidden");
 
             try {
-                const [response, wpResponse, fbResponse, igResponse] = await Promise.all([
+                const [response, wpResponse, fbResponse, igResponse, schResponse] = await Promise.all([
                     fetch("/api/campaign-dashboard"),
                     fetch("/api/phase4a/wordpress-drafts").catch(() => null),
                     fetch("/api/phase4a/facebook-posts?include_empty=true").catch(() => null),
                     fetch("/api/phase4a/instagram-posts?include_empty=true").catch(() => null),
+                    fetch("/api/phase4a/schedules").catch(() => null),
                 ]);
                 const data = await response.json();
                 if (!response.ok || !data.ok) {
@@ -6290,6 +6440,12 @@ function openCampaignDashboard() {
                     if (igData && igData.ok) renderInstagramPostsSection(igData.posts || []);
                 } else if (igList) {
                     igList.innerHTML = `<div class="text-xs text-amber-400">Instagram 게시 목록을 불러오지 못했습니다.</div>`;
+                }
+                if (schResponse && schResponse.ok) {
+                    const schData = await schResponse.json();
+                    if (schData && schData.ok) renderSchedulesSection(schData.schedules || []);
+                } else if (schList) {
+                    schList.innerHTML = `<div class="text-xs text-amber-400">예약 발행 목록을 불러오지 못했습니다.</div>`;
                 }
 
                 document.getElementById("campaign-kpi-total").textContent = data.campaign_count ?? 0;

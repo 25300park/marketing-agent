@@ -282,7 +282,12 @@ class CampaignFacebookBridge:
 
         if result.get("status") != "SUCCESS":
             err_code = str(result.get("error_code") or "PROVIDER_ERROR")
-            failure_class = "AMBIGUOUS_NETWORK" if (err_code == "TIMEOUT" or result.get("retryable")) else err_code
+            if err_code == "RATE_LIMIT":
+                failure_class = "RATE_LIMIT"
+            elif err_code == "TIMEOUT" or result.get("retryable"):
+                failure_class = "AMBIGUOUS_NETWORK"
+            else:
+                failure_class = err_code
             return self._fail(campaign_id, actor_id, base, failure_class, err_code)
 
         provider_ref = str(result.get("provider_reference") or "")

@@ -4432,6 +4432,80 @@ def phase6b_instagram_publish_api(campaign_id):
     return json_utf8_response(result, 200 if result['ok'] else 502)
 
 
+@app.route('/api/phase4a/schedules', methods=['GET'])
+def phase7_schedules_list_api():
+    from campaign_publishing_scheduler import CampaignPublishingScheduler
+    ops, _, approvals, _, _ = _phase4a_services()
+    scheduler = CampaignPublishingScheduler(memory_store, ops, approvals)
+    cid = request.args.get('campaign_id')
+    schedules = scheduler.list_schedules(campaign_id=cid or None)
+    return json_utf8_response({'ok': True, 'schedules': schedules, 'count': len(schedules)})
+
+
+@app.route('/api/phase4a/schedules/run-due', methods=['POST'])
+def phase7_schedules_run_due_api():
+    from campaign_publishing_scheduler import CampaignPublishingScheduler
+    ops, _, approvals, _, _ = _phase4a_services()
+    scheduler = CampaignPublishingScheduler(memory_store, ops, approvals)
+    payload = request.get_json(silent=True) or {}
+    try:
+        result = scheduler.run_due_schedules(now=payload.get('now'), campaign_id=payload.get('campaign_id'))
+        return json_utf8_response(result)
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/schedules', methods=['GET', 'POST'])
+def phase7_campaign_schedules_api(campaign_id):
+    from campaign_publishing_scheduler import CampaignPublishingScheduler
+    ops, _, approvals, _, _ = _phase4a_services()
+    scheduler = CampaignPublishingScheduler(memory_store, ops, approvals)
+    if request.method == 'GET':
+        schedules = scheduler.list_schedules(campaign_id=campaign_id)
+        return json_utf8_response({'ok': True, 'schedules': schedules, 'count': len(schedules)})
+    payload = request.get_json(silent=True) or {}
+    try:
+        item = scheduler.schedule_publish(
+            campaign_id,
+            channel=payload.get('channel'),
+            scheduled_at=payload.get('scheduled_at'),
+            options=payload.get('options') or {},
+        )
+        return json_utf8_response({'ok': True, 'schedule': item}, 201)
+    except ValueError as exc:
+        code = str(exc)
+        status_code = 409 if code == 'SCHEDULE_ALREADY_EXISTS' else (404 if code == 'CAMPAIGN_NOT_FOUND' else 400)
+        return json_utf8_response({'ok': False, 'error': code}, status_code)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/schedules/<schedule_id>/cancel', methods=['POST'])
+def phase7_campaign_schedule_cancel_api(campaign_id, schedule_id):
+    from campaign_publishing_scheduler import CampaignPublishingScheduler
+    ops, _, approvals, _, _ = _phase4a_services()
+    scheduler = CampaignPublishingScheduler(memory_store, ops, approvals)
+    payload = request.get_json(silent=True) or {}
+    try:
+        item = scheduler.cancel_schedule(campaign_id, schedule_id, reason=payload.get('reason', 'CANCELLED_BY_CEO'))
+        return json_utf8_response({'ok': True, 'schedule': item})
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response({'ok': False, 'error': code}, 404 if code == 'SCHEDULE_NOT_FOUND' else 400)
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/schedules/<schedule_id>/retry', methods=['POST'])
+def phase7_campaign_schedule_retry_api(campaign_id, schedule_id):
+    from campaign_publishing_scheduler import CampaignPublishingScheduler
+    ops, _, approvals, _, _ = _phase4a_services()
+    scheduler = CampaignPublishingScheduler(memory_store, ops, approvals)
+    try:
+        result = scheduler.retry_schedule(campaign_id, schedule_id)
+        return json_utf8_response(result, 200 if result['ok'] else 502)
+    except ValueError as exc:
+        code = str(exc)
+        status_code = 404 if code == 'SCHEDULE_NOT_FOUND' else (409 if code == 'SCHEDULE_RETRY_FORBIDDEN' else 400)
+        return json_utf8_response({'ok': False, 'error': code}, status_code)
+
+
 @app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
 def phase4a_summary_api(campaign_id):
     try:
