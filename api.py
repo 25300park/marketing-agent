@@ -4546,6 +4546,60 @@ def phase8_campaign_analytics_api(campaign_id):
         return json_utf8_response({'ok': False, 'error': code}, 404 if code == 'CAMPAIGN_NOT_FOUND' else 400)
 
 
+@app.route('/api/phase4a/automation/rules', methods=['GET', 'POST'])
+def phase9_automation_rules_api():
+    from campaign_recurring_automation import CampaignRecurringAutomation
+    ops, _, approvals, orch, _ = _phase4a_services()
+    auto = CampaignRecurringAutomation(memory_store, ops, approvals, orch)
+    if request.method == 'GET':
+        rules = auto.list_rules(enabled_only=False)
+        return json_utf8_response({'ok': True, 'rules': rules, 'count': len(rules)})
+    payload = request.get_json(silent=True) or {}
+    try:
+        rule = auto.create_rule(
+            name=payload.get('name'),
+            topic=payload.get('topic'),
+            objective=payload.get('objective', ''),
+            cadence=payload.get('cadence', 'WEEKLY'),
+            target_channels=payload.get('target_channels'),
+            auto_approve_brief=bool(payload.get('auto_approve_brief', True)),
+            next_run_at=payload.get('next_run_at'),
+        )
+        return json_utf8_response({'ok': True, 'rule': rule}, 201)
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
+@app.route('/api/phase4a/automation/rules/<rule_id>/toggle', methods=['POST'])
+def phase9_automation_rule_toggle_api(rule_id):
+    from campaign_recurring_automation import CampaignRecurringAutomation
+    ops, _, approvals, orch, _ = _phase4a_services()
+    auto = CampaignRecurringAutomation(memory_store, ops, approvals, orch)
+    payload = request.get_json(silent=True) or {}
+    try:
+        rule = auto.toggle_rule(rule_id, enabled=payload.get('enabled'))
+        return json_utf8_response({'ok': True, 'rule': rule})
+    except ValueError as exc:
+        code = str(exc)
+        return json_utf8_response({'ok': False, 'error': code}, 404 if code == 'AUTOMATION_RULE_NOT_FOUND' else 400)
+
+
+@app.route('/api/phase4a/automation/tick', methods=['POST'])
+def phase9_automation_tick_api():
+    from campaign_recurring_automation import CampaignRecurringAutomation
+    ops, _, approvals, orch, _ = _phase4a_services()
+    auto = CampaignRecurringAutomation(memory_store, ops, approvals, orch)
+    payload = request.get_json(silent=True) or {}
+    try:
+        res = auto.run_tick(
+            now=payload.get('now'),
+            run_schedules=bool(payload.get('run_schedules', True)),
+        )
+        return json_utf8_response(res)
+    except ValueError as exc:
+        return json_utf8_response({'ok': False, 'error': str(exc)}, 400)
+
+
 @app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
 def phase4a_summary_api(campaign_id):
     try:

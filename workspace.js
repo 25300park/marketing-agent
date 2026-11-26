@@ -143,6 +143,18 @@ async function recordPhase8CampaignAnalytics(campaignId, metrics) {
   });
   return response.json();
 }
+async function loadPhase9AutomationRules() {
+  const response = await fetch('/api/phase4a/automation/rules');
+  return response.json();
+}
+async function runPhase9AutomationTick(now = null) {
+  const response = await fetch('/api/phase4a/automation/tick', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(now ? { now } : {}),
+  });
+  return response.json();
+}
 
 
 

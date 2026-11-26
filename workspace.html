@@ -2625,6 +2625,36 @@ button{transition:background-color .12s ease,border-color .12s ease,color .12s e
                         Loading analytics…
                     </div>
                 </section>
+                <section id="campaign-automation-section" class="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-xs font-bold text-white flex items-center gap-2">
+                                <i class="fa-solid fa-robot text-cyan-400"></i>
+                                Campaign Automation (Phase 9)
+                            </h3>
+                            <p class="text-[10px] text-gray-500 mt-0.5">
+                                주기적 캠페인 기획 · 콘텐츠 생성 · QA 자동화 (최종 발행은 CEO 승인 필수)
+                            </p>
+                        </div>
+                        <div class="flex items-center gap-2">
+                            <button type="button" onclick="runCampaignAutomationTick(this)" class="text-[10px] px-2.5 py-1 rounded border border-cyan-600 bg-cyan-600/20 text-cyan-200 hover:bg-cyan-600/40">Run Automation Tick</button>
+                            <span id="campaign-automation-count" class="text-[10px] px-2 py-0.5 rounded border border-gray-700 text-gray-300">0</span>
+                        </div>
+                    </div>
+                    <div class="flex flex-wrap items-center gap-2 mb-3 text-[10px]">
+                        <input id="auto-rule-name" type="text" placeholder="Rule Name (예: BGC Weekly)" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-40" />
+                        <select id="auto-rule-cadence" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200">
+                            <option value="WEEKLY">WEEKLY</option>
+                            <option value="DAILY">DAILY</option>
+                            <option value="MONTHLY">MONTHLY</option>
+                        </select>
+                        <input id="auto-rule-topic" type="text" placeholder="Topic (예: BGC 2BR condo trends)" class="px-2 py-1 rounded border border-gray-700 bg-gray-950 text-gray-200 w-56" />
+                        <button type="button" onclick="createAutomationRule(this)" class="px-2.5 py-1 rounded border border-emerald-600 bg-emerald-600/20 text-emerald-200 hover:bg-emerald-600/40">Create Rule</button>
+                    </div>
+                    <div id="campaign-automation-list" class="space-y-2 text-xs text-gray-400">
+                        Loading automation rules…
+                    </div>
+                </section>
                 <div id="campaign-dashboard-loading" class="text-xs text-gray-500">Loading campaign operations…</div>
                 <div id="campaign-dashboard-list" class="space-y-3"></div>
             </div>
@@ -6494,6 +6524,88 @@ function openCampaignDashboard() {
             }).join("");
         }
 
+        async function createAutomationRule(btnEl) {
+            const name = (document.getElementById("auto-rule-name")?.value || "").trim();
+            const topic = (document.getElementById("auto-rule-topic")?.value || "").trim();
+            const cadence = (document.getElementById("auto-rule-cadence")?.value || "WEEKLY").trim();
+            if (!name || !topic) { window.alert("Rule Name과 Topic을 입력하세요."); return; }
+            if (btnEl) btnEl.disabled = true;
+            try {
+                const res = await fetch("/api/phase4a/automation/rules", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify({ name, topic, cadence, auto_approve_brief: true }),
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`자동화 규칙 생성 실패: ${String(err.message || err)}`);
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        async function toggleAutomationRule(ruleId) {
+            try {
+                const res = await fetch(`/api/phase4a/automation/rules/${encodeURIComponent(ruleId)}/toggle`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: "{}",
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`상태 변경 실패: ${String(err.message || err)}`);
+            }
+        }
+
+        async function runCampaignAutomationTick(btnEl) {
+            if (btnEl) btnEl.disabled = true;
+            try {
+                const res = await fetch("/api/phase4a/automation/tick", {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: "{}",
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) throw new Error(body.error || `HTTP ${res.status}`);
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`자동화 실행 실패: ${String(err.message || err)}`);
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        }
+
+        function renderAutomationSection(rules) {
+            const listEl = document.getElementById("campaign-automation-list");
+            const countEl = document.getElementById("campaign-automation-count");
+            if (!listEl) return;
+            const rows = Array.isArray(rules) ? rules : [];
+            if (countEl) countEl.textContent = String(rows.length);
+            if (!rows.length) {
+                listEl.innerHTML = `<div class="text-xs text-gray-500 border border-dashed border-gray-800 rounded-lg p-4 text-center">등록된 자동화 규칙이 없습니다.</div>`;
+                return;
+            }
+            listEl.innerHTML = rows.map((r) => `
+                <div class="bg-gray-950 border border-gray-800 rounded-lg p-3 flex flex-wrap items-center justify-between gap-2">
+                    <div class="min-w-0">
+                        <div class="flex items-center gap-2 flex-wrap">
+                            <span class="text-xs font-bold text-white">${escWpHtml(r.name)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded border border-cyan-800 bg-cyan-950/30 text-cyan-300">${escWpHtml(r.cadence)}</span>
+                            <span class="text-[10px] px-2 py-0.5 rounded border ${r.enabled ? "border-emerald-800 bg-emerald-950/30 text-emerald-300" : "border-gray-700 text-gray-400"}">${r.enabled ? "ENABLED" : "PAUSED"}</span>
+                        </div>
+                        <p class="text-[10px] text-gray-500 font-mono mt-1">
+                            ${escWpHtml(r.rule_id)} · Topic: ${escWpHtml(r.topic)} · Next: ${escWpHtml(r.next_run_at || "-")}${r.last_campaign_id ? ` · Last: ${escWpHtml(r.last_campaign_id)}` : ""}
+                        </p>
+                    </div>
+                    <button type="button" onclick="toggleAutomationRule('${escWpHtml(r.rule_id)}')" class="text-[10px] px-2.5 py-1 rounded border border-gray-700 text-gray-300 hover:text-white hover:bg-gray-800">${r.enabled ? "Pause" : "Enable"}</button>
+                </div>
+            `).join("");
+        }
+
         async function refreshCampaignDashboard() {
             const loading = document.getElementById("campaign-dashboard-loading");
             const list = document.getElementById("campaign-dashboard-list");
@@ -6502,16 +6614,18 @@ function openCampaignDashboard() {
             const igList = document.getElementById("campaign-instagram-posts-list");
             const schList = document.getElementById("campaign-schedules-list");
             const anList = document.getElementById("campaign-analytics-list");
+            const autoList = document.getElementById("campaign-automation-list");
             if (loading) loading.classList.remove("hidden");
 
             try {
-                const [response, wpResponse, fbResponse, igResponse, schResponse, anResponse] = await Promise.all([
+                const [response, wpResponse, fbResponse, igResponse, schResponse, anResponse, autoResponse] = await Promise.all([
                     fetch("/api/campaign-dashboard"),
                     fetch("/api/phase4a/wordpress-drafts").catch(() => null),
                     fetch("/api/phase4a/facebook-posts?include_empty=true").catch(() => null),
                     fetch("/api/phase4a/instagram-posts?include_empty=true").catch(() => null),
                     fetch("/api/phase4a/schedules").catch(() => null),
                     fetch("/api/phase4a/analytics").catch(() => null),
+                    fetch("/api/phase4a/automation/rules").catch(() => null),
                 ]);
                 const data = await response.json();
                 if (!response.ok || !data.ok) {
@@ -6546,6 +6660,12 @@ function openCampaignDashboard() {
                     if (anData && anData.ok) renderAnalyticsSection(anData);
                 } else if (anList) {
                     anList.innerHTML = `<div class="text-xs text-amber-400">성과 분석 데이터를 불러오지 못했습니다.</div>`;
+                }
+                if (autoResponse && autoResponse.ok) {
+                    const autoData = await autoResponse.json();
+                    if (autoData && autoData.ok) renderAutomationSection(autoData.rules || []);
+                } else if (autoList) {
+                    autoList.innerHTML = `<div class="text-xs text-amber-400">자동화 규칙을 불러오지 못했습니다.</div>`;
                 }
 
                 document.getElementById("campaign-kpi-total").textContent = data.campaign_count ?? 0;
