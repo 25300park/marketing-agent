@@ -2547,6 +2547,23 @@ button{transition:background-color .12s ease,border-color .12s ease,color .12s e
                         Loading Facebook posts…
                     </div>
                 </section>
+                <section id="campaign-instagram-posts-section" class="bg-gray-900/60 border border-gray-800 rounded-xl p-4">
+                    <div class="flex items-center justify-between gap-2 mb-3">
+                        <div>
+                            <h3 class="text-xs font-bold text-white flex items-center gap-2">
+                                <i class="fa-brands fa-instagram text-pink-400"></i>
+                                Instagram Posts (Phase 6B)
+                            </h3>
+                            <p class="text-[10px] text-gray-500 mt-0.5">
+                                캠페인별 Instagram 미디어 생성·연동 · 게시 상태 · 결과 이력
+                            </p>
+                        </div>
+                        <span id="campaign-ig-post-count" class="text-[10px] px-2 py-0.5 rounded border border-gray-700 text-gray-300">0</span>
+                    </div>
+                    <div id="campaign-instagram-posts-list" class="space-y-2.5 text-xs text-gray-400">
+                        Loading Instagram posts…
+                    </div>
+                </section>
                 <div id="campaign-dashboard-loading" class="text-xs text-gray-500">Loading campaign operations…</div>
                 <div id="campaign-dashboard-list" class="space-y-3"></div>
             </div>
@@ -6146,18 +6163,111 @@ function openCampaignDashboard() {
             }).join("");
         }
 
+        async function publishInstagramPost(campaignId, btnEl) {
+            if (!campaignId) return;
+            const mediaInput = document.getElementById(`ig-media-url-${campaignId}`);
+            const mediaUrl = mediaInput ? mediaInput.value.trim() : "";
+            if (!window.confirm(`캠페인(${campaignId})을 Instagram에 게시하시겠습니까?`)) return;
+            const prevText = btnEl ? btnEl.textContent : "";
+            if (btnEl) {
+                btnEl.disabled = true;
+                btnEl.textContent = "Publishing…";
+            }
+            try {
+                const res = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/instagram-publish`, {
+                    method: "POST",
+                    headers: { "Content-Type": "application/json" },
+                    body: JSON.stringify(mediaUrl ? { media_url: mediaUrl } : {}),
+                });
+                const body = await res.json().catch(() => ({}));
+                if (!res.ok || !body.ok) {
+                    throw new Error(body.error || `HTTP ${res.status}`);
+                }
+                await refreshCampaignDashboard();
+            } catch (err) {
+                window.alert(`Instagram 게시 실패: ${String(err.message || err)}`);
+                if (btnEl) {
+                    btnEl.disabled = false;
+                    btnEl.textContent = prevText || "Publish to Instagram";
+                }
+            }
+        }
+
+        function renderInstagramPostsSection(posts) {
+            const listEl = document.getElementById("campaign-instagram-posts-list");
+            const countEl = document.getElementById("campaign-ig-post-count");
+            if (!listEl) return;
+            const rows = (Array.isArray(posts) ? posts : []).filter((p) =>
+                (p.attempts || 0) > 0 || p.state === "PUBLISHED" || p.operation_status === "WAITING_FINAL_APPROVAL" || p.operation_status === "PUBLISHING"
+            );
+            if (countEl) countEl.textContent = String(rows.length);
+            if (!rows.length) {
+                listEl.innerHTML = `<div class="text-xs text-gray-500 border border-dashed border-gray-800 rounded-lg p-4 text-center">Instagram 게시 대상 또는 이력이 없습니다.</div>`;
+                return;
+            }
+            listEl.innerHTML = rows.map((p) => {
+                const state = String(p.state || "NOT_PUBLISHED");
+                const badgeCls = state === "PUBLISHED"
+                    ? "text-emerald-300 border-emerald-800 bg-emerald-950/30"
+                    : state === "FAILED" || state === "OUTCOME_UNKNOWN"
+                    ? "text-red-300 border-red-800 bg-red-950/30"
+                    : "text-amber-300 border-amber-800 bg-amber-950/30";
+                const canPublish = state === "NOT_PUBLISHED" || state === "FAILED";
+                const history = Array.isArray(p.history) ? p.history : [];
+                const historyHtml = history.length
+                    ? `<details class="mt-2 text-[10px] text-gray-400">
+                        <summary class="cursor-pointer text-gray-300 hover:text-white">Instagram 게시 이력 (${history.length})</summary>
+                        <ul class="mt-1.5 space-y-1 pl-3 border-l border-gray-800">
+                            ${history.map((h) => `
+                                <li class="font-mono">
+                                    <span class="text-gray-200">${escWpHtml(h.event_type)}</span>
+                                    · ${escWpHtml(h.created_at || "-")}
+                                    ${h.attempt_id ? ` · ${escWpHtml(h.attempt_id)}` : ""}
+                                    ${h.provider_reference ? ` · IG #${escWpHtml(h.provider_reference)}` : ""}
+                                    ${h.safe_error_code ? ` · <span class="text-red-300">${escWpHtml(h.safe_error_code)}</span>` : ""}
+                                </li>
+                            `).join("")}
+                        </ul>
+                    </details>`
+                    : "";
+                return `
+                    <div class="bg-gray-950 border border-gray-800 rounded-lg p-3">
+                        <div class="flex flex-wrap items-start justify-between gap-2">
+                            <div class="min-w-0">
+                                <div class="flex items-center gap-2 flex-wrap">
+                                    <span class="text-xs font-bold text-white">${escWpHtml(p.campaign_title || p.campaign_id)}</span>
+                                    <span class="text-[10px] px-2 py-0.5 rounded border ${badgeCls}">${escWpHtml(state)}</span>
+                                </div>
+                                <p class="text-[10px] text-gray-500 font-mono mt-1">
+                                    Campaign: ${escWpHtml(p.campaign_id)} · IG Account: ${escWpHtml(p.account_id || "-")} · Media ID: ${escWpHtml(p.provider_reference || "-")}${p.published_at ? ` · Published: ${escWpHtml(p.published_at)}` : ""}${p.last_error ? ` · Error: ${escWpHtml(p.last_error)}` : ""}
+                                </p>
+                            </div>
+                            <div class="flex items-center gap-2 shrink-0 flex-wrap">
+                                ${canPublish ? `<input id="ig-media-url-${escWpHtml(p.campaign_id)}" type="url" placeholder="https://... (이미지 URL, 선택)" class="text-[10px] px-2 py-1 rounded border border-gray-700 bg-gray-900 text-gray-200 w-52" />` : ""}
+                                ${canPublish ? `<button type="button" onclick="publishInstagramPost('${escWpHtml(p.campaign_id)}', this)" class="text-[10px] px-2.5 py-1 rounded border border-pink-600 bg-pink-600/20 text-pink-200 hover:bg-pink-600/40">Publish to Instagram</button>` : ""}
+                                ${p.media_url ? `<a href="${escWpHtml(p.media_url)}" target="_blank" rel="noopener noreferrer" class="text-[10px] px-2.5 py-1 rounded border border-gray-700 text-gray-300 hover:text-white hover:bg-gray-800">미디어 URL</a>` : ""}
+                            </div>
+                        </div>
+                        ${historyHtml}
+                    </div>
+                `;
+            }).join("");
+        }
+
         async function refreshCampaignDashboard() {
             const loading = document.getElementById("campaign-dashboard-loading");
             const list = document.getElementById("campaign-dashboard-list");
             const wpList = document.getElementById("campaign-wordpress-drafts-list");
             const fbList = document.getElementById("campaign-facebook-posts-list");
+            const igList = document.getElementById("campaign-instagram-posts-list");
             if (loading) loading.classList.remove("hidden");
 
             try {
-                const [response, wpResponse, fbResponse] = await Promise.all([
+                const [response, wpResponse, fbResponse, igResponse] = await Promise.all([
                     fetch("/api/campaign-dashboard"),
                     fetch("/api/phase4a/wordpress-drafts").catch(() => null),
                     fetch("/api/phase4a/facebook-posts?include_empty=true").catch(() => null),
+                    fetch("/api/phase4a/instagram-posts?include_empty=true").catch(() => null),
                 ]);
                 const data = await response.json();
                 if (!response.ok || !data.ok) {
@@ -6174,6 +6284,12 @@ function openCampaignDashboard() {
                     if (fbData && fbData.ok) renderFacebookPostsSection(fbData.posts || []);
                 } else if (fbList) {
                     fbList.innerHTML = `<div class="text-xs text-amber-400">Facebook 게시 목록을 불러오지 못했습니다.</div>`;
+                }
+                if (igResponse && igResponse.ok) {
+                    const igData = await igResponse.json();
+                    if (igData && igData.ok) renderInstagramPostsSection(igData.posts || []);
+                } else if (igList) {
+                    igList.innerHTML = `<div class="text-xs text-amber-400">Instagram 게시 목록을 불러오지 못했습니다.</div>`;
                 }
 
                 document.getElementById("campaign-kpi-total").textContent = data.campaign_count ?? 0;

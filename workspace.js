@@ -94,6 +94,22 @@ async function publishPhase6aFacebookPost(campaignId, message = '') {
   });
   return response.json();
 }
+async function loadPhase6bInstagramPosts(includeEmpty = false) {
+  const qs = includeEmpty ? '?include_empty=true' : '';
+  const response = await fetch(`/api/phase4a/instagram-posts${qs}`);
+  return response.json();
+}
+async function publishPhase6bInstagramPost(campaignId, { mediaUrl = '', caption = '' } = {}) {
+  const payload = {};
+  if (mediaUrl) payload.media_url = mediaUrl;
+  if (caption) payload.caption = caption;
+  const response = await fetch(`/api/phase4a/campaigns/${encodeURIComponent(campaignId)}/instagram-publish`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(payload),
+  });
+  return response.json();
+}
 
 
 

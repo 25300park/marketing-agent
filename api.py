@@ -4387,6 +4387,51 @@ def phase6a_facebook_publish_api(campaign_id):
     return json_utf8_response(result, 200 if result['ok'] else 502)
 
 
+@app.route('/api/phase4a/instagram-posts', methods=['GET'])
+def phase6b_instagram_posts_list_api():
+    from campaign_instagram_bridge import CampaignInstagramBridge
+    ops, _, approvals, _, _ = _phase4a_services()
+    bridge = CampaignInstagramBridge(memory_store, ops, approvals)
+    try:
+        limit = max(1, min(int(request.args.get('limit', 100) or 100), 500))
+    except (ValueError, TypeError):
+        limit = 100
+    include_empty = str(request.args.get('include_empty', '') or '').strip().lower() in {'1', 'true', 'yes', 'on'}
+    posts = bridge.list_posts(limit=limit, include_empty=include_empty)
+    return json_utf8_response({'ok': True, 'posts': posts, 'count': len(posts)})
+
+
+@app.route('/api/phase4a/campaigns/<campaign_id>/instagram-publish', methods=['GET', 'POST'])
+def phase6b_instagram_publish_api(campaign_id):
+    # Phase 6B: publish approved campaign post (media container + media_publish) to Instagram.
+    from campaign_instagram_bridge import CampaignInstagramBridge
+    ops, _, approvals, _, _ = _phase4a_services()
+    bridge = CampaignInstagramBridge(memory_store, ops, approvals)
+    if request.method == 'GET':
+        summary = bridge.instagram_summary(campaign_id, campaign=memory_store.get_campaign(campaign_id))
+        return json_utf8_response({
+            'ok': True,
+            'published': summary['published'],
+            'attempts': summary['attempts'],
+            'unresolved': summary['unresolved'],
+            'ambiguous': summary['ambiguous'],
+            'instagram': summary,
+            'history': summary['history'],
+        })
+    payload = request.get_json(silent=True) or {}
+    try:
+        result = bridge.publish_post(
+            campaign_id,
+            media_url=payload.get('media_url'),
+            caption=payload.get('caption'),
+        )
+    except ValueError as exc:
+        code = str(exc)
+        status_code = 409 if code in {'INSTAGRAM_ALREADY_PUBLISHED', 'INSTAGRAM_PUBLISH_OUTCOME_UNKNOWN'} else 400
+        return json_utf8_response({'ok': False, 'error': code}, status_code)
+    return json_utf8_response(result, 200 if result['ok'] else 502)
+
+
 @app.route('/api/phase4a/campaigns/<campaign_id>/summary', methods=['POST','GET'])
 def phase4a_summary_api(campaign_id):
     try:
